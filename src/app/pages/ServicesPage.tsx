@@ -346,10 +346,10 @@ export function ServicesPage() {
                                 {s.shortDesc}
                               </p>
                               <div className="relative flex flex-wrap items-center gap-2 mb-8 mt-auto">
-                                {s.technologies.slice(0, 4).map((tech: any) => (
+                                {s.technologies.slice(0, 5).map((tech: any) => (
                                   <div
                                     key={tech.name}
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border transition-all group-hover:border-primary/40"
+                                    className="w-9 h-9 rounded-lg border flex items-center justify-center transition-all hover:scale-105 group-hover:border-primary/40"
                                     style={{
                                       background: 'var(--surface-hover)',
                                       borderColor: 'var(--border)',
@@ -359,7 +359,7 @@ export function ServicesPage() {
                                     {tech.logo ? (
                                       <img
                                         src={tech.logo}
-                                        alt=""
+                                        alt={tech.name}
                                         className="w-5 h-5 object-contain"
                                         onError={(e) => {
                                           (e.target as HTMLElement).style.display = 'none';
@@ -368,21 +368,18 @@ export function ServicesPage() {
                                     ) : (
                                       getTechLogo(tech.name, s.accent)
                                     )}
-                                    <span className="font-mono-z text-[0.62rem] tracking-wider text-[var(--foreground)] font-medium">
-                                      {tech.name}
-                                    </span>
                                   </div>
                                 ))}
-                                {s.technologies.length > 4 && (
+                                {s.technologies.length > 5 && (
                                   <span
-                                    className="font-mono-z text-[0.62rem] tracking-wide px-2 py-1 rounded-md border"
+                                    className="font-mono-z text-[0.62rem] tracking-wide w-9 h-9 rounded-lg border flex items-center justify-center"
                                     style={{
                                       background: 'var(--surface-hover)',
                                       color: 'var(--muted-foreground)',
                                       borderColor: 'var(--border)',
                                     }}
                                   >
-                                    +{s.technologies.length - 4} more
+                                    +{s.technologies.length - 5}
                                   </span>
                                 )}
                               </div>
