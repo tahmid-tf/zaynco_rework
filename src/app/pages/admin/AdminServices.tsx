@@ -1,0 +1,245 @@
+import { useState, useEffect } from 'react';
+import { Layers, Plus, Edit, Trash2, Eye, ExternalLink, RefreshCw } from 'lucide-react';
+import { useNavigate } from 'react-router';
+import {
+  AdminPage,
+  AdminPageHeader,
+  AdminCard,
+  AdminCardHeader,
+  AdminTable,
+  AdminTr,
+  AdminTd,
+  SkeletonRows,
+  EmptyState,
+  PrimaryBtn,
+  DangerIconBtn,
+  IconBtn,
+  StatusBadge,
+  C,
+  authHeader,
+  useAdminDialog,
+  AdminDialog,
+} from './_adminUI';
+
+const CATEGORY_COLORS: Record<string, string> = {
+  Development: C.blue,
+  Marketing: C.green,
+  Design: '#F43F5E',
+  Technology: '#F97316',
+};
+
+export function AdminServices() {
+  const [services, setServices] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+  const { dialog, showConfirm } = useAdminDialog();
+
+  useEffect(() => {
+    fetchServices();
+  }, []);
+
+  const fetchServices = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/bossman/services', {
+        headers: authHeader(),
+      });
+      if (res.ok) setServices(await res.json());
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (id: string, title: string) => {
+    const confirmed = await showConfirm(
+      'Delete Service',
+      `Are you sure you want to permanently delete "${title}"? This action cannot be undone.`,
+      C.red,
+      'Delete',
+    );
+    if (!confirmed) return;
+    try {
+      await fetch(`/api/bossman/services/${id}`, {
+        method: 'DELETE',
+        headers: authHeader(),
+      });
+      setServices((prev) => prev.filter((s) => s.id !== id));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const active = services.filter((s) => s.is_active).length;
+
+  return (
+    <>
+      <AdminPage>
+        <AdminPageHeader
+          icon={Layers}
+          title="Services"
+          subtitle={`${active} active · ${services.length} total`}
+          accent="#A855F7"
+          actions={
+            <div className="flex items-center gap-2">
+              <button
+                onClick={fetchServices}
+                className="w-9 h-9 flex items-center justify-center rounded-xl text-[#8B97B0] hover:text-white hover:bg-white/[0.07] transition-all"
+                style={{ border: `1px solid ${C.border2}` }}
+              >
+                <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+              </button>
+              <PrimaryBtn icon={Plus} onClick={() => navigate('/bossman/services/new')}>
+                New Service
+              </PrimaryBtn>
+            </div>
+          }
+        />
+
+        {/* Stats strip */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {['Development', 'Marketing', 'Design', 'Technology'].map((cat) => {
+            const count = services.filter((s) => s.category === cat).length;
+            const color = CATEGORY_COLORS[cat];
+            return (
+              <div
+                key={cat}
+                className="px-4 py-3 rounded-xl"
+                style={{ background: C.surface, border: `1px solid ${C.border}` }}
+              >
+                <p className="text-xs mb-1" style={{ color: C.textMuted }}>
+                  {cat}
+                </p>
+                <p className="text-2xl font-bold" style={{ color }}>
+                  {count}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Table */}
+        <AdminTable
+          headers={['Service', 'Category', 'Technologies', 'Features', 'Status', 'Actions']}
+          colCount={6}
+          empty={
+            !loading && services.length === 0 ? (
+              <EmptyState
+                icon={Layers}
+                title="No services yet"
+                subtitle="Create your first service"
+              />
+            ) : undefined
+          }
+        >
+          {loading ? (
+            <SkeletonRows rows={8} cols={6} />
+          ) : (
+            services.map((svc) => {
+              const techList = Array.isArray(svc.technologies_json) ? svc.technologies_json : [];
+              const featList = Array.isArray(svc.features_json) ? svc.features_json : [];
+              const catColor = CATEGORY_COLORS[svc.category] || C.blue;
+              return (
+                <AdminTr key={svc.id} onClick={() => navigate(`/bossman/services/${svc.id}`)}>
+                  <AdminTd>
+                    <div className="flex items-center gap-3">
+                      {/* Accent colour swatch */}
+                      <div
+                        className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
+                        style={{
+                          background: `${svc.accent}20`,
+                          border: `1px solid ${svc.accent}40`,
+                        }}
+                      >
+                        <div className="w-3 h-3 rounded-full" style={{ background: svc.accent }} />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-white text-sm">{svc.title}</p>
+                        <p
+                          className="text-xs mt-0.5 truncate max-w-[220px]"
+                          style={{ color: C.textMuted }}
+                        >
+                          {svc.tagline}
+                        </p>
+                      </div>
+                    </div>
+                  </AdminTd>
+                  <AdminTd>
+                    <span
+                      className="text-xs font-medium px-2.5 py-1 rounded-lg"
+                      style={{
+                        background: `${catColor}15`,
+                        border: `1px solid ${catColor}30`,
+                        color: catColor,
+                      }}
+                    >
+                      {svc.category}
+                    </span>
+                  </AdminTd>
+                  <AdminTd>
+                    <div className="flex flex-wrap gap-1 max-w-[180px]">
+                      {techList.slice(0, 3).map((t: string) => (
+                        <span
+                          key={t}
+                          className="text-[0.6rem] px-2 py-0.5 rounded"
+                          style={{
+                            background: 'rgba(255,255,255,0.05)',
+                            color: C.textMuted,
+                            border: `1px solid ${C.border}`,
+                          }}
+                        >
+                          {t}
+                        </span>
+                      ))}
+                      {techList.length > 3 && (
+                        <span
+                          className="text-[0.6rem] px-2 py-0.5 rounded"
+                          style={{ background: 'rgba(255,255,255,0.05)', color: C.textMuted }}
+                        >
+                          +{techList.length - 3}
+                        </span>
+                      )}
+                    </div>
+                  </AdminTd>
+                  <AdminTd>
+                    <span className="text-sm" style={{ color: C.textSoft }}>
+                      {featList.length} features
+                    </span>
+                  </AdminTd>
+                  <AdminTd>
+                    <StatusBadge status={svc.is_active ? 'active' : 'hidden'} />
+                  </AdminTd>
+                  <AdminTd right>
+                    <div
+                      className="flex items-center justify-end gap-0.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <IconBtn
+                        icon={Edit}
+                        onClick={() => navigate(`/bossman/services/${svc.id}`)}
+                        title="Edit service"
+                        accent={C.blue}
+                      />
+                      <IconBtn
+                        icon={ExternalLink}
+                        onClick={() => window.open(`/services/${svc.slug}`, '_blank')}
+                        title="View live"
+                        accent={C.green}
+                      />
+                      <DangerIconBtn
+                        icon={Trash2}
+                        onClick={() => handleDelete(svc.id, svc.title)}
+                      />
+                    </div>
+                  </AdminTd>
+                </AdminTr>
+              );
+            })
+          )}
+        </AdminTable>
+      </AdminPage>
+      {dialog && <AdminDialog state={dialog} />}
+    </>
+  );
+}

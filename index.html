@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zaynco Solutions — Full-Stack Digital Agency & Software Engineering</title>
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" href="/uploads/zaynco-square-logo-f1553f.webp" type="image/webp" />
+    <link rel="apple-touch-icon" href="/uploads/zaynco-square-logo-f1553f.webp" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#06080F" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+
+    <!-- Open Graph & Twitter Card defaults -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Zaynco Solutions" />
+    <meta property="og:title" content="Zaynco Solutions — Full-Stack Digital Agency" />
+    <meta
+      property="og:description"
+      content="We build high-performance web apps, mobile apps, AI automation, and performance marketing for scaling brands."
+    />
+    <meta property="og:url" content="https://zaynco.com" />
+    <meta
+      property="og:image"
+      content="https://zaynco.com/uploads/zaynco-llc-social-share-image-ab4b7a.webp"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Zaynco Solutions — Full-Stack Digital Agency" />
+    <meta
+      name="twitter:description"
+      content="Web, mobile, AI automation, and performance marketing."
+    />
+    <meta
+      name="twitter:image"
+      content="https://zaynco.com/uploads/zaynco-llc-social-share-image-ab4b7a.webp"
+    />
+    <meta name="twitter:site" content="@zaynco" />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      #root {
+        height: 100%;
+      }
+    </style>
+    <!-- Theme init: runs before React to avoid flash of wrong theme -->
+    <script>
+      (function () {
+        var saved = localStorage.getItem('zaynco-theme');
+        // If no preference has ever been saved, default to system
+        if (!saved) {
+          saved = 'system';
+          localStorage.setItem('zaynco-theme', 'system');
+        }
+        var root = document.documentElement;
+        root.classList.remove('light', 'dark');
+        if (saved === 'system') {
+          var isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          root.classList.add(isDark ? 'dark' : 'light');
+        } else {
+          root.classList.add(saved);
+        }
+      })();
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

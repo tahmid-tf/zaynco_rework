@@ -1,0 +1,5 @@
+RESEND_API_KEY=re_xxxxxxxxxxxx
+RESEND_FROM=Zaynco Leads <leads@zaynco.com>
+RESEND_TO=hello@zaynco.com
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA  # test always-pass secret
+ALLOWED_ORIGIN=https://zaynco.com
