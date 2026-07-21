@@ -3,6 +3,7 @@ import { useParams, Link, Navigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, ArrowLeft, ChevronRight, ChevronDown, HelpCircle } from 'lucide-react';
 import { SERVICES, ServiceSlug, TiltCard, FeatureCheck, SectionLabel, SEO, getSoothingColor } from '../_shared';
+import { getTechLogo } from './techLogos';
 
 interface FAQ {
   question: string;
@@ -15,6 +16,7 @@ export function ServiceDetailPage() {
   const [loadingDb, setLoadingDb] = useState(true);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('dark');
+  const [techItems, setTechItems] = useState<any[]>([]);
 
   useEffect(() => {
     const update = () => {
@@ -25,6 +27,15 @@ export function ServiceDetailPage() {
     const obs = new MutationObserver(update);
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     return () => obs.disconnect();
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/tech-stack')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) setTechItems(data);
+      })
+      .catch(console.error);
   }, []);
 
   // Try to fetch DB service for FAQs and dynamic data
@@ -67,7 +78,21 @@ export function ServiceDetailPage() {
   // Merge DB outcomes into display
   const outcomes = parseJsonArray(dbService?.outcomes_json) || service.outcomes;
   const features = parseJsonArray(dbService?.features_json) || service.features;
-  const technologies = parseJsonArray(dbService?.technologies_json) || service.technologies;
+  const rawTech = parseJsonArray(dbService?.technologies_json) || service.technologies;
+  const technologies = (rawTech || []).map((t: any) => {
+    const name = typeof t === 'string' ? t : t?.name || '';
+    let logo = typeof t === 'string' ? null : t?.logo || null;
+
+    if (!logo && techItems.length > 0) {
+      const match = techItems.find(
+        (item) => item.name.toLowerCase().trim() === name.toLowerCase().trim()
+      );
+      if (match && match.logo) {
+        logo = match.logo;
+      }
+    }
+    return { name, logo };
+  });
   const process = parseJsonArray(dbService?.process_json) || service.process;
   const accent = dbService?.accent || service.accent;
 
@@ -388,17 +413,29 @@ export function ServiceDetailPage() {
                 Tools We Use
               </h2>
               <div className="flex flex-wrap gap-3">
-                {technologies.map((tech: string) => (
+                {technologies.map((tech: any) => (
                   <TiltCard
-                    key={tech}
-                    className="px-4 py-2.5 rounded-xl font-mono-z text-xs uppercase tracking-wider cursor-default"
+                    key={tech.name}
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-mono-z text-xs uppercase tracking-wider cursor-default"
                     style={{
                       background: 'var(--card)',
                       border: `1px solid ${accent}28`,
                       color: 'var(--foreground)',
                     }}
                   >
-                    {tech}
+                    {tech.logo ? (
+                      <img
+                        src={tech.logo}
+                        alt=""
+                        className="w-5 h-5 object-contain"
+                        onError={(e) => {
+                          (e.target as HTMLElement).style.display = 'none';
+                        }}
+                      />
+                    ) : (
+                      getTechLogo(tech.name, accent)
+                    )}
+                    <span>{tech.name}</span>
                   </TiltCard>
                 ))}
               </div>

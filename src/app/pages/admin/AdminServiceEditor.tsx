@@ -146,6 +146,103 @@ function StringListEditor({
   );
 }
 
+interface TechListItem {
+  name: string;
+  logo: string | null;
+}
+
+function TechStackListEditor({
+  items,
+  onChange,
+  placeholder,
+}: {
+  items: Array<string | TechListItem>;
+  onChange: (v: Array<TechListItem>) => void;
+  placeholder?: string;
+}) {
+  const [pickerIndex, setPickerIndex] = useState<number | null>(null);
+
+  const arr: TechListItem[] = (Array.isArray(items) ? items : []).map((item: any) => {
+    if (typeof item === 'string') {
+      return { name: item, logo: null };
+    }
+    return { name: item?.name || '', logo: item?.logo || null };
+  });
+
+  const update = (i: number, patch: Partial<TechListItem>) => {
+    onChange(arr.map((x, idx) => (idx === i ? { ...x, ...patch } : x)));
+  };
+
+  const add = () => onChange([...arr, { name: '', logo: null }]);
+  const remove = (i: number) => onChange(arr.filter((_, idx) => idx !== i));
+
+  return (
+    <div className="space-y-3">
+      {arr.map((item, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <GripVertical size={13} style={{ color: C.textMuted, flexShrink: 0 }} />
+          
+          <button
+            type="button"
+            onClick={() => setPickerIndex(i)}
+            className="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden transition-all hover:opacity-80 flex-shrink-0"
+            style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
+            title="Pick Logo"
+          >
+            {item.logo ? (
+              <img
+                src={item.logo}
+                alt=""
+                className="w-full h-full object-contain"
+                onError={(e) => { (e.target as HTMLImageElement).style.opacity = '0'; }}
+              />
+            ) : (
+              <ImageIcon size={14} style={{ color: C.textMuted }} />
+            )}
+          </button>
+
+          <input
+            type="text"
+            value={item.name}
+            onChange={(e) => update(i, { name: e.target.value })}
+            placeholder={placeholder || 'Technology Name…'}
+            className="flex-1 px-3 py-2 rounded-xl text-sm text-white focus:outline-none transition-all"
+            style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
+            onFocus={(e) => (e.target.style.borderColor = 'rgba(39,118,234,0.5)')}
+            onBlur={(e) => (e.target.style.borderColor = C.border)}
+          />
+
+          <DangerIconBtn icon={Trash2} onClick={() => remove(i)} />
+        </div>
+      ))}
+
+      <button
+        type="button"
+        onClick={add}
+        className="flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg transition-all hover:text-white"
+        style={{
+          background: 'rgba(255,255,255,0.04)',
+          border: `1px solid ${C.border}`,
+          color: C.textMuted,
+        }}
+      >
+        <Plus size={12} /> Add Technology
+      </button>
+
+      {pickerIndex !== null && (
+        <MediaLibraryPicker
+          onClose={() => setPickerIndex(null)}
+          onSelect={(url, item) => {
+            const relUrl = url.replace(window.location.origin, '');
+            update(pickerIndex, { logo: item?.url || relUrl || url });
+            setPickerIndex(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 // Process steps editor: { title, desc }[]
 function ProcessEditor({
   steps,
@@ -745,7 +842,7 @@ export function AdminServiceEditor() {
                 }
               />
               <div className="p-5">
-                <StringListEditor
+                <TechStackListEditor
                   items={Array.isArray(svc.technologies_json) ? svc.technologies_json : []}
                   onChange={(v) => set('technologies_json', v)}
                   placeholder="e.g. React, Node.js, PostgreSQL"

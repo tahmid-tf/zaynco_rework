@@ -29,11 +29,8 @@ const ALL_SERVICES = [
       'React',
       'Laravel',
       'WordPress',
-      'Node.js',
-      'MySQL',
-      'PostgreSQL',
-      'AWS',
-      'Docker',
+      'Shopify',
+      'Next.js',
     ],
     process_json: [
       {

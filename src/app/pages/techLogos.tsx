@@ -391,6 +391,132 @@ export function getTechLogo(name: string, color: string): React.ReactNode {
     );
   }
 
+  // 35. SHOPIFY
+  if (normalized.includes('shopify')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#95BF47' }}>
+        <path d="M16.8 3.5s-1.4.4-2.8 1.4c0 0-.2-1.3-1.4-1.9 0 0-1-.3-1.7-.1 0 0-3.3-2.4-5.3 1C5.6 3.9 3 10.7 2.2 13c-.8 2.3.6 2.4.6 2.4l8.3 1.2s1.4 5.3 3.6 4.9c2.2-.4 6.7-1.3 7.1-1.7.4-.4.8-1.5.8-2.6 0 0-1.7-8-5.8-13.7zm-2.4 2.8s-1-.3-1.8.4c.1-.8.6-1.5 1.2-1.8.4.3.6 1 .6 1.4z" />
+      </svg>
+    );
+  }
+
+  // 36. WOOCOMMERCE
+  if (normalized.includes('woocommerce')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#96588A' }}>
+        <path d="M2.5 5h19a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-19a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm3 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" />
+      </svg>
+    );
+  }
+
+  // 37. BIGCOMMERCE
+  if (normalized.includes('bigcommerce')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#1B223C' }}>
+        <path d="M4 4h16v16H4V4zm3 4v8h5.5c1.4 0 2.5-1.1 2.5-2.5 0-.8-.4-1.5-1-1.9.4-.4.6-1 .6-1.6 0-1.1-.9-2-2.1-2H7zm2.5 2H11c.3 0 .6.3.6.6s-.3.6-.6.6H9.5V10zm0 3.5H11.5c.4 0 .7.3.7.7s-.3.7-.7.7H9.5v-1.4z" />
+      </svg>
+    );
+  }
+
+  // 38. STRIPE
+  if (normalized.includes('stripe')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#635BFF' }}>
+        <path d="M13.9 8.6c0-.9-.7-1.4-1.9-1.4-1.6 0-3.6.7-5.1 1.6l-.8-2.9c1.7-.9 4.1-1.5 6.3-1.5 3.9 0 6.2 1.9 6.2 4.9 0 4.3-5.9 4.6-5.9 7 0 .9.9 1.3 2.1 1.3 1.9 0 4.2-.8 5.7-1.7l.8 2.9c-1.8 1.1-4.4 1.7-6.8 1.7-4.1 0-6.7-1.9-6.7-5 0-4.4 6.1-4.7 6.1-6.9z" />
+      </svg>
+    );
+  }
+
+  // 39. AWS / AMAZON WEB SERVICES
+  if (normalized.includes('aws') || normalized.includes('amazon')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#FF9900' }}>
+        <path d="M6.7 14.5c-1.9 0-3-.9-3-2.3 0-1.8 1.6-2.5 4.3-2.5h1.2v-.6c0-.9-.6-1.4-1.8-1.4-1.1 0-2.2.3-3.1.9l-.7-1.4C4.8 6.5 6.4 6 8 6c2.4 0 3.6 1.1 3.6 3.1v4.8H10v-1.1c-.8.8-1.9 1.7-3.3 1.7zm1.1-1.6c1.1 0 2.1-.6 2.6-1.4v-1.2H9.3c-1.7 0-2.6.4-2.6 1.3 0 .7.5 1.3 1.1 1.3zm6.5 1.6l-2.4-8h1.9l1.4 5.6 1.5-5.6h1.7l1.5 5.6 1.4-5.6h1.8l-2.4 8h-1.8l-1.4-5.4-1.4 5.4h-1.8zm-11.8 4.2c6.4 2.3 13.5 2.3 19.9-.1.4-.2.9.2.6.6-6 4.3-13.8 4.4-20.3.4-.4-.3-.5-.7-.2-.9z" />
+      </svg>
+    );
+  }
+
+  // 40. DOCKER
+  if (normalized.includes('docker')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#2496ED' }}>
+        <path d="M13 11.5h1.8v-1.8H13v1.8zm-2.4 0h1.8v-1.8h-1.8v1.8zm-2.4 0h1.8v-1.8H8.2v1.8zm-2.4 0H7.6v-1.8H5.8v1.8zm4.8-2.4h1.8V7.3h-1.8v1.8zm-2.4 0h1.8V7.3H8.2v1.8zm-2.4 0H7.6V7.3H5.8v1.8zm4.8-2.4h1.8V3.1h-1.8v1.8zM2.4 12.9c-.3.9.1 1.8 1.1 2.5C5.3 16.6 8.5 17 12 17c5 0 9-1.5 10.7-5.2.2-.4.1-.7-.3-.8-.3-.1-.7 0-.9.2-1.2 1.3-3.6 2.1-6.7 2.2V12h-1.5v1.2H1.8c.2-.1.4-.2.6-.3z" />
+      </svg>
+    );
+  }
+
+  // 41. MYSQL
+  if (normalized.includes('mysql')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#4479A1' }}>
+        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm3.5 14.5c-1.3 0-2.3-.6-3.1-1.4-.7.8-1.7 1.4-3.1 1.4-1.8 0-3-1.1-3-2.7 0-1.9 1.6-3.1 4.5-3.1h1.5v-.5c0-.8-.5-1.3-1.5-1.3-1 0-1.9.3-2.6.8l-.5-1.2c.9-.6 2.1-1 3.5-1 2.3 0 3.3 1.1 3.3 2.9v4.2h-1.2v-1.1c.7.8 1.6 1.3 2.6 1.3 1.5 0 2.5-.9 2.5-2.2 0-1.4-1.1-2.2-3.1-2.5l-1.2-.2v-.8c0-.6.4-.9 1.1-.9.7 0 1.5.2 2.1.6l.5-1.2c-.8-.5-1.8-.8-2.9-.8-1.9 0-2.8.9-2.8 2.2v.7h1.4c1.2 0 1.9.4 1.9 1.2 0 .6-.4 1.1-1.3 1.1z" />
+      </svg>
+    );
+  }
+
+  // 42. ADOBE XD / ADOBE / ILLUSTRATOR / PHOTOSHOP
+  if (normalized.includes('adobe') || normalized.includes('illustrator') || normalized.includes('photoshop')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#FF0000' }}>
+        <path d="M14.5 3H22v18h-7.5L14.5 3zM2 3h7.5L14 21H9.5l-1.8-4.5H4.3L2.5 21H2V3zm4.5 4.5L4.8 13.5h3.4L6.5 7.5z" />
+      </svg>
+    );
+  }
+
+  // 43. FRAMER
+  if (normalized.includes('framer')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#0055FF' }}>
+        <path d="M4 2h16v7h-8l8 8H4V9h8L4 2z" />
+      </svg>
+    );
+  }
+
+  // 44. AHREFS
+  if (normalized.includes('ahrefs')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#0066FF' }}>
+        <path d="M12 2L2 22h5l5-10 5 10h5L12 2zm0 6l3.5 7h-7L12 8z" />
+      </svg>
+    );
+  }
+
+  // 45. SEMRUSH
+  if (normalized.includes('semrush')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#FF642D' }}>
+        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm3.5 13.5l-3.5-3.5-3.5 3.5-1.5-1.5 3.5-3.5-3.5-3.5 1.5-1.5 3.5 3.5 3.5-3.5 1.5 1.5-3.5 3.5 3.5 3.5-1.5 1.5z" />
+      </svg>
+    );
+  }
+
+  // 46. C++ / C / CPP
+  if (normalized === 'c++' || normalized === 'c' || normalized === 'cpp') {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#00599C' }}>
+        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1 14c-2.2 0-4-1.8-4-4s1.8-4 4-4c1.2 0 2.3.5 3 1.4l-1.5 1.1c-.4-.5-1-.8-1.5-.8-1.1 0-2 .9-2 2s.9 2 2 2c.6 0 1.1-.3 1.5-.8l1.5 1.1c-.7.9-1.8 1.4-3 1.4zm6-3.5h-1v1h-1v-1h-1v-1h1v-1h1v1h1v1zm3 0h-1v1h-1v-1h-1v-1h1v-1h1v1h1v1z" />
+      </svg>
+    );
+  }
+
+  // 47. RASPBERRY PI
+  if (normalized.includes('raspberry')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#C51A4A' }}>
+        <path d="M12 2c-1.1 0-2.1.5-2.8 1.3C8.4 2.5 7.4 2 6.3 2 4.5 2 3 3.5 3 5.3c0 1.3.8 2.5 2 3-1.2.6-2 1.8-2 3.2 0 2 1.6 3.6 3.6 3.6.4 0 .9-.1 1.3-.2C8.6 16.1 10.2 17 12 17s3.4-.9 4.1-2.1c.4.1.9.2 1.3.2 2 0 3.6-1.6 3.6-3.6 0-1.4-.8-2.6-2-3.2 1.2-.5 2-1.7 2-3 0-1.8-1.5-3.3-3.3-3.3-1.1 0-2.1.5-2.8 1.3C14.1 2.5 13.1 2 12 2z" />
+      </svg>
+    );
+  }
+
+  // 48. MQTT
+  if (normalized.includes('mqtt')) {
+    return (
+      <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#660066' }}>
+        <path d="M12 2L2 7v10l10 5 10-5V7L12 2zm0 3.3L19 9v6l-7 3.5L5 15V9l7-3.7z" />
+      </svg>
+    );
+  }
+
   // Fallback: Custom stylized typography letter badge
   const displayLetters = name.substring(0, 2).toUpperCase();
 

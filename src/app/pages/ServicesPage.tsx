@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { ArrowRight, ChevronRight, Globe2 } from 'lucide-react';
 import { SERVICES, TiltCard, SectionLabel, PageHero, SEO, getSoothingColor } from '../_shared';
+import { getTechLogo } from './techLogos';
 
 const ALL_LABEL = 'All';
 const CATEGORIES = [ALL_LABEL, 'Development', 'Marketing', 'Design', 'Technology'];
@@ -24,6 +25,7 @@ export function ServicesPage() {
   const [backendCats, setBackendCats] = useState<any[]>([]);
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('dark');
   const [dbServices, setDbServices] = useState<any[]>([]);
+  const [techItems, setTechItems] = useState<any[]>([]);
 
   useEffect(() => {
     const update = () => {
@@ -53,6 +55,12 @@ export function ServicesPage() {
         if (Array.isArray(data)) setDbServices(data);
       })
       .catch(console.error);
+    fetch('/api/tech-stack')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) setTechItems(data);
+      })
+      .catch(console.error);
   }, []);
 
   const servicesToRender = (dbServices.length > 0 ? dbServices : SERVICES).map((s) => {
@@ -70,7 +78,7 @@ export function ServicesPage() {
       }
     }
 
-    let parsedTech = staticSvc ? staticSvc.technologies : [];
+    let parsedTech: any[] = staticSvc ? staticSvc.technologies : [];
     if (s.technologies_json) {
       if (Array.isArray(s.technologies_json)) {
         parsedTech = s.technologies_json;
@@ -81,6 +89,23 @@ export function ServicesPage() {
         } catch {}
       }
     }
+
+    const normalizedTech = parsedTech.map((t: any) => {
+      const name = typeof t === 'string' ? t : t?.name || '';
+      let logo = typeof t === 'string' ? null : t?.logo || null;
+
+      // Lookup in global techItems from /api/tech-stack
+      if (!logo && techItems.length > 0) {
+        const match = techItems.find(
+          (item) => item.name.toLowerCase().trim() === name.toLowerCase().trim()
+        );
+        if (match && match.logo) {
+          logo = match.logo;
+        }
+      }
+
+      return { name, logo };
+    });
     
     return {
       ...s,
@@ -89,7 +114,7 @@ export function ServicesPage() {
       shortDesc: s.shortDesc || s.short_desc,
       accent: s.accent,
       features: parsedFeatures,
-      technologies: parsedTech,
+      technologies: normalizedTech,
       icon: staticSvc ? staticSvc.icon : Globe2,
     };
   });
@@ -320,30 +345,44 @@ export function ServicesPage() {
                               >
                                 {s.shortDesc}
                               </p>
-                              <div className="relative flex flex-wrap gap-2 mb-8 mt-auto">
-                                {s.features.slice(0, 3).map((f: string) => (
-                                  <span
-                                    key={f}
-                                    className="font-mono-z text-[0.58rem] uppercase tracking-wide px-2.5 py-1 rounded"
+                              <div className="relative flex flex-wrap items-center gap-2 mb-8 mt-auto">
+                                {s.technologies.slice(0, 4).map((tech: any) => (
+                                  <div
+                                    key={tech.name}
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border transition-all group-hover:border-primary/40"
                                     style={{
-                                      background: 'var(--border)',
-                                      color: 'var(--muted-foreground)',
-                                      border: '1px solid var(--border)',
+                                      background: 'var(--surface-hover)',
+                                      borderColor: 'var(--border)',
                                     }}
+                                    title={tech.name}
                                   >
-                                    {f}
-                                  </span>
+                                    {tech.logo ? (
+                                      <img
+                                        src={tech.logo}
+                                        alt=""
+                                        className="w-5 h-5 object-contain"
+                                        onError={(e) => {
+                                          (e.target as HTMLElement).style.display = 'none';
+                                        }}
+                                      />
+                                    ) : (
+                                      getTechLogo(tech.name, s.accent)
+                                    )}
+                                    <span className="font-mono-z text-[0.62rem] tracking-wider text-[var(--foreground)] font-medium">
+                                      {tech.name}
+                                    </span>
+                                  </div>
                                 ))}
-                                {s.features.length > 3 && (
+                                {s.technologies.length > 4 && (
                                   <span
-                                    className="font-mono-z text-[0.58rem] uppercase tracking-wide px-2.5 py-1 rounded"
+                                    className="font-mono-z text-[0.62rem] tracking-wide px-2 py-1 rounded-md border"
                                     style={{
-                                      background: 'var(--border)',
+                                      background: 'var(--surface-hover)',
                                       color: 'var(--muted-foreground)',
-                                      border: '1px solid var(--border)',
+                                      borderColor: 'var(--border)',
                                     }}
                                   >
-                                    +{s.features.length - 3} more
+                                    +{s.technologies.length - 4} more
                                   </span>
                                 )}
                               </div>
@@ -357,9 +396,6 @@ export function ServicesPage() {
                                 style={{ color: s.accent }}
                               >
                                 Learn More <ChevronRight size={13} aria-hidden="true" />
-                              </div>
-                              <div className="text-xs font-mono-z" style={{ color: '#3A4464' }}>
-                                {s.technologies.slice(0, 2).join(' · ')}
                               </div>
                             </div>
                             <div
