@@ -349,18 +349,13 @@ export function ServicesPage() {
                                 {s.technologies.slice(0, 5).map((tech: any) => (
                                   <div
                                     key={tech.name}
-                                    className="w-9 h-9 rounded-lg border flex items-center justify-center transition-all hover:scale-105 group-hover:border-primary/40"
-                                    style={{
-                                      background: 'var(--surface-hover)',
-                                      borderColor: 'var(--border)',
-                                    }}
+                                    className="zs-tech-badge"
                                     title={tech.name}
                                   >
                                     {tech.logo ? (
                                       <img
                                         src={tech.logo}
                                         alt={tech.name}
-                                        className="w-5 h-5 object-contain"
                                         onError={(e) => {
                                           (e.target as HTMLElement).style.display = 'none';
                                         }}
@@ -372,9 +367,9 @@ export function ServicesPage() {
                                 ))}
                                 {s.technologies.length > 5 && (
                                   <span
-                                    className="font-mono-z text-[0.62rem] tracking-wide w-9 h-9 rounded-lg border flex items-center justify-center"
+                                    className="font-mono-z text-[0.62rem] tracking-wide w-11 h-11 rounded-xl border flex items-center justify-center"
                                     style={{
-                                      background: 'var(--surface-hover)',
+                                      background: 'rgba(255,255,255,0.03)',
                                       color: 'var(--muted-foreground)',
                                       borderColor: 'var(--border)',
                                     }}
