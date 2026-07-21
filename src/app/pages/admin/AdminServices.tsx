@@ -211,6 +211,7 @@ export function AdminServices() {
                     <StatusBadge status={svc.is_active ? 'active' : 'hidden'} />
                   </AdminTd>
                   <AdminTd right>
+                    {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- propagation guard only; real buttons inside handle all interaction */}
                     <div
                       className="flex items-center justify-end gap-0.5"
                       onClick={(e) => e.stopPropagation()}

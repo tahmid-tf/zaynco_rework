@@ -29,6 +29,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<'div'>) {
 }
 
 function CardTitle({ className, ...props }: React.ComponentProps<'div'>) {
+  // eslint-disable-next-line jsx-a11y/heading-has-content -- content is always supplied via children at call sites
   return <h4 data-slot="card-title" className={cn('leading-none', className)} {...props} />;
 }
 

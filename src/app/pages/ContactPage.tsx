@@ -327,13 +327,18 @@ export function ContactPage() {
 
                     {/* Services Selector */}
                     <div>
-                      <label
+                      <div
+                        id="services-selector-label"
                         className="block font-mono-z text-[0.68rem] font-bold uppercase tracking-[0.2em] mb-3.5"
                         style={{ color: 'var(--muted-foreground)' }}
                       >
                         What services do you need?
-                      </label>
-                      <div className="flex flex-wrap gap-2.5">
+                      </div>
+                      <div
+                        role="group"
+                        aria-labelledby="services-selector-label"
+                        className="flex flex-wrap gap-2.5"
+                      >
                         {SERVICES_LIST.map((service) => {
                           const isSelected = selectedServices.includes(service);
                           return (
@@ -358,13 +363,18 @@ export function ContactPage() {
 
                     {/* Budget Selector */}
                     <div>
-                      <label
+                      <div
+                        id="budget-selector-label"
                         className="block font-mono-z text-[0.68rem] font-bold uppercase tracking-[0.2em] mb-3.5"
                         style={{ color: 'var(--muted-foreground)' }}
                       >
                         Project Budget
-                      </label>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      </div>
+                      <div
+                        role="group"
+                        aria-labelledby="budget-selector-label"
+                        className="grid grid-cols-2 md:grid-cols-4 gap-3"
+                      >
                         {BUDGETS.map((b) => {
                           const isSelected = budget === b;
                           return (
@@ -441,7 +451,7 @@ export function ContactPage() {
                       <Turnstile siteKey={turnstileSiteKey} onToken={setToken} />
                     )}
                     {errors?.form && (
-                      <p className="text-sm" style={{ color: 'var(--destructive)' }}>
+                      <p role="alert" className="text-sm" style={{ color: 'var(--destructive)' }}>
                         {errors.form}
                       </p>
                     )}

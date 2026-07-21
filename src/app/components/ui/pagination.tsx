@@ -37,6 +37,7 @@ type PaginationLinkProps = {
 
 function PaginationLink({ className, isActive, size = 'icon', ...props }: PaginationLinkProps) {
   return (
+    // eslint-disable-next-line jsx-a11y/anchor-has-content -- content is always supplied via children at call sites
     <a
       aria-current={isActive ? 'page' : undefined}
       data-slot="pagination-link"

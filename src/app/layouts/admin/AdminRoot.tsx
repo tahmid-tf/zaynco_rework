@@ -167,6 +167,7 @@ export function AdminRoot() {
     >
       {/* Mobile Overlay */}
       {isMobileSidebarOpen && (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; the sidebar toggle button provides the keyboard path
         <div
           className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 md:hidden"
           onClick={() => setIsMobileSidebarOpen(false)}

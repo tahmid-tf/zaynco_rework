@@ -128,8 +128,17 @@ function TestimonialRow({
     >
       {/* Row header */}
       <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={open}
         className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-white/[0.025] transition-colors select-none"
         onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setOpen((o) => !o);
+          }
+        }}
       >
         {/* Avatar / Initial */}
         {t.avatar ? (
@@ -183,6 +192,7 @@ function TestimonialRow({
         </span>
 
         {/* Controls */}
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- propagation guard only; real buttons inside handle all interaction */}
         <div
           className="flex items-center gap-0.5 flex-shrink-0"
           onClick={(e) => e.stopPropagation()}

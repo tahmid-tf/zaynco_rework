@@ -1009,6 +1009,7 @@ export function Navbar() {
         <div className="hidden md:flex items-center gap-8 h-full">
           {activeLinks.map((l) =>
             l.isDropdown ? (
+              // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- hover/focus delegation wrapper only; the nested Link is the real focusable control with aria-expanded/aria-haspopup
               <div
                 key={l.label}
                 className="relative h-full flex items-center"
@@ -1457,7 +1458,7 @@ export function Footer() {
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-5 lg:px-8">
+      <div className="max-w-7xl mx-auto px-5 lg:px-8 relative">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-12 mb-16">
           {/* Left Column (Logo, Get In Touch, Offices) */}
           <div className="lg:col-span-2 space-y-6">
@@ -1583,13 +1584,11 @@ export function Footer() {
             </div>
 
             {/* BASIS & DUNS Registered Certificate Image */}
-            <div className="mt-8">
-              <img
-                src="/img/BASIS-Member-DUNS-Registered-Zaynco-llc.png"
-                alt="BASIS Member & Dun & Bradstreet D-U-N-S Registered Seal - Zaynco LLC"
-                className="h-14 w-auto object-contain opacity-90 hover:opacity-100 transition-opacity bg-white/95 p-1.5 rounded-lg shadow-sm"
-              />
-            </div>
+            <img
+              src="/img/BASIS-Member-DUNS-Registered-Zaynco-llc.png"
+              alt="BASIS Member & Dun & Bradstreet D-U-N-S Registered Seal - Zaynco LLC"
+              className="zs-certificates"
+            />
           </div>
         </div>
 

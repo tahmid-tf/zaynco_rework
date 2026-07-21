@@ -1,0 +1,22 @@
+.zs-certificates:hover {
+  opacity: 1;
+}
+
+@media (min-width: 1025px) {
+  img.zs-certificates {
+    width: 18%;
+    position: absolute;
+    top: 230px;
+    right: 30px;
+  }
+}
+
+@media (max-width: 1024px) {
+  img.zs-certificates {
+    position: static;
+    display: block;
+    margin: 2rem auto 0;
+    margin-bottom: -50px !important;
+    width: 70%;
+  }
+}

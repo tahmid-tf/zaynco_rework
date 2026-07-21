@@ -459,9 +459,19 @@ export function Toggle({
   return (
     <label className="flex items-center gap-3 cursor-pointer select-none">
       <div
+        role="switch"
+        tabIndex={0}
+        aria-checked={checked}
+        aria-label={label}
         className="relative w-9 h-5 rounded-full transition-all duration-200 flex-shrink-0"
         style={{ background: checked ? C.blue : 'rgba(255,255,255,0.1)' }}
         onClick={() => onChange(!checked)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onChange(!checked);
+          }
+        }}
       >
         <span
           className="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform duration-200"
@@ -580,11 +590,13 @@ interface AdminDialogProps {
 export function AdminDialog({ state }: AdminDialogProps) {
   const accent = state.accent || C.blue;
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; the Cancel/Confirm buttons provide the keyboard path
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center p-4"
       style={{ background: 'rgba(0, 0, 0, 0.65)', backdropFilter: 'blur(4px)' }}
       onClick={state.onCancel}
     >
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- propagation guard only; real buttons inside handle all interaction */}
       <div
         className="w-full max-w-sm rounded-2xl p-6 space-y-4 shadow-2xl border"
         style={{ background: '#0F1117', borderColor: 'rgba(255, 255, 255, 0.08)' }}

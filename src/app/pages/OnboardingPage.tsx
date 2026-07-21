@@ -734,12 +734,25 @@ ${filesStr}
                         return (
                           <div
                             key={type.id}
+                            role="button"
+                            tabIndex={0}
+                            aria-pressed={isSelected}
                             onClick={() => {
                               setFormData((prev) => ({
                                 ...prev,
                                 projectType: type.id,
                                 problemOption: '', // Reset sub-option
                               }));
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  projectType: type.id,
+                                  problemOption: '', // Reset sub-option
+                                }));
+                              }
                             }}
                             className="cursor-pointer rounded-xl p-5 border transition-all duration-300 relative group flex gap-4 items-center"
                             style={{
@@ -918,10 +931,10 @@ ${filesStr}
                       ].includes(formData.problemOption) && (
                         <div className="space-y-4 pt-2">
                           <div>
-                            <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                            <label htmlFor="webUrl" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                               Current Website URL
                             </label>
-                            <input
+                            <input id="webUrl"
                               type="url"
                               name="webUrl"
                               value={formData.webUrl}
@@ -937,10 +950,10 @@ ${filesStr}
 
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
-                              <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                              <label htmlFor="webDislike" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                                 What do you dislike about it?
                               </label>
-                              <textarea
+                              <textarea id="webDislike"
                                 name="webDislike"
                                 value={formData.webDislike}
                                 onChange={handleInputChange}
@@ -955,10 +968,10 @@ ${filesStr}
                               />
                             </div>
                             <div>
-                              <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                              <label htmlFor="webWorking" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                                 What's working well today?
                               </label>
-                              <textarea
+                              <textarea id="webWorking"
                                 name="webWorking"
                                 value={formData.webWorking}
                                 onChange={handleInputChange}
@@ -973,10 +986,10 @@ ${filesStr}
                               />
                             </div>
                             <div>
-                              <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                              <label htmlFor="webCompetitors" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                                 Any competitor websites you admire?
                               </label>
-                              <textarea
+                              <textarea id="webCompetitors"
                                 name="webCompetitors"
                                 value={formData.webCompetitors}
                                 onChange={handleInputChange}
@@ -999,10 +1012,17 @@ ${filesStr}
                       formData.problemOption === 'Reduce energy consumption' && (
                         <div className="space-y-4 pt-2">
                           <div>
-                            <label className="block text-xs font-semibold text-[var(--foreground)] mb-2">
+                            <div
+                              id="facility-type-label"
+                              className="block text-xs font-semibold text-[var(--foreground)] mb-2"
+                            >
                               Facility Type
-                            </label>
-                            <div className="flex flex-wrap gap-2">
+                            </div>
+                            <div
+                              role="group"
+                              aria-labelledby="facility-type-label"
+                              className="flex flex-wrap gap-2"
+                            >
                               {[
                                 'Factory',
                                 'Office Building',
@@ -1035,10 +1055,10 @@ ${filesStr}
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                              <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                              <label htmlFor="iotElectricityCost" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                                 Approximate Monthly Electricity Cost
                               </label>
-                              <input
+                              <input id="iotElectricityCost"
                                 type="text"
                                 name="iotElectricityCost"
                                 value={formData.iotElectricityCost}
@@ -1053,10 +1073,17 @@ ${filesStr}
                             </div>
 
                             <div>
-                              <label className="block text-xs font-semibold text-[var(--foreground)] mb-2">
+                              <div
+                                id="smart-meters-label"
+                                className="block text-xs font-semibold text-[var(--foreground)] mb-2"
+                              >
                                 Do you already use smart meters / smart panels?
-                              </label>
-                              <div className="flex gap-2">
+                              </div>
+                              <div
+                                role="group"
+                                aria-labelledby="smart-meters-label"
+                                className="flex gap-2"
+                              >
                                 {['Yes', 'No', 'Some areas'].map((ans) => {
                                   const isSel = formData.iotSmartMeters === ans;
                                   return (
@@ -1088,10 +1115,10 @@ ${filesStr}
                       formData.problemOption === 'Export products to Europe' && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                           <div>
-                            <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                            <label htmlFor="dppCategory" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                               Product Category
                             </label>
-                            <input
+                            <input id="dppCategory"
                               type="text"
                               name="dppCategory"
                               value={formData.dppCategory}
@@ -1106,10 +1133,10 @@ ${filesStr}
                           </div>
 
                           <div>
-                            <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                            <label htmlFor="dppLabeling" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                               Current Product Labeling Method
                             </label>
-                            <input
+                            <input id="dppLabeling"
                               type="text"
                               name="dppLabeling"
                               value={formData.dppLabeling}
@@ -1124,10 +1151,10 @@ ${filesStr}
                           </div>
 
                           <div>
-                            <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                            <label htmlFor="dppGs1Prefix" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                               GS1 Company Prefix (if available)
                             </label>
-                            <input
+                            <input id="dppGs1Prefix"
                               type="text"
                               name="dppGs1Prefix"
                               value={formData.dppGs1Prefix}
@@ -1142,10 +1169,10 @@ ${filesStr}
                           </div>
 
                           <div>
-                            <label className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                            <label htmlFor="dppDeadline" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
                               Target Compliance Deadline
                             </label>
-                            <input
+                            <input id="dppDeadline"
                               type="text"
                               name="dppDeadline"
                               value={formData.dppDeadline}
@@ -1184,10 +1211,10 @@ ${filesStr}
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                       <div>
-                        <label className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1">
+                        <label htmlFor="companyName" className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1">
                           Company Name *
                         </label>
-                        <input
+                        <input id="companyName"
                           type="text"
                           name="companyName"
                           value={formData.companyName}
@@ -1199,10 +1226,10 @@ ${filesStr}
                       </div>
 
                       <div>
-                        <label className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1">
+                        <label htmlFor="industry" className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1">
                           Industry *
                         </label>
-                        <input
+                        <input id="industry"
                           type="text"
                           name="industry"
                           value={formData.industry}
@@ -1214,10 +1241,10 @@ ${filesStr}
                       </div>
 
                       <div>
-                        <label className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1">
+                        <label htmlFor="businessWebsite" className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1">
                           Company Website (Optional)
                         </label>
-                        <input
+                        <input id="businessWebsite"
                           type="url"
                           name="businessWebsite"
                           value={formData.businessWebsite}
@@ -1229,10 +1256,10 @@ ${filesStr}
                       </div>
 
                       <div>
-                        <label className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1">
+                        <label htmlFor="country" className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1">
                           Country / Location *
                         </label>
-                        <input
+                        <input id="country"
                           type="text"
                           name="country"
                           value={formData.country}
@@ -1244,10 +1271,17 @@ ${filesStr}
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-2">
+                        <div
+                          id="company-size-label"
+                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-2"
+                        >
                           Company Size *
-                        </label>
-                        <div className="flex flex-wrap gap-2">
+                        </div>
+                        <div
+                          role="group"
+                          aria-labelledby="company-size-label"
+                          className="flex flex-wrap gap-2"
+                        >
                           {['Just me', '2–10', '11–50', '51–200', '200+'].map((sz) => {
                             const isSel = formData.companySize === sz;
                             return (
@@ -1350,10 +1384,17 @@ ${filesStr}
 
                     <div className="space-y-6 pt-2">
                       <div>
-                        <label className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3">
+                        <div
+                          id="progress-level-label"
+                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3"
+                        >
                           How far along are you? *
-                        </label>
-                        <div className="flex flex-wrap gap-2">
+                        </div>
+                        <div
+                          role="group"
+                          aria-labelledby="progress-level-label"
+                          className="flex flex-wrap gap-2"
+                        >
                           {PROGRESS_LEVELS.map((lvl) => {
                             const isSel = formData.progressLevel === lvl;
                             return (
@@ -1376,10 +1417,17 @@ ${filesStr}
                       </div>
 
                       <div>
-                        <label className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3">
+                        <div
+                          id="existing-assets-label"
+                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3"
+                        >
                           Do you already have anything? (Select all that apply)
-                        </label>
-                        <div className="flex flex-wrap gap-2">
+                        </div>
+                        <div
+                          role="group"
+                          aria-labelledby="existing-assets-label"
+                          className="flex flex-wrap gap-2"
+                        >
                           {EXISTING_ASSETS.map((asset) => {
                             const isSel = formData.existingAssets.includes(asset);
                             return (
@@ -1425,10 +1473,17 @@ ${filesStr}
 
                     <div className="space-y-6 pt-2">
                       <div>
-                        <label className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3">
+                        <div
+                          id="budget-bracket-label"
+                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3"
+                        >
                           Estimated Budget Bracket *
-                        </label>
-                        <div className="flex flex-wrap gap-2">
+                        </div>
+                        <div
+                          role="group"
+                          aria-labelledby="budget-bracket-label"
+                          className="flex flex-wrap gap-2"
+                        >
                           {BUDGET_RANGES.map((b) => {
                             const isSel = formData.budget === b;
                             return (
@@ -1451,10 +1506,17 @@ ${filesStr}
                       </div>
 
                       <div>
-                        <label className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3">
+                        <div
+                          id="target-timeline-label"
+                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3"
+                        >
                           Target Timeline *
-                        </label>
-                        <div className="flex flex-wrap gap-2">
+                        </div>
+                        <div
+                          role="group"
+                          aria-labelledby="target-timeline-label"
+                          className="flex flex-wrap gap-2"
+                        >
                           {TIMELINE_RANGES.map((t) => {
                             const isSel = formData.timeline === t;
                             return (
@@ -1521,7 +1583,16 @@ ${filesStr}
                       </div>
 
                       <div
+                        role="button"
+                        tabIndex={0}
+                        aria-label="Upload file references"
                         onClick={() => fileInputRef.current?.click()}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            fileInputRef.current?.click();
+                          }
+                        }}
                         className="cursor-pointer border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-2 transition-all hover:bg-white/5"
                         style={{
                           borderColor: 'rgba(255,255,255,0.15)',

@@ -191,10 +191,14 @@ export function AdminCategories() {
           </h3>
           <form onSubmit={handleAddCategory} className="space-y-3">
             <div className="space-y-1">
-              <label className="text-[10px] text-[#8B97B0] uppercase tracking-wider">
+              <label
+                htmlFor="new-category-name"
+                className="text-[10px] text-[#8B97B0] uppercase tracking-wider"
+              >
                 Category Name
               </label>
               <input
+                id="new-category-name"
                 type="text"
                 value={newName}
                 onChange={(e) => handleNameChange(e.target.value, 'new')}
@@ -205,10 +209,14 @@ export function AdminCategories() {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[10px] text-[#8B97B0] uppercase tracking-wider">
+              <label
+                htmlFor="new-category-slug"
+                className="text-[10px] text-[#8B97B0] uppercase tracking-wider"
+              >
                 Category Slug (URL safe)
               </label>
               <input
+                id="new-category-slug"
                 type="text"
                 value={newSlug}
                 onChange={(e) => setNewSlug(e.target.value)}

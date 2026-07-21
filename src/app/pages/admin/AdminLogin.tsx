@@ -172,7 +172,11 @@ export function AdminLogin() {
           {requires2FA ? (
             <form onSubmit={handleVerify2FA} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium mb-2" style={{ color: '#8B97B0' }}>
+                <label
+                  htmlFor="tfa-code"
+                  className="block text-xs font-medium mb-2"
+                  style={{ color: '#8B97B0' }}
+                >
                   Two-Factor Authentication Code
                 </label>
                 <p className="text-xs mb-4" style={{ color: '#6A758B', lineHeight: '1.4' }}>
@@ -185,6 +189,7 @@ export function AdminLogin() {
                     <Lock size={15} style={{ color: '#4A5568' }} />
                   </div>
                   <input
+                    id="tfa-code"
                     type="text"
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
@@ -197,7 +202,6 @@ export function AdminLogin() {
                     onFocus={(e) => (e.target.style.borderColor = 'rgba(39,118,234,0.5)')}
                     onBlur={(e) => (e.target.style.borderColor = 'rgba(255,255,255,0.08)')}
                     required
-                    autoFocus
                   />
                 </div>
               </div>
@@ -233,7 +237,11 @@ export function AdminLogin() {
             <form onSubmit={handleLogin} className="space-y-4">
               {/* Email */}
               <div>
-                <label className="block text-xs font-medium mb-2" style={{ color: '#8B97B0' }}>
+                <label
+                  htmlFor="login-email"
+                  className="block text-xs font-medium mb-2"
+                  style={{ color: '#8B97B0' }}
+                >
                   Email Address
                 </label>
                 <div className="relative">
@@ -241,6 +249,7 @@ export function AdminLogin() {
                     <Mail size={15} style={{ color: '#4A5568' }} />
                   </div>
                   <input
+                    id="login-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -259,7 +268,11 @@ export function AdminLogin() {
 
               {/* Password */}
               <div>
-                <label className="block text-xs font-medium mb-2" style={{ color: '#8B97B0' }}>
+                <label
+                  htmlFor="login-password"
+                  className="block text-xs font-medium mb-2"
+                  style={{ color: '#8B97B0' }}
+                >
                   Password
                 </label>
                 <div className="relative">
@@ -267,6 +280,7 @@ export function AdminLogin() {
                     <Lock size={15} style={{ color: '#4A5568' }} />
                   </div>
                   <input
+                    id="login-password"
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}

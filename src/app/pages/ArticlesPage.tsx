@@ -722,10 +722,14 @@ export function ArticlesPage() {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                               <div className="space-y-1.5">
-                                <label className="text-xs text-[var(--muted-foreground)] font-medium">
+                                <label
+                                  htmlFor="comment-name"
+                                  className="text-xs text-[var(--muted-foreground)] font-medium"
+                                >
                                   Name
                                 </label>
                                 <input
+                                  id="comment-name"
                                   type="text"
                                   value={commentName}
                                   onChange={(e) => setCommentName(e.target.value)}
@@ -739,10 +743,14 @@ export function ArticlesPage() {
                                 />
                               </div>
                               <div className="space-y-1.5">
-                                <label className="text-xs text-[var(--muted-foreground)] font-medium">
+                                <label
+                                  htmlFor="comment-email"
+                                  className="text-xs text-[var(--muted-foreground)] font-medium"
+                                >
                                   Email
                                 </label>
                                 <input
+                                  id="comment-email"
                                   type="email"
                                   value={commentEmail}
                                   onChange={(e) => setCommentEmail(e.target.value)}
@@ -758,10 +766,14 @@ export function ArticlesPage() {
                             </div>
 
                             <div className="space-y-1.5">
-                              <label className="text-xs text-[var(--muted-foreground)] font-medium">
+                              <label
+                                htmlFor="comment-text"
+                                className="text-xs text-[var(--muted-foreground)] font-medium"
+                              >
                                 Comment
                               </label>
                               <textarea
+                                id="comment-text"
                                 value={commentText}
                                 onChange={(e) => setCommentText(e.target.value)}
                                 placeholder="Type your comment..."
@@ -825,9 +837,19 @@ export function ArticlesPage() {
                   {relatedArticles.map((art) => (
                     <div
                       key={art.id}
+                      role="link"
+                      tabIndex={0}
+                      aria-label={art.title}
                       onClick={() => {
                         navigate(`/articles/${art.id}`);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          navigate(`/articles/${art.id}`);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }
                       }}
                       className="cursor-pointer rounded-2xl p-5 space-y-4 group transition-all duration-300 hover:-translate-y-1"
                       style={{

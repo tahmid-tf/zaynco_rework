@@ -247,8 +247,14 @@ export function AdminComments() {
             </h3>
             <form onSubmit={handleAddBlockManually} className="space-y-3">
               <div className="space-y-1">
-                <label className="text-[10px] text-[#8B97B0] uppercase tracking-wider">Type</label>
+                <label
+                  htmlFor="block-type"
+                  className="text-[10px] text-[#8B97B0] uppercase tracking-wider"
+                >
+                  Type
+                </label>
                 <select
+                  id="block-type"
                   value={blockType}
                   onChange={(e) => setBlockType(e.target.value as any)}
                   className="w-full bg-[#181D26] text-xs text-white border border-white/5 rounded-xl px-3 py-2 focus:outline-none"
@@ -259,10 +265,14 @@ export function AdminComments() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] text-[#8B97B0] uppercase tracking-wider">
+                <label
+                  htmlFor="block-value"
+                  className="text-[10px] text-[#8B97B0] uppercase tracking-wider"
+                >
                   Value (IP or Email)
                 </label>
                 <input
+                  id="block-value"
                   type="text"
                   value={blockValue}
                   onChange={(e) => setBlockValue(e.target.value)}
@@ -273,10 +283,14 @@ export function AdminComments() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] text-[#8B97B0] uppercase tracking-wider">
+                <label
+                  htmlFor="block-reason"
+                  className="text-[10px] text-[#8B97B0] uppercase tracking-wider"
+                >
                   Reason
                 </label>
                 <input
+                  id="block-reason"
                   type="text"
                   value={blockReason}
                   onChange={(e) => setBlockReason(e.target.value)}

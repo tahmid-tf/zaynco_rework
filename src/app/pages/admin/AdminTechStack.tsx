@@ -308,6 +308,9 @@ export function AdminTechStack() {
                         return (
                           <span
                             key={c}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Remove category ${name}`}
                             onClick={() => {
                               const current = it.categories
                                 .split(',')
@@ -316,6 +319,18 @@ export function AdminTechStack() {
                               update(it.id, {
                                 categories: current.filter((x) => x !== c).join(', '),
                               });
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                const current = it.categories
+                                  .split(',')
+                                  .map((x) => x.trim())
+                                  .filter(Boolean);
+                                update(it.id, {
+                                  categories: current.filter((x) => x !== c).join(', '),
+                                });
+                              }
                             }}
                             className="px-1.5 py-0.5 rounded bg-[#2776ea]/15 text-[#2776ea] hover:bg-red-500/10 hover:text-red-400 cursor-pointer text-[9px] font-medium transition-colors"
                             title="Click to remove"

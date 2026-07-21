@@ -128,11 +128,13 @@ function DetailPanel({
   const isImage = item.file_type?.startsWith('image/');
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path
     <div className="fixed inset-0 z-50 flex" onClick={onClose}>
       {/* Backdrop */}
       <div className="flex-1 bg-black/60 backdrop-blur-sm" />
 
       {/* Panel */}
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path */}
       <div
         className="w-full max-w-[420px] h-full overflow-y-auto flex flex-col"
         style={{ background: '#0F1117', borderLeft: `1px solid ${C.border}` }}
@@ -169,6 +171,7 @@ function DetailPanel({
                 className="w-full h-full object-cover"
               />
             ) : item.file_type?.startsWith('video/') ? (
+              // eslint-disable-next-line jsx-a11y/media-has-caption -- admin-only raw file preview, no caption source exists for arbitrary uploads
               <video src={publicUrl} controls className="w-full h-full object-cover" />
             ) : (
               <div className="flex flex-col items-center gap-2 text-center px-4">
@@ -201,12 +204,12 @@ function DetailPanel({
         <div className="px-6 space-y-4 flex-1">
           {/* NAME (read-only slug info) */}
           <div>
-            <label
+            <div
               className="block text-[0.68rem] font-semibold uppercase tracking-widest mb-1.5"
               style={{ color: C.textMuted }}
             >
               Name (filename on disk)
-            </label>
+            </div>
             <div
               className="px-3.5 py-2.5 rounded-xl text-xs font-mono truncate"
               style={{
@@ -222,12 +225,14 @@ function DetailPanel({
           {/* SEO Slug editable */}
           <div>
             <label
+              htmlFor="media-seo-slug"
               className="block text-[0.68rem] font-semibold uppercase tracking-widest mb-1.5"
               style={{ color: C.textMuted }}
             >
               SEO Slug (used in URL)
             </label>
             <input
+              id="media-seo-slug"
               type="text"
               value={form.seo_slug}
               onChange={(e) =>
@@ -244,12 +249,14 @@ function DetailPanel({
           {/* TITLE (SEO) */}
           <div>
             <label
+              htmlFor="media-title"
               className="block text-[0.68rem] font-semibold uppercase tracking-widest mb-1.5"
               style={{ color: C.textMuted }}
             >
               Title (SEO)
             </label>
             <input
+              id="media-title"
               type="text"
               value={form.title}
               onChange={(e) => set('title', e.target.value)}
@@ -264,12 +271,14 @@ function DetailPanel({
           {/* ALT TEXT (SEO) */}
           <div>
             <label
+              htmlFor="media-alt-text"
               className="block text-[0.68rem] font-semibold uppercase tracking-widest mb-1.5"
               style={{ color: C.textMuted }}
             >
               Alt Text (SEO)
             </label>
             <input
+              id="media-alt-text"
               type="text"
               value={form.alt_text}
               onChange={(e) => set('alt_text', e.target.value)}
@@ -284,12 +293,14 @@ function DetailPanel({
           {/* CAPTION */}
           <div>
             <label
+              htmlFor="media-caption"
               className="block text-[0.68rem] font-semibold uppercase tracking-widest mb-1.5"
               style={{ color: C.textMuted }}
             >
               Caption
             </label>
             <textarea
+              id="media-caption"
               value={form.caption}
               onChange={(e) => set('caption', e.target.value)}
               rows={3}
@@ -371,16 +382,17 @@ function DetailPanel({
               className="space-y-2 p-4 rounded-xl border mt-2"
               style={{ borderColor: C.border, background: 'rgba(255,255,255,0.02)' }}
             >
-              <label
+              <div
+                id="convert-format-label"
                 className="block text-[0.68rem] font-semibold uppercase tracking-widest"
                 style={{ color: C.textSoft }}
               >
                 Convert File Format
-              </label>
+              </div>
               <p className="text-[0.65rem] leading-relaxed" style={{ color: C.textMuted }}>
                 Convert this image to WebP, JPEG, or PNG. This replaces the file on disk.
               </p>
-              <div className="flex gap-2 mt-2">
+              <div role="group" aria-labelledby="convert-format-label" className="flex gap-2 mt-2">
                 {['webp', 'jpeg', 'png'].map((fmt) => {
                   const isCurrent = item.file_type === `image/${fmt}`;
                   return (
@@ -653,10 +665,12 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
   };
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path
     <div
       className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
       onClick={onClose}
     >
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path */}
       <div
         className="w-full max-w-4xl max-h-[92vh] rounded-2xl overflow-hidden flex flex-col shadow-2xl"
         style={{ background: '#0F1117', border: `1px solid ${C.border}` }}
@@ -738,10 +752,17 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
             <div className="space-y-4">
               {/* Aspect Ratio Presets */}
               <div>
-                <label className="block text-[0.68rem] font-bold uppercase tracking-widest text-white/60 mb-2">
+                <div
+                  id="aspect-ratio-presets-label"
+                  className="block text-[0.68rem] font-bold uppercase tracking-widest text-white/60 mb-2"
+                >
                   Aspect Ratio Presets
-                </label>
-                <div className="grid grid-cols-3 gap-1.5">
+                </div>
+                <div
+                  role="group"
+                  aria-labelledby="aspect-ratio-presets-label"
+                  className="grid grid-cols-3 gap-1.5"
+                >
                   {[
                     { id: 'free', label: 'Free' },
                     { id: '1:1', label: '1:1 Square' },
@@ -767,10 +788,17 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
 
               {/* Crop Boundary Controls (Px) */}
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
-                <label className="block text-[0.68rem] font-bold uppercase tracking-widest text-[#2776ea]">
+                <div
+                  id="crop-region-label"
+                  className="block text-[0.68rem] font-bold uppercase tracking-widest text-[#2776ea]"
+                >
                   Crop Region (Pixels)
-                </label>
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                </div>
+                <div
+                  role="group"
+                  aria-labelledby="crop-region-label"
+                  className="grid grid-cols-2 gap-2 text-xs"
+                >
                   <div>
                     <span className="text-white/50 block text-[0.65rem]">X (Left)</span>
                     <input
@@ -813,9 +841,12 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
               {/* Target Resize Dimensions */}
               <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="block text-[0.68rem] font-bold uppercase tracking-widest text-[#00E8FF]">
+                  <div
+                    id="output-dimensions-label"
+                    className="block text-[0.68rem] font-bold uppercase tracking-widest text-[#00E8FF]"
+                  >
                     Output Dimensions (Resize)
-                  </label>
+                  </div>
                   <button
                     onClick={() => setLockAspect(!lockAspect)}
                     className="flex items-center gap-1 text-[0.65rem] px-2 py-0.5 rounded bg-white/10 text-white/80 hover:text-white cursor-pointer"
@@ -824,7 +855,11 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
                     {lockAspect ? 'Locked' : 'Unlocked'}
                   </button>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div
+                  role="group"
+                  aria-labelledby="output-dimensions-label"
+                  className="grid grid-cols-2 gap-2 text-xs"
+                >
                   <div>
                     <span className="text-white/50 block text-[0.65rem]">Target Width</span>
                     <input
@@ -931,11 +966,13 @@ function CustomDialog({
   accent = '#2776ea',
 }: CustomDialogProps) {
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center p-4"
       style={{ background: 'rgba(0, 0, 0, 0.65)', backdropFilter: 'blur(4px)' }}
       onClick={onCancel}
     >
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path */}
       <div
         className="w-full max-w-sm rounded-2xl p-6 space-y-4 shadow-2xl border"
         style={{ background: '#0F1117', borderColor: 'rgba(255, 255, 255, 0.08)' }}
@@ -1268,6 +1305,9 @@ export function AdminMedia() {
 
         {/* Drag & drop zone */}
         <div
+          role="button"
+          tabIndex={0}
+          aria-label="Upload media files"
           className={`relative rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-200 cursor-pointer ${dragOver ? 'scale-[1.01]' : 'hover:border-orange-400/40'}`}
           style={{
             borderColor: dragOver ? '#F97316' : 'rgba(255,255,255,0.08)',
@@ -1280,6 +1320,12 @@ export function AdminMedia() {
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
         >
           {uploading ? (
             <div className="flex flex-col items-center gap-3">
@@ -1423,6 +1469,10 @@ export function AdminMedia() {
               return (
                 <div
                   key={item.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
+                  aria-label={item.title || item.file_name}
                   className="group rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 hover:-translate-y-0.5"
                   style={{
                     background: C.surface,
@@ -1430,6 +1480,12 @@ export function AdminMedia() {
                     boxShadow: isSelected ? `0 0 0 2px rgba(39,118,234,0.3)` : 'none',
                   }}
                   onClick={() => setSelected(isSelected ? null : item)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelected(isSelected ? null : item);
+                    }
+                  }}
                 >
                   {/* Thumbnail */}
                   <div
@@ -1727,11 +1783,13 @@ export function MediaLibraryPicker({ onSelect, onClose }: MediaPickerProps) {
   );
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path
     <div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4"
       onClick={onClose}
     >
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path */}
       <div
         className="relative w-full max-w-4xl rounded-2xl overflow-hidden flex flex-col"
         style={{ background: '#0F1117', border: `1px solid ${C.border}`, maxHeight: '85vh' }}
@@ -1823,9 +1881,18 @@ export function MediaLibraryPicker({ onSelect, onClose }: MediaPickerProps) {
               {filtered.map((item) => (
                 <div
                   key={item.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={item.title || item.alt_text || item.file_name}
                   className="group cursor-pointer rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
                   style={{ border: `1px solid ${C.border}` }}
                   onClick={() => onSelect(item.url, item)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelect(item.url, item);
+                    }
+                  }}
                   title={item.title || item.alt_text || item.file_name}
                 >
                   <div

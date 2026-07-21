@@ -119,7 +119,6 @@ export function AdminPages() {
               onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
               placeholder="Page title (e.g. About Us)"
               className="flex-1 bg-transparent text-sm text-white placeholder-[#2A3348] focus:outline-none"
-              autoFocus
             />
             <button
               onClick={handleCreate}
