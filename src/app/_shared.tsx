@@ -1558,27 +1558,38 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Right Column (Company) */}
-          <div>
-            <h3
-              className="font-display font-semibold text-xs text-white mb-6 uppercase tracking-wider"
-              style={{ color: '#2776ea' }}
-            >
-              Company
-            </h3>
-            <ul className="space-y-3 text-[0.78rem]">
-              {company.map((l) => (
-                <li key={l.label + l.href}>
-                  <Link
-                    to={l.href}
-                    className="transition-colors duration-200 hover:text-primary"
-                    style={{ color: 'var(--muted-foreground)' }}
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          {/* Right Column (Company & Accreditations) */}
+          <div className="flex flex-col justify-between">
+            <div>
+              <h3
+                className="font-display font-semibold text-xs text-white mb-6 uppercase tracking-wider"
+                style={{ color: '#2776ea' }}
+              >
+                Company
+              </h3>
+              <ul className="space-y-3 text-[0.78rem]">
+                {company.map((l) => (
+                  <li key={l.label + l.href}>
+                    <Link
+                      to={l.href}
+                      className="transition-colors duration-200 hover:text-primary"
+                      style={{ color: 'var(--muted-foreground)' }}
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* BASIS & DUNS Registered Certificate Image */}
+            <div className="mt-8">
+              <img
+                src="/img/BASIS-Member-DUNS-Registered-Zaynco-llc.png"
+                alt="BASIS Member & Dun & Bradstreet D-U-N-S Registered Seal - Zaynco LLC"
+                className="h-14 w-auto object-contain opacity-90 hover:opacity-100 transition-opacity bg-white/95 p-1.5 rounded-lg shadow-sm"
+              />
+            </div>
           </div>
         </div>
 
