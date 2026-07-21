@@ -367,12 +367,8 @@ export function ServicesPage() {
                                 ))}
                                 {s.technologies.length > 5 && (
                                   <span
-                                    className="font-mono-z text-[0.62rem] tracking-wide w-11 h-11 rounded-xl border flex items-center justify-center"
-                                    style={{
-                                      background: 'rgba(255,255,255,0.03)',
-                                      color: 'var(--muted-foreground)',
-                                      borderColor: 'var(--border)',
-                                    }}
+                                    className="zs-tech-badge font-mono-z text-[0.62rem] tracking-wide text-muted-foreground select-none"
+                                    style={{ borderStyle: 'dashed' }}
                                   >
                                     +{s.technologies.length - 5}
                                   </span>
