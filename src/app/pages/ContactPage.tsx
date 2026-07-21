@@ -213,7 +213,10 @@ export function ContactPage() {
             </>
           )
         }
-        subtitle={pageData?.content_json?.hero?.subtitle || 'Have a game-changing product concept or system integration? Fill out the brief below and our product architects will analyze your project scope.'}
+        subtitle={
+          pageData?.content_json?.hero?.subtitle ||
+          'Have a game-changing product concept or system integration? Fill out the brief below and our product architects will analyze your project scope.'
+        }
       />
 
       <section className="pb-32 pt-4 relative z-10">
@@ -425,7 +428,10 @@ export function ContactPage() {
 
                     {/* Consent */}
                     <div className="relative group">
-                      <label className="flex items-start gap-2.5 text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                      <label
+                        className="flex items-start gap-2.5 text-xs"
+                        style={{ color: 'var(--muted-foreground)' }}
+                      >
                         <input
                           type="checkbox"
                           name="consent"
@@ -438,7 +444,11 @@ export function ContactPage() {
                         />
                         <span>
                           I agree to Zaynco&apos;s{' '}
-                          <Link to="/privacy" className="hover:text-primary transition-colors" style={{ color: '#2776ea' }}>
+                          <Link
+                            to="/privacy"
+                            className="hover:text-primary transition-colors"
+                            style={{ color: '#2776ea' }}
+                          >
                             Privacy Policy
                           </Link>{' '}
                           and consent to being contacted about my inquiry. *
@@ -526,9 +536,8 @@ export function ContactPage() {
                   >
                     Thank you,{' '}
                     <span className="text-[var(--foreground)] font-bold">{formData.name}</span>.
-                    We've captured your brief. Our team will review the requirements and contact
-                    you at{' '}
-                    <span className="text-[#2776ea] font-mono-z">{formData.email}</span> soon.
+                    We've captured your brief. Our team will review the requirements and contact you
+                    at <span className="text-[#2776ea] font-mono-z">{formData.email}</span> soon.
                   </p>
                   <button
                     onClick={() => {
@@ -548,22 +557,25 @@ export function ContactPage() {
 
           {/* ═══ SIDEBAR COL */}
           <div className="lg:col-span-5 space-y-6">
-            {(pageData?.content_json?.offices || [
-              {
-                name: 'Dhaka, BD (HQ)',
-                address: '4th Floor, 41/16 AB, Zohuri Mohollah, Mohammadpur, Dhaka-1207, Bangladesh',
-                hours: 'GMT+6 (9:00 AM - 6:00 PM)',
-                email: 'hello@zaynco.com',
-                timezone_offset: 6,
-              },
-              {
-                name: 'Vilnius, LT (EU Hub)',
-                address: 'Zaynco LLC, Vilnius, Girulių g. 5, LT-12124',
-                hours: 'GMT+3 (9:00 AM - 6:00 PM)',
-                email: 'hello@zaynco.com',
-                timezone_offset: 3,
-              },
-            ]).map((office: any, idx: number) => {
+            {(
+              pageData?.content_json?.offices || [
+                {
+                  name: 'Dhaka, BD (HQ)',
+                  address:
+                    '4th Floor, 41/16 AB, Zohuri Mohollah, Mohammadpur, Dhaka-1207, Bangladesh',
+                  hours: 'GMT+6 (9:00 AM - 6:00 PM)',
+                  email: 'hello@zaynco.com',
+                  timezone_offset: 6,
+                },
+                {
+                  name: 'Vilnius, LT (EU Hub)',
+                  address: 'Zaynco LLC, Vilnius, Girulių g. 5, LT-12124',
+                  hours: 'GMT+3 (9:00 AM - 6:00 PM)',
+                  email: 'hello@zaynco.com',
+                  timezone_offset: 3,
+                },
+              ]
+            ).map((office: any, idx: number) => {
               const status = getOfficeStatus(office.timezone_offset ?? 6);
               return (
                 <TiltCard
@@ -638,7 +650,10 @@ export function ContactPage() {
               <div className="space-y-2 text-xs" style={{ color: 'var(--muted-foreground)' }}>
                 <div className="flex items-center gap-2.5">
                   <Phone size={13} style={{ color: '#2776ea' }} />
-                  <a href={`tel:${(pageData?.content_json?.direct?.phone || '+8801701754390').replace(/\s+/g, '')}`} className="hover:text-primary transition-colors">
+                  <a
+                    href={`tel:${(pageData?.content_json?.direct?.phone || '+8801701754390').replace(/\s+/g, '')}`}
+                    className="hover:text-primary transition-colors"
+                  >
                     {pageData?.content_json?.direct?.phone || '+880 1701-754390'}
                   </a>
                 </div>

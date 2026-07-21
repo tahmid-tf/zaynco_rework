@@ -455,7 +455,11 @@ export function getTechLogo(name: string, color: string): React.ReactNode {
   }
 
   // 42. ADOBE XD / ADOBE / ILLUSTRATOR / PHOTOSHOP
-  if (normalized.includes('adobe') || normalized.includes('illustrator') || normalized.includes('photoshop')) {
+  if (
+    normalized.includes('adobe') ||
+    normalized.includes('illustrator') ||
+    normalized.includes('photoshop')
+  ) {
     return (
       <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" style={{ color: '#FF0000' }}>
         <path d="M14.5 3H22v18h-7.5L14.5 3zM2 3h7.5L14 21H9.5l-1.8-4.5H4.3L2.5 21H2V3zm4.5 4.5L4.8 13.5h3.4L6.5 7.5z" />

@@ -11,6 +11,7 @@
 **Source of truth:** `docs/content-audits/*.md` already contain written "SEO Metadata" recommendations (Improved Title, Improved Description, Primary/Secondary/Long-tail/Semantic Keywords) for all 12 `pages` rows — Task 2 applies these directly rather than re-deriving them. Services/products/works/articles/jobs need fresh SEO writing (Tasks 3-7) since they weren't individually audited at that depth.
 
 **Universal SEO writing rules for every task in this plan:**
+
 - `seo_title`: 50-60 characters including the brand suffix concept (the site's `SEO.tsx` component appends `| Zaynco` automatically unless the title already ends in a brand variant — write titles WITHOUT a trailing "| Zaynco" of any kind; the component handles it).
 - `seo_desc`/`og_desc`: 150-160 characters, written as genuine ad copy (a reason to click), never truncated mid-word, never the placeholder template "Explore [X] at Zaynco...".
 - `focus_keyword`: one specific, realistic search phrase a real customer would type — not a single generic word like "home" or "services".
@@ -24,6 +25,7 @@
 ## Task 1: Migrate products table to add missing SEO columns
 
 **Files:**
+
 - Create: `migrate_products_seo.sql` (repo root, following the exact pattern of the existing `migrate_seo.sql`)
 - Modify: `src/db/schema.ts:222-233` (products table definition)
 
@@ -75,6 +77,7 @@ Expected: shows `canonical_url`, `og_title`, `og_desc`, `focus_keyword`, `schema
 - [ ] **Step 5: Update the Drizzle schema definition**
 
 In `src/db/schema.ts`, find the `products` table definition (currently lines 222-233):
+
 ```ts
 export const products = mysqlTable('products', {
   id: varchar('id', { length: 36 }).primaryKey(),
@@ -89,7 +92,9 @@ export const products = mysqlTable('products', {
   is_active: boolean('is_active').notNull().default(true),
 });
 ```
+
 Add the 5 new columns, matching the exact style/types used for the same columns on the `services` table definition elsewhere in this file (check that definition for the precise Drizzle column-builder calls to copy):
+
 ```ts
 export const products = mysqlTable('products', {
   id: varchar('id', { length: 36 }).primaryKey(),
@@ -139,6 +144,7 @@ For each of these 12 audit docs, read the "## SEO Metadata" section: `01-home.md
 Use the audit's own recommended values as the primary source. Apply the universal SEO writing rules from this plan's header (50-60 char titles with no manual brand suffix, 150-160 char descriptions, no placeholder templates, no duplicate titles/descriptions across the 12 pages). Where the audit's suggested title/description doesn't quite fit the character-count target, tighten it — but don't invent new claims not already in the audit or the page's own `content_json`.
 
 For each page, build and run an UPDATE like:
+
 ```sql
 UPDATE pages SET
   seo_title = 'New Title Here',
@@ -148,14 +154,17 @@ UPDATE pages SET
   og_desc = 'New OG description here.'
 WHERE slug = 'home';
 ```
+
 Use parameterized values carefully — write the SQL to a `.sql` file first (e.g. a temp file) and review it before running, to avoid quoting/escaping mistakes with apostrophes in the copy (use `mysql`'s standard SQL string escaping — double any literal single quotes inside the text as `''`, or use a script/language with a proper DB driver instead of raw shell string interpolation if the copy contains apostrophes, to avoid SQL injection/syntax errors from unescaped quotes).
 
 - [ ] **Step 3: Also populate `schema_json` for each of the 12 pages with a keywords array**
 
 For each page, construct a JSON object (or extend if `schema_json` should hold a full structured-data object — check what, if anything, the frontend currently expects in `pages.schema_json`; it's currently NULL everywhere, so there's no existing consumer to break) containing at minimum:
+
 ```json
-{"keywords": ["secondary keyword 1", "secondary keyword 2", "long-tail phrase 3"]}
+{ "keywords": ["secondary keyword 1", "secondary keyword 2", "long-tail phrase 3"] }
 ```
+
 sourced from each page's audit doc's "Secondary Keywords"/"Long-tail Keywords"/"Semantic Keywords" recommendations. Use `JSON_OBJECT()` or a pre-built JSON string in the UPDATE statement.
 
 - [ ] **Step 4: Verify**
@@ -300,6 +309,7 @@ Expected: all 3 rows now populated, no duplicates.
 **Depends on:** Tasks 4, 5, 6, 7 (content should exist before wiring, though the code change itself is independent — do this task last so there's real data to verify against).
 
 **Files:**
+
 - Modify: `src/app/pages/OurWorksPage.tsx` (JSON-LD builder — locate the schema object construction, likely near where `works` case-study data is mapped into structured data)
 - Modify: `src/app/pages/ArticlesPage.tsx:915` (the `blogSchema.blogPost` mapping fixed in an earlier plan — add `keywords` per post)
 - Modify: `src/app/pages/CareerPage.tsx` (the `JobPosting` schema `'@graph'` mapping, near where `datePosted`/`hiringOrganization` are set)

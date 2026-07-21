@@ -250,7 +250,9 @@ export function CompanyProfilePage() {
       >
         <div className="max-w-7xl mx-auto px-5 lg:px-8">
           <div className="mb-16 text-center max-w-xl mx-auto">
-            <SectionLabel>{pageData?.content_json?.portfolio?.label || 'Client Success'}</SectionLabel>
+            <SectionLabel>
+              {pageData?.content_json?.portfolio?.label || 'Client Success'}
+            </SectionLabel>
             <h2 className="font-display text-3xl md:text-4xl font-bold mb-4 text-[var(--foreground)]">
               {pageData?.content_json?.portfolio?.h2 || 'Our Project Works'}
             </h2>
@@ -261,44 +263,46 @@ export function CompanyProfilePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {(pageData?.content_json?.portfolio?.items || PORTFOLIO_ITEMS).map((item: any, i: number) => (
-              <motion.div
-                key={item.name}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ delay: i * 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <TiltCard
-                  className="rounded-2xl overflow-hidden group border transition-all duration-300 hover:shadow-2xl"
-                  style={{
-                    background: 'var(--card)',
-                    borderColor: 'var(--border)',
-                    backdropFilter: 'blur(12px)',
-                  }}
+            {(pageData?.content_json?.portfolio?.items || PORTFOLIO_ITEMS).map(
+              (item: any, i: number) => (
+                <motion.div
+                  key={item.name}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ delay: i * 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <div
-                    className="aspect-square overflow-hidden relative"
-                    style={{ borderBottom: '1px solid var(--border)' }}
+                  <TiltCard
+                    className="rounded-2xl overflow-hidden group border transition-all duration-300 hover:shadow-2xl"
+                    style={{
+                      background: 'var(--card)',
+                      borderColor: 'var(--border)',
+                      backdropFilter: 'blur(12px)',
+                    }}
                   >
-                    <img
-                      src={item.img}
-                      alt={item.name}
-                      width="400"
-                      height="400"
-                      loading="lazy"
-                      className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#06080F]/50 via-transparent to-transparent opacity-60" />
-                  </div>
-                  <div className="p-5">
-                    <h3 className="font-display text-sm font-bold text-[var(--foreground)] group-hover:text-primary transition-colors duration-200">
-                      {item.name}
-                    </h3>
-                  </div>
-                </TiltCard>
-              </motion.div>
-            ))}
+                    <div
+                      className="aspect-square overflow-hidden relative"
+                      style={{ borderBottom: '1px solid var(--border)' }}
+                    >
+                      <img
+                        src={item.img}
+                        alt={item.name}
+                        width="400"
+                        height="400"
+                        loading="lazy"
+                        className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#06080F]/50 via-transparent to-transparent opacity-60" />
+                    </div>
+                    <div className="p-5">
+                      <h3 className="font-display text-sm font-bold text-[var(--foreground)] group-hover:text-primary transition-colors duration-200">
+                        {item.name}
+                      </h3>
+                    </div>
+                  </TiltCard>
+                </motion.div>
+              ),
+            )}
           </div>
         </div>
       </section>
@@ -310,7 +314,9 @@ export function CompanyProfilePage() {
       >
         <div className="max-w-7xl mx-auto px-5 lg:px-8">
           <div className="mb-16 text-center max-w-xl mx-auto">
-            <SectionLabel>{pageData?.content_json?.clients?.label || 'Collaborations'}</SectionLabel>
+            <SectionLabel>
+              {pageData?.content_json?.clients?.label || 'Collaborations'}
+            </SectionLabel>
             <h2 className="font-display text-3xl md:text-4xl font-bold mb-4 text-[var(--foreground)]">
               {pageData?.content_json?.clients?.h2 || 'Our Valued Clients'}
             </h2>

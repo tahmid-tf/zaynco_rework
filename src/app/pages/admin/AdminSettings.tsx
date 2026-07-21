@@ -50,7 +50,6 @@ import {
 } from './_adminUI';
 import { MediaLibraryPicker } from './AdminMedia';
 
-
 type TabId =
   | 'general'
   | 'appearance'

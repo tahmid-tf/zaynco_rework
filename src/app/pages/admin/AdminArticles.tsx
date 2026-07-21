@@ -27,7 +27,6 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 const CATEGORIES = ['Technology', 'Design', 'Strategy'];
 
-
 const MONTH_ORDER: Record<string, number> = {
   January: 1,
   February: 2,

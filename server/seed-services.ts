@@ -25,13 +25,7 @@ const ALL_SERVICES = [
       'Web accessibility & performance tuning',
       'Long-term SLA maintenance contracts',
     ],
-    technologies_json: [
-      'React',
-      'Laravel',
-      'WordPress',
-      'Shopify',
-      'Next.js',
-    ],
+    technologies_json: ['React', 'Laravel', 'WordPress', 'Shopify', 'Next.js'],
     process_json: [
       {
         title: 'Discovery',

@@ -65,7 +65,7 @@ export function ServicesPage() {
 
   const servicesToRender = (dbServices.length > 0 ? dbServices : SERVICES).map((s) => {
     const staticSvc = SERVICES.find((item) => item.slug === s.slug);
-    
+
     let parsedFeatures = staticSvc ? staticSvc.features : [];
     if (s.features_json) {
       if (Array.isArray(s.features_json)) {
@@ -97,7 +97,7 @@ export function ServicesPage() {
       // Lookup in global techItems from /api/tech-stack
       if (!logo && techItems.length > 0) {
         const match = techItems.find(
-          (item) => item.name.toLowerCase().trim() === name.toLowerCase().trim()
+          (item) => item.name.toLowerCase().trim() === name.toLowerCase().trim(),
         );
         if (match && match.logo) {
           logo = match.logo;
@@ -106,7 +106,7 @@ export function ServicesPage() {
 
       return { name, logo };
     });
-    
+
     return {
       ...s,
       title: s.title,
@@ -231,7 +231,10 @@ export function ServicesPage() {
             </>
           )
         }
-        subtitle={pageData?.content_json?.hero?.subtitle || 'Eight specialist disciplines, working as one integrated team to turn ideas into high-performing digital products and measurable business growth.'}
+        subtitle={
+          pageData?.content_json?.hero?.subtitle ||
+          'Eight specialist disciplines, working as one integrated team to turn ideas into high-performing digital products and measurable business growth.'
+        }
       />
 
       {/* ── Filter tabs */}
@@ -265,7 +268,8 @@ export function ServicesPage() {
                   Digital Studio Solutions
                 </h3>
                 <p className="text-xs text-[var(--muted-foreground)] mt-1">
-                  Our flagship engineering and design capabilities to build, brand, and scale your product.
+                  Our flagship engineering and design capabilities to build, brand, and scale your
+                  product.
                 </p>
               </div>
               <ul className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -347,11 +351,7 @@ export function ServicesPage() {
                               </p>
                               <div className="relative flex flex-wrap items-center gap-2 mb-8 mt-auto">
                                 {s.technologies.slice(0, 5).map((tech: any) => (
-                                  <div
-                                    key={tech.name}
-                                    className="zs-tech-badge"
-                                    title={tech.name}
-                                  >
+                                  <div key={tech.name} className="zs-tech-badge" title={tech.name}>
                                     {tech.logo ? (
                                       <img
                                         src={tech.logo}
@@ -571,7 +571,10 @@ export function ServicesPage() {
                         <div className="relative flex items-start justify-between mb-6">
                           <div
                             className="w-12 h-12 rounded-xl flex items-center justify-center"
-                            style={{ background: `${s.accent}18`, border: `1px solid ${s.accent}40` }}
+                            style={{
+                              background: `${s.accent}18`,
+                              border: `1px solid ${s.accent}40`,
+                            }}
                           >
                             <Icon size={22} style={{ color: s.accent }} aria-hidden="true" />
                           </div>
@@ -673,7 +676,9 @@ export function ServicesPage() {
             }}
           />
           <div className="relative">
-            <SectionLabel>{pageData?.content_json?.cta?.label || 'Not sure where to start?'}</SectionLabel>
+            <SectionLabel>
+              {pageData?.content_json?.cta?.label || 'Not sure where to start?'}
+            </SectionLabel>
             <h2
               className="font-display text-3xl md:text-4xl font-bold mb-4"
               style={{ color: 'var(--foreground)' }}
@@ -684,7 +689,8 @@ export function ServicesPage() {
               className="text-sm leading-relaxed mb-8 max-w-lg mx-auto"
               style={{ color: 'var(--muted-foreground)' }}
             >
-              {pageData?.content_json?.cta?.desc || 'Our team will help you identify the right combination of services for your business goals and budget. No obligation.'}
+              {pageData?.content_json?.cta?.desc ||
+                'Our team will help you identify the right combination of services for your business goals and budget. No obligation.'}
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               {pageData?.content_json?.cta?.buttons ? (
@@ -693,13 +699,14 @@ export function ServicesPage() {
                   const className = `inline-flex items-center gap-2.5 px-8 py-4 rounded-full font-display font-bold text-sm transition-all duration-300 hover:gap-3.5 ${
                     idx === 0 ? 'hover:shadow-2xl' : 'hover:bg-muted'
                   }`;
-                  const style = idx === 0
-                    ? {
-                        background: 'linear-gradient(135deg,#2776ea,#00317a)',
-                        color: '#fff',
-                        boxShadow: '0 8px 32px rgba(39,118,234,0.4)',
-                      }
-                    : { border: '1px solid rgba(39,118,234,0.35)', color: 'var(--foreground)' };
+                  const style =
+                    idx === 0
+                      ? {
+                          background: 'linear-gradient(135deg,#2776ea,#00317a)',
+                          color: '#fff',
+                          boxShadow: '0 8px 32px rgba(39,118,234,0.4)',
+                        }
+                      : { border: '1px solid rgba(39,118,234,0.35)', color: 'var(--foreground)' };
 
                   return isExternal ? (
                     <a key={idx} href={btn.url} className={className} style={style}>
@@ -727,7 +734,10 @@ export function ServicesPage() {
                   <Link
                     to="/products"
                     className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full font-display font-bold text-sm transition-all duration-300 hover:bg-muted"
-                    style={{ border: '1px solid rgba(39,118,234,0.35)', color: 'var(--foreground)' }}
+                    style={{
+                      border: '1px solid rgba(39,118,234,0.35)',
+                      color: 'var(--foreground)',
+                    }}
                   >
                     View Packages
                   </Link>

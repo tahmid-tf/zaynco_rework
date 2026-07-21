@@ -15,6 +15,7 @@
 ## Task 1: Remove fabricated case studies from Our Works page
 
 **Files:**
+
 - Modify: `src/app/pages/OurWorksPage.tsx:34-189` (the `CASE_STUDIES` constant), `:202-212` (the slug-sync `useEffect`)
 
 **Background:** `CASE_STUDIES` contains 6 entries; only 3 (`claris`, `smartagro`, `turi`) match real `works` table rows. The other 3 (`glenrich`, `bookworm`, `rebrand`) are entirely fabricated — fake client names, invented metrics ("40k+ active users," "+45% conversion"). Because the slug-sync effect has no `else` branch, anyone who navigates directly to `/works/glenrich`, `/works/bookworm`, or `/works/rebrand` sees this fabricated content rendered immediately and permanently (not contingent on API failure — `dbWorks` is `[]` on first mount, so the fallback always fires first). Full detail: `docs/content-audits/06-our-works.md`.
@@ -31,28 +32,31 @@ In `src/app/pages/OurWorksPage.tsx`, edit the `CASE_STUDIES` array to remove the
 - [ ] **Step 3: Fix the slug-sync effect to clear stale state on no-match**
 
 Find the effect at line ~202:
+
 ```js
 useEffect(() => {
-    const list = dbWorks.length ? dbWorks : CASE_STUDIES;
-    if (slug) {
-      const found = list.find((w) => w.id === slug);
-      if (found) setSelectedStudy(found);
-    } else {
-      setSelectedStudy(null);
-    }
-  }, [slug, dbWorks]);
+  const list = dbWorks.length ? dbWorks : CASE_STUDIES;
+  if (slug) {
+    const found = list.find((w) => w.id === slug);
+    if (found) setSelectedStudy(found);
+  } else {
+    setSelectedStudy(null);
+  }
+}, [slug, dbWorks]);
 ```
+
 Change it to clear `selectedStudy` when the slug doesn't match anything in the current list:
+
 ```js
 useEffect(() => {
-    const list = dbWorks.length ? dbWorks : CASE_STUDIES;
-    if (slug) {
-      const found = list.find((w) => w.id === slug);
-      setSelectedStudy(found ?? null);
-    } else {
-      setSelectedStudy(null);
-    }
-  }, [slug, dbWorks]);
+  const list = dbWorks.length ? dbWorks : CASE_STUDIES;
+  if (slug) {
+    const found = list.find((w) => w.id === slug);
+    setSelectedStudy(found ?? null);
+  } else {
+    setSelectedStudy(null);
+  }
+}, [slug, dbWorks]);
 ```
 
 - [ ] **Step 4: Verify the fix**
@@ -75,6 +79,7 @@ git commit -m "fix: remove fabricated case studies and stale-state bug on Our Wo
 ## Task 2: Remove fabricated articles and fake JSON-LD from Articles page
 
 **Files:**
+
 - Modify: `src/app/pages/ArticlesPage.tsx:35-171` (the `ARTICLES` constant), `:191-201` (slug-sync `useEffect`), `:1075` (`blogSchema.blogPost`)
 
 **Background:** `ARTICLES` contains 6 entirely fabricated posts with zero overlap with the 26 real articles in the DB. Two bugs stem from this: (1) `blogSchema.blogPost` at line 1075 builds structured data from `ARTICLES` unconditionally — search engines see fake blog posts in JSON-LD regardless of API state; (2) the same missing-`else`-branch pattern as Task 1 means direct visits to any of the 6 fake article slugs render fabricated content (invented author bios, an uncited "4.5% lift in checkout conversion rates" stat) permanently. Full detail: `docs/content-audits/07-articles.md`.
@@ -91,13 +96,17 @@ Since there is no legitimate "real but not yet loaded" case here (unlike Our Wor
 - [ ] **Step 3: Fix `blogSchema.blogPost` to use real data only**
 
 Change line ~1075 from:
+
 ```js
 blogPost: ARTICLES.map((art) => ({ ... }))
 ```
+
 to build from the real, loaded article list (whatever variable now holds `dbArticles`), e.g.:
+
 ```js
 blogPost: dbArticles.map((art) => ({ ... }))
 ```
+
 (Keep the same mapping/shape inside — only the source array changes.)
 
 - [ ] **Step 4: Fix the slug-sync effect to clear stale state on no-match**
@@ -127,6 +136,7 @@ git commit -m "fix: remove fabricated articles and fake blog schema data on Arti
 ## Task 3: Fix file uploads silently not being sent on the Start a Project form
 
 **Files:**
+
 - Modify: `src/app/pages/OnboardingPage.tsx:451-461` (`handleFileChange`), `:558-573` (`triggerEmailDispatch`)
 - Modify: `src/app/lib/leads.ts:3-17` (`LeadPayload` type)
 - Modify: `src/app/lib/useLeadSubmit.ts` (the fetch call)
@@ -145,8 +155,9 @@ Confirm: does `handleFileChange` currently store the `File` object anywhere in `
 - [ ] **Step 2: Decide the fix scope with the user before proceeding**
 
 This bug has two possible fixes with very different scope:
-  - **(a) Minimal fix (recommended default):** Remove the upload UI's implication that files are sent — either remove the file-upload input entirely and replace it with copy directing users to email attachments separately, or clearly label it "we'll follow up by email for file attachments" so no false expectation is created. This requires no backend changes.
-  - **(b) Full fix:** Wire real file upload — change the form submission to `multipart/form-data`, add a file field to the backend endpoint, store/forward the uploaded files (e.g., to the same object storage the `media` table uses, based on `server/` conventions).
+
+- **(a) Minimal fix (recommended default):** Remove the upload UI's implication that files are sent — either remove the file-upload input entirely and replace it with copy directing users to email attachments separately, or clearly label it "we'll follow up by email for file attachments" so no false expectation is created. This requires no backend changes.
+- **(b) Full fix:** Wire real file upload — change the form submission to `multipart/form-data`, add a file field to the backend endpoint, store/forward the uploaded files (e.g., to the same object storage the `media` table uses, based on `server/` conventions).
 
 **STOP and confirm with the user which scope to implement before writing code** — (b) is a meaningfully larger change touching the backend contract and storage, not a pure bug fix.
 
@@ -174,6 +185,7 @@ git commit -m "fix: stop implying uploaded files are sent when they are not tran
 ## Task 4: Fix the `aria-required="true"` string leaking into user-facing validation alerts
 
 **Files:**
+
 - Modify: `src/app/pages/CareerPage.tsx:196`
 - Modify: `src/app/pages/ContactPage.tsx:92`
 
@@ -187,10 +199,13 @@ Expected: 1 match per file, at the lines cited above.
 - [ ] **Step 2: Fix `CareerPage.tsx:196`**
 
 Change:
+
 ```js
 alert('Please fill in all required aria-required="true" fields.');
 ```
+
 to:
+
 ```js
 alert('Please fill in all required fields.');
 ```
@@ -216,6 +231,7 @@ git commit -m "fix: remove leaked aria-required attribute string from validation
 ## Task 5: Remove fabricated reviewer names from Contact page success screen
 
 **Files:**
+
 - Modify: `src/app/pages/ContactPage.tsx:273` (placeholder text), `:490` (success screen copy)
 
 **Background:** The success screen tells every visitor "Zayn Rahman or Aurelija Vaitkutė will review the [brief]." Neither name appears in the CMS, the About page's real team, or any testimonial — and "Zayn Rahman" is character-for-character identical to the Full Name input's own placeholder text (`placeholder="Zayn Rahman"` at line 273), confirming this is unedited placeholder filler shown to real leads who just submitted their information. Full detail: `docs/content-audits/10-contact.md`.
@@ -228,9 +244,11 @@ Expected: shows the success-screen sentence naming "Zayn Rahman or Aurelija Vait
 - [ ] **Step 2: Replace with generic, honest copy**
 
 Change the success screen sentence (around line 490) from naming specific unverified people to a generic, accurate statement, e.g.:
+
 ```
 We've captured your brief. Our team will review it and get back to you soon.
 ```
+
 Do not invent a new name, role, or specific timeframe not already established elsewhere in the CMS/audit (e.g., don't add "within 4 hours" unless that SLA is confirmed elsewhere — the audit found no confirmed SLA for this specific form).
 
 - [ ] **Step 3: Verify the fix**
@@ -250,6 +268,7 @@ git commit -m "fix: remove fabricated reviewer names from contact form success s
 ## Task 6: Fix the SEO title double-suffix bug
 
 **Files:**
+
 - Modify: `src/app/components/seo/SEO.tsx:35`
 
 **Background:** `SEO.tsx` unconditionally appends `" | Zaynco"` to whatever `title` prop it receives, unless the caller explicitly passes `noSuffix`. Since most pages pass the DB's `seo_title` field directly as `title`, and many of those `seo_title` values already end in a brand suffix ("Zaynco Solutions", "Zaynco Digital Solutions", "Zaynco LLC"), the rendered `<title>` tag on 9+ pages shows a double brand suffix (e.g., "Web Development Services | Zaynco LLC | Zaynco"). Full detail: found and confirmed across `docs/content-audits/04-service-detail.md`, `05-products.md`, `06-our-works.md`, `07-articles.md`, `08-company-profile.md`, `09-career.md`, `10-contact.md`, `11-terms.md`, `12-privacy.md`, `13-brief.md`.
@@ -259,19 +278,26 @@ This is a single-line root-cause fix — do not touch every calling page individ
 - [ ] **Step 1: Read the current logic**
 
 Run: `sed -n '1,50p' src/app/components/seo/SEO.tsx`
-Confirm the exact current line: `const fullTitle = noSuffix ? title : \`${title} | ${SITE_NAME}\`;` at line 35, and `const SITE_NAME = 'Zaynco';` at line 3.
+Confirm the exact current line: `const fullTitle = noSuffix ? title : \`${title} | ${SITE_NAME}\`;`at line 35, and`const SITE_NAME = 'Zaynco';` at line 3.
 
 - [ ] **Step 2: Make the suffix conditional on whether the title already ends with the site name**
 
 Change line 35 from:
+
 ```ts
 const fullTitle = noSuffix ? title : `${title} | ${SITE_NAME}`;
 ```
+
 to a version that also skips the suffix when the title already contains any brand-name form ending in "Zaynco" (to cover the "Zaynco Solutions" / "Zaynco Digital Solutions" / "Zaynco LLC" variants without hardcoding each one):
+
 ```ts
-const alreadyBranded = /Zaynco/i.test(title) && new RegExp(`${SITE_NAME}\\s*$`, 'i').test(title.trim()) === false && /Zaynco(\s+(Solutions|Digital Solutions|LLC))?\s*$/i.test(title.trim());
+const alreadyBranded =
+  /Zaynco/i.test(title) &&
+  new RegExp(`${SITE_NAME}\\s*$`, 'i').test(title.trim()) === false &&
+  /Zaynco(\s+(Solutions|Digital Solutions|LLC))?\s*$/i.test(title.trim());
 const fullTitle = noSuffix || alreadyBranded ? title : `${title} | ${SITE_NAME}`;
 ```
+
 (Simplify this regex if it's unwieldy — the requirement is: if `title` already ends in some recognizable "Zaynco..." brand string, don't append another `| Zaynco`. A simpler equivalent: `const alreadyBranded = /Zaynco(\s+(Solutions|Digital Solutions|LLC))?\s*$/i.test(title.trim());` — use this simpler form.)
 
 - [ ] **Step 3: Verify the fix**
@@ -293,6 +319,7 @@ git commit -m "fix: don't double-append brand suffix to page titles that already
 ## Task 7: Wire Company Profile page's hero and CTA sections to the CMS
 
 **Files:**
+
 - Modify: `src/app/pages/CompanyProfilePage.tsx:160-179` (`PageHero` call), `:342-389` (CTA section)
 
 **Background:** `CompanyProfilePage.tsx` fetches `/api/pages/profile` into `pageData` (line 123-129) and correctly binds `pageData?.portfolio`/`pageData?.clients` (with fallback arrays) — but the hero (`PageHero` title/subtitle) and the CTA section's headline/body/buttons are hardcoded literal JSX that never reads `pageData.hero`/`pageData.cta`, even though those keys exist in `content_json`. CMS edits to hero/CTA copy currently have zero effect on the live page. Full detail: `docs/content-audits/08-company-profile.md`.
@@ -328,6 +355,7 @@ git commit -m "fix: bind Company Profile hero and CTA sections to CMS content_js
 ## Task 8: Wire Career page's hero and perks sections to the CMS
 
 **Files:**
+
 - Modify: `src/app/pages/CareerPage.tsx:252-271` (hero), `:99-120` (`PERKS` array usage)
 
 **Background:** Same dead-binding pattern as Task 7. `CareerPage.tsx` fetches `pageData` but only ever reads it for SEO meta fields (confirmed: `pageData?.seo_title`, `pageData?.seo_desc`, etc. at lines 239-250 — no other `pageData` usage exists in the file). The hero and perks list are hardcoded; `content_json.roles` (also present in the DB) is entirely unused since job data comes from the `/api/jobs` endpoint instead. Full detail: `docs/content-audits/09-career.md`.
@@ -367,6 +395,7 @@ git commit -m "fix: bind Career page hero and perks sections to CMS content_json
 ## Task 9: Fix Products page currency mismatch and invalid schema price
 
 **Files:**
+
 - Modify: `src/app/pages/ProductsPage.tsx:144` (display currency), `:176-177` (JSON-LD schema)
 
 **Background:** The page displays prices in Euros (`€${p.price.toLocaleString()}`, line 144) but the JSON-LD structured data hardcodes `priceCurrency: 'USD'` (line 176) — a mismatch that search engines and price-comparison tools will flag. Separately, for the 3 custom-quote products (`price === 0`, rendered as `"Custom Price"`), line 177's `p.priceFrom.replace(/[^0-9.]/g, '')` strips all non-numeric characters from the string `"Custom Price"`, producing an empty string — an invalid `price` field in the schema. Full detail: `docs/content-audits/05-products.md`.
@@ -378,21 +407,27 @@ Run: `sed -n '135,185p' src/app/pages/ProductsPage.tsx`
 - [ ] **Step 2: Fix the currency mismatch**
 
 Change line 176 from:
+
 ```ts
 priceCurrency: 'USD',
 ```
+
 to:
+
 ```ts
 priceCurrency: 'EUR',
 ```
+
 (matching the display currency at line 144 — confirm with the user/business that EUR is in fact correct before shipping, per the audit's note that this needs `[Business]` sign-off; the code fix itself is straightforward once the correct currency is confirmed.)
 
 - [ ] **Step 3: Fix the empty-price schema for custom-quote products**
 
 Change the schema construction so that when `p.price === 0` (custom-quote products), the schema either omits the `price` field entirely or uses [Google's recommended pattern for "price on request"](https://schema.org/priceSpecification) instead of emitting an empty string. A minimal correct fix:
+
 ```ts
 ...(p.price > 0 ? { price: p.price.toString(), priceCurrency: 'EUR' } : {}),
 ```
+
 placed where the current `price`/`priceCurrency` fields are set, so custom-quote products simply don't claim a numeric price in structured data.
 
 - [ ] **Step 4: Verify the fix**
@@ -414,6 +449,7 @@ git commit -m "fix: correct currency mismatch and invalid empty price in Product
 ## Task 10: Fix hardcoded brand name in Service Detail page's JSON-LD schema
 
 **Files:**
+
 - Modify: `src/app/pages/ServiceDetailPage.tsx:123`
 
 **Background:** The template's JSON-LD schema hardcodes `provider.name: 'Zaynco Solutions'` (line 123) — one of the confirmed brand-name variants. Since this is compiled into the component (not sourced from any DB field), no CMS edit can fix it; it must be changed in code. Full detail: `docs/content-audits/04-service-detail.md`.
@@ -426,13 +462,17 @@ Expected: 1 match at line 123.
 - [ ] **Step 2: Change to the canonical brand name**
 
 Change:
+
 ```ts
 name: 'Zaynco Solutions',
 ```
+
 to:
+
 ```ts
 name: 'Zaynco',
 ```
+
 (This assumes "Zaynco" is the confirmed canonical form per the About page audit's established ground truth. If the business has a different registered legal entity name they want used in schema specifically, confirm before changing — this is a `[Business]`-tagged decision per the audit, but the code mechanism for applying whichever name is chosen is this one line.)
 
 - [ ] **Step 3: Verify the fix**
@@ -452,6 +492,7 @@ git commit -m "fix: use canonical brand name in Service Detail page schema inste
 ## Task 11: Fix Contact page's hardcoded consent flag
 
 **Files:**
+
 - Modify: `src/app/pages/ContactPage.tsx` (submit payload construction, `consent: true`)
 
 **Background:** The submit payload hardcodes `consent: true` with no visible consent checkbox in the form UI — meaning the system silently claims explicit user consent that was never given. This carries real compliance exposure (the Privacy Policy this page's data feeds into makes claims about consent-based data handling). Full detail: `docs/content-audits/10-contact.md`.
@@ -463,12 +504,20 @@ Run: `grep -n "consent" src/app/pages/ContactPage.tsx`
 - [ ] **Step 2: Add a real consent checkbox to the form**
 
 Add a checkbox input to the form (near the other required fields) with label text referencing the Privacy Policy, e.g.:
+
 ```jsx
 <label>
-  <input type="checkbox" required checked={consentChecked} onChange={(e) => setConsentChecked(e.target.checked)} />
-  I agree to Zaynco's <Link to="/privacy">Privacy Policy</Link> and consent to being contacted about my inquiry.
+  <input
+    type="checkbox"
+    required
+    checked={consentChecked}
+    onChange={(e) => setConsentChecked(e.target.checked)}
+  />
+  I agree to Zaynco's <Link to="/privacy">Privacy Policy</Link> and consent to being contacted about
+  my inquiry.
 </label>
 ```
+
 Add the corresponding `const [consentChecked, setConsentChecked] = useState(false);` state.
 
 - [ ] **Step 3: Wire the real checkbox state into the submit payload**
@@ -494,6 +543,7 @@ git commit -m "fix: add real consent checkbox instead of hardcoding consent as a
 ## Task 12: Wire Start a Project (Brief) page's dead SEO props and fix mismatched title/og:title suffixes
 
 **Files:**
+
 - Modify: `src/app/pages/OnboardingPage.tsx:605-620` (`<SEO>` call)
 
 **Background:** The `<SEO>` call passes `title, description, schema, canonicalUrl, ogTitle` but never `ogDescription` or `ogImageAlt` — so the DB's `og_desc`/`og_image_alt` fields are fetched but never reach the rendered page at all (not just bad text — genuinely dead code, a step beyond the placeholder-text bug found elsewhere). Separately, because `ogTitle` is correctly wired to the DB's `og_title` field but the plain `title` prop isn't adjusted for the same double-suffix issue fixed in Task 6, `<title>` and `<meta property="og:title">` can show two different brand suffixes on the same page load (this should self-resolve once Task 6 lands, but verify). Full detail: `docs/content-audits/13-brief.md`.
@@ -507,10 +557,12 @@ Run: `sed -n '600,625p' src/app/pages/OnboardingPage.tsx`
 - [ ] **Step 2: Add the missing `ogDescription` and `ogImageAlt` props**
 
 Change the `<SEO>` call to also pass:
+
 ```jsx
 ogDescription={pageData?.og_desc}
 ogImageAlt={pageData?.og_image_alt}
 ```
+
 (matching the prop names already used correctly in `CompanyProfilePage.tsx`/`CareerPage.tsx` for the same `<SEO>` component, confirmed at lines 155-157 and 247-249 respectively of those files.)
 
 - [ ] **Step 3: Verify the fix**

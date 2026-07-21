@@ -35,12 +35,30 @@ const ALL_PAGES: PageSeed[] = [
         cta_secondary: { label: 'View Packages', url: '/products' },
         poster: '/hero-poster.jpg',
         rotating_lines: [
-          { text: "Systems That Scale.", gradient: "linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)" },
-          { text: "Marketing That Converts.", gradient: "linear-gradient(135deg, #FF5E62 0%, #FF9966 100%)" },
-          { text: "Devices That Connect.", gradient: "linear-gradient(135deg, #F2994A 0%, #F2C94C 100%)" },
-          { text: "Brands That Stick.", gradient: "linear-gradient(135deg, #A855F7 0%, #EC4899 100%)" },
-          { text: "Data You Can Trust.", gradient: "linear-gradient(135deg, #11B981 0%, #34D399 100%)" },
-          { text: "Products That Comply.", gradient: "linear-gradient(135deg, #0D9488 0%, #2DD4BF 100%)" }
+          {
+            text: 'Systems That Scale.',
+            gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)',
+          },
+          {
+            text: 'Marketing That Converts.',
+            gradient: 'linear-gradient(135deg, #FF5E62 0%, #FF9966 100%)',
+          },
+          {
+            text: 'Devices That Connect.',
+            gradient: 'linear-gradient(135deg, #F2994A 0%, #F2C94C 100%)',
+          },
+          {
+            text: 'Brands That Stick.',
+            gradient: 'linear-gradient(135deg, #A855F7 0%, #EC4899 100%)',
+          },
+          {
+            text: 'Data You Can Trust.',
+            gradient: 'linear-gradient(135deg, #11B981 0%, #34D399 100%)',
+          },
+          {
+            text: 'Products That Comply.',
+            gradient: 'linear-gradient(135deg, #0D9488 0%, #2DD4BF 100%)',
+          },
         ],
         rotation_interval: 5000,
       },

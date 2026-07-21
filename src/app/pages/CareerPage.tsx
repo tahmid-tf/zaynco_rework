@@ -541,13 +541,15 @@ export function CareerPage() {
                       aria-hidden="true"
                     />
                     <div>
-                      <label htmlFor="name"
+                      <label
+                        htmlFor="name"
                         className="block font-mono-z text-[0.62rem] uppercase tracking-[0.2em] mb-2"
                         style={{ color: 'var(--muted-foreground)' }}
                       >
                         Full Name *
                       </label>
-                      <input id="name"
+                      <input
+                        id="name"
                         type="text"
                         name="name"
                         required
@@ -561,13 +563,15 @@ export function CareerPage() {
                     </div>
 
                     <div>
-                      <label htmlFor="email"
+                      <label
+                        htmlFor="email"
                         className="block font-mono-z text-[0.62rem] uppercase tracking-[0.2em] mb-2"
                         style={{ color: 'var(--muted-foreground)' }}
                       >
                         Email Address *
                       </label>
-                      <input id="email"
+                      <input
+                        id="email"
                         type="email"
                         name="email"
                         required
@@ -581,13 +585,15 @@ export function CareerPage() {
                     </div>
 
                     <div>
-                      <label htmlFor="resume"
+                      <label
+                        htmlFor="resume"
                         className="block font-mono-z text-[0.62rem] uppercase tracking-[0.2em] mb-2"
                         style={{ color: 'var(--muted-foreground)' }}
                       >
                         Link to Resume (URL) *
                       </label>
-                      <input id="resume"
+                      <input
+                        id="resume"
                         type="url"
                         name="resume"
                         required
@@ -602,13 +608,15 @@ export function CareerPage() {
 
                     <div className="grid md:grid-cols-2 gap-6">
                       <div>
-                        <label htmlFor="linkedin"
+                        <label
+                          htmlFor="linkedin"
                           className="block font-mono-z text-[0.62rem] uppercase tracking-[0.2em] mb-2"
                           style={{ color: 'var(--muted-foreground)' }}
                         >
                           LinkedIn Profile (URL)
                         </label>
-                        <input id="linkedin"
+                        <input
+                          id="linkedin"
                           type="url"
                           name="linkedin"
                           value={applicantData.linkedin}
@@ -619,13 +627,15 @@ export function CareerPage() {
                         />
                       </div>
                       <div>
-                        <label htmlFor="github"
+                        <label
+                          htmlFor="github"
                           className="block font-mono-z text-[0.62rem] uppercase tracking-[0.2em] mb-2"
                           style={{ color: 'var(--muted-foreground)' }}
                         >
                           GitHub / GitLab (URL)
                         </label>
-                        <input id="github"
+                        <input
+                          id="github"
                           type="url"
                           name="github"
                           value={applicantData.github}
@@ -638,13 +648,15 @@ export function CareerPage() {
                     </div>
 
                     <div>
-                      <label htmlFor="note"
+                      <label
+                        htmlFor="note"
                         className="block font-mono-z text-[0.62rem] uppercase tracking-[0.2em] mb-2"
                         style={{ color: 'var(--muted-foreground)' }}
                       >
                         Cover Note (Optional)
                       </label>
-                      <textarea id="note"
+                      <textarea
+                        id="note"
                         name="note"
                         rows={4}
                         value={applicantData.note}

@@ -665,7 +665,10 @@ ${filesStr}
             </>
           )
         }
-        subtitle={pageData?.content_json?.hero?.subtitle || 'Rather than asking for technical specifications, our interactive onboarding helps us understand your unique business problems, goals, and opportunities.'}
+        subtitle={
+          pageData?.content_json?.hero?.subtitle ||
+          'Rather than asking for technical specifications, our interactive onboarding helps us understand your unique business problems, goals, and opportunities.'
+        }
       />
 
       <section className="max-w-4xl mx-auto px-5 lg:px-8 pb-32 relative z-10">
@@ -931,10 +934,14 @@ ${filesStr}
                       ].includes(formData.problemOption) && (
                         <div className="space-y-4 pt-2">
                           <div>
-                            <label htmlFor="webUrl" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                            <label
+                              htmlFor="webUrl"
+                              className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                            >
                               Current Website URL
                             </label>
-                            <input id="webUrl"
+                            <input
+                              id="webUrl"
                               type="url"
                               name="webUrl"
                               value={formData.webUrl}
@@ -950,10 +957,14 @@ ${filesStr}
 
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
-                              <label htmlFor="webDislike" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                              <label
+                                htmlFor="webDislike"
+                                className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                              >
                                 What do you dislike about it?
                               </label>
-                              <textarea id="webDislike"
+                              <textarea
+                                id="webDislike"
                                 name="webDislike"
                                 value={formData.webDislike}
                                 onChange={handleInputChange}
@@ -968,10 +979,14 @@ ${filesStr}
                               />
                             </div>
                             <div>
-                              <label htmlFor="webWorking" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                              <label
+                                htmlFor="webWorking"
+                                className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                              >
                                 What's working well today?
                               </label>
-                              <textarea id="webWorking"
+                              <textarea
+                                id="webWorking"
                                 name="webWorking"
                                 value={formData.webWorking}
                                 onChange={handleInputChange}
@@ -986,10 +1001,14 @@ ${filesStr}
                               />
                             </div>
                             <div>
-                              <label htmlFor="webCompetitors" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                              <label
+                                htmlFor="webCompetitors"
+                                className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                              >
                                 Any competitor websites you admire?
                               </label>
-                              <textarea id="webCompetitors"
+                              <textarea
+                                id="webCompetitors"
                                 name="webCompetitors"
                                 value={formData.webCompetitors}
                                 onChange={handleInputChange}
@@ -1055,10 +1074,14 @@ ${filesStr}
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                              <label htmlFor="iotElectricityCost" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                              <label
+                                htmlFor="iotElectricityCost"
+                                className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                              >
                                 Approximate Monthly Electricity Cost
                               </label>
-                              <input id="iotElectricityCost"
+                              <input
+                                id="iotElectricityCost"
                                 type="text"
                                 name="iotElectricityCost"
                                 value={formData.iotElectricityCost}
@@ -1115,10 +1138,14 @@ ${filesStr}
                       formData.problemOption === 'Export products to Europe' && (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                           <div>
-                            <label htmlFor="dppCategory" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                            <label
+                              htmlFor="dppCategory"
+                              className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                            >
                               Product Category
                             </label>
-                            <input id="dppCategory"
+                            <input
+                              id="dppCategory"
                               type="text"
                               name="dppCategory"
                               value={formData.dppCategory}
@@ -1133,10 +1160,14 @@ ${filesStr}
                           </div>
 
                           <div>
-                            <label htmlFor="dppLabeling" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                            <label
+                              htmlFor="dppLabeling"
+                              className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                            >
                               Current Product Labeling Method
                             </label>
-                            <input id="dppLabeling"
+                            <input
+                              id="dppLabeling"
                               type="text"
                               name="dppLabeling"
                               value={formData.dppLabeling}
@@ -1151,10 +1182,14 @@ ${filesStr}
                           </div>
 
                           <div>
-                            <label htmlFor="dppGs1Prefix" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                            <label
+                              htmlFor="dppGs1Prefix"
+                              className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                            >
                               GS1 Company Prefix (if available)
                             </label>
-                            <input id="dppGs1Prefix"
+                            <input
+                              id="dppGs1Prefix"
                               type="text"
                               name="dppGs1Prefix"
                               value={formData.dppGs1Prefix}
@@ -1169,10 +1204,14 @@ ${filesStr}
                           </div>
 
                           <div>
-                            <label htmlFor="dppDeadline" className="block text-xs font-semibold text-[var(--foreground)] mb-1">
+                            <label
+                              htmlFor="dppDeadline"
+                              className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                            >
                               Target Compliance Deadline
                             </label>
-                            <input id="dppDeadline"
+                            <input
+                              id="dppDeadline"
                               type="text"
                               name="dppDeadline"
                               value={formData.dppDeadline}
@@ -1211,10 +1250,14 @@ ${filesStr}
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                       <div>
-                        <label htmlFor="companyName" className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1">
+                        <label
+                          htmlFor="companyName"
+                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1"
+                        >
                           Company Name *
                         </label>
-                        <input id="companyName"
+                        <input
+                          id="companyName"
                           type="text"
                           name="companyName"
                           value={formData.companyName}
@@ -1226,10 +1269,14 @@ ${filesStr}
                       </div>
 
                       <div>
-                        <label htmlFor="industry" className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1">
+                        <label
+                          htmlFor="industry"
+                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1"
+                        >
                           Industry *
                         </label>
-                        <input id="industry"
+                        <input
+                          id="industry"
                           type="text"
                           name="industry"
                           value={formData.industry}
@@ -1241,10 +1288,14 @@ ${filesStr}
                       </div>
 
                       <div>
-                        <label htmlFor="businessWebsite" className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1">
+                        <label
+                          htmlFor="businessWebsite"
+                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1"
+                        >
                           Company Website (Optional)
                         </label>
-                        <input id="businessWebsite"
+                        <input
+                          id="businessWebsite"
                           type="url"
                           name="businessWebsite"
                           value={formData.businessWebsite}
@@ -1256,10 +1307,14 @@ ${filesStr}
                       </div>
 
                       <div>
-                        <label htmlFor="country" className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1">
+                        <label
+                          htmlFor="country"
+                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1"
+                        >
                           Country / Location *
                         </label>
-                        <input id="country"
+                        <input
+                          id="country"
                           type="text"
                           name="country"
                           value={formData.country}
@@ -1556,8 +1611,8 @@ ${filesStr}
                         Support Materials & Assets
                       </h3>
                       <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                        List any PDF, Excel sheets, Brand Guidelines, Wireframes, CAD, or photos
-                        you plan to share so our team knows what to expect.
+                        List any PDF, Excel sheets, Brand Guidelines, Wireframes, CAD, or photos you
+                        plan to share so our team knows what to expect.
                       </p>
                     </div>
 

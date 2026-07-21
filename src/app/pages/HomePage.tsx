@@ -21,7 +21,15 @@ import {
   Code2,
   Megaphone,
 } from 'lucide-react';
-import { SERVICES, PRODUCTS, TiltCard, useCounter, SectionLabel, SEO, getSoothingColor } from '../_shared';
+import {
+  SERVICES,
+  PRODUCTS,
+  TiltCard,
+  useCounter,
+  SectionLabel,
+  SEO,
+  getSoothingColor,
+} from '../_shared';
 import { getTechLogo } from './techLogos';
 import { Turnstile } from '../components/Turnstile';
 import { useLeadSubmit } from '../lib/useLeadSubmit';
@@ -391,7 +399,7 @@ function HeroVideo() {
     const v = ref.current;
     if (!v) return;
     const io = new IntersectionObserver(
-      ([e]) => (e.isIntersecting ? v.play().catch(() => { }) : v.pause()),
+      ([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()),
       { threshold: 0.1 },
     );
     io.observe(v);
@@ -418,12 +426,21 @@ export function HomePage() {
   const [pageData, setPageData] = useState<any>(null);
 
   const rotatingLines = pageData?.content_json?.hero?.rotating_lines || [
-    { text: "Systems That Scale.", gradient: "linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)" },
-    { text: "Marketing That Converts.", gradient: "linear-gradient(135deg, #FF5E62 0%, #FF9966 100%)" },
-    { text: "Devices That Connect.", gradient: "linear-gradient(135deg, #F2994A 0%, #F2C94C 100%)" },
-    { text: "Brands That Stick.", gradient: "linear-gradient(135deg, #A855F7 0%, #EC4899 100%)" },
-    { text: "Data You Can Trust.", gradient: "linear-gradient(135deg, #11B981 0%, #34D399 100%)" },
-    { text: "Products That Comply.", gradient: "linear-gradient(135deg, #0D9488 0%, #2DD4BF 100%)" }
+    { text: 'Systems That Scale.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
+    {
+      text: 'Marketing That Converts.',
+      gradient: 'linear-gradient(135deg, #FF5E62 0%, #FF9966 100%)',
+    },
+    {
+      text: 'Devices That Connect.',
+      gradient: 'linear-gradient(135deg, #F2994A 0%, #F2C94C 100%)',
+    },
+    { text: 'Brands That Stick.', gradient: 'linear-gradient(135deg, #A855F7 0%, #EC4899 100%)' },
+    { text: 'Data You Can Trust.', gradient: 'linear-gradient(135deg, #11B981 0%, #34D399 100%)' },
+    {
+      text: 'Products That Comply.',
+      gradient: 'linear-gradient(135deg, #0D9488 0%, #2DD4BF 100%)',
+    },
   ];
 
   const rotationInterval = pageData?.content_json?.hero?.rotation_interval || 5000;
@@ -513,31 +530,29 @@ export function HomePage() {
   };
 
   // Tech stack source: /api/tech-stack (managed in dashboard).
-  const techItems: TechItem[] = (techData || []).map(
-    (t: any) => ({
-      name: t.name,
-      color: t.color || '#2776ea',
-      logo: t.logo || '',
-      categories: Array.isArray(t.categories)
-        ? t.categories
-        : String(t.categories || '')
+  const techItems: TechItem[] = (techData || []).map((t: any) => ({
+    name: t.name,
+    color: t.color || '#2776ea',
+    logo: t.logo || '',
+    categories: Array.isArray(t.categories)
+      ? t.categories
+      : String(t.categories || '')
           .split(',')
           .map((s: string) => s.trim())
           .filter(Boolean),
-    }),
-  );
+  }));
 
   const displayedTechCats =
     techCategories.length > 0
       ? [
-        { id: 'all', label: 'All Technologies' },
-        ...techCategories
-          .filter((cat) => techItems.some((item) => item.categories.includes(cat.slug)))
-          .map((cat) => ({ id: cat.slug, label: cat.name })),
-      ]
+          { id: 'all', label: 'All Technologies' },
+          ...techCategories
+            .filter((cat) => techItems.some((item) => item.categories.includes(cat.slug)))
+            .map((cat) => ({ id: cat.slug, label: cat.name })),
+        ]
       : TECH_CATEGORIES.filter(
-        (cat) => cat.id === 'all' || techItems.some((item) => item.categories.includes(cat.id)),
-      );
+          (cat) => cat.id === 'all' || techItems.some((item) => item.categories.includes(cat.id)),
+        );
 
   const filteredTechItems = (
     activeCategory === 'all'
@@ -657,7 +672,7 @@ export function HomePage() {
                   We Architect
                 </motion.span>
               </div>
-              <div 
+              <div
                 className="relative w-full flex items-center justify-center overflow-visible mb-2 md:mb-3 whitespace-nowrap"
                 style={{ minHeight: '1.2em' }}
               >
@@ -689,7 +704,8 @@ export function HomePage() {
               className="text-base md:text-[1.05rem] leading-relaxed max-w-2xl mx-auto mt-7 mb-10"
               style={{ color: '#7B8CC4', lineHeight: '1.75' }}
             >
-              {pageData?.content_json?.hero?.subtitle || 'Zaynco is a transnational software engineering and digital agency. We combine robust system architecture, premium interactive design, and performance growth strategy to build platforms that scale.'}
+              {pageData?.content_json?.hero?.subtitle ||
+                'Zaynco is a transnational software engineering and digital agency. We combine robust system architecture, premium interactive design, and performance growth strategy to build platforms that scale.'}
             </motion.p>
 
             <motion.div
@@ -707,7 +723,8 @@ export function HomePage() {
                   boxShadow: '0 8px 32px rgba(39,118,234,0.4)',
                 }}
               >
-                {pageData?.content_json?.hero?.cta_primary?.label || 'View Services'} <ArrowRight size={15} aria-hidden="true" />
+                {pageData?.content_json?.hero?.cta_primary?.label || 'View Services'}{' '}
+                <ArrowRight size={15} aria-hidden="true" />
               </Link>
               <Link
                 to={pageData?.content_json?.hero?.cta_secondary?.url || '/products'}
@@ -761,7 +778,9 @@ export function HomePage() {
       <section id="services" className="py-24 md:py-32">
         <div className="max-w-7xl mx-auto px-5 lg:px-8">
           <div className="mb-16">
-            <SectionLabel>{pageData?.content_json?.services_preview?.label || 'What We Do'}</SectionLabel>
+            <SectionLabel>
+              {pageData?.content_json?.services_preview?.label || 'What We Do'}
+            </SectionLabel>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <h2
                 className="font-display font-bold"
@@ -773,24 +792,26 @@ export function HomePage() {
               >
                 {pageData?.content_json?.services_preview?.h2_lines ? (
                   <>
-                    {pageData.content_json.services_preview.h2_lines.map((line: string, i: number) => (
-                      <div key={i}>
-                        {i === 1 ? (
-                          <span
-                            style={{
-                              background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                              WebkitBackgroundClip: 'text',
-                              WebkitTextFillColor: 'transparent',
-                              backgroundClip: 'text',
-                            }}
-                          >
-                            {line}
-                          </span>
-                        ) : (
-                          line
-                        )}
-                      </div>
-                    ))}
+                    {pageData.content_json.services_preview.h2_lines.map(
+                      (line: string, i: number) => (
+                        <div key={i}>
+                          {i === 1 ? (
+                            <span
+                              style={{
+                                background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
+                                WebkitBackgroundClip: 'text',
+                                WebkitTextFillColor: 'transparent',
+                                backgroundClip: 'text',
+                              }}
+                            >
+                              {line}
+                            </span>
+                          ) : (
+                            line
+                          )}
+                        </div>
+                      ),
+                    )}
                   </>
                 ) : (
                   <>
@@ -813,14 +834,16 @@ export function HomePage() {
                 className="max-w-xs text-sm leading-relaxed md:text-right"
                 style={{ color: 'var(--muted-foreground)' }}
               >
-                {pageData?.content_json?.services_preview?.desc || 'End-to-end digital solutions — from strategy through execution. Crafted by specialists, delivered with precision.'}
+                {pageData?.content_json?.services_preview?.desc ||
+                  'End-to-end digital solutions — from strategy through execution. Crafted by specialists, delivered with precision.'}
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
-            {servicesToRender.filter((s) => s.slug !== 'branding' && s.slug !== 'staff-augmentation').map(
-              (s, i) => (
+            {servicesToRender
+              .filter((s) => s.slug !== 'branding' && s.slug !== 'staff-augmentation')
+              .map((s, i) => (
                 <motion.div
                   key={s.slug}
                   className="h-full"
@@ -883,8 +906,7 @@ export function HomePage() {
                     </TiltCard>
                   </Link>
                 </motion.div>
-              ),
-            )}
+              ))}
           </div>
 
           <div className="text-center">
@@ -958,9 +980,9 @@ export function HomePage() {
                   style={{ color: 'var(--muted-foreground)', lineHeight: '1.78' }}
                 >
                   Zaynco Solutions is a global-first software engineering and digital agency.
-                  Operating with a fully integrated, distributed cross-border model, we deploy premium
-                  technology solutions for enterprise clients and scaling brands across North America,
-                  Europe, and Asia.
+                  Operating with a fully integrated, distributed cross-border model, we deploy
+                  premium technology solutions for enterprise clients and scaling brands across
+                  North America, Europe, and Asia.
                 </p>
               )}
               {pageData?.content_json?.about?.p2 ? (
@@ -974,13 +996,20 @@ export function HomePage() {
                   className="text-[0.95rem] leading-relaxed mb-9"
                   style={{ color: 'var(--muted-foreground)', lineHeight: '1.78' }}
                 >
-                  By leveraging async-first communication pipelines, strict compliance standards, and
-                  unified development frameworks, we serve as an agile, borderless technology partner
-                  that adapts to your time zone.
+                  By leveraging async-first communication pipelines, strict compliance standards,
+                  and unified development frameworks, we serve as an agile, borderless technology
+                  partner that adapts to your time zone.
                 </p>
               )}
               <div className="grid grid-cols-2 gap-3">
-                {(pageData?.content_json?.about?.value_chips || ['Transparency', 'Persistence', 'Mutual Trust', 'Integrity']).map((v: string) => (
+                {(
+                  pageData?.content_json?.about?.value_chips || [
+                    'Transparency',
+                    'Persistence',
+                    'Mutual Trust',
+                    'Integrity',
+                  ]
+                ).map((v: string) => (
                   <div
                     key={v}
                     className="flex items-center gap-2.5 text-sm"
@@ -1041,7 +1070,8 @@ export function HomePage() {
                       className="font-mono-z text-[0.6rem]"
                       style={{ color: 'var(--muted-foreground)' }}
                     >
-                      {pageData?.content_json?.about?.card?.sub || 'Distributed teams serving clients worldwide'}
+                      {pageData?.content_json?.about?.card?.sub ||
+                        'Distributed teams serving clients worldwide'}
                     </div>
                   </div>
                 </div>
@@ -1119,7 +1149,8 @@ export function HomePage() {
                 className="text-[0.95rem] leading-relaxed mb-10"
                 style={{ color: 'var(--muted-foreground)', lineHeight: '1.78', maxWidth: '26rem' }}
               >
-                {pageData?.content_json?.process?.desc || 'Five proven phases that take your project from initial concept to a continuously improving digital product.'}
+                {pageData?.content_json?.process?.desc ||
+                  'Five proven phases that take your project from initial concept to a continuously improving digital product.'}
               </p>
               <div
                 className="rounded-2xl p-6 border transition-all duration-300 max-w-sm mt-4"
@@ -1133,24 +1164,26 @@ export function HomePage() {
                   Our Delivery Principles
                 </h4>
                 <div className="space-y-4">
-                  {(pageData?.content_json?.process?.principles || [
-                    {
-                      title: 'Secure by Design',
-                      desc: 'Security is considered from the start, with proven development practices and safeguards built throughout the product lifecycle.',
-                    },
-                    {
-                      title: 'Quality at Every Release',
-                      desc: 'We test, review, and refine before deployment to reduce risk and deliver stable, dependable digital products.',
-                    },
-                    {
-                      title: 'Built to Scale',
-                      desc: 'We engineer flexible systems designed to support growing users, data, features, and business demands.',
-                    },
-                    {
-                      title: 'Clear at Every Step',
-                      desc: 'You stay informed throughout the project with transparent communication, visible progress, and clear decisions.',
-                    },
-                  ]).map((p: any, idx: number) => (
+                  {(
+                    pageData?.content_json?.process?.principles || [
+                      {
+                        title: 'Secure by Design',
+                        desc: 'Security is considered from the start, with proven development practices and safeguards built throughout the product lifecycle.',
+                      },
+                      {
+                        title: 'Quality at Every Release',
+                        desc: 'We test, review, and refine before deployment to reduce risk and deliver stable, dependable digital products.',
+                      },
+                      {
+                        title: 'Built to Scale',
+                        desc: 'We engineer flexible systems designed to support growing users, data, features, and business demands.',
+                      },
+                      {
+                        title: 'Clear at Every Step',
+                        desc: 'You stay informed throughout the project with transparent communication, visible progress, and clear decisions.',
+                      },
+                    ]
+                  ).map((p: any, idx: number) => (
                     <div key={idx} className="flex gap-3 items-start">
                       <div className="w-5 h-5 rounded-full flex items-center justify-center bg-primary/10 border border-primary/20 text-primary mt-0.5 flex-shrink-0 text-[0.62rem] font-bold">
                         {idx + 1}
@@ -1169,9 +1202,11 @@ export function HomePage() {
               </div>
             </div>
             <div className="pt-1">
-              {(pageData?.content_json?.process?.steps || PROCESS_STEPS).map((step: any, i: number, arr: any[]) => (
-                <ProcessStep key={step.num || i} step={step} index={i} total={arr.length} />
-              ))}
+              {(pageData?.content_json?.process?.steps || PROCESS_STEPS).map(
+                (step: any, i: number, arr: any[]) => (
+                  <ProcessStep key={step.num || i} step={step} index={i} total={arr.length} />
+                ),
+              )}
             </div>
           </div>
         </div>

@@ -50,7 +50,6 @@ export const preview = (v?: string | null): string => {
   return v.startsWith('/') ? `${window.location.origin}${v}` : v;
 };
 
-
 // ─── Page wrapper ─────────────────────────────────────────────────────────────
 export function AdminPage({ children }: { children: React.ReactNode }) {
   return <div className="space-y-6">{children}</div>;

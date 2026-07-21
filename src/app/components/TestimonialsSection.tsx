@@ -116,7 +116,9 @@ export function TestimonialsSection() {
           {item.avatar ? (
             <img
               src={
-                item.avatar.startsWith('/') ? `${window.location.origin}${item.avatar}` : item.avatar
+                item.avatar.startsWith('/')
+                  ? `${window.location.origin}${item.avatar}`
+                  : item.avatar
               }
               alt={item.author}
               className="w-9 h-9 rounded-full object-cover flex-shrink-0 border"
@@ -139,10 +141,7 @@ export function TestimonialsSection() {
           )}
 
           <div className="min-w-0">
-            <h4
-              className="text-xs font-semibold truncate"
-              style={{ color: 'var(--foreground)' }}
-            >
+            <h4 className="text-xs font-semibold truncate" style={{ color: 'var(--foreground)' }}>
               {item.author}
             </h4>
             <p

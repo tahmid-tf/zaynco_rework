@@ -24,7 +24,7 @@ async function seed() {
       company: 'Clariss Cosmetics',
       avatar:
         'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&h=150&q=80',
-      body: 'We partnered with Zaynco\'s Digital Studio for our brand identity and high-performance e-commerce platform. The integration of our CRM with automated inventory has streamlined our retail operations dramatically.',
+      body: "We partnered with Zaynco's Digital Studio for our brand identity and high-performance e-commerce platform. The integration of our CRM with automated inventory has streamlined our retail operations dramatically.",
       rating: 5,
       accent: '#A855F7',
       is_active: true,
@@ -36,7 +36,7 @@ async function seed() {
       company: 'Sitak Electronics',
       avatar:
         'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&h=150&q=80',
-      body: 'Zaynco\'s IoT engineering was flawless. They developed low-power microcode firmware and real-time telemetry dashboards for our smart meters, helping us monitor field assets with zero packet loss.',
+      body: "Zaynco's IoT engineering was flawless. They developed low-power microcode firmware and real-time telemetry dashboards for our smart meters, helping us monitor field assets with zero packet loss.",
       rating: 5,
       accent: '#F97316',
       is_active: true,
@@ -60,7 +60,7 @@ async function seed() {
       company: 'Turi Travel',
       avatar:
         'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&h=150&q=80',
-      body: 'Zaynco\'s UX design and development of our offline-first travel app was outstanding. Having their engineering hub in Vilnius allowed us to collaborate closely and launch on the app store on schedule.',
+      body: "Zaynco's UX design and development of our offline-first travel app was outstanding. Having their engineering hub in Vilnius allowed us to collaborate closely and launch on the app store on schedule.",
       rating: 5,
       accent: '#10B981',
       is_active: true,

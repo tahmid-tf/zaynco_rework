@@ -29,7 +29,12 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
       const bootstrapEmail = process.env.BOOTSTRAP_ADMIN_EMAIL;
       const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
 
-      if (bootstrapEmail && bootstrapPassword && email === bootstrapEmail && password === bootstrapPassword) {
+      if (
+        bootstrapEmail &&
+        bootstrapPassword &&
+        email === bootstrapEmail &&
+        password === bootstrapPassword
+      ) {
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(password, salt);
 

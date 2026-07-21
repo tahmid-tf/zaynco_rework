@@ -181,7 +181,7 @@ function TechStackListEditor({
       {arr.map((item, i) => (
         <div key={i} className="flex items-center gap-2">
           <GripVertical size={13} style={{ color: C.textMuted, flexShrink: 0 }} />
-          
+
           <button
             type="button"
             onClick={() => setPickerIndex(i)}
@@ -194,7 +194,9 @@ function TechStackListEditor({
                 src={item.logo}
                 alt=""
                 className="w-full h-full object-contain"
-                onError={(e) => { (e.target as HTMLImageElement).style.opacity = '0'; }}
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.opacity = '0';
+                }}
               />
             ) : (
               <ImageIcon size={14} style={{ color: C.textMuted }} />
@@ -455,7 +457,9 @@ export function AdminServiceEditor() {
       if (res.ok) {
         const data = (await res.json()) as any;
         // Use relative path for hero_img so it works in production too
-        const relUrl = data.url?.startsWith('http') ? data.url : `${window.location.origin}${data.url}`;
+        const relUrl = data.url?.startsWith('http')
+          ? data.url
+          : `${window.location.origin}${data.url}`;
         set('hero_img', data.url || relUrl);
       }
     } catch (err) {
@@ -1000,7 +1004,9 @@ export function AdminServiceEditor() {
           onClose={() => setShowPicker(false)}
           onSelect={(url, _item) => {
             // Normalise to relative path if coming from same host
-            const relUrl = url.replace(window.location.origin, '').replace(window.location.origin, '');
+            const relUrl = url
+              .replace(window.location.origin, '')
+              .replace(window.location.origin, '');
             set('hero_img', relUrl || url);
             setShowPicker(false);
           }}

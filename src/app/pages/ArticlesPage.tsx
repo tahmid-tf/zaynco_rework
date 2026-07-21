@@ -1023,7 +1023,10 @@ export function ArticlesPage() {
             </>
           )
         }
-        subtitle={pageData?.content_json?.hero?.subtitle || 'Our team regularly documents engineering breakthroughs, UI research, and product strategy. No fluff, just practical findings from active production codebases.'}
+        subtitle={
+          pageData?.content_json?.hero?.subtitle ||
+          'Our team regularly documents engineering breakthroughs, UI research, and product strategy. No fluff, just practical findings from active production codebases.'
+        }
       />
 
       {/* ── Filters */}

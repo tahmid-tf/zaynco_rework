@@ -57,7 +57,9 @@ export function HomeEditor({ content, onChange }: { content: any; onChange: (v: 
           </Field>
         </div>
         <div className="mt-6 border-t border-white/5 pt-6 space-y-4">
-          <h4 className="text-xs font-semibold text-white uppercase tracking-wider">Rotating Headlines Config</h4>
+          <h4 className="text-xs font-semibold text-white uppercase tracking-wider">
+            Rotating Headlines Config
+          </h4>
           <div className="grid grid-cols-1 gap-4">
             <Field label="Rotation Interval (milliseconds)">
               <NumberInput
@@ -71,10 +73,18 @@ export function HomeEditor({ content, onChange }: { content: any; onChange: (v: 
                 items={hero.rotating_lines || []}
                 onChange={(v) => setHero({ rotating_lines: v })}
                 itemNoun="Rotating Line"
-                newItem={() => ({ text: '', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' })}
+                newItem={() => ({
+                  text: '',
+                  gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)',
+                })}
                 fields={[
                   { key: 'text', label: 'Headline Text', placeholder: 'Systems That Scale.' },
-                  { key: 'gradient', label: 'CSS Gradient', placeholder: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)', fullWidth: true },
+                  {
+                    key: 'gradient',
+                    label: 'CSS Gradient',
+                    placeholder: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)',
+                    fullWidth: true,
+                  },
                 ]}
               />
             </Field>

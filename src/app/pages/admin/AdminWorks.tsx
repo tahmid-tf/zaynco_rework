@@ -28,7 +28,6 @@ const CATEGORY_COLORS: Record<string, string> = {
 };
 const CATEGORIES = ['Web', 'Mobile', 'IoT', 'UI/UX'];
 
-
 const MONTH_ORDER: Record<string, number> = {
   January: 1,
   February: 2,

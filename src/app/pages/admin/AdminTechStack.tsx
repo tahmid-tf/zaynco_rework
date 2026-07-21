@@ -41,7 +41,6 @@ interface TechItem {
   is_active: number;
 }
 
-
 // Safe unique id — crypto.randomUUID only exists in secure contexts (https/localhost).
 const uid = () =>
   typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'

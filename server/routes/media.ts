@@ -37,7 +37,10 @@ function uniqueSeoSlug(base: string): string {
 }
 
 // Helper: resolve relative media URL (e.g. /uploads/team/foo.jpg or /img/articles/bar.webp) to disk path
-function resolveMediaFilePath(url: string, newFileName?: string): { diskPath: string; url: string } {
+function resolveMediaFilePath(
+  url: string,
+  newFileName?: string,
+): { diskPath: string; url: string } {
   if (url.startsWith('/img/articles/')) {
     const relativePath = url.replace(/^\/img\/articles\//, '');
     const dir = path.dirname(relativePath);
@@ -405,7 +408,10 @@ router.post(
         return;
       }
 
-      let pipeline = sharp(fs.readFileSync(basePath), { failOnError: false, limitInputPixels: 16777216 });
+      let pipeline = sharp(fs.readFileSync(basePath), {
+        failOnError: false,
+        limitInputPixels: 16777216,
+      });
 
       if (typeof rotate === 'number' && rotate !== 0) {
         pipeline = pipeline.rotate(rotate);

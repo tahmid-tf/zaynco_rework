@@ -2,7 +2,15 @@ import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, ArrowLeft, ChevronRight, ChevronDown, HelpCircle } from 'lucide-react';
-import { SERVICES, ServiceSlug, TiltCard, FeatureCheck, SectionLabel, SEO, getSoothingColor } from '../_shared';
+import {
+  SERVICES,
+  ServiceSlug,
+  TiltCard,
+  FeatureCheck,
+  SectionLabel,
+  SEO,
+  getSoothingColor,
+} from '../_shared';
 import { getTechLogo } from './techLogos';
 
 interface FAQ {
@@ -85,7 +93,7 @@ export function ServiceDetailPage() {
 
     if (!logo && techItems.length > 0) {
       const match = techItems.find(
-        (item) => item.name.toLowerCase().trim() === name.toLowerCase().trim()
+        (item) => item.name.toLowerCase().trim() === name.toLowerCase().trim(),
       );
       if (match && match.logo) {
         logo = match.logo;

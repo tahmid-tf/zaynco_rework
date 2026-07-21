@@ -28,20 +28,20 @@
 
 Confirmed `pages` rows (slug → title):
 
-| slug | title | content_json top-level keys |
-|---|---|---|
-| home | Home | hero, about, stats, contact, process, tech_stack, services_preview, cta |
-| about | About | (8 keys — inspect directly) |
-| services | Services | (3 keys — inspect directly) |
-| products | Products & Pricing | (5 keys — inspect directly) |
-| works | Our Works | (3 keys — inspect directly) |
-| articles | Articles | (3 keys — inspect directly) |
-| profile | Company Profile | (5 keys — inspect directly) |
-| career | Career | (3 keys — inspect directly) |
-| contact | Contact | (3 keys — inspect directly) |
-| terms | Terms of Service | (3 keys — inspect directly) |
-| privacy | Privacy Policy | (3 keys — inspect directly) |
-| brief | Start a Project | hero |
+| slug     | title              | content_json top-level keys                                             |
+| -------- | ------------------ | ----------------------------------------------------------------------- |
+| home     | Home               | hero, about, stats, contact, process, tech_stack, services_preview, cta |
+| about    | About              | (8 keys — inspect directly)                                             |
+| services | Services           | (3 keys — inspect directly)                                             |
+| products | Products & Pricing | (5 keys — inspect directly)                                             |
+| works    | Our Works          | (3 keys — inspect directly)                                             |
+| articles | Articles           | (3 keys — inspect directly)                                             |
+| profile  | Company Profile    | (5 keys — inspect directly)                                             |
+| career   | Career             | (3 keys — inspect directly)                                             |
+| contact  | Contact            | (3 keys — inspect directly)                                             |
+| terms    | Terms of Service   | (3 keys — inspect directly)                                             |
+| privacy  | Privacy Policy     | (3 keys — inspect directly)                                             |
+| brief    | Start a Project    | hero                                                                    |
 
 `brief` (slug) is a real, published, distinct marketing page ("Start a Project") — separate from the `OnboardingPage.tsx` wizard flow. It's not in the original spec's suggested order or the earlier file-based mapping. **Included below as Task 12**, positioned near Contact since it's a conversion-intent page. Flag to user if it should be dropped or reordered.
 
@@ -51,21 +51,21 @@ Confirmed `pages` rows (slug → title):
 
 ## Page Order & DB Query Mapping
 
-| # | Page Name (report title) | `pages.slug` | Related table(s) |
-|---|---|---|---|
-| 1 | Home | `home` | `services` (for services_preview, read-only reference) |
-| 2 | About | `about` | — |
-| 3 | Services (overview) | `services` | `services` (all 8 active rows) |
-| 4 | Service Detail (template) | — (no page row; rendered per-service) | `services` (1 representative row) |
-| 5 | Products | `products` | `products` (all 8 active rows) |
-| 6 | Our Works (Case Studies) | `works` | `works` (all 3 active rows) |
-| 7 | Articles (Blog index) | `articles` | `articles` (list fields only: slug, title, excerpt, category — not full `content_json` bodies of all 26) |
-| 8 | Company Profile | `profile` | — |
-| 9 | Career | `career` | `jobs` (all 3 active rows) |
-| 10 | Contact | `contact` | — |
-| 11 | Terms | `terms` | — (lightweight pass) |
-| 12 | Privacy | `privacy` | — (lightweight pass) |
-| 13 | Start a Project (Brief) | `brief` | — (confirm inclusion with user before starting) |
+| #   | Page Name (report title)  | `pages.slug`                          | Related table(s)                                                                                         |
+| --- | ------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 1   | Home                      | `home`                                | `services` (for services_preview, read-only reference)                                                   |
+| 2   | About                     | `about`                               | —                                                                                                        |
+| 3   | Services (overview)       | `services`                            | `services` (all 8 active rows)                                                                           |
+| 4   | Service Detail (template) | — (no page row; rendered per-service) | `services` (1 representative row)                                                                        |
+| 5   | Products                  | `products`                            | `products` (all 8 active rows)                                                                           |
+| 6   | Our Works (Case Studies)  | `works`                               | `works` (all 3 active rows)                                                                              |
+| 7   | Articles (Blog index)     | `articles`                            | `articles` (list fields only: slug, title, excerpt, category — not full `content_json` bodies of all 26) |
+| 8   | Company Profile           | `profile`                             | —                                                                                                        |
+| 9   | Career                    | `career`                              | `jobs` (all 3 active rows)                                                                               |
+| 10  | Contact                   | `contact`                             | —                                                                                                        |
+| 11  | Terms                     | `terms`                               | — (lightweight pass)                                                                                     |
+| 12  | Privacy                   | `privacy`                             | — (lightweight pass)                                                                                     |
+| 13  | Start a Project (Brief)   | `brief`                               | — (confirm inclusion with user before starting)                                                          |
 
 ---
 
@@ -100,6 +100,7 @@ Confirmed `pages` rows (slug → title):
 ### Task 0: Set up audit output directory + verify DB access
 
 **Files:**
+
 - Create: `docs/content-audits/` (directory)
 
 - [ ] **Step 1:** Create the directory.
@@ -116,6 +117,7 @@ Expected: `12`
 ### Task 1: Home page audit
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON_PRETTY(content_json) FROM pages WHERE slug='home';"
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, tagline, short_desc FROM services WHERE is_active=1 ORDER BY order_index;"
@@ -131,6 +133,7 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, tagline, short_desc FROM 
 ### Task 2: About page audit
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON_PRETTY(content_json) FROM pages WHERE slug='about';"
 ```
@@ -145,6 +148,7 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON
 ### Task 3: Services (overview) page audit
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON_PRETTY(content_json) FROM pages WHERE slug='services';"
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT slug, title, tagline, short_desc, category FROM services WHERE is_active=1 ORDER BY order_index;"
@@ -160,6 +164,7 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT slug, title, tagline, short_desc
 ### Task 4: Service Detail template audit
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT slug, title, tagline, JSON_PRETTY(features_json), JSON_PRETTY(technologies_json), JSON_PRETTY(process_json), JSON_PRETTY(outcomes_json), JSON_PRETTY(faqs_json), seo_title, seo_desc FROM services ORDER BY order_index LIMIT 1;"
 ```
@@ -175,6 +180,7 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT slug, title, tagline, JSON_PRETT
 ### Task 5: Products page audit
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON_PRETTY(content_json) FROM pages WHERE slug='products';"
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, description, price, JSON_PRETTY(features_json) FROM products WHERE is_active=1;"
@@ -190,6 +196,7 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, description, price, JSON_
 ### Task 6: Our Works (Case Studies) page audit
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON_PRETTY(content_json) FROM pages WHERE slug='works';"
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT slug, title, client, category, tagline, challenge, solution, JSON_PRETTY(outcomes_json), JSON_PRETTY(metrics_json) FROM works WHERE is_active=1 ORDER BY order_index;"
@@ -205,6 +212,7 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT slug, title, client, category, t
 ### Task 7: Articles (Blog) page audit
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON_PRETTY(content_json) FROM pages WHERE slug='articles';"
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT slug, title, category, excerpt FROM articles WHERE is_active=1 ORDER BY order_index;"
@@ -220,6 +228,7 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT slug, title, category, excerpt F
 ### Task 8: Company Profile page audit
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON_PRETTY(content_json) FROM pages WHERE slug='profile';"
 ```
@@ -234,6 +243,7 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON
 ### Task 9: Career page audit
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON_PRETTY(content_json) FROM pages WHERE slug='career';"
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, department, location, salary, summary FROM jobs WHERE is_active=1 ORDER BY order_index;"
@@ -249,6 +259,7 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, department, location, sal
 ### Task 10: Contact page audit
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON_PRETTY(content_json) FROM pages WHERE slug='contact';"
 ```
@@ -263,6 +274,7 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON
 ### Task 11: Terms page — lightweight audit
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON_PRETTY(content_json) FROM pages WHERE slug='terms';"
 ```
@@ -277,6 +289,7 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON
 ### Task 12: Privacy page — lightweight audit
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON_PRETTY(content_json) FROM pages WHERE slug='privacy';"
 ```
@@ -293,6 +306,7 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON
 This page (`slug='brief'`, title "Start a Project") wasn't in the original file-based mapping and only surfaced once the actual DB was inspected. **Confirm with the user before running this task** — it may be a high-intent conversion page worth auditing, or may be superseded by the `OnboardingPage.tsx` wizard flow.
 
 **Query:**
+
 ```sql
 mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON_PRETTY(content_json) FROM pages WHERE slug='brief';"
 ```
@@ -309,5 +323,5 @@ mysql -h 127.0.0.1 -u root zaynco_db -e "SELECT title, seo_title, seo_desc, JSON
 
 - **Implementing rewritten copy back into the DB/CMS.** This plan is audit-and-rewrite-report only. A follow-up plan should be written once all reports are approved, covering how approved copy gets applied — likely via the admin editors (`src/app/pages/admin/editors/*`) or a direct `UPDATE` migration script against `content_json`.
 - **`OnboardingPage.tsx` and `NotFoundPage.tsx`** — excluded as non-marketing pages. Add as additional tasks if the user wants them audited later.
-- **Per-article audits for all 26 blog articles** — Task 7 covers the blog *index* page only. A separate plan would be needed to audit individual article bodies at scale.
+- **Per-article audits for all 26 blog articles** — Task 7 covers the blog _index_ page only. A separate plan would be needed to audit individual article bodies at scale.
 - **Production DB drift** — this plan queries the local `zaynco_db` instance. If a separate production database has diverged (different `DATABASE_URL`), flag that to the user before Task 1 and confirm which environment is authoritative.

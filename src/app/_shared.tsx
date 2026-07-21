@@ -167,13 +167,7 @@ export const SERVICES: Service[] = [
       'Web accessibility & performance tuning',
       'Long-term SLA maintenance contracts',
     ],
-    technologies: [
-      'React',
-      'Laravel',
-      'WordPress',
-      'Shopify',
-      'Next.js',
-    ],
+    technologies: ['React', 'Laravel', 'WordPress', 'Shopify', 'Next.js'],
     process: [
       {
         title: 'Discovery',

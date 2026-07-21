@@ -243,30 +243,35 @@ export function ProductsPage() {
             </>
           )
         }
-        subtitle={pageData?.content_json?.hero?.subtitle || "Battle-tested product bundles — each combining Zaynco's best services into a single, predictable engagement. Clear scope, clear pricing, clear outcomes."}
+        subtitle={
+          pageData?.content_json?.hero?.subtitle ||
+          "Battle-tested product bundles — each combining Zaynco's best services into a single, predictable engagement. Clear scope, clear pricing, clear outcomes."
+        }
         accent={pageData?.content_json?.hero?.accent || '#00E8FF'}
       />
 
       {/* ── Value props */}
       <div className="max-w-7xl mx-auto px-5 lg:px-8 mb-16">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {(pageData?.content_json?.value_props || [
-            {
-              icon: '⚡',
-              label: 'Fixed Scope',
-              desc: 'Know exactly what you get before you commit.',
-            },
-            {
-              icon: '📅',
-              label: 'Clear Timeline',
-              desc: 'Every product has a defined delivery window.',
-            },
-            {
-              icon: '🛡',
-              label: 'Post-Launch Support',
-              desc: 'All packages include post-delivery warranty.',
-            },
-          ]).map((v: any) => (
+          {(
+            pageData?.content_json?.value_props || [
+              {
+                icon: '⚡',
+                label: 'Fixed Scope',
+                desc: 'Know exactly what you get before you commit.',
+              },
+              {
+                icon: '📅',
+                label: 'Clear Timeline',
+                desc: 'Every product has a defined delivery window.',
+              },
+              {
+                icon: '🛡',
+                label: 'Post-Launch Support',
+                desc: 'All packages include post-delivery warranty.',
+              },
+            ]
+          ).map((v: any) => (
             <div
               key={v.label}
               className="rounded-xl px-5 py-4 flex items-start gap-3"
@@ -449,7 +454,9 @@ export function ProductsPage() {
                     <div className="flex-1" />
 
                     {/* CTA */}
-                    {product.id === 'smartconnect' || product.id === 'staff-augmentation' || product.id === 'dpp' ? (
+                    {product.id === 'smartconnect' ||
+                    product.id === 'staff-augmentation' ||
+                    product.id === 'dpp' ? (
                       <a
                         href={`mailto:hello@zaynco.com?subject=Enquiry: ${product.name}`}
                         className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-display font-semibold text-sm transition-all duration-300 hover:gap-3"
@@ -468,7 +475,9 @@ export function ProductsPage() {
                         style={{
                           background: `linear-gradient(135deg, ${product.accent}, ${product.accent}bb)`,
                           color:
-                            product.accent === '#2776ea' || product.accent === '#A855F7' || product.accent === '#6B35FF'
+                            product.accent === '#2776ea' ||
+                            product.accent === '#A855F7' ||
+                            product.accent === '#6B35FF'
                               ? '#fff'
                               : '#06080F',
                           boxShadow: `0 8px 26px ${product.accent}35`,
@@ -512,14 +521,16 @@ export function ProductsPage() {
                 Standard guarantees across every product
               </h3>
               <div className="space-y-3.5">
-                {(pageData?.content_json?.includes_list || [
-                  'Dedicated project manager',
-                  'Weekly progress updates',
-                  'Source code & asset ownership',
-                  'Staging environment for review',
-                  'Post-launch warranty period',
-                  'Transparent, itemized invoicing',
-                ]).map((item: string) => (
+                {(
+                  pageData?.content_json?.includes_list || [
+                    'Dedicated project manager',
+                    'Weekly progress updates',
+                    'Source code & asset ownership',
+                    'Staging environment for review',
+                    'Post-launch warranty period',
+                    'Transparent, itemized invoicing',
+                  ]
+                ).map((item: string) => (
                   <div
                     key={item}
                     className="flex items-center gap-2.5 text-sm"
@@ -542,7 +553,9 @@ export function ProductsPage() {
 
             {/* Right */}
             <div className="p-10 md:p-14">
-              <SectionLabel>{pageData?.content_json?.custom?.label || 'Need something custom?'}</SectionLabel>
+              <SectionLabel>
+                {pageData?.content_json?.custom?.label || 'Need something custom?'}
+              </SectionLabel>
               <h3
                 className="font-display text-2xl font-bold mb-4"
                 style={{ color: 'var(--foreground)' }}
@@ -560,8 +573,9 @@ export function ProductsPage() {
                   className="text-sm leading-relaxed mb-8"
                   style={{ color: 'var(--muted-foreground)', lineHeight: '1.78' }}
                 >
-                  None of these packages match your exact needs? Our services can be scoped, combined,
-                  and priced to fit your unique project — from solo startup to enterprise scale.
+                  None of these packages match your exact needs? Our services can be scoped,
+                  combined, and priced to fit your unique project — from solo startup to enterprise
+                  scale.
                 </p>
               )}
               <div className="flex flex-wrap gap-3">
@@ -571,13 +585,14 @@ export function ProductsPage() {
                     const className = `inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-display font-semibold text-sm transition-all hover:gap-3 ${
                       idx === 0 ? 'hover:shadow-2xl' : 'hover:bg-muted'
                     }`;
-                    const style = idx === 0
-                      ? {
-                          background: 'linear-gradient(135deg,#2776ea,#00317a)',
-                          color: '#fff',
-                          boxShadow: '0 8px 30px rgba(39,118,234,0.4)',
-                        }
-                      : { border: '1px solid rgba(39,118,234,0.3)', color: 'var(--foreground)' };
+                    const style =
+                      idx === 0
+                        ? {
+                            background: 'linear-gradient(135deg,#2776ea,#00317a)',
+                            color: '#fff',
+                            boxShadow: '0 8px 30px rgba(39,118,234,0.4)',
+                          }
+                        : { border: '1px solid rgba(39,118,234,0.3)', color: 'var(--foreground)' };
 
                     return isExternal ? (
                       <a key={idx} href={btn.url} className={className} style={style}>
@@ -605,7 +620,10 @@ export function ProductsPage() {
                     <Link
                       to="/services"
                       className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-display font-semibold text-sm transition-all hover:bg-muted"
-                      style={{ border: '1px solid rgba(39,118,234,0.3)', color: 'var(--foreground)' }}
+                      style={{
+                        border: '1px solid rgba(39,118,234,0.3)',
+                        color: 'var(--foreground)',
+                      }}
                     >
                       Browse Services
                     </Link>
@@ -622,24 +640,26 @@ export function ProductsPage() {
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}>
           <SectionLabel>Common Questions</SectionLabel>
           <div className="grid md:grid-cols-2 gap-5">
-            {(pageData?.content_json?.faq || [
-              {
-                q: 'Can I upgrade my package after the project starts?',
-                a: '<p><strong>Yes</strong>. You can extend or upgrade your package at any stage of the project. Any additional work or scope will be clearly discussed and quoted before we proceed.</p>',
-              },
-              {
-                q: 'Do you work with clients outside Bangladesh?',
-                a: '<p><strong>Yes</strong>. We work with clients worldwide. With a European office in Vilnius, Lithuania, our async-first communication process allows us to collaborate smoothly across different countries and time zones.</p>',
-              },
-              {
-                q: 'What happens after the project is delivered?',
-                a: '<p>Every package includes a <strong>post-launch warranty period</strong> for added peace of mind. We also offer ongoing support retainers for maintenance, updates, improvements, and future growth.</p>',
-              },
-              {
-                q: 'How do payments work?',
-                a: '<p>Payments are made in milestones throughout the project. Our standard payment schedule is <strong>40% upfront</strong>, <strong>40% at the project midpoint</strong>, and the final <strong>20% upon delivery</strong>.</p>',
-              },
-            ]).map((faq: any) => (
+            {(
+              pageData?.content_json?.faq || [
+                {
+                  q: 'Can I upgrade my package after the project starts?',
+                  a: '<p><strong>Yes</strong>. You can extend or upgrade your package at any stage of the project. Any additional work or scope will be clearly discussed and quoted before we proceed.</p>',
+                },
+                {
+                  q: 'Do you work with clients outside Bangladesh?',
+                  a: '<p><strong>Yes</strong>. We work with clients worldwide. With a European office in Vilnius, Lithuania, our async-first communication process allows us to collaborate smoothly across different countries and time zones.</p>',
+                },
+                {
+                  q: 'What happens after the project is delivered?',
+                  a: '<p>Every package includes a <strong>post-launch warranty period</strong> for added peace of mind. We also offer ongoing support retainers for maintenance, updates, improvements, and future growth.</p>',
+                },
+                {
+                  q: 'How do payments work?',
+                  a: '<p>Payments are made in milestones throughout the project. Our standard payment schedule is <strong>40% upfront</strong>, <strong>40% at the project midpoint</strong>, and the final <strong>20% upon delivery</strong>.</p>',
+                },
+              ]
+            ).map((faq: any) => (
               <div
                 key={faq.q}
                 className="rounded-xl p-6"
