@@ -292,7 +292,7 @@ const ALL_PAGES: PageSeed[] = [
             name: 'Riashad Noor',
             role: 'Co-Founder & CTO',
             bio: 'Chief architect directing cloud infrastructure, software engineering, enterprise systems, and product development.',
-            img: '/uploads/riashad-noor-headshot-2-31e7a6.webp',
+            img: '/uploads/team/riashad-noor-jpg.webp',
             location: 'Dhaka Hub',
           },
           {
@@ -313,7 +313,7 @@ const ALL_PAGES: PageSeed[] = [
             name: 'Hasibul Hasan Shanto',
             role: 'Admin & Commercial',
             bio: 'Commercial and operations specialist managing administrative compliance, vendor procurement, and project logistics.',
-            img: '/uploads/shnato-5c7cd9.webp',
+            img: '/uploads/team/hasibul-shanto.jpg',
             location: 'Dhaka Hub',
           },
           {
