@@ -46,7 +46,14 @@ export function ArticlesPage() {
   useEffect(() => {
     fetch('/api/pages/articles')
       .then((res) => res.json())
-      .then((data) => setPageData(data))
+      .then((data) => {
+        if (data && typeof data.content_json === 'string') {
+          try {
+            data.content_json = JSON.parse(data.content_json);
+          } catch {}
+        }
+        setPageData(data);
+      })
       .catch((err) => console.error('Failed to fetch articles page data:', err));
   }, []);
 

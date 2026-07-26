@@ -55,7 +55,19 @@ router.get('/pages/:slug', async (req: Request, res: Response): Promise<void> =>
       return;
     }
 
-    res.json(page);
+    let parsedContent = page.content_json;
+    if (typeof parsedContent === 'string') {
+      try {
+        parsedContent = JSON.parse(parsedContent);
+      } catch (e) {
+        console.error(`Error parsing content_json for page ${slug}:`, e);
+      }
+    }
+
+    res.json({
+      ...page,
+      content_json: parsedContent || {},
+    });
   } catch (error) {
     console.error('Error fetching page content:', error);
     res.status(500).json({ error: 'Failed to fetch page data' });
