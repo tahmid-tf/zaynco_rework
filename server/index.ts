@@ -156,7 +156,7 @@ app.use(async (req, res, next) => {
         // Broad CSP allowing challenges.cloudflare.com for Turnstile
         res.setHeader(
           'Content-Security-Policy',
-          "default-src 'self' http://localhost:3001 http://localhost:3000; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: http:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https: http: ws: wss:; frame-src 'self' https://challenges.cloudflare.com;",
+          "default-src 'self' http://localhost:3001 http://localhost:3000; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: http:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https: http: ws: wss:; frame-src 'self' https://challenges.cloudflare.com https://www.canva.com https://*.canva.com https://*.canva.cn;",
         );
       }
     }
