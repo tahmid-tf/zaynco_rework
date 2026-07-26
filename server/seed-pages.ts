@@ -783,15 +783,21 @@ const ALL_PAGES: PageSeed[] = [
         items: [
           {
             name: 'Strategic Finance & Investment Ltd.',
-            img: 'https://zaynco.com/wp-content/uploads/2022/05/1.png',
+            img: '/uploads/strategic-finance-limited-sfil-47ff10.webp',
           },
+          { name: 'NM Group Bangladesh', img: '/uploads/n-m-group-bangladesh-8132a7.webp' },
+          { name: 'Sitak Electronics Ltd.', img: '/uploads/sitak-industries-pvt-ltd-d9d393.webp' },
+          { name: 'BK Flowers Kuwait', img: '/uploads/bk-flowers-708c28.webp' },
+          { name: 'Fabones | Sonic Group', img: '/uploads/11-bd5bf3.webp' },
+          { name: 'Mustache Digital', img: '/uploads/mustache-digital-6189dc.webp' },
+          { name: 'LCSCF Bangladesh', img: '/uploads/lcscf-0a875e.webp' },
+          { name: 'Light House Bangladesh', img: '/uploads/lighthouse-bangladesh-ngo-6a7010.webp' },
+          { name: 'Tung Tung Entertainment', img: '/uploads/tung-tang-19f620.webp' },
+          { name: 'Remians | DRMC', img: '/uploads/remains-orwa-309f47.webp' },
+          { name: 'Mehboob Optics', img: '/uploads/8-fddd13.webp' },
           {
-            name: 'NM Group Bangladesh',
-            img: 'https://zaynco.com/wp-content/uploads/2022/05/6.png',
-          },
-          {
-            name: 'Sitak Electronics Ltd.',
-            img: 'https://zaynco.com/wp-content/uploads/2022/05/3.png',
+            name: 'Wolora Ashfaque & Associates',
+            img: '/uploads/wolora-ashfaque-associates-62e6aa.webp',
           },
         ],
       },
@@ -802,17 +808,92 @@ const ALL_PAGES: PageSeed[] = [
           'We engineer solutions for forward-thinking enterprises, NGOs, retail networks, and financial institutions globally.',
         items: [
           {
-            name: 'Claris Inc',
-            logo: 'https://zaynco.com/wp-content/uploads/2023/01/Claris-Inc.png',
+            name: 'Strategic Finance Limited SFIL',
+            logo: '/uploads/strategic-finance-limited-sfil-47ff10.webp',
           },
           {
-            name: 'Strategic Finance Limited SFIL',
-            logo: 'https://zaynco.com/wp-content/uploads/2023/01/Strategic-Finance-Limited-SFIL.png',
+            name: 'The Indie Room',
+            logo: '/uploads/the-indie-room-8ca424.webp',
+          },
+          { name: 'Claris Inc', logo: '/uploads/claris-inc-aeb114.webp' },
+          {
+            name: 'Sitak Industries Pvt. Ltd',
+            logo: '/uploads/sitak-industries-pvt-ltd-d9d393.webp',
+          },
+          {
+            name: 'Sand Castle Beach Resort',
+            logo: '/uploads/sand-castle-beach-resort-b1959e.webp',
+          },
+          { name: 'Shoishob', logo: '/uploads/shoishob-28fb29.webp' },
+          { name: 'Sana Plastic', logo: '/uploads/sana-plastic-b95bd4.webp' },
+          {
+            name: 'N.M Group Bangladesh',
+            logo: '/uploads/n-m-group-bangladesh-8132a7.webp',
+          },
+          {
+            name: 'Remains ORWA',
+            logo: '/uploads/remains-orwa-309f47.webp',
+          },
+          { name: 'Women In IP', logo: '/uploads/women-in-ip-03cce1.webp' },
+          {
+            name: 'Plus Group Bangladesh',
+            logo: '/uploads/plus-group-bangladesh-600b2a.webp',
+          },
+          { name: 'Queen Angels', logo: '/uploads/queen-angels-9a8c82.webp' },
+          { name: 'Moon E Meen', logo: '/uploads/moon-e-meen-d8fe59.webp' },
+          {
+            name: 'Lighthouse Bangladesh NGO',
+            logo: '/uploads/lighthouse-bangladesh-ngo-6a7010.webp',
+          },
+          { name: 'Macomm', logo: '/uploads/macomm-1e7082.webp' },
+          { name: 'Markedium', logo: '/uploads/markedium-1cabdf.webp' },
+          {
+            name: 'Mustache Digital',
+            logo: '/uploads/mustache-digital-6189dc.webp',
+          },
+          { name: 'LCSCF', logo: '/uploads/lcscf-0a875e.webp' },
+          {
+            name: 'Jessore Dairy',
+            logo: '/uploads/jessore-dairy-b32c13.webp',
+          },
+          {
+            name: 'Wolora Ashfaque Associates',
+            logo: '/uploads/wolora-ashfaque-associates-62e6aa.webp',
+          },
+          { name: 'Tung Tang', logo: '/uploads/tung-tang-19f620.webp' },
+          { name: 'Trendy Hub', logo: '/uploads/trendy-hub-be4223.webp' },
+          { name: 'The Kite', logo: '/uploads/the-kite-2882e2.webp' },
+          { name: 'Splash', logo: '/uploads/splash-4b6629.webp' },
+          {
+            name: 'Normand Residential',
+            logo: '/uploads/normand-residential-147a8a.webp',
+          },
+          {
+            name: 'Gazipur Pourashava',
+            logo: '/uploads/gazipur-pourashava-042030.webp',
           },
           {
             name: 'Glenrich International School',
-            logo: 'https://zaynco.com/wp-content/uploads/2023/01/Glenrich-International-School.png',
+            logo: '/uploads/glenrich-international-school-6c6e84.webp',
           },
+          {
+            name: 'FV Bangladesh',
+            logo: '/uploads/fv-bangladesh-444776.webp',
+          },
+          { name: 'BK Flowers', logo: '/uploads/bk-flowers-708c28.webp' },
+          {
+            name: 'Aristo Corporation Limited',
+            logo: '/uploads/aristo-corporation-limited-58055e.webp',
+          },
+          {
+            name: 'Bookworm Bangladesh',
+            logo: '/uploads/bookworm-bangladesh-004489.webp',
+          },
+          {
+            name: 'Colorplus Masterbatch',
+            logo: '/uploads/colorplus-masterbatch-300497.webp',
+          },
+          { name: 'NSU Yes', logo: '/uploads/nsu-yes-ebccc6.webp' },
         ],
       },
       cta: {

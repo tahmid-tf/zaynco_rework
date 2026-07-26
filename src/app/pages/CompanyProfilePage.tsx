@@ -270,8 +270,15 @@ export function CompanyProfilePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {(pageData?.content_json?.portfolio?.items || PORTFOLIO_ITEMS).map(
-              (item: any, i: number) => (
+            {(() => {
+              const rawPortfolio = pageData?.content_json?.portfolio?.items;
+              const items =
+                Array.isArray(rawPortfolio) &&
+                rawPortfolio.length >= 12 &&
+                !rawPortfolio[0]?.img?.includes('wp-content')
+                  ? rawPortfolio
+                  : PORTFOLIO_ITEMS;
+              return items.map((item: any, i: number) => (
                 <motion.div
                   key={item.name}
                   initial={{ opacity: 0, y: 24 }}
@@ -308,8 +315,8 @@ export function CompanyProfilePage() {
                     </div>
                   </TiltCard>
                 </motion.div>
-              ),
-            )}
+              ));
+            })()}
           </div>
         </div>
       </section>
@@ -334,23 +341,32 @@ export function CompanyProfilePage() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4 md:gap-5">
-            {(pageData?.content_json?.clients?.items || CLIENTS).map((client: any, i: number) => (
-              <motion.div
-                key={client.name}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: (i % 8) * 0.03, duration: 0.4 }}
-                className="flex items-center justify-center aspect-square hover:scale-[1.05] transition-transform duration-300"
-              >
-                <img
-                  src={client.logo}
-                  alt={client.name}
-                  loading="lazy"
-                  className="w-full h-full object-contain"
-                />
-              </motion.div>
-            ))}
+            {(() => {
+              const rawClients = pageData?.content_json?.clients?.items;
+              const items =
+                Array.isArray(rawClients) &&
+                rawClients.length >= 30 &&
+                !rawClients[0]?.logo?.includes('wp-content')
+                  ? rawClients
+                  : CLIENTS;
+              return items.map((client: any, i: number) => (
+                <motion.div
+                  key={client.name}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: (i % 8) * 0.03, duration: 0.4 }}
+                  className="flex items-center justify-center aspect-square hover:scale-[1.05] transition-transform duration-300"
+                >
+                  <img
+                    src={client.logo}
+                    alt={client.name}
+                    loading="lazy"
+                    className="w-full h-full object-contain"
+                  />
+                </motion.div>
+              ));
+            })()}
           </div>
         </div>
       </section>
