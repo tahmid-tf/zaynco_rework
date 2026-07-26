@@ -520,6 +520,179 @@ router.post(
   },
 );
 
+// ── Helper for recursive directory traversal ─────────────────────────────────
+function getAllFilesRecursive(dirPath: string): string[] {
+  let results: string[] = [];
+  if (!fs.existsSync(dirPath)) return results;
+  const list = fs.readdirSync(dirPath, { withFileTypes: true });
+  for (const dirent of list) {
+    const fullPath = path.join(dirPath, dirent.name);
+    if (dirent.isDirectory()) {
+      results = results.concat(getAllFilesRecursive(fullPath));
+    } else if (dirent.isFile()) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+function getMimeTypeFromExt(ext: string): string {
+  const e = ext.toLowerCase().replace('.', '');
+  switch (e) {
+    case 'jpg':
+    case 'jpeg':
+      return 'image/jpeg';
+    case 'png':
+      return 'image/png';
+    case 'webp':
+      return 'image/webp';
+    case 'avif':
+      return 'image/avif';
+    case 'gif':
+      return 'image/gif';
+    case 'svg':
+      return 'image/svg+xml';
+    case 'pdf':
+      return 'application/pdf';
+    case 'mp4':
+      return 'video/mp4';
+    case 'mov':
+      return 'video/quicktime';
+    default:
+      return '';
+  }
+}
+
+// ── POST /api/bossman/media/sync ─────────────────────────────────────────────
+// Scans the uploads/ directory (and public/img/articles/) on disk and registers any un-synced files into DB without duplicating
+router.post(
+  '/sync',
+  requireAdmin,
+  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    try {
+      const existingRecords = await db
+        .select({ url: media.url, seo_slug: media.seo_slug })
+        .from(media);
+      const existingUrls = new Set<string>();
+      const existingSlugs = new Set<string>();
+
+      for (const r of existingRecords) {
+        if (r.url) {
+          existingUrls.add(r.url);
+          try {
+            existingUrls.add(decodeURIComponent(r.url));
+          } catch {}
+        }
+        if (r.seo_slug) existingSlugs.add(r.seo_slug);
+      }
+
+      let synced = 0;
+      let skipped = 0;
+
+      // 1. Scan uploads directory
+      const uploadFiles = getAllFilesRecursive(UPLOADS_DIR);
+
+      // 2. Scan public/img/articles directory if present
+      const articlesDir = path.join(process.cwd(), 'public/img/articles');
+      const articleFiles = getAllFilesRecursive(articlesDir);
+
+      const filesToProcess: Array<{ filePath: string; url: string }> = [];
+
+      for (const fp of uploadFiles) {
+        const baseName = path.basename(fp);
+        if (baseName.startsWith('.') || baseName.endsWith('.tmp')) continue;
+        const relPath = path.relative(UPLOADS_DIR, fp).replace(/\\/g, '/');
+        const url = `/uploads/${relPath}`;
+        filesToProcess.push({ filePath: fp, url });
+      }
+
+      for (const fp of articleFiles) {
+        const baseName = path.basename(fp);
+        if (baseName.startsWith('.') || baseName.endsWith('.tmp')) continue;
+        const relPath = path.relative(articlesDir, fp).replace(/\\/g, '/');
+        const url = `/img/articles/${relPath}`;
+        filesToProcess.push({ filePath: fp, url });
+      }
+
+      for (const item of filesToProcess) {
+        if (existingUrls.has(item.url)) {
+          skipped++;
+          continue;
+        }
+
+        const ext = path.extname(item.filePath);
+        const mimeType = getMimeTypeFromExt(ext);
+        if (!mimeType) {
+          skipped++;
+          continue;
+        }
+
+        let stat: fs.Stats;
+        try {
+          stat = fs.statSync(item.filePath);
+        } catch {
+          skipped++;
+          continue;
+        }
+
+        let width: number | null = null;
+        let height: number | null = null;
+
+        if (mimeType.startsWith('image/') && mimeType !== 'image/svg+xml') {
+          try {
+            const meta = await sharp(item.filePath, { limitInputPixels: 16777216 }).metadata();
+            width = meta.width || null;
+            height = meta.height || null;
+          } catch (e) {
+            console.warn(`Could not read metadata for image ${item.filePath}:`, e);
+          }
+        }
+
+        let slug = toSeoSlug(path.basename(item.filePath));
+        if (!slug) slug = `file-${Date.now()}`;
+        if (existingSlugs.has(slug)) {
+          slug = uniqueSeoSlug(slug);
+        }
+
+        const rawTitle = path
+          .basename(item.filePath, ext)
+          .replace(/[-_]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        const cleanTitle = rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1);
+
+        const newId = crypto.randomUUID();
+        await db.insert(media).values({
+          id: newId,
+          seo_slug: slug,
+          alt_text: cleanTitle,
+          title: cleanTitle,
+          caption: '',
+          url: item.url,
+          file_type: mimeType,
+          size_bytes: stat.size,
+          width,
+          height,
+        });
+
+        existingUrls.add(item.url);
+        existingSlugs.add(slug);
+        synced++;
+      }
+
+      res.json({
+        success: true,
+        synced,
+        skipped,
+        totalOnDisk: filesToProcess.length,
+      });
+    } catch (error) {
+      console.error('Error syncing media from disk:', error);
+      res.status(500).json({ error: 'Failed to sync disk media' });
+    }
+  },
+);
+
 // ── DELETE /api/bossman/media/:id ─────────────────────────────────────────────
 router.delete(
   '/:id',

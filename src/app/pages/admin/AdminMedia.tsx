@@ -1021,8 +1021,36 @@ export function AdminMedia() {
   const [searchQ, setSearchQ] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'image' | 'video' | 'doc'>('all');
   const [bulkOptimizing, setBulkOptimizing] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleSyncDisk = async () => {
+    setSyncing(true);
+    try {
+      const res = await fetch('/api/bossman/media/sync', {
+        method: 'POST',
+        headers: authHeader(),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as any;
+        await showAlert(
+          'Media Disk Sync Complete',
+          `Successfully synced ${data.synced} new file(s) from disk.\n(${data.skipped} existing file(s) skipped, ${data.totalOnDisk} total file(s) scanned on disk).`,
+          data.synced > 0 ? C.green : C.blue,
+        );
+        fetchMedia();
+      } else {
+        const data = (await res.json().catch(() => ({}))) as any;
+        await showAlert('Sync Failed', data.error || 'Failed to sync disk media files.', '#F43F5E');
+      }
+    } catch (err: any) {
+      console.error(err);
+      await showAlert('Sync Error', err.message || 'An error occurred while syncing.', '#F43F5E');
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const showAlert = (title: string, message: string, accent?: string) => {
     return new Promise<void>((resolve) => {
@@ -1229,9 +1257,20 @@ export function AdminMedia() {
           actions={
             <div className="flex items-center gap-2">
               <button
+                onClick={handleSyncDisk}
+                disabled={syncing}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-white/10"
+                style={{ border: `1px solid ${C.border2}`, color: C.textSoft }}
+                title="Scan server uploads directory and register any new un-synced files into database"
+              >
+                <RefreshCw size={13} className={syncing ? 'animate-spin' : ''} style={{ color: C.blue }} />
+                <span>{syncing ? 'Syncing…' : 'Sync Disk Files'}</span>
+              </button>
+              <button
                 onClick={fetchMedia}
                 className="w-9 h-9 flex items-center justify-center rounded-xl transition-all hover:bg-white/10"
                 style={{ border: `1px solid ${C.border2}`, color: C.textMuted }}
+                title="Refresh media list"
               >
                 <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
               </button>
