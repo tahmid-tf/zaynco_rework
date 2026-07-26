@@ -552,19 +552,48 @@ function getMimeTypeFromExt(ext: string): string {
       return 'image/gif';
     case 'svg':
       return 'image/svg+xml';
+    case 'bmp':
+      return 'image/bmp';
+    case 'ico':
+      return 'image/x-icon';
+    case 'tiff':
+    case 'tif':
+      return 'image/tiff';
+    case 'heic':
+      return 'image/heic';
+    case 'heif':
+      return 'image/heif';
     case 'pdf':
       return 'application/pdf';
+    case 'doc':
+      return 'application/msword';
+    case 'docx':
+      return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    case 'xls':
+      return 'application/vnd.ms-excel';
+    case 'xlsx':
+      return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     case 'mp4':
       return 'video/mp4';
+    case 'webm':
+      return 'video/webm';
     case 'mov':
       return 'video/quicktime';
+    case 'avi':
+      return 'video/x-msvideo';
+    case 'mkv':
+      return 'video/x-matroska';
+    case 'mp3':
+      return 'audio/mpeg';
+    case 'wav':
+      return 'audio/wav';
     default:
       return '';
   }
 }
 
 // ── POST /api/bossman/media/sync ─────────────────────────────────────────────
-// Scans the uploads/ directory (and public/img/articles/) on disk and registers any un-synced files into DB without duplicating
+// Scans the uploads/ directory and all subfolders on disk and registers any un-synced files into DB without duplicating
 router.post(
   '/sync',
   requireAdmin,
@@ -589,29 +618,44 @@ router.post(
       let synced = 0;
       let skipped = 0;
 
-      // 1. Scan uploads directory
-      const uploadFiles = getAllFilesRecursive(UPLOADS_DIR);
-
-      // 2. Scan public/img/articles directory if present
-      const articlesDir = path.join(process.cwd(), 'public/img/articles');
-      const articleFiles = getAllFilesRecursive(articlesDir);
-
       const filesToProcess: Array<{ filePath: string; url: string }> = [];
 
-      for (const fp of uploadFiles) {
-        const baseName = path.basename(fp);
-        if (baseName.startsWith('.') || baseName.endsWith('.tmp')) continue;
-        const relPath = path.relative(UPLOADS_DIR, fp).replace(/\\/g, '/');
-        const url = `/uploads/${relPath}`;
-        filesToProcess.push({ filePath: fp, url });
+      // 1. Scan root uploads directory (and all subfolders recursively)
+      if (fs.existsSync(UPLOADS_DIR)) {
+        const uploadFiles = getAllFilesRecursive(UPLOADS_DIR);
+        for (const fp of uploadFiles) {
+          const baseName = path.basename(fp);
+          if (baseName.startsWith('.') || baseName.endsWith('.tmp')) continue;
+          const relPath = path.relative(UPLOADS_DIR, fp).replace(/\\/g, '/');
+          const url = `/uploads/${relPath}`;
+          filesToProcess.push({ filePath: fp, url });
+        }
       }
 
-      for (const fp of articleFiles) {
-        const baseName = path.basename(fp);
-        if (baseName.startsWith('.') || baseName.endsWith('.tmp')) continue;
-        const relPath = path.relative(articlesDir, fp).replace(/\\/g, '/');
-        const url = `/img/articles/${relPath}`;
-        filesToProcess.push({ filePath: fp, url });
+      // 2. Scan public/uploads directory if present
+      const publicUploadsDir = path.join(process.cwd(), 'public/uploads');
+      if (fs.existsSync(publicUploadsDir)) {
+        const pubUploadFiles = getAllFilesRecursive(publicUploadsDir);
+        for (const fp of pubUploadFiles) {
+          const baseName = path.basename(fp);
+          if (baseName.startsWith('.') || baseName.endsWith('.tmp')) continue;
+          const relPath = path.relative(publicUploadsDir, fp).replace(/\\/g, '/');
+          const url = `/uploads/${relPath}`;
+          filesToProcess.push({ filePath: fp, url });
+        }
+      }
+
+      // 3. Scan public/img directory if present
+      const publicImgDir = path.join(process.cwd(), 'public/img');
+      if (fs.existsSync(publicImgDir)) {
+        const pubImgFiles = getAllFilesRecursive(publicImgDir);
+        for (const fp of pubImgFiles) {
+          const baseName = path.basename(fp);
+          if (baseName.startsWith('.') || baseName.endsWith('.tmp')) continue;
+          const relPath = path.relative(publicImgDir, fp).replace(/\\/g, '/');
+          const url = `/img/${relPath}`;
+          filesToProcess.push({ filePath: fp, url });
+        }
       }
 
       for (const item of filesToProcess) {
