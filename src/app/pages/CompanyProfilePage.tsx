@@ -368,15 +368,15 @@ export function CompanyProfilePage() {
 
       {/* ── Partner Logos Section */}
       <section
-        className="py-20 md:py-28 relative border-t"
+        className="py-16 md:py-24 relative border-t overflow-hidden"
         style={{ borderColor: 'var(--border)' }}
       >
         <div className="max-w-7xl mx-auto px-5 lg:px-8">
-          <div className="mb-16 text-center max-w-xl mx-auto">
+          <div className="mb-12 text-center max-w-xl mx-auto">
             <SectionLabel>
               {pageData?.content_json?.partners?.label || 'Strategic Ecosystem'}
             </SectionLabel>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mb-4 text-[var(--foreground)]">
+            <h2 className="font-display text-3xl md:text-4xl font-bold mb-3 text-[var(--foreground)]">
               {pageData?.content_json?.partners?.h2 || 'Our Partners'}
             </h2>
             <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
@@ -385,26 +385,33 @@ export function CompanyProfilePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4 md:gap-5">
-            {(pageData?.content_json?.partners?.items || PARTNERS).map(
-              (partner: any, i: number) => (
-                <motion.div
-                  key={partner.name || i}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: (i % 8) * 0.03, duration: 0.4 }}
-                  className="flex items-center justify-center aspect-square hover:scale-[1.05] transition-transform duration-300"
-                >
-                  <img
-                    src={partner.logo}
-                    alt={partner.name}
-                    loading="lazy"
-                    className="w-full h-full object-contain"
-                  />
-                </motion.div>
-              ),
-            )}
+          {/* Horizontally Scrollable Track with Tight Gap */}
+          <div className="relative">
+            {/* Edge fade overlays */}
+            <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-[var(--background)] to-transparent z-10 pointer-events-none" />
+            <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-[var(--background)] to-transparent z-10 pointer-events-none" />
+
+            <div className="flex items-center gap-2.5 md:gap-3 overflow-x-auto pb-4 pt-1 px-4 scrollbar-none snap-x snap-mandatory">
+              {(pageData?.content_json?.partners?.items || PARTNERS).map(
+                (partner: any, i: number) => (
+                  <motion.div
+                    key={partner.name || i}
+                    initial={{ opacity: 0, scale: 0.92 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: (i % 12) * 0.02, duration: 0.35 }}
+                    className="flex-shrink-0 snap-center w-[125px] sm:w-[145px] md:w-[160px] h-20 md:h-22 p-3 rounded-xl flex items-center justify-center hover:scale-[1.03] transition-all duration-300 border border-white/10 hover:border-primary/50 bg-white/[0.03] hover:bg-white/[0.07]"
+                  >
+                    <img
+                      src={partner.logo}
+                      alt={partner.name}
+                      loading="lazy"
+                      className="w-full h-full object-contain filter drop-shadow-sm opacity-90 hover:opacity-100 transition-opacity"
+                    />
+                  </motion.div>
+                ),
+              )}
+            </div>
           </div>
         </div>
       </section>
