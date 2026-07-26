@@ -144,8 +144,21 @@ export function CompanyProfilePage() {
         }
         setPageData(data);
       })
-      .catch((err) => console.error('Failed to fetch profile page data:', err));
+      .catch(console.error);
   }, []);
+
+  const rawPartners = pageData?.content_json?.partners?.items || PARTNERS;
+
+  const duplicatedPartners = (() => {
+    if (!rawPartners || rawPartners.length === 0) return [];
+    const repeats = Math.max(4, Math.ceil(24 / rawPartners.length));
+    const list: any[] = [];
+    for (let i = 0; i < repeats; i++) {
+      list.push(...rawPartners);
+    }
+    return list;
+  })();
+
   const profileSchema = {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
@@ -366,52 +379,82 @@ export function CompanyProfilePage() {
         </div>
       </section>
 
-      {/* ── Partner Logos Section */}
+      {/* ── Partner Logos Section (Award-winning Auto-Scrolling Marquee) */}
       <section
-        className="py-16 md:py-24 relative border-t overflow-hidden"
+        className="py-20 md:py-28 relative border-t overflow-hidden"
         style={{ borderColor: 'var(--border)' }}
       >
-        <div className="max-w-7xl mx-auto px-5 lg:px-8">
-          <div className="mb-12 text-center max-w-xl mx-auto">
-            <SectionLabel>
-              {pageData?.content_json?.partners?.label || 'Strategic Ecosystem'}
-            </SectionLabel>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mb-3 text-[var(--foreground)]">
-              {pageData?.content_json?.partners?.h2 || 'Our Partners'}
-            </h2>
-            <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-              {pageData?.content_json?.partners?.intro ||
-                'We collaborate with global technology providers, cloud platforms, and innovation alliances to deliver end-to-end excellence.'}
-            </p>
-          </div>
+        {/* Subtle ambient radial background lighting */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse at 50% 50%, rgba(39,118,234,0.03) 0%, transparent 70%)',
+          }}
+        />
 
-          {/* Horizontally Scrollable Track with Tight Gap */}
-          <div className="relative">
-            {/* Edge fade overlays */}
-            <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-[var(--background)] to-transparent z-10 pointer-events-none" />
-            <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-[var(--background)] to-transparent z-10 pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-5 lg:px-8 mb-14 text-center">
+          <SectionLabel>
+            {pageData?.content_json?.partners?.label || 'Strategic Ecosystem'}
+          </SectionLabel>
+          <h2 className="font-display text-3xl md:text-4xl font-bold mb-4 text-[var(--foreground)]">
+            {pageData?.content_json?.partners?.h2 || 'Our Partners'}
+          </h2>
+          <p className="text-xs leading-relaxed text-[var(--muted-foreground)] max-w-xl mx-auto">
+            {pageData?.content_json?.partners?.intro ||
+              'We collaborate with global technology providers, cloud platforms, and innovation alliances to deliver end-to-end excellence.'}
+          </p>
+        </div>
 
-            <div className="flex items-center gap-2.5 md:gap-3 overflow-x-auto pb-4 pt-1 px-4 scrollbar-none snap-x snap-mandatory">
-              {(pageData?.content_json?.partners?.items || PARTNERS).map(
-                (partner: any, i: number) => (
-                  <motion.div
-                    key={partner.name || i}
-                    initial={{ opacity: 0, scale: 0.92 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: (i % 12) * 0.02, duration: 0.35 }}
-                    className="flex-shrink-0 snap-center w-[125px] sm:w-[145px] md:w-[160px] h-20 md:h-22 p-3 rounded-xl flex items-center justify-center hover:scale-[1.03] transition-all duration-300 border border-white/10 hover:border-primary/50 bg-white/[0.03] hover:bg-white/[0.07]"
-                  >
-                    <img
-                      src={partner.logo}
-                      alt={partner.name}
-                      loading="lazy"
-                      className="w-full h-full object-contain filter drop-shadow-sm opacity-90 hover:opacity-100 transition-opacity"
-                    />
-                  </motion.div>
-                ),
-              )}
-            </div>
+        {/* Marquee Wrapper with soft edge gradient masks & pause-on-hover */}
+        <div className="relative w-full overflow-hidden marquee-container py-2">
+          {/* Left & Right edge gradient fade masks */}
+          <div
+            className="absolute inset-y-0 left-0 w-16 sm:w-36 pointer-events-none z-10"
+            style={{
+              background:
+                'linear-gradient(to right, var(--background) 0%, transparent 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-y-0 right-0 w-16 sm:w-36 pointer-events-none z-10"
+            style={{
+              background:
+                'linear-gradient(to left, var(--background) 0%, transparent 100%)',
+            }}
+          />
+
+          {/* Continuous looping marquee track */}
+          <div className="marquee-track-partners">
+            {duplicatedPartners.map((partner: any, idx: number) => (
+              <div
+                key={`${partner.name || 'partner'}-${idx}`}
+                className="w-40 sm:w-48 h-20 sm:h-24 px-5 py-3 rounded-2xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group/card relative select-none"
+                style={{
+                  background: 'var(--card)',
+                  border: '1px solid var(--border)',
+                  backdropFilter: 'blur(12px)',
+                }}
+              >
+                {/* Subtle hover accent glow & border */}
+                <div
+                  className="absolute inset-0 rounded-2xl opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 50% 50%, rgba(39,118,234,0.1) 0%, transparent 80%)',
+                    border: '1px solid rgba(39,118,234,0.35)',
+                    boxShadow: '0 8px 24px rgba(39,118,234,0.12)',
+                  }}
+                />
+
+                <img
+                  src={partner.logo}
+                  alt={partner.name || 'Partner Logo'}
+                  loading="lazy"
+                  className="w-full h-full object-contain filter contrast-[1.05] group-hover/card:scale-105 transition-transform duration-300"
+                />
+              </div>
+            ))}
           </div>
         </div>
       </section>

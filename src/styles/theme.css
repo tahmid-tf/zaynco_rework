@@ -421,7 +421,14 @@
   width: max-content;
   animation: marquee-rtl 60s linear infinite;
 }
+.marquee-track-partners {
+  display: flex;
+  gap: 14px;
+  width: max-content;
+  animation: marquee-ltr 35s linear infinite;
+}
 .marquee-container:hover .marquee-track-ltr,
-.marquee-container:hover .marquee-track-rtl {
+.marquee-container:hover .marquee-track-rtl,
+.marquee-container:hover .marquee-track-partners {
   animation-play-state: paused;
 }
