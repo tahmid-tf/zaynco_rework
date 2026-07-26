@@ -95,28 +95,28 @@ const TEAM = [
     name: 'Nakib Zaman',
     role: 'Founder & CEO',
     bio: 'Visionary founder and technology executive leading strategic growth, B2B partnerships, and product innovation.',
-    img: '/uploads/team/nakib-zaman.jpg',
+    img: '/uploads/team/nakib-zaman-jpg.webp',
     location: 'Dhaka Hub',
   },
   {
     name: 'Riashad Noor',
     role: 'Co-Founder & CTO',
     bio: 'Chief architect directing cloud infrastructure, software engineering, enterprise systems, and product development.',
-    img: '/uploads/team/riashad-noor.jpg',
+    img: '/uploads/team/riashad-noor-jpg.webp',
     location: 'Dhaka Hub',
   },
   {
     name: 'Md. Khalid Hossain',
     role: 'Head of Business',
     bio: 'Business development leader driving international client relations, market expansion, and strategic B2B accounts.',
-    img: '/uploads/team/khalid-hossain.jpg',
+    img: '/uploads/team/khalid-hossain-jpg.webp',
     location: 'Dhaka Hub',
   },
   {
     name: 'Monirul Islam',
     role: 'Head of Brand & Marketing',
     bio: 'Brand and digital marketing strategist overseeing search optimization, campaign performance, and corporate identity.',
-    img: '/uploads/team/monirul-islam.jpg',
+    img: '/uploads/team/monirul-islam-jpg.webp',
     location: 'Dhaka Hub',
   },
   {
@@ -130,21 +130,21 @@ const TEAM = [
     name: 'Abtahi Rahman',
     role: 'Visualizer & Creative Lead',
     bio: 'Creative designer leading UI/UX design, visual identity concepts, motion design, and digital art direction.',
-    img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=faces&auto=format',
+    img: '/uploads/abtahi-rahman-headshot-de5392.webp',
     location: 'Dhaka Hub',
   },
   {
     name: 'Md. Torikul Islam',
     role: 'Sys & Dev Ops Engineer',
     bio: 'DevOps specialist managing automated deployment pipelines, cloud infrastructure, Docker, and Kubernetes clusters.',
-    img: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&h=400&fit=crop&crop=faces&auto=format',
+    img: '/uploads/team/md-torikul-islam.jpg',
     location: 'Dhaka Hub',
   },
   {
     name: 'Md. Golam Kibria',
     role: 'Embedded System Engineer',
     bio: 'Hardware architect specializing in custom microcontrollers, IoT sensor telemetry networks, and PCB engineering.',
-    img: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&h=400&fit=crop&crop=faces&auto=format',
+    img: '/uploads/team/md-golam-kibria.jpg',
     location: 'Dhaka Hub',
   },
 ];
@@ -636,10 +636,10 @@ export function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {(
-              pageData?.content_json?.team?.members ||
-              pageData?.content_json?.team?.items ||
-              TEAM
+            {((pageData?.content_json?.team?.members?.length >= 8 &&
+            !pageData?.content_json?.team?.members[0]?.img?.includes('unsplash'))
+              ? pageData.content_json.team.members
+              : TEAM
             ).map((member: any, i: number) => (
               <motion.div
                 key={member.name}
