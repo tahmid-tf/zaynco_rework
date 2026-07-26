@@ -815,6 +815,22 @@ const ALL_PAGES: PageSeed[] = [
           },
         ],
       },
+      partners: {
+        label: 'Strategic Ecosystem',
+        h2: 'Our Partners',
+        intro:
+          'We collaborate with global technology providers, cloud platforms, and innovation alliances to deliver end-to-end excellence.',
+        items: [
+          { name: 'Amazon Web Services (AWS)', logo: '/uploads/clients/1-png.webp' },
+          { name: 'Google Cloud Platform', logo: '/uploads/clients/2-png.webp' },
+          { name: 'Microsoft Azure', logo: '/uploads/clients/3-png.webp' },
+          { name: 'Cloudflare', logo: '/uploads/clients/4-png.webp' },
+          { name: 'Stripe', logo: '/uploads/clients/5-png.webp' },
+          { name: 'Shopify', logo: '/uploads/clients/6-png.webp' },
+          { name: 'HubSpot', logo: '/uploads/clients/7-png.webp' },
+          { name: 'Vercel', logo: '/uploads/clients/8-png.webp' },
+        ],
+      },
       cta: {
         label: 'Partner with Us',
         h2_lines: ['Ready to Engineer Your', 'Next Digital Breakthrough?'],

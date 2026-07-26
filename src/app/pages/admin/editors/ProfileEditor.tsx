@@ -1,4 +1,4 @@
-import { ExternalLink, Building2, Image as ImageIcon, Sparkles } from 'lucide-react';
+import { ExternalLink, Building2, Image as ImageIcon, Sparkles, Handshake } from 'lucide-react';
 import { Section, HeroFields, CTABlockFields, Repeater, Field, TextInput } from '../editorParts';
 
 export function ProfileEditor({ content, onChange }: { content: any; onChange: (v: any) => void }) {
@@ -100,6 +100,46 @@ export function ProfileEditor({ content, onChange }: { content: any; onChange: (
               items={content?.clients?.items || []}
               onChange={(v) => set('clients', { ...content?.clients, items: v })}
               itemNoun="Client"
+              newItem={() => ({ name: '', logo: '' })}
+              fields={[
+                { key: 'name', label: 'Name', fullWidth: true },
+                { key: 'logo', label: 'Logo', type: 'image', fullWidth: true },
+              ]}
+            />
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="Partner Logos" icon={Handshake} defaultOpen={false}>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <Field label="Label">
+              <TextInput
+                value={content?.partners?.label}
+                onChange={(v) => set('partners', { ...content?.partners, label: v })}
+                placeholder="Strategic Ecosystem"
+              />
+            </Field>
+            <Field label="Heading">
+              <TextInput
+                value={content?.partners?.h2}
+                onChange={(v) => set('partners', { ...content?.partners, h2: v })}
+                placeholder="Our Partners"
+              />
+            </Field>
+          </div>
+          <Field label="Intro">
+            <TextInput
+              value={content?.partners?.intro}
+              onChange={(v) => set('partners', { ...content?.partners, intro: v })}
+              placeholder="We collaborate with global technology providers, cloud platforms, and innovation alliances."
+            />
+          </Field>
+          <Field label="Partners">
+            <Repeater
+              items={content?.partners?.items || []}
+              onChange={(v) => set('partners', { ...content?.partners, items: v })}
+              itemNoun="Partner"
               newItem={() => ({ name: '', logo: '' })}
               fields={[
                 { key: 'name', label: 'Name', fullWidth: true },

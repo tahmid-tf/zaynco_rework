@@ -119,6 +119,17 @@ const CLIENTS = [
   { name: 'NSU Yes', logo: '/uploads/nsu-yes-ebccc6.webp' },
 ];
 
+const PARTNERS = [
+  { name: 'Amazon Web Services (AWS)', logo: '/uploads/clients/1-png.webp' },
+  { name: 'Google Cloud Platform', logo: '/uploads/clients/2-png.webp' },
+  { name: 'Microsoft Azure', logo: '/uploads/clients/3-png.webp' },
+  { name: 'Cloudflare', logo: '/uploads/clients/4-png.webp' },
+  { name: 'Stripe', logo: '/uploads/clients/5-png.webp' },
+  { name: 'Shopify', logo: '/uploads/clients/6-png.webp' },
+  { name: 'HubSpot', logo: '/uploads/clients/7-png.webp' },
+  { name: 'Vercel', logo: '/uploads/clients/8-png.webp' },
+];
+
 export function CompanyProfilePage() {
   const [pageData, setPageData] = useState<any>(null);
 
@@ -351,6 +362,49 @@ export function CompanyProfilePage() {
                 />
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Partner Logos Section */}
+      <section
+        className="py-20 md:py-28 relative border-t"
+        style={{ borderColor: 'var(--border)' }}
+      >
+        <div className="max-w-7xl mx-auto px-5 lg:px-8">
+          <div className="mb-16 text-center max-w-xl mx-auto">
+            <SectionLabel>
+              {pageData?.content_json?.partners?.label || 'Strategic Ecosystem'}
+            </SectionLabel>
+            <h2 className="font-display text-3xl md:text-4xl font-bold mb-4 text-[var(--foreground)]">
+              {pageData?.content_json?.partners?.h2 || 'Our Partners'}
+            </h2>
+            <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+              {pageData?.content_json?.partners?.intro ||
+                'We collaborate with global technology providers, cloud platforms, and innovation alliances to deliver end-to-end excellence.'}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4 md:gap-5">
+            {(pageData?.content_json?.partners?.items || PARTNERS).map(
+              (partner: any, i: number) => (
+                <motion.div
+                  key={partner.name || i}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: (i % 8) * 0.03, duration: 0.4 }}
+                  className="flex items-center justify-center aspect-square hover:scale-[1.05] transition-transform duration-300"
+                >
+                  <img
+                    src={partner.logo}
+                    alt={partner.name}
+                    loading="lazy"
+                    className="w-full h-full object-contain"
+                  />
+                </motion.div>
+              ),
+            )}
           </div>
         </div>
       </section>
