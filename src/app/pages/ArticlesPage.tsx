@@ -197,7 +197,67 @@ export function ArticlesPage() {
     }
   };
 
-  const list = dbArticles;
+const DEFAULT_ARTICLES: Article[] = [
+  {
+    id: 'digital-product-passport-bangladesh-rmg-industry',
+    category: 'Strategy',
+    title: 'Digital Product Passports (DPP): A Complete Compliance Guide for Apparel Brands',
+    excerpt:
+      'How EU ESPR regulations are requiring digital product traceability for textile and apparel exports.',
+    content: [
+      '<p>The European Union Digital Product Passport (DPP) framework mandate under the Ecodesign for Sustainable Products Regulation (ESPR) is changing global supply chain requirements.</p>',
+      '<p>Starting in 2026, manufacturers exporting to EU markets must provide accessible, standardized digital data regarding materials, supply chain origin, and recyclability.</p>',
+    ],
+    date: 'July 18, 2026',
+    readTime: '6 min read',
+    authorName: 'Riashad Noor',
+    authorRole: 'CTO & Solutions Architect',
+    authorImg: '/uploads/team/riashad-noor-jpg.webp',
+    image: '/uploads/article-dpp-espr-compliance.webp',
+    accent: '#2776ea',
+    showToc: true,
+  },
+  {
+    id: 'industrial-iot-sustainability-un-sdgs',
+    category: 'Technology',
+    title: 'Industrial IoT Telemetry: Reducing Factory Energy Costs & Carbon Footprints',
+    excerpt:
+      'Deploying smart sensor telemetry networks to monitor energy consumption and machinery heat in real-time.',
+    content: [
+      '<p>Industrial automation networks equipped with real-time sensors allow factory managers to detect peak energy spikes and mechanical friction before costly breakdowns occur.</p>',
+      '<p>Using lightweight MQTT messaging protocols, sensors stream telemetry data directly to monitoring dashboards without overloading factory Wi-Fi networks.</p>',
+    ],
+    date: 'July 12, 2026',
+    readTime: '8 min read',
+    authorName: 'Nakib Zaman',
+    authorRole: 'CEO & Tech Executive',
+    authorImg: '/uploads/team/nakib-zaman-jpg.webp',
+    image: '/uploads/article-scaling-iot-agriculture.webp',
+    accent: '#00E8FF',
+    showToc: true,
+  },
+  {
+    id: 'custom-website-vs-wordpress-pros-cons',
+    category: 'Design',
+    title: 'Custom React Web Applications vs. Legacy CMS: When to Upgrade',
+    excerpt:
+      'Why high-growth B2B companies are transitioning from cluttered plugin systems to modern headless architectures.',
+    content: [
+      '<p>Legacy monolithic content management systems often suffer from plugin bloatedness, security vulnerabilities, and slow initial page renders.</p>',
+      '<p>Modern web development pairs lightweight headless backends with lightning-fast React frontends to achieve 99+ Google Lighthouse scores and superior SEO rankings.</p>',
+    ],
+    date: 'June 29, 2026',
+    readTime: '5 min read',
+    authorName: 'Abtahi Rahman',
+    authorRole: 'Visualizer & Creative Lead',
+    authorImg: '/uploads/abtahi-rahman-headshot-de5392.webp',
+    image: '/uploads/article-glassmorphism-depth.webp',
+    accent: '#8B5CF6',
+    showToc: true,
+  },
+];
+
+  const list = dbArticles.length > 0 ? dbArticles : DEFAULT_ARTICLES;
 
   const displayedCats =
     backendCats.length > 0

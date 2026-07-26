@@ -22,6 +22,72 @@ interface CaseStudy {
   focus_keyword?: string;
 }
 
+const DEFAULT_WORKS: CaseStudy[] = [
+  {
+    id: 'claris',
+    category: 'Web',
+    title: 'Claris Financial Analytics Platform',
+    client: 'Claris Inc, USA',
+    accent: '#8B5CF6',
+    image: '/uploads/works/clariss-organic-beauty-portal-png.webp',
+    tagline:
+      'High-performance trading dashboard rendering millions of data points per second with latency under 100ms.',
+    metrics: ['100ms telemetry speed', '99.99% uptime', '+24% user session time'],
+    challenge:
+      '<p>Claris needed to display real-time transaction logs, predictive analytics charts, and global telemetry data to brokers. The legacy stack choked under heavy data feeds.</p>',
+    solution:
+      '<p>We engineered a clean React dashboard utilizing WebGL-accelerated chart pipelines and WebSockets streams, backed by a cluster of Node.js telemetry nodes.</p>',
+    outcomes: [
+      'Optimized canvas rendering to process 10,000 updates/sec at a steady 60fps.',
+      'Replaced standard REST polling with unified WebSockets streams.',
+      'Achieved a 70% decrease in network data payload size.',
+    ],
+    techUsed: ['React', 'Node.js', 'WebSockets', 'Recharts', 'AWS Fargate', 'Redis'],
+  },
+  {
+    id: 'smartagro',
+    category: 'IoT',
+    title: 'SmartAgro Automation System',
+    client: 'Agriculture Ministry, LT',
+    accent: '#F97316',
+    image: '/uploads/works/smart-agro-automation-system-jpg.webp',
+    tagline:
+      'Automated sensor mesh and monitoring platform built for large-scale agricultural greenhouses.',
+    metrics: ['-35% labor costs', '+18% crop yields', '0% telemetry loss'],
+    challenge:
+      '<p>Monitoring agricultural parameters across remote greenhouses without cellular coverage, while ensuring fail-safe irrigation triggers.</p>',
+    solution:
+      '<p>Deployed an ESP32-based mesh sensor network transmitting data via local LoRa gateways and MQTT protocols, managed by a centralized React monitoring system.</p>',
+    outcomes: [
+      'Built custom offline-first firmware with local logging.',
+      'Automated drip-irrigation controls, reducing manual errors.',
+      'Delivered real-time telemetry dashboards.',
+    ],
+    techUsed: ['ESP32 Firmware', 'MQTT Broker', 'React', 'Grafana', 'InfluxDB'],
+  },
+  {
+    id: 'turi',
+    category: 'Mobile',
+    title: 'Turi Travel Companion App',
+    client: 'Turi Travel, Vilnius',
+    accent: '#00E8FF',
+    image: '/uploads/works/orwa-community-management-png.webp',
+    tagline:
+      'Offline-first mobile application tracking tourist itineraries and routing without internet connectivity.',
+    metrics: ['4.8★ app rating', '2M+ itineraries', '-60% crash reports'],
+    challenge:
+      '<p>Providing tourist routing, point-of-interest suggestions, and custom maps in rural regions where internet connectivity is unavailable.</p>',
+    solution:
+      '<p>Developed a cross-platform React Native app caching geographic tiles locally using a light SQLite synchronization protocol.</p>',
+    outcomes: [
+      'Configured automatic tile compression, keeping local map storage under 80MB.',
+      'Implemented asynchronous state syncing.',
+      'Achieved a 99.9% crash-free session rate.',
+    ],
+    techUsed: ['React Native', 'Expo', 'SQLite', 'Leaflet Maps', 'Firebase Sync'],
+  },
+];
+
 export function OurWorksPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
@@ -95,11 +161,17 @@ export function OurWorksPage() {
       .finally(() => setIsLoadingWorks(false));
   }, []);
 
-  const studies = dbWorks;
+  const fallbackStudies =
+    Array.isArray(pageData?.content_json?.case_studies) &&
+    pageData.content_json.case_studies.length > 0
+      ? pageData.content_json.case_studies
+      : DEFAULT_WORKS;
+
+  const studies = dbWorks.length > 0 ? dbWorks : fallbackStudies;
 
   const worksSchema = {
     '@context': 'https://schema.org',
-    '@graph': studies.map((cs) => ({
+    '@graph': studies.map((cs: any) => ({
       '@type': 'CreativeWork',
       name: cs.title,
       creator: {
@@ -166,12 +238,12 @@ export function OurWorksPage() {
       ? [
           'All',
           ...backendCats
-            .filter((bc) =>
-              studies.some((item) => item.category === bc.name || item.category === bc.slug),
+            .filter((bc: any) =>
+              studies.some((item: any) => item.category === bc.name || item.category === bc.slug),
             )
-            .map((bc) => bc.name),
+            .map((bc: any) => bc.name),
         ]
-      : ['All', ...Array.from(new Set(studies.map((item) => item.category))).filter(Boolean)];
+      : ['All', ...Array.from(new Set(studies.map((item: any) => item.category))).filter(Boolean)];
 
   const displayedCats = Array.from(new Set(rawCats)).sort((a, b) => {
     const indexA = customCatOrder.findIndex((c) => c.toLowerCase() === a.toLowerCase());
@@ -182,7 +254,7 @@ export function OurWorksPage() {
   });
 
   const filtered =
-    activeTab === 'All' ? studies : studies.filter((study) => study.category === activeTab);
+    activeTab === 'All' ? studies : studies.filter((study: any) => study.category === activeTab);
 
   return (
     <>
@@ -489,7 +561,7 @@ export function OurWorksPage() {
           {/* ── Case Studies Grid */}
           <div className="max-w-7xl mx-auto px-5 lg:px-8 pb-32">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filtered.map((study, i) => (
+              {filtered.map((study: any, i: number) => (
                 <motion.div
                   key={study.id}
                   initial={{ opacity: 0, y: 28 }}
@@ -562,7 +634,7 @@ export function OurWorksPage() {
                       <div>
                         {/* Metrics — unified blue palette */}
                         <div className="flex flex-wrap gap-1.5 mb-5">
-                          {study.metrics.map((m) => (
+                          {study.metrics.map((m: string) => (
                             <span
                               key={m}
                               className="font-mono-z text-[0.55rem] tracking-wide px-2.5 py-1 rounded-full"

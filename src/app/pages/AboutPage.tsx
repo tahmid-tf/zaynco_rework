@@ -643,8 +643,9 @@ export function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {((pageData?.content_json?.team?.members?.length >= 8 &&
-            !pageData?.content_json?.team?.members[0]?.img?.includes('unsplash'))
+            {(pageData?.content_json?.team?.members &&
+            Array.isArray(pageData.content_json.team.members) &&
+            pageData.content_json.team.members.length > 0
               ? pageData.content_json.team.members
               : TEAM
             ).map((member: any, i: number) => (
