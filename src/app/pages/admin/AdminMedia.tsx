@@ -1032,17 +1032,20 @@ export function AdminMedia() {
         method: 'POST',
         headers: authHeader(),
       });
+      const data = (await res.json().catch(() => ({}))) as any;
       if (res.ok) {
-        const data = (await res.json()) as any;
         await showAlert(
           'Media Disk Sync Complete',
-          `Successfully synced ${data.synced} new file(s) from disk.\n(${data.skipped} existing file(s) skipped, ${data.totalOnDisk} total file(s) scanned on disk).`,
+          `Successfully synced ${data.synced ?? 0} new file(s) from disk.\n(${data.skipped ?? 0} existing or skipped file(s), ${data.totalOnDisk ?? 0} total file(s) scanned on disk).`,
           data.synced > 0 ? C.green : C.blue,
         );
         fetchMedia();
       } else {
-        const data = (await res.json().catch(() => ({}))) as any;
-        await showAlert('Sync Failed', data.error || 'Failed to sync disk media files.', '#F43F5E');
+        await showAlert(
+          'Sync Failed',
+          data.error || data.message || `Server returned error code ${res.status}`,
+          '#F43F5E',
+        );
       }
     } catch (err: any) {
       console.error(err);

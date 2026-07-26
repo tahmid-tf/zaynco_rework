@@ -615,69 +615,83 @@ router.post(
       }
 
       for (const item of filesToProcess) {
-        if (existingUrls.has(item.url)) {
-          skipped++;
-          continue;
-        }
-
-        const ext = path.extname(item.filePath);
-        const mimeType = getMimeTypeFromExt(ext);
-        if (!mimeType) {
-          skipped++;
-          continue;
-        }
-
-        let stat: fs.Stats;
         try {
-          stat = fs.statSync(item.filePath);
-        } catch {
-          skipped++;
-          continue;
-        }
-
-        let width: number | null = null;
-        let height: number | null = null;
-
-        if (mimeType.startsWith('image/') && mimeType !== 'image/svg+xml') {
-          try {
-            const meta = await sharp(item.filePath, { limitInputPixels: 16777216 }).metadata();
-            width = meta.width || null;
-            height = meta.height || null;
-          } catch (e) {
-            console.warn(`Could not read metadata for image ${item.filePath}:`, e);
+          if (existingUrls.has(item.url)) {
+            skipped++;
+            continue;
           }
+
+          const ext = path.extname(item.filePath);
+          const mimeType = getMimeTypeFromExt(ext);
+          if (!mimeType) {
+            skipped++;
+            continue;
+          }
+
+          let stat: fs.Stats;
+          try {
+            stat = fs.statSync(item.filePath);
+          } catch {
+            skipped++;
+            continue;
+          }
+
+          let width: number | null = null;
+          let height: number | null = null;
+
+          if (mimeType.startsWith('image/') && mimeType !== 'image/svg+xml') {
+            try {
+              const meta = await sharp(item.filePath, {
+                failOnError: false,
+                limitInputPixels: 16777216,
+              }).metadata();
+              width = meta.width || null;
+              height = meta.height || null;
+            } catch (e) {
+              console.warn(`Could not read metadata for image ${item.filePath}:`, e);
+            }
+          }
+
+          let slug = toSeoSlug(path.basename(item.filePath));
+          if (!slug) slug = `file-${Date.now()}`;
+          if (existingSlugs.has(slug)) {
+            slug = uniqueSeoSlug(slug);
+          }
+          slug = slug.substring(0, 280);
+
+          const rawTitle = path
+            .basename(item.filePath, ext)
+            .replace(/[-_]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          let cleanTitle = rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1);
+          if (!cleanTitle) cleanTitle = 'Media File';
+          cleanTitle = cleanTitle.substring(0, 480);
+
+          const safeUrl = item.url.substring(0, 480);
+
+          const newId = crypto.randomUUID();
+          await db.insert(media).values({
+            id: newId,
+            seo_slug: slug,
+            alt_text: cleanTitle,
+            title: cleanTitle,
+            caption: '',
+            url: safeUrl,
+            file_type: mimeType.substring(0, 45),
+            size_bytes: Math.round(stat.size),
+            width,
+            height,
+          });
+
+          existingUrls.add(item.url);
+          existingUrls.add(safeUrl);
+          existingSlugs.add(slug);
+          synced++;
+        } catch (fileErr) {
+          console.error(`Error processing media file ${item.filePath}:`, fileErr);
+          skipped++;
         }
-
-        let slug = toSeoSlug(path.basename(item.filePath));
-        if (!slug) slug = `file-${Date.now()}`;
-        if (existingSlugs.has(slug)) {
-          slug = uniqueSeoSlug(slug);
-        }
-
-        const rawTitle = path
-          .basename(item.filePath, ext)
-          .replace(/[-_]+/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-        const cleanTitle = rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1);
-
-        const newId = crypto.randomUUID();
-        await db.insert(media).values({
-          id: newId,
-          seo_slug: slug,
-          alt_text: cleanTitle,
-          title: cleanTitle,
-          caption: '',
-          url: item.url,
-          file_type: mimeType,
-          size_bytes: stat.size,
-          width,
-          height,
-        });
-
-        existingUrls.add(item.url);
-        existingSlugs.add(slug);
-        synced++;
       }
 
       res.json({
