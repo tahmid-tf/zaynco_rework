@@ -22,6 +22,7 @@ import {
   Check,
   Shield,
   User,
+  Layers,
 } from 'lucide-react';
 import {
   AdminPage,
@@ -54,6 +55,7 @@ type TabId =
   | 'general'
   | 'appearance'
   | 'footer'
+  | 'sidepanel'
   | 'smtp'
   | 'chatbots'
   | 'scripts'
@@ -65,6 +67,7 @@ const TABS: { id: TabId; label: string; icon: any }[] = [
   { id: 'general', label: 'General & Branding', icon: Globe },
   { id: 'appearance', label: 'Appearance', icon: Palette },
   { id: 'footer', label: 'Footer & Contacts', icon: Mail },
+  { id: 'sidepanel', label: 'Services Side Panel', icon: Layers },
   { id: 'smtp', label: 'SMTP', icon: Server },
   { id: 'chatbots', label: 'ChatBots', icon: MessageCircle },
   { id: 'scripts', label: 'Scripts & CSS', icon: Code },
@@ -736,7 +739,216 @@ export function AdminSettings() {
             </>
           )}
 
-          {/* ───────────────────────── 4. SMTP ───────────────────────── */}
+          {/* ───────────────────────── 4. SERVICES SIDE PANEL ───────────────────────── */}
+          {tab === 'sidepanel' && (
+            <>
+              {/* Block 1: CTA Card */}
+              <AdminCard noPad>
+                <AdminCardHeader
+                  icon={Layers}
+                  title="Side Panel — Block 1 (CTA Card)"
+                  accent={C.purple}
+                />
+                <div className="p-5 space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Field label="CTA Header Label" hint="e.g. READY TO GET STARTED?">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_cta_label')}
+                        placeholder="READY TO GET STARTED?"
+                      />
+                    </Field>
+                    <Field label="CTA Main Title" hint="e.g. Let's build your project">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_cta_title')}
+                        placeholder="Let's build your project"
+                      />
+                    </Field>
+                  </div>
+                  <Field label="CTA Description Subtitle">
+                    <textarea
+                      {...inputProps('service_side_cta_desc', {
+                        className: `${inputCls} min-h-[70px] resize-y`,
+                      })}
+                      placeholder="Tell us about your project and we'll get back to you within one business day."
+                    />
+                  </Field>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Field label="Primary Button Text">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_cta_btn')}
+                        placeholder="Get Started"
+                      />
+                    </Field>
+                    <Field label="Primary Button Link URL">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_cta_url')}
+                        placeholder="/brief"
+                      />
+                    </Field>
+                    <Field label="Phone Number Button Text">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_cta_phone')}
+                        placeholder="+880 1701-754390"
+                      />
+                    </Field>
+                  </div>
+                </div>
+              </AdminCard>
+
+              {/* Block 2: Quick Facts */}
+              <AdminCard noPad>
+                <AdminCardHeader
+                  icon={Layers}
+                  title="Side Panel — Block 2 (Quick Facts)"
+                  accent={C.blue}
+                />
+                <div className="p-5 space-y-4">
+                  <Field label="Quick Facts Section Title">
+                    <input
+                      type="text"
+                      {...inputProps('service_side_facts_title')}
+                      placeholder="QUICK FACTS"
+                    />
+                  </Field>
+                  <SectionDivider label="Quick Facts Rows (4 Default Facts)" />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Field label="Fact 1 Label">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_f1_label')}
+                        placeholder="EXPERIENCE"
+                      />
+                    </Field>
+                    <Field label="Fact 1 Value">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_f1_value')}
+                        placeholder="8+ years"
+                      />
+                    </Field>
+                    <Field label="Fact 2 Label">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_f2_label')}
+                        placeholder="PROJECTS"
+                      />
+                    </Field>
+                    <Field label="Fact 2 Value">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_f2_value')}
+                        placeholder="120+ delivered"
+                      />
+                    </Field>
+                    <Field label="Fact 3 Label">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_f3_label')}
+                        placeholder="SUPPORT"
+                      />
+                    </Field>
+                    <Field label="Fact 3 Value">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_f3_value')}
+                        placeholder="Post-launch included"
+                      />
+                    </Field>
+                    <Field label="Fact 4 Label">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_f4_label')}
+                        placeholder="OFFICE"
+                      />
+                    </Field>
+                    <Field label="Fact 4 Value">
+                      <input
+                        type="text"
+                        {...inputProps('service_side_f4_value')}
+                        placeholder="Dhaka · Vilnius"
+                      />
+                    </Field>
+                  </div>
+                </div>
+              </AdminCard>
+
+              {/* Block 3: Action Buttons (Our Works, About Us, Our Credentials) */}
+              <AdminCard noPad>
+                <AdminCardHeader
+                  icon={Layers}
+                  title="Side Panel — Block 3 (Action Buttons)"
+                  accent={C.green}
+                />
+                <div className="p-5 space-y-4">
+                  <Field label="Section Header Title">
+                    <input
+                      type="text"
+                      {...inputProps('service_side_links_title')}
+                      placeholder="EXPLORE & CREDENTIALS"
+                    />
+                  </Field>
+                  <SectionDivider label="3 Action Buttons" />
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl border border-white/10 bg-white/[0.02]">
+                      <Field label="Button 1 Text">
+                        <input
+                          type="text"
+                          {...inputProps('service_side_l1_label')}
+                          placeholder="Our Works"
+                        />
+                      </Field>
+                      <Field label="Button 1 URL">
+                        <input
+                          type="text"
+                          {...inputProps('service_side_l1_url')}
+                          placeholder="/works"
+                        />
+                      </Field>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl border border-white/10 bg-white/[0.02]">
+                      <Field label="Button 2 Text">
+                        <input
+                          type="text"
+                          {...inputProps('service_side_l2_label')}
+                          placeholder="About Us"
+                        />
+                      </Field>
+                      <Field label="Button 2 URL">
+                        <input
+                          type="text"
+                          {...inputProps('service_side_l2_url')}
+                          placeholder="/about"
+                        />
+                      </Field>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl border border-white/10 bg-white/[0.02]">
+                      <Field label="Button 3 Text">
+                        <input
+                          type="text"
+                          {...inputProps('service_side_l3_label')}
+                          placeholder="Our Credentials"
+                        />
+                      </Field>
+                      <Field label="Button 3 URL">
+                        <input
+                          type="text"
+                          {...inputProps('service_side_l3_url')}
+                          placeholder="/profile"
+                        />
+                      </Field>
+                    </div>
+                  </div>
+                </div>
+              </AdminCard>
+            </>
+          )}
+
+          {/* ───────────────────────── 5. SMTP ───────────────────────── */}
           {tab === 'smtp' && (
             <AdminCard noPad>
               <AdminCardHeader icon={Server} title="SMTP Configuration" accent={C.amber} />

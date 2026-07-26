@@ -1,7 +1,16 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, ArrowLeft, ChevronRight, ChevronDown, HelpCircle } from 'lucide-react';
+import {
+  ArrowRight,
+  ArrowLeft,
+  ChevronRight,
+  ChevronDown,
+  HelpCircle,
+  Briefcase,
+  Award,
+  Info,
+} from 'lucide-react';
 import {
   SERVICES,
   ServiceSlug,
@@ -21,6 +30,7 @@ interface FAQ {
 export function ServiceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [dbService, setDbService] = useState<any>(null);
+  const [siteSettings, setSiteSettings] = useState<Record<string, string>>({});
   const [loadingDb, setLoadingDb] = useState(true);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('dark');
@@ -43,6 +53,11 @@ export function ServiceDetailPage() {
       .then((data) => {
         if (Array.isArray(data)) setTechItems(data);
       })
+      .catch(console.error);
+
+    fetch('/api/settings')
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((data) => setSiteSettings(data))
       .catch(console.error);
   }, []);
 
@@ -531,11 +546,12 @@ export function ServiceDetailPage() {
             )}
           </div>
 
-          {/* Right column: sticky CTA card */}
+          {/* Right column: sticky CTA card & side panel blocks */}
           <div>
-            <div className="md:sticky md:top-28">
+            <div className="md:sticky md:top-28 space-y-6">
+              {/* ── Block 1: Ready to Get Started? */}
               <TiltCard
-                className="rounded-2xl p-7 mb-6"
+                className="rounded-2xl p-7"
                 style={{
                   background: 'var(--card)',
                   border: `1px solid ${accent}30`,
@@ -553,20 +569,23 @@ export function ServiceDetailPage() {
                     className="font-mono-z text-[0.68rem] font-bold uppercase tracking-[0.22em] mb-3"
                     style={{ color: getSoothingColor(accent, resolvedTheme === 'dark') }}
                   >
-                    Ready to get started?
+                    {siteSettings?.service_side_cta_label || 'READY TO GET STARTED?'}
                   </div>
                   <h3
                     className="font-display text-xl font-bold mb-3"
                     style={{ color: 'var(--foreground)' }}
                   >
-                    {"Let's build your"} {service.title.toLowerCase()} {' project'}
+                    {dbService?.side_cta_title ||
+                      siteSettings?.service_side_cta_title ||
+                      `Let's build your ${service.title.toLowerCase()} project`}
                   </h3>
                   <p
                     className="text-sm leading-relaxed mb-6"
                     style={{ color: 'var(--muted-foreground)' }}
                   >
-                    Tell us about your project and {"we'll"} get back to you within one business
-                    day.
+                    {dbService?.side_cta_desc ||
+                      siteSettings?.service_side_cta_desc ||
+                      "Tell us about your project and we'll get back to you within one business day."}
                   </p>
                   {isSpecialist ? (
                     <a
@@ -582,7 +601,7 @@ export function ServiceDetailPage() {
                     </a>
                   ) : (
                     <Link
-                      to="/brief"
+                      to={siteSettings?.service_side_cta_url || '/brief'}
                       className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-display font-semibold text-sm transition-all duration-300 hover:gap-3 mb-3"
                       style={{
                         background: `linear-gradient(135deg, ${accent}, ${accent}bb)`,
@@ -590,40 +609,44 @@ export function ServiceDetailPage() {
                         boxShadow: `0 8px 28px ${accent}40`,
                       }}
                     >
-                      Get Started <ArrowRight size={15} />
+                      {siteSettings?.service_side_cta_btn || 'Get Started'} <ArrowRight size={15} />
                     </Link>
                   )}
                   <a
-                    href="tel:+8801701754390"
+                    href={`tel:${(siteSettings?.service_side_cta_phone || '+880 1701-754390').replace(/\s+/g, '')}`}
                     className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-mono-z text-[0.68rem] uppercase tracking-wider transition-all hover:bg-muted"
                     style={{
                       border: '1px solid rgba(39,118,234,0.25)',
                       color: 'var(--muted-foreground)',
                     }}
                   >
-                    +880 1701-754390
+                    {siteSettings?.service_side_cta_phone || '+880 1701-754390'}
                   </a>
                 </div>
               </TiltCard>
 
-              {/* Quick facts */}
+              {/* ── Block 2: Quick facts */}
               <div
                 className="rounded-2xl p-6"
                 style={{ background: 'var(--card)', border: '1px solid var(--border)' }}
               >
                 <div
                   className="font-mono-z text-[0.6rem] uppercase tracking-[0.22em] mb-5"
-                  style={{ color: '#2776ea' }}
+                  style={{ color: getSoothingColor(accent, resolvedTheme === 'dark') }}
                 >
-                  Quick Facts
+                  {siteSettings?.service_side_facts_title || 'QUICK FACTS'}
                 </div>
                 <div className="space-y-4">
-                  {[
-                    { label: 'Experience', value: '8+ years' },
-                    { label: 'Projects', value: '120+ delivered' },
-                    { label: 'Support', value: 'Post-launch included' },
-                    { label: 'Office', value: 'Dhaka · Vilnius' },
-                  ].map((f) => (
+                  {(
+                    (dbService?.side_facts_json && parseJsonArray(dbService.side_facts_json)) ||
+                    (siteSettings?.service_side_facts_json &&
+                      parseJsonArray(siteSettings.service_side_facts_json)) || [
+                      { label: 'EXPERIENCE', value: '8+ years' },
+                      { label: 'PROJECTS', value: '120+ delivered' },
+                      { label: 'SUPPORT', value: 'Post-launch included' },
+                      { label: 'OFFICE', value: 'Dhaka · Vilnius' },
+                    ]
+                  ).map((f: any) => (
                     <div key={f.label} className="flex items-center justify-between">
                       <span
                         className="font-mono-z text-[0.62rem] uppercase tracking-wider"
@@ -636,6 +659,62 @@ export function ServiceDetailPage() {
                       </span>
                     </div>
                   ))}
+                </div>
+              </div>
+
+              {/* ── Block 3: Our Works, About Us, Our Credentials */}
+              <div
+                className="rounded-2xl p-6"
+                style={{ background: 'var(--card)', border: '1px solid var(--border)' }}
+              >
+                <div
+                  className="font-mono-z text-[0.6rem] uppercase tracking-[0.22em] mb-4"
+                  style={{ color: getSoothingColor(accent, resolvedTheme === 'dark') }}
+                >
+                  {siteSettings?.service_side_links_title || 'EXPLORE & CREDENTIALS'}
+                </div>
+                <div className="space-y-3">
+                  {(
+                    (dbService?.side_links_json && parseJsonArray(dbService.side_links_json)) ||
+                    (siteSettings?.service_side_links_json &&
+                      parseJsonArray(siteSettings.service_side_links_json)) || [
+                      { label: 'Our Works', url: '/works', icon: 'works' },
+                      { label: 'About Us', url: '/about', icon: 'about' },
+                      { label: 'Our Credentials', url: '/profile', icon: 'profile' },
+                    ]
+                  ).map((linkItem: any, idx: number) => {
+                    const getIcon = (ic?: string, url?: string) => {
+                      if (ic === 'about' || url?.includes('/about')) return <Info size={15} />;
+                      if (ic === 'profile' || url?.includes('/profile')) return <Award size={15} />;
+                      return <Briefcase size={15} />;
+                    };
+                    return (
+                      <Link
+                        key={idx}
+                        to={linkItem.url}
+                        className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl font-display font-semibold text-xs transition-all duration-300 group hover:border-primary"
+                        style={{
+                          background: 'rgba(255,255,255,0.03)',
+                          border: '1px solid var(--border)',
+                          color: 'var(--foreground)',
+                        }}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span
+                            style={{ color: getSoothingColor(accent, resolvedTheme === 'dark') }}
+                          >
+                            {getIcon(linkItem.icon, linkItem.url)}
+                          </span>
+                          <span>{linkItem.label}</span>
+                        </div>
+                        <ArrowRight
+                          size={14}
+                          className="transition-transform duration-300 group-hover:translate-x-1"
+                          style={{ color: getSoothingColor(accent, resolvedTheme === 'dark') }}
+                        />
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             </div>
