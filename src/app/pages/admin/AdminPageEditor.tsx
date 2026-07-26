@@ -47,7 +47,16 @@ export function AdminPageEditor() {
   useEffect(() => {
     fetch(`/api/bossman/pages/${id}`, { headers: authHeader() })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setPage(d))
+      .then((d) => {
+        if (d && typeof d.content_json === 'string') {
+          try {
+            d.content_json = JSON.parse(d.content_json);
+          } catch (e) {
+            console.error('Failed to parse content_json in AdminPageEditor:', e);
+          }
+        }
+        setPage(d);
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   }, [id]);

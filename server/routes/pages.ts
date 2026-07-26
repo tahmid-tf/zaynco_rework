@@ -6,18 +6,26 @@ import { eq } from 'drizzle-orm';
 
 const router = Router();
 
+function parseContentJson(page: any) {
+  if (!page) return page;
+  let parsedContent = page.content_json;
+  if (typeof parsedContent === 'string') {
+    try {
+      parsedContent = JSON.parse(parsedContent);
+    } catch {}
+  }
+  return {
+    ...page,
+    content_json: parsedContent || {},
+    is_published: page.is_published ? 1 : 0,
+  };
+}
+
 // GET /api/bossman/pages
 router.get('/', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const results = await db.select().from(pages);
-
-    // Map boolean to 1/0 to be safe for frontend comparisons
-    const mapped = results.map((p) => ({
-      ...p,
-      is_published: p.is_published ? 1 : 0,
-    }));
-
-    res.json(mapped);
+    res.json(results.map(parseContentJson));
   } catch (error) {
     console.error('Error fetching pages:', error);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -43,8 +51,7 @@ router.get(
       const blocks = await db.select().from(pageBlocks).where(eq(pageBlocks.page_id, id));
 
       res.json({
-        ...page,
-        is_published: page.is_published ? 1 : 0,
+        ...parseContentJson(page),
         blocks: blocks || [],
       });
     } catch (error) {
@@ -136,7 +143,8 @@ router.put('/:id', requireAdmin, async (req: AuthenticatedRequest, res: Response
     };
 
     if (content_json !== undefined) {
-      updateData.content_json = content_json;
+      updateData.content_json =
+        typeof content_json === 'object' ? JSON.stringify(content_json) : content_json;
     }
 
     await db.update(pages).set(updateData).where(eq(pages.id, id));
