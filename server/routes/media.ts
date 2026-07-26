@@ -235,6 +235,7 @@ router.post('/bulk-optimize', requireAdmin, async (req: AuthenticatedRequest, re
     const list = await db.select().from(media);
     const targets = list.filter(
       (m) =>
+        m.file_type &&
         m.file_type.startsWith('image/') &&
         m.file_type !== 'image/webp' &&
         m.file_type !== 'image/svg+xml' &&
@@ -242,49 +243,68 @@ router.post('/bulk-optimize', requireAdmin, async (req: AuthenticatedRequest, re
     );
 
     let count = 0;
+    let failedCount = 0;
+
     for (const m of targets) {
-      const isArticleImage = m.url.startsWith('/img/articles/');
-      const newFileName = `${m.seo_slug}.webp`;
-      const { diskPath: oldPath } = resolveMediaFilePath(m.url);
-      const { diskPath: newPath, url: newUrl } = resolveMediaFilePath(m.url, newFileName);
+      try {
+        const isArticleImage = m.url ? m.url.startsWith('/img/articles/') : false;
+        const slugBase = m.seo_slug || toSeoSlug(m.title || 'image');
+        const newFileName = `${slugBase}.webp`;
+        const { diskPath: oldPath } = resolveMediaFilePath(m.url);
 
-      if (!fs.existsSync(oldPath)) continue;
+        if (!oldPath || !fs.existsSync(oldPath)) {
+          failedCount++;
+          continue;
+        }
 
-      const buffer = fs.readFileSync(oldPath);
-      const info = await sharp(buffer, { failOnError: false, limitInputPixels: 16777216 })
-        .webp({ quality: 82, effort: 4 })
-        .toFile(newPath);
+        const { diskPath: newPath, url: newUrl } = resolveMediaFilePath(m.url, newFileName);
 
-      const stat = fs.statSync(newPath);
+        const buffer = fs.readFileSync(oldPath);
+        if (!buffer || buffer.length === 0) {
+          failedCount++;
+          continue;
+        }
 
-      // Delete old file if different path
-      if (oldPath !== newPath && fs.existsSync(oldPath)) {
-        fs.unlinkSync(oldPath);
-      }
+        const info = await sharp(buffer, { failOnError: false, limitInputPixels: 16777216 })
+          .webp({ quality: 82, effort: 4 })
+          .toFile(newPath);
 
-      await db
-        .update(media)
-        .set({
-          url: newUrl,
-          file_type: 'image/webp',
-          size_bytes: stat.size,
-          width: info.width,
-          height: info.height,
-        })
-        .where(eq(media.id, m.id));
+        const stat = fs.statSync(newPath);
 
-      // Sync the articles table too
-      if (isArticleImage) {
+        // Delete old file if different path
+        if (oldPath !== newPath && fs.existsSync(oldPath)) {
+          try {
+            fs.unlinkSync(oldPath);
+          } catch {}
+        }
+
         await db
-          .update(articles)
-          .set({ image: newUrl, og_image: newUrl })
-          .where(eq(articles.image, m.url));
-      }
+          .update(media)
+          .set({
+            url: newUrl,
+            file_type: 'image/webp',
+            size_bytes: stat.size,
+            width: info.width || null,
+            height: info.height || null,
+          })
+          .where(eq(media.id, m.id));
 
-      count++;
+        // Sync the articles table too
+        if (isArticleImage && m.url) {
+          await db
+            .update(articles)
+            .set({ image: newUrl, og_image: newUrl })
+            .where(eq(articles.image, m.url));
+        }
+
+        count++;
+      } catch (itemError) {
+        console.error(`Bulk optimization failed for media item ${m.id} (${m.url}):`, itemError);
+        failedCount++;
+      }
     }
 
-    res.json({ success: true, optimizedCount: count });
+    res.json({ success: true, optimizedCount: count, failedCount });
   } catch (error) {
     console.error('Error bulk optimizing media:', error);
     res.status(500).json({ error: 'Failed to bulk optimize' });

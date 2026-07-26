@@ -1104,9 +1104,17 @@ export function AdminMedia() {
   ).length;
 
   const handleBulkOptimize = async () => {
+    if (nonWebpCount === 0) {
+      await showAlert(
+        'Images Already Optimized',
+        'All images in your media library are already in WebP format.',
+        C.green,
+      );
+      return;
+    }
     const confirmed = await showConfirm(
       'Bulk Optimize Images',
-      `Are you sure you want to optimize all ${nonWebpCount} non-WebP images to WebP? This will replace the files on disk and update all URL references in the database.`,
+      `Are you sure you want to optimize all ${nonWebpCount} non-WebP images to WebP? This will convert the files on disk and update all URL references in the database.`,
       '#F59E0B',
       'Optimize All',
     );
@@ -1119,14 +1127,13 @@ export function AdminMedia() {
       });
       if (res.ok) {
         const data = (await res.json()) as any;
-        await showAlert(
-          'Bulk Optimization Complete',
-          `Successfully optimized ${data.optimizedCount} images to WebP!`,
-          C.green,
-        );
+        const msg = data.failedCount
+          ? `Successfully optimized ${data.optimizedCount} images to WebP (${data.failedCount} skipped/failed).`
+          : `Successfully optimized ${data.optimizedCount} images to WebP!`;
+        await showAlert('Bulk Optimization Complete', msg, C.green);
         fetchMedia();
       } else {
-        await showAlert('Optimization Failed', 'Failed to bulk optimize images.', '#F43F5E');
+        await showAlert('Optimization Notice', 'Bulk optimization encountered errors on disk files.', '#F43F5E');
       }
     } catch (err) {
       console.error(err);
