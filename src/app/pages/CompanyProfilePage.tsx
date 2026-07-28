@@ -376,7 +376,7 @@ export function CompanyProfilePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-2.5 md:gap-3">
             {rawClients.map((client: any, i: number) => (
               <motion.div
                 key={`${client.name}-${i}`}
@@ -384,14 +384,14 @@ export function CompanyProfilePage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: (i % 8) * 0.03, duration: 0.4 }}
-                className="flex items-center justify-center p-0.5 rounded-xl overflow-hidden transition-all duration-300 group relative"
+                className="flex items-center justify-center p-0 rounded-xl overflow-hidden transition-all duration-300 group relative"
               >
                 <img
                   src={client.logo}
                   alt={client.name}
                   title={client.name}
                   loading="lazy"
-                  className="w-full h-auto max-h-24 sm:max-h-28 object-contain rounded-xl scale-105 group-hover:scale-110 transition-transform duration-300"
+                  className="w-full h-auto max-h-32 sm:max-h-36 md:max-h-40 object-contain rounded-xl scale-110 group-hover:scale-115 transition-transform duration-300"
                 />
               </motion.div>
             ))}
