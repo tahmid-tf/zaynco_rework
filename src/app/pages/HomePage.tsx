@@ -1128,7 +1128,7 @@ export function HomePage() {
 
       {/* ═══ COUNTRIES WE WORKED IN (Auto-Scrolling Marquee) */}
       <section
-        className="py-8 md:py-12 relative overflow-hidden border-b"
+        className="py-14 md:py-20 relative overflow-hidden border-b"
         style={{ borderColor: 'var(--border)' }}
       >
         {/* Ambient radial background glow */}
@@ -1140,7 +1140,7 @@ export function HomePage() {
           }}
         />
 
-        <div className="max-w-7xl mx-auto px-5 lg:px-8 mb-8 text-center">
+        <div className="max-w-7xl mx-auto px-5 lg:px-8 mb-10 text-center">
           <SectionLabel>
             {pageData?.content_json?.countries?.label || 'Global Footprint'}
           </SectionLabel>
@@ -1154,7 +1154,7 @@ export function HomePage() {
         </div>
 
         {/* Marquee Wrapper with soft edge gradient masks & pause-on-hover */}
-        <div className="relative w-full overflow-hidden marquee-container py-2">
+        <div className="relative w-full overflow-hidden marquee-container py-1">
           {/* Left & Right edge gradient fade masks */}
           <div
             className="absolute inset-y-0 left-0 w-16 sm:w-36 pointer-events-none z-10"
