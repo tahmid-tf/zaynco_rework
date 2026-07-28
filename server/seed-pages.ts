@@ -108,7 +108,7 @@ const ALL_PAGES: PageSeed[] = [
       process: {
         label: 'How We Work',
         h2_lines: ['A Process Built', 'for Results'],
-        desc: 'Five proven phases that take your idea from first concept to a digital product and a growth engine — one that performs, converts, and keeps improving long after launch.',
+        desc: 'Four proven phases that take your idea from first concept to a digital product and a growth engine — one that performs, converts, and keeps improving long after launch.',
         steps: [
           {
             num: '01',

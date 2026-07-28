@@ -153,7 +153,7 @@ export async function ensurePartnersClientsCountriesSeeded() {
         updated = true;
       }
       if (content.process) {
-        content.process.desc = 'Five proven phases that take your idea from first concept to a digital product and a growth engine — one that performs, converts, and keeps improving long after launch.';
+        content.process.desc = 'Four proven phases that take your idea from first concept to a digital product and a growth engine — one that performs, converts, and keeps improving long after launch.';
         updated = true;
       }
       if (content.cta) {

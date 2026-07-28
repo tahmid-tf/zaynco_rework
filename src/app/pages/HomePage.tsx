@@ -1274,7 +1274,7 @@ export function HomePage() {
                 style={{ color: 'var(--muted-foreground)', lineHeight: '1.78' }}
               >
                 {pageData?.content_json?.process?.desc ||
-                  'Five proven phases that take your idea from first concept to a digital product and a growth engine — one that performs, converts, and keeps improving long after launch.'}
+                  'Four proven phases that take your idea from first concept to a digital product and a growth engine — one that performs, converts, and keeps improving long after launch.'}
               </p>
               <div
                 className="rounded-2xl p-7 sm:p-8 border transition-all duration-300 w-full mt-4 relative overflow-hidden group"
