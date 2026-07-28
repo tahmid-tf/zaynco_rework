@@ -3,6 +3,7 @@ import { db } from '../db';
 import { pages } from '../../src/db/schema';
 import { requireAdmin, AuthenticatedRequest } from '../middleware/auth';
 import { eq } from 'drizzle-orm';
+import * as crypto from 'crypto';
 
 const router = Router();
 
@@ -116,6 +117,18 @@ export async function ensurePartnersClientsCountriesSeeded() {
       if (updated) {
         await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'profile'));
       }
+    } else {
+      await db.insert(pages).values({
+        id: crypto.randomUUID(),
+        slug: 'profile',
+        title: 'Company Profile',
+        is_published: true,
+        content_json: JSON.stringify({
+          partners: { label: 'Strategic Ecosystem', h2: 'Our Partners', items: DEFAULT_PARTNERS },
+          clients: { label: 'Global Footprint', h2: 'Our Valued Clients', items: DEFAULT_CLIENTS },
+          countries: { label: 'Global Footprint', h2: 'Countries We Worked In', items: DEFAULT_COUNTRIES },
+        }),
+      });
     }
 
     // 2. Ensure Home (Countries)
@@ -130,6 +143,16 @@ export async function ensurePartnersClientsCountriesSeeded() {
         };
         await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'home'));
       }
+    } else {
+      await db.insert(pages).values({
+        id: crypto.randomUUID(),
+        slug: 'home',
+        title: 'Home',
+        is_published: true,
+        content_json: JSON.stringify({
+          countries: { label: 'Global Footprint', h2: 'Countries We Worked In', items: DEFAULT_COUNTRIES },
+        }),
+      });
     }
 
     // 3. Ensure About (Countries)
@@ -144,6 +167,16 @@ export async function ensurePartnersClientsCountriesSeeded() {
         };
         await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'about'));
       }
+    } else {
+      await db.insert(pages).values({
+        id: crypto.randomUUID(),
+        slug: 'about',
+        title: 'About Us',
+        is_published: true,
+        content_json: JSON.stringify({
+          countries: { label: 'Global Footprint', h2: 'Countries We Worked In', items: DEFAULT_COUNTRIES },
+        }),
+      });
     }
   } catch (err) {
     console.error('Error auto-seeding partners/clients/countries:', err);
@@ -169,18 +202,32 @@ router.put('/partners', requireAdmin, async (req: AuthenticatedRequest, res: Res
     const { items } = req.body;
     const cleanItems = Array.isArray(items) ? items : [];
     const rows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
-    const content = getParsedContentJson(rows[0]);
-    content.partners = {
-      ...(content.partners || { label: 'Strategic Ecosystem', h2: 'Our Partners' }),
-      items: cleanItems,
-    };
-    await db
-      .update(pages)
-      .set({ content_json: JSON.stringify(content) })
-      .where(eq(pages.slug, 'profile'));
-    res.json({ success: true, items: content.partners.items });
+    
+    if (rows.length > 0) {
+      const content = getParsedContentJson(rows[0]);
+      content.partners = {
+        ...(content.partners || { label: 'Strategic Ecosystem', h2: 'Our Partners' }),
+        items: cleanItems,
+      };
+      await db
+        .update(pages)
+        .set({ content_json: JSON.stringify(content) })
+        .where(eq(pages.slug, 'profile'));
+    } else {
+      await db.insert(pages).values({
+        id: crypto.randomUUID(),
+        slug: 'profile',
+        title: 'Company Profile',
+        is_published: true,
+        content_json: JSON.stringify({
+          partners: { label: 'Strategic Ecosystem', h2: 'Our Partners', items: cleanItems },
+        }),
+      });
+    }
+
+    res.json({ success: true, items: cleanItems });
   } catch (err) {
-    console.error(err);
+    console.error('Error saving partners:', err);
     res.status(500).json({ error: 'Failed to save partners' });
   }
 });
@@ -204,18 +251,32 @@ router.put('/clients', requireAdmin, async (req: AuthenticatedRequest, res: Resp
     const { items } = req.body;
     const cleanItems = Array.isArray(items) ? items : [];
     const rows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
-    const content = getParsedContentJson(rows[0]);
-    content.clients = {
-      ...(content.clients || { label: 'Global Footprint', h2: 'Our Valued Clients' }),
-      items: cleanItems,
-    };
-    await db
-      .update(pages)
-      .set({ content_json: JSON.stringify(content) })
-      .where(eq(pages.slug, 'profile'));
-    res.json({ success: true, items: content.clients.items });
+
+    if (rows.length > 0) {
+      const content = getParsedContentJson(rows[0]);
+      content.clients = {
+        ...(content.clients || { label: 'Global Footprint', h2: 'Our Valued Clients' }),
+        items: cleanItems,
+      };
+      await db
+        .update(pages)
+        .set({ content_json: JSON.stringify(content) })
+        .where(eq(pages.slug, 'profile'));
+    } else {
+      await db.insert(pages).values({
+        id: crypto.randomUUID(),
+        slug: 'profile',
+        title: 'Company Profile',
+        is_published: true,
+        content_json: JSON.stringify({
+          clients: { label: 'Global Footprint', h2: 'Our Valued Clients', items: cleanItems },
+        }),
+      });
+    }
+
+    res.json({ success: true, items: cleanItems });
   } catch (err) {
-    console.error(err);
+    console.error('Error saving clients:', err);
     res.status(500).json({ error: 'Failed to save clients' });
   }
 });
@@ -252,12 +313,22 @@ router.put('/countries', requireAdmin, async (req: AuthenticatedRequest, res: Re
           .update(pages)
           .set({ content_json: JSON.stringify(content) })
           .where(eq(pages.slug, slug));
+      } else {
+        await db.insert(pages).values({
+          id: crypto.randomUUID(),
+          slug,
+          title: slug.charAt(0).toUpperCase() + slug.slice(1),
+          is_published: true,
+          content_json: JSON.stringify({
+            countries: { label: 'Global Footprint', h2: 'Countries We Worked In', items: cleanItems },
+          }),
+        });
       }
     }
 
     res.json({ success: true, items: cleanItems });
   } catch (err) {
-    console.error(err);
+    console.error('Error saving countries:', err);
     res.status(500).json({ error: 'Failed to save countries' });
   }
 });
