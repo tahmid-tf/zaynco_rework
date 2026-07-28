@@ -185,6 +185,15 @@ export async function ensurePartnersClientsCountriesSeeded() {
         content.hero.subtitle = 'Zaynco is a full-stack digital partner for ambitious businesses worldwide — engineering, design, and marketing working as one team to build scalable platforms, mobile apps, and industrial IoT systems that perform.';
         updated = true;
       }
+      if (content.team?.members && Array.isArray(content.team.members)) {
+        content.team.members = content.team.members.map((m: any) => {
+          if (typeof m.name === 'string' && m.name.includes('Torikul')) {
+            return { ...m, img: '/uploads/rehatur-rahman-38fd26.webp' };
+          }
+          return m;
+        });
+        updated = true;
+      }
       if (updated) {
         await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'about'));
       }

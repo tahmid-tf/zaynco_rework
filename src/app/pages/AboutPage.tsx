@@ -137,7 +137,7 @@ const TEAM = [
     name: 'Md. Torikul Islam',
     role: 'Sys & Dev Ops Engineer',
     bio: 'DevOps specialist managing automated deployment pipelines, cloud infrastructure, Docker, and Kubernetes clusters.',
-    img: '/uploads/team/md-torikul-islam.jpg',
+    img: '/uploads/rehatur-rahman-38fd26.webp',
     location: 'Dhaka Hub',
   },
   {
