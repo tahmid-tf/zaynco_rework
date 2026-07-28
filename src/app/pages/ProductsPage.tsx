@@ -388,21 +388,31 @@ export function ProductsPage() {
                     </p>
 
                     {/* Price */}
-                    <div className="flex items-baseline gap-1 mb-6">
-                      <span
-                        className="font-display text-3xl font-bold"
-                        style={{ color: 'var(--foreground)' }}
-                      >
-                        {product.priceFrom}
-                      </span>
-                      {product.pricePeriod && (
-                        <span
-                          className="font-mono-z text-sm"
+                    <div className="mb-6">
+                      {product.priceFrom !== 'Custom Price' && (
+                        <div
+                          className="font-mono-z text-[0.68rem] uppercase tracking-widest font-semibold mb-1"
                           style={{ color: 'var(--muted-foreground)' }}
                         >
-                          {product.pricePeriod}
-                        </span>
+                          Starts from
+                        </div>
                       )}
+                      <div className="flex items-baseline gap-1">
+                        <span
+                          className="font-display text-3xl font-bold"
+                          style={{ color: 'var(--foreground)' }}
+                        >
+                          {product.priceFrom}
+                        </span>
+                        {product.pricePeriod && (
+                          <span
+                            className="font-mono-z text-sm"
+                            style={{ color: 'var(--muted-foreground)' }}
+                          >
+                            {product.pricePeriod}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     {/* Feature list (collapsed or expanded) */}
