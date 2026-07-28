@@ -1499,20 +1499,6 @@ export function Footer() {
                 </div>
               </div>
             </div>
-
-            <div className="pt-2">
-              <Link
-                to="/brief"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-display text-xs font-semibold transition-all duration-300 hover:gap-2.5 hover:shadow-lg"
-                style={{
-                  background: 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)',
-                  color: '#fff',
-                  boxShadow: '0 4px 12px rgba(39,118,234,0.15)',
-                }}
-              >
-                Plan Your Project Brief <ArrowRight size={13} />
-              </Link>
-            </div>
           </div>
 
           {/* Middle Column (Services) */}
