@@ -1113,7 +1113,7 @@ export function HomePage() {
           </div>
 
           <div
-            className="grid grid-cols-2 md:grid-cols-4 gap-8 py-14"
+            className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-14 pb-8"
             style={{
               borderTop: '1px solid var(--border)',
               borderBottom: '1px solid var(--border)',
@@ -1128,7 +1128,7 @@ export function HomePage() {
 
       {/* ═══ COUNTRIES WE WORKED IN (Auto-Scrolling Marquee) */}
       <section
-        className="py-16 md:py-24 relative overflow-hidden border-b"
+        className="py-8 md:py-12 relative overflow-hidden border-b"
         style={{ borderColor: 'var(--border)' }}
       >
         {/* Ambient radial background glow */}
@@ -1140,7 +1140,7 @@ export function HomePage() {
           }}
         />
 
-        <div className="max-w-7xl mx-auto px-5 lg:px-8 mb-12 text-center">
+        <div className="max-w-7xl mx-auto px-5 lg:px-8 mb-8 text-center">
           <SectionLabel>
             {pageData?.content_json?.countries?.label || 'Global Footprint'}
           </SectionLabel>
