@@ -26,7 +26,7 @@ import seoRoutes from './routes/seo';
 import commentsRoutes from './routes/comments';
 import categoriesRoutes from './routes/categories';
 import testimonialsRoutes from './routes/testimonials';
-import partnersClientsRoutes from './routes/partners-clients';
+import partnersClientsRoutes, { ensurePartnersClientsCountriesSeeded } from './routes/partners-clients';
 
 import { rateLimit } from 'express-rate-limit';
 
@@ -274,4 +274,7 @@ process.on('uncaughtException', (error) => {
 
 app.listen(PORT, () => {
   console.log(`🚀 Express server running on http://localhost:${PORT}`);
+  ensurePartnersClientsCountriesSeeded().catch((err) =>
+    console.error('Failed auto-seed on startup:', err),
+  );
 });
