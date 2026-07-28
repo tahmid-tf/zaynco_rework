@@ -1,4 +1,38 @@
+# Allow all search engines and AI crawlers
 User-agent: *
 Allow: /
 
+# Explicit AI Crawlers Permitted
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+# Sitemaps and AI Documentation
 Sitemap: https://zaynco.com/sitemap.xml
+Sitemap: https://zaynco.com/llms.txt
