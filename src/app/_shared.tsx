@@ -32,6 +32,9 @@ import {
   Send,
   Server,
   ExternalLink,
+  Building2,
+  Briefcase,
+  ShieldCheck,
 } from 'lucide-react';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -888,10 +891,35 @@ export function ThemeToggle({ style }: { style?: React.CSSProperties }) {
   );
 }
 
+const ABOUT_DROPDOWN_ITEMS = [
+  {
+    title: 'About Us',
+    href: '/about',
+    desc: 'Our story, mission & transnational hubs',
+    icon: Building2,
+    accent: '#2776ea',
+  },
+  {
+    title: 'Case Studies',
+    href: '/works',
+    desc: 'Client success stories & engineering portfolio',
+    icon: Briefcase,
+    accent: '#00E8FF',
+  },
+  {
+    title: 'Our Credentials',
+    href: '/profile',
+    desc: 'Interactive company profile & capabilities',
+    icon: ShieldCheck,
+    accent: '#A855F7',
+  },
+];
+
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [servicesHovered, setServicesHovered] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<'services' | 'about' | null>(null);
+  const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const location = useLocation();
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -918,29 +946,29 @@ export function Navbar() {
   // Close mobile menu and desktop dropdowns on route change
   useEffect(() => {
     setOpen(false);
-    setServicesHovered(false);
+    setActiveDropdown(null);
   }, [location.pathname]);
 
-  const handleMouseEnter = () => {
+  const handleMouseEnter = (type: 'services' | 'about') => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    setServicesHovered(true);
+    setActiveDropdown(type);
   };
 
   const handleMouseLeave = () => {
     timeoutRef.current = setTimeout(() => {
-      setServicesHovered(false);
+      setActiveDropdown(null);
     }, 150);
   };
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && servicesHovered) {
-        setServicesHovered(false);
+      if (e.key === 'Escape' && activeDropdown) {
+        setActiveDropdown(null);
       }
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [servicesHovered]);
+  }, [activeDropdown]);
 
   const [dbNavLinks, setDbNavLinks] = useState<any[]>([]);
 
@@ -956,7 +984,8 @@ export function Navbar() {
                 label: l.label,
                 href: l.url,
                 isLink: true,
-                isDropdown: l.label === 'Services',
+                isDropdown: l.label === 'Services' || l.label === 'About',
+                dropdownType: l.label === 'Services' ? 'services' : l.label === 'About' ? 'about' : undefined,
               })),
           );
         }
@@ -965,10 +994,10 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { label: 'Services', href: '/services', isLink: true, isDropdown: true },
-    { label: 'Our Works', href: '/works', isLink: true },
+    { label: 'Home', href: '/', isLink: true },
+    { label: 'About', href: '/about', isLink: true, isDropdown: true, dropdownType: 'about' },
+    { label: 'Services', href: '/services', isLink: true, isDropdown: true, dropdownType: 'services' },
     { label: 'Products', href: '/products', isLink: true },
-    { label: 'About', href: '/about', isLink: true },
     { label: 'Articles', href: '/articles', isLink: true },
     { label: 'Career', href: '/career', isLink: true },
     { label: 'Contact', href: '/contact', isLink: true },
@@ -996,47 +1025,100 @@ export function Navbar() {
           <img src={logoSrc} alt="Zaynco LLC Logo" className="h-7 w-auto object-contain" />
         </Link>
 
-        {/* Desktop */}
-        <div className="hidden md:flex items-center gap-8 h-full">
+        {/* Desktop Navigation */}
+        <div className="hidden md:flex items-center gap-7 h-full">
           {activeLinks.map((l) =>
             l.isDropdown ? (
-              // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- hover/focus delegation wrapper only; the nested Link is the real focusable control with aria-expanded/aria-haspopup
+              // eslint-disable-next-line jsx-a11y/no-static-element-interactions
               <div
                 key={l.label}
                 className="relative h-full flex items-center"
-                onMouseEnter={handleMouseEnter}
+                onMouseEnter={() => handleMouseEnter(l.dropdownType as 'services' | 'about')}
                 onMouseLeave={handleMouseLeave}
-                onFocus={handleMouseEnter}
+                onFocus={() => handleMouseEnter(l.dropdownType as 'services' | 'about')}
                 onBlur={handleMouseLeave}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
                     e.preventDefault();
-                    setServicesHovered(true);
+                    setActiveDropdown(l.dropdownType as 'services' | 'about');
                   }
                 }}
               >
                 <Link
                   to={l.href}
-                  className="font-mono-z text-[0.68rem] uppercase tracking-[0.15em] transition-colors duration-200 hover:text-primary flex items-center gap-1"
+                  className="font-mono-z text-[0.68rem] uppercase tracking-[0.15em] transition-colors duration-200 hover:text-primary flex items-center gap-1 py-2"
                   style={{
                     color: isDarkHeader
-                      ? location.pathname.startsWith(l.href)
+                      ? (l.dropdownType === 'about'
+                          ? ['/about', '/works', '/profile'].includes(location.pathname)
+                          : location.pathname.startsWith(l.href))
                         ? '#ffffff'
                         : 'rgba(255, 255, 255, 0.75)'
-                      : location.pathname.startsWith(l.href)
+                      : (l.dropdownType === 'about'
+                          ? ['/about', '/works', '/profile'].includes(location.pathname)
+                          : location.pathname.startsWith(l.href))
                         ? 'var(--foreground)'
                         : 'var(--muted-foreground)',
                   }}
-                  aria-expanded={servicesHovered}
+                  aria-expanded={activeDropdown === l.dropdownType}
                   aria-haspopup="true"
                 >
                   {l.label}
                   <ChevronRight
                     size={12}
                     aria-hidden="true"
-                    className={`transform transition-transform duration-200 ${servicesHovered ? 'rotate-90' : ''}`}
+                    className={`transform transition-transform duration-200 ${
+                      activeDropdown === l.dropdownType ? 'rotate-90' : ''
+                    }`}
                   />
                 </Link>
+
+                {/* About Dropdown Popover */}
+                {l.dropdownType === 'about' && (
+                  <AnimatePresence>
+                    {activeDropdown === 'about' && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute top-14 left-1/2 -translate-x-1/2 z-40 pointer-events-auto border rounded-2xl p-2.5 shadow-2xl mega-menu-glass w-72"
+                        style={{ borderColor: 'var(--border)' }}
+                        onMouseEnter={() => handleMouseEnter('about')}
+                        onMouseLeave={handleMouseLeave}
+                      >
+                        <div className="flex flex-col gap-1">
+                          {ABOUT_DROPDOWN_ITEMS.map((item) => (
+                            <Link
+                              key={item.href}
+                              to={item.href}
+                              className="group flex items-center gap-3 p-2.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-all duration-200"
+                              onClick={() => setActiveDropdown(null)}
+                            >
+                              <div
+                                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300 group-hover:scale-110 flex-shrink-0"
+                                style={{
+                                  background: `${item.accent}15`,
+                                  border: `1px solid ${item.accent}30`,
+                                }}
+                              >
+                                <item.icon size={15} style={{ color: item.accent }} aria-hidden="true" />
+                              </div>
+                              <div>
+                                <div className="font-display font-bold text-xs group-hover:text-primary transition-colors text-[var(--foreground)]">
+                                  {item.title}
+                                </div>
+                                <div className="text-[0.68rem] text-[var(--muted-foreground)] leading-tight mt-0.5">
+                                  {item.desc}
+                                </div>
+                              </div>
+                            </Link>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                )}
               </div>
             ) : l.isLink ? (
               <Link
@@ -1046,10 +1128,10 @@ export function Navbar() {
                 onMouseEnter={handleMouseLeave}
                 style={{
                   color: isDarkHeader
-                    ? location.pathname.startsWith(l.href)
+                    ? (l.href === '/' ? location.pathname === '/' || location.pathname === '/home' : location.pathname.startsWith(l.href))
                       ? '#ffffff'
                       : 'rgba(255, 255, 255, 0.75)'
-                    : location.pathname.startsWith(l.href)
+                    : (l.href === '/' ? location.pathname === '/' || location.pathname === '/home' : location.pathname.startsWith(l.href))
                       ? 'var(--foreground)'
                       : 'var(--muted-foreground)',
                 }}
@@ -1106,7 +1188,7 @@ export function Navbar() {
 
       {/* Desktop Services Mega Menu */}
       <AnimatePresence>
-        {servicesHovered && (
+        {activeDropdown === 'services' && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -1114,7 +1196,7 @@ export function Navbar() {
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             className="absolute top-16 left-0 right-0 w-full z-40 pointer-events-auto border-t animate-none"
             style={{ borderColor: 'var(--border)' }}
-            onMouseEnter={handleMouseEnter}
+            onMouseEnter={() => handleMouseEnter('services')}
             onMouseLeave={handleMouseLeave}
           >
             <div className="mega-menu-glass mx-auto max-w-6xl rounded-2xl p-8 mt-2 grid grid-cols-12 gap-8">
@@ -1125,7 +1207,7 @@ export function Navbar() {
                     key={s.slug}
                     to={`/services/${s.slug}`}
                     className="group flex items-start gap-4 p-3 rounded-xl hover:bg-black/5 dark:hover:bg-muted transition-all duration-300"
-                    onClick={() => setServicesHovered(false)}
+                    onClick={() => setActiveDropdown(null)}
                   >
                     <div
                       className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110"
@@ -1163,7 +1245,7 @@ export function Navbar() {
                     background: 'linear-gradient(135deg, #0A192F 0%, #06080F 100%)',
                     border: '1px solid rgba(0, 232, 255, 0.2)',
                   }}
-                  onClick={() => setServicesHovered(false)}
+                  onClick={() => setActiveDropdown(null)}
                 >
                   {/* Background glow light */}
                   <div
@@ -1231,7 +1313,7 @@ export function Navbar() {
                       color: '#fff',
                       boxShadow: '0 4px 18px rgba(39,118,234,0.3)',
                     }}
-                    onClick={() => setServicesHovered(false)}
+                    onClick={() => setActiveDropdown(null)}
                   >
                     Build Custom Brief <ArrowRight size={12} aria-hidden="true" />
                   </Link>
@@ -1242,30 +1324,57 @@ export function Navbar() {
         )}
       </AnimatePresence>
 
-      {/* Mobile */}
+      {/* Mobile Drawer */}
       {open && (
         <div
           className="md:hidden px-6 pb-6 pt-1 max-h-[85vh] overflow-y-auto"
           style={{ background: 'var(--navbar-bg)', borderBottom: '1px solid var(--border)' }}
         >
-          {navLinks.map((l) =>
+          {activeLinks.map((l) =>
             l.isDropdown ? (
               <div key={l.label} className="border-b" style={{ borderColor: 'var(--border)' }}>
                 <button
                   className="w-full flex items-center justify-between py-3.5 font-mono-z text-xs uppercase tracking-widest text-left"
                   style={{ color: 'var(--muted-foreground)' }}
-                  onClick={() => setMobileServicesOpen(!mobileServicesOpen)}
-                  aria-expanded={mobileServicesOpen}
+                  onClick={() => {
+                    if (l.dropdownType === 'about') setMobileAboutOpen(!mobileAboutOpen);
+                    else setMobileServicesOpen(!mobileServicesOpen);
+                  }}
+                  aria-expanded={l.dropdownType === 'about' ? mobileAboutOpen : mobileServicesOpen}
                 >
                   <span>{l.label}</span>
                   <ChevronRight
                     size={14}
                     aria-hidden="true"
-                    className={`transform transition-transform duration-300 ${mobileServicesOpen ? 'rotate-90' : ''}`}
+                    className={`transform transition-transform duration-300 ${
+                      (l.dropdownType === 'about' ? mobileAboutOpen : mobileServicesOpen)
+                        ? 'rotate-90'
+                        : ''
+                    }`}
                   />
                 </button>
                 <AnimatePresence>
-                  {mobileServicesOpen && (
+                  {l.dropdownType === 'about' && mobileAboutOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="overflow-hidden pl-4 pb-3 flex flex-col gap-2.5"
+                    >
+                      {ABOUT_DROPDOWN_ITEMS.map((item) => (
+                        <Link
+                          key={item.href}
+                          to={item.href}
+                          className="block font-mono-z text-[0.65rem] uppercase tracking-wider py-1 hover:text-white"
+                          style={{ color: 'var(--muted-foreground)' }}
+                          onClick={() => setOpen(false)}
+                        >
+                          · {item.title}
+                        </Link>
+                      ))}
+                    </motion.div>
+                  )}
+                  {l.dropdownType === 'services' && mobileServicesOpen && (
                     <motion.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
