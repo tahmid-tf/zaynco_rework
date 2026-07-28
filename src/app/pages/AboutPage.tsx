@@ -149,6 +149,22 @@ const TEAM = [
   },
 ];
 
+// ── Default Countries Data ───────────────────────────────────────────────────
+
+const DEFAULT_COUNTRIES = [
+  { name: 'Canada', flag: 'https://flagcdn.com/w160/ca.png' },
+  { name: 'United Kingdom', flag: 'https://flagcdn.com/w160/gb.png' },
+  { name: 'France', flag: 'https://flagcdn.com/w160/fr.png' },
+  { name: 'Finland', flag: 'https://flagcdn.com/w160/fi.png' },
+  { name: 'Scotland', flag: 'https://flagcdn.com/w160/gb-sct.png' },
+  { name: 'United States', flag: 'https://flagcdn.com/w160/us.png' },
+  { name: 'Australia', flag: 'https://flagcdn.com/w160/au.png' },
+  { name: 'Denmark', flag: 'https://flagcdn.com/w160/dk.png' },
+  { name: 'Dubai (UAE)', flag: 'https://flagcdn.com/w160/ae.png' },
+  { name: 'Kuwait', flag: 'https://flagcdn.com/w160/kw.png' },
+  { name: 'Saudi Arabia', flag: 'https://flagcdn.com/w160/sa.png' },
+];
+
 // ── Offices Data ──────────────────────────────────────────────────────────────
 
 const OFFICES = [
@@ -174,6 +190,18 @@ export function AboutPage() {
   const storyRef = useRef<HTMLDivElement>(null);
   const storyInView = useInView(storyRef, { once: true, margin: '-40px' });
   const [pageData, setPageData] = useState<any>(null);
+
+  const rawCountries = pageData?.content_json?.countries?.items || DEFAULT_COUNTRIES;
+
+  const duplicatedCountries = (() => {
+    if (!rawCountries || rawCountries.length === 0) return [];
+    const repeats = Math.max(4, Math.ceil(24 / rawCountries.length));
+    const list: any[] = [];
+    for (let i = 0; i < repeats; i++) {
+      list.push(...rawCountries);
+    }
+    return list;
+  })();
 
   const ICON_MAP: Record<string, any> = {
     Award,
@@ -349,6 +377,97 @@ export function AboutPage() {
                 <StatCounter end={2} suffix="" label="Global Hubs" />
               </>
             )}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ COUNTRIES WE WORKED IN (Auto-Scrolling Marquee) */}
+      <section
+        className="py-14 md:py-20 relative overflow-hidden border-b z-10"
+        style={{ borderColor: 'var(--border)' }}
+      >
+        {/* Ambient radial background glow */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse at 50% 50%, rgba(39,118,234,0.03) 0%, transparent 70%)',
+          }}
+        />
+
+        <div className="max-w-7xl mx-auto px-5 lg:px-8 mb-10 text-center">
+          <SectionLabel>
+            {pageData?.content_json?.countries?.label || 'Global Footprint'}
+          </SectionLabel>
+          <h2 className="font-display text-2xl md:text-4xl font-bold mb-3 text-[var(--foreground)]">
+            {pageData?.content_json?.countries?.h2 || 'Countries We Worked In'}
+          </h2>
+          <p className="text-xs sm:text-sm leading-relaxed text-[var(--muted-foreground)] max-w-xl mx-auto">
+            {pageData?.content_json?.countries?.intro ||
+              'Delivering high-performance software engineering, enterprise portals, and product solutions across international borders.'}
+          </p>
+        </div>
+
+        {/* Marquee Wrapper with soft edge gradient masks & pause-on-hover */}
+        <div className="relative w-full overflow-hidden marquee-container py-1">
+          {/* Left & Right edge gradient fade masks */}
+          <div
+            className="absolute inset-y-0 left-0 w-16 sm:w-36 pointer-events-none z-10"
+            style={{
+              background:
+                'linear-gradient(to right, var(--background) 0%, transparent 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-y-0 right-0 w-16 sm:w-36 pointer-events-none z-10"
+            style={{
+              background:
+                'linear-gradient(to left, var(--background) 0%, transparent 100%)',
+            }}
+          />
+
+          {/* Continuous looping marquee track */}
+          <div className="marquee-track-partners">
+            {duplicatedCountries.map((country: any, idx: number) => {
+              const flagUrl = country.flag || country.img || country.image || country.logo;
+              return (
+                <div
+                  key={`${country.name || 'country'}-${idx}`}
+                  className="px-6 py-3.5 rounded-2xl flex items-center gap-3.5 flex-shrink-0 transition-all duration-300 group/card relative select-none"
+                  style={{
+                    background: 'var(--card)',
+                    border: '1px solid var(--border)',
+                    backdropFilter: 'blur(12px)',
+                  }}
+                >
+                  {/* Hover accent glow */}
+                  <div
+                    className="absolute inset-0 rounded-2xl opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 50% 50%, rgba(39,118,234,0.1) 0%, transparent 80%)',
+                      border: '1px solid rgba(39,118,234,0.35)',
+                      boxShadow: '0 8px 24px rgba(39,118,234,0.12)',
+                    }}
+                  />
+
+                  {flagUrl && (
+                    <div className="w-8 h-5 rounded overflow-hidden flex-shrink-0 border border-white/10 shadow-sm bg-black/20 flex items-center justify-center">
+                      <img
+                        src={flagUrl}
+                        alt={country.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-300"
+                      />
+                    </div>
+                  )}
+
+                  <span className="font-display font-bold text-xs md:text-sm text-[var(--foreground)] group-hover/card:text-primary transition-colors duration-200 tracking-wide">
+                    {country.name}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

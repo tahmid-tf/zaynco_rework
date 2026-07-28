@@ -1,4 +1,4 @@
-import { Sparkles, Shield, Users, MapPin, Award, Heart } from 'lucide-react';
+import { Sparkles, Shield, Users, MapPin, Award, Heart, Globe2 } from 'lucide-react';
 import {
   Section,
   HeroFields,
@@ -242,6 +242,52 @@ export function AboutEditor({ content, onChange }: { content: any; onChange: (v:
                   placeholder: 'GMT+6 (9:00 AM - 6:00 PM CET)',
                 },
                 { key: 'email', label: 'Email', placeholder: 'hello@zaynco.com' },
+              ]}
+            />
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="Countries We Worked In" icon={Globe2} defaultOpen={false}>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Label">
+              <TextInput
+                value={content?.countries?.label}
+                onChange={(v) => set('countries', { ...content?.countries, label: v })}
+                placeholder="Global Footprint"
+              />
+            </Field>
+            <Field label="Heading">
+              <TextInput
+                value={content?.countries?.h2}
+                onChange={(v) => set('countries', { ...content?.countries, h2: v })}
+                placeholder="Countries We Worked In"
+              />
+            </Field>
+          </div>
+          <Field label="Intro">
+            <TextInput
+              value={content?.countries?.intro}
+              onChange={(v) => set('countries', { ...content?.countries, intro: v })}
+              placeholder="Delivering high-performance software engineering across international borders."
+            />
+          </Field>
+          <Field label="Country List">
+            <Repeater
+              items={content?.countries?.items || []}
+              onChange={(v) => set('countries', { ...content?.countries, items: v })}
+              itemNoun="Country"
+              newItem={() => ({ name: '', flag: '' })}
+              fields={[
+                { key: 'name', label: 'Country Name', placeholder: 'Canada' },
+                {
+                  key: 'flag',
+                  label: 'Flag / Image',
+                  type: 'image',
+                  placeholder: 'https://flagcdn.com/w160/ca.png',
+                  fullWidth: true,
+                },
               ]}
             />
           </Field>

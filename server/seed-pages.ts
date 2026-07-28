@@ -232,6 +232,25 @@ const ALL_PAGES: PageSeed[] = [
         { end: 50, suffix: '+', label: 'Happy Clients' },
         { end: 2, suffix: '', label: 'Global Hubs' },
       ],
+      countries: {
+        label: 'Global Footprint',
+        h2: 'Countries We Worked In',
+        intro:
+          'Delivering high-performance software engineering, enterprise portals, and product solutions across international borders.',
+        items: [
+          { name: 'Canada', flag: 'https://flagcdn.com/w160/ca.png' },
+          { name: 'United Kingdom', flag: 'https://flagcdn.com/w160/gb.png' },
+          { name: 'France', flag: 'https://flagcdn.com/w160/fr.png' },
+          { name: 'Finland', flag: 'https://flagcdn.com/w160/fi.png' },
+          { name: 'Scotland', flag: 'https://flagcdn.com/w160/gb-sct.png' },
+          { name: 'United States', flag: 'https://flagcdn.com/w160/us.png' },
+          { name: 'Australia', flag: 'https://flagcdn.com/w160/au.png' },
+          { name: 'Denmark', flag: 'https://flagcdn.com/w160/dk.png' },
+          { name: 'Dubai (UAE)', flag: 'https://flagcdn.com/w160/ae.png' },
+          { name: 'Kuwait', flag: 'https://flagcdn.com/w160/kw.png' },
+          { name: 'Saudi Arabia', flag: 'https://flagcdn.com/w160/sa.png' },
+        ],
+      },
       values: {
         label: 'Our Core Values',
         h2: 'How We Work and Deliver',
