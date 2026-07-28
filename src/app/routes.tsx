@@ -114,6 +114,15 @@ const AdminCategories = lazy(() =>
 const AdminTestimonials = lazy(() =>
   import('./pages/admin/AdminTestimonials').then((m) => ({ default: m.AdminTestimonials })),
 );
+const AdminPartners = lazy(() =>
+  import('./pages/admin/AdminPartners').then((m) => ({ default: m.AdminPartners })),
+);
+const AdminClients = lazy(() =>
+  import('./pages/admin/AdminClients').then((m) => ({ default: m.AdminClients })),
+);
+const AdminCountries = lazy(() =>
+  import('./pages/admin/AdminCountries').then((m) => ({ default: m.AdminCountries })),
+);
 
 export const router = createBrowserRouter([
   {
@@ -168,6 +177,9 @@ export const router = createBrowserRouter([
       { path: 'comments', Component: AdminComments },
       { path: 'categories', Component: AdminCategories },
       { path: 'testimonials', Component: AdminTestimonials },
+      { path: 'partners', Component: AdminPartners },
+      { path: 'clients', Component: AdminClients },
+      { path: 'countries', Component: AdminCountries },
     ],
   },
   {

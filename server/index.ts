@@ -26,6 +26,7 @@ import seoRoutes from './routes/seo';
 import commentsRoutes from './routes/comments';
 import categoriesRoutes from './routes/categories';
 import testimonialsRoutes from './routes/testimonials';
+import partnersClientsRoutes from './routes/partners-clients';
 
 import { rateLimit } from 'express-rate-limit';
 
@@ -199,6 +200,7 @@ app.use('/api/bossman/jobs', jobsRoutes);
 app.use('/api/bossman/redirects', redirectsRoutes);
 app.use('/api/bossman/analytics', analyticsRoutes);
 app.use('/api/bossman/seo', seoRoutes);
+app.use('/api/bossman', partnersClientsRoutes);
 
 // Public API Rate Limiting in production
 if (process.env.NODE_ENV === 'production') {

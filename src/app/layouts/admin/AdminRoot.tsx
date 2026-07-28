@@ -23,6 +23,9 @@ import {
   Users,
   Tag,
   Quote,
+  Handshake,
+  Award,
+  Globe,
 } from 'lucide-react';
 import logoWhite from '../../../assets/zaynco-llc-logo-white.png';
 
@@ -30,6 +33,9 @@ const NAV_ITEMS = [
   { icon: LayoutDashboard, label: 'Dashboard', path: '/bossman', exact: true },
   { icon: BarChart2, label: 'Analytics', path: '/bossman/analytics' },
   { icon: FileText, label: 'Pages & CMS', path: '/bossman/pages' },
+  { icon: Handshake, label: 'Partners', path: '/bossman/partners' },
+  { icon: Award, label: 'Valued Clients', path: '/bossman/clients' },
+  { icon: Globe, label: 'Countries', path: '/bossman/countries' },
   { icon: Layers, label: 'Services', path: '/bossman/services' },
   { icon: Cpu, label: 'Tech Stack', path: '/bossman/tech-stack' },
   { icon: Briefcase, label: 'Works', path: '/bossman/works' },
@@ -50,6 +56,9 @@ const PAGE_TITLES: Record<string, string> = {
   '/bossman': 'Dashboard',
   '/bossman/analytics': 'Analytics',
   '/bossman/pages': 'Pages & CMS',
+  '/bossman/partners': 'Partners Management',
+  '/bossman/clients': 'Valued Clients Management',
+  '/bossman/countries': 'Countries We Worked In',
   '/bossman/navigation': 'Navigation',
   '/bossman/media': 'Media Manager',
   '/bossman/products': 'Products',
