@@ -83,26 +83,27 @@ function getParsedContentJson(page: any) {
 
 export async function ensurePartnersClientsCountriesSeeded() {
   try {
-    // 1. Ensure Profile (Partners & Clients)
+    const hasBrokenWpUrls = (items: any[]) =>
+      Array.isArray(items) &&
+      items.some((i: any) => typeof i.logo === 'string' && i.logo.includes('wp-content'));
+
+    // 1. Ensure Profile (Partners & Clients & Countries)
     const profileRows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
     if (profileRows.length > 0) {
       const p = profileRows[0];
       const content = getParsedContentJson(p);
       let updated = false;
 
-      if (!Array.isArray(content.partners?.items) || content.partners.items.length === 0) {
+      if (content.partners === undefined) {
         content.partners = {
-          ...(content.partners || { label: 'Strategic Ecosystem', h2: 'Our Partners' }),
+          label: 'Strategic Ecosystem',
+          h2: 'Our Partners',
           items: DEFAULT_PARTNERS,
         };
         updated = true;
       }
 
-      const hasBrokenWpUrls = (items: any[]) =>
-        Array.isArray(items) &&
-        items.some((i: any) => typeof i.logo === 'string' && i.logo.includes('wp-content'));
-
-      if (!Array.isArray(content.clients?.items) || content.clients.items.length < 10 || hasBrokenWpUrls(content.clients.items)) {
+      if (content.clients === undefined || hasBrokenWpUrls(content.clients?.items)) {
         content.clients = {
           ...(content.clients || { label: 'Global Footprint', h2: 'Our Valued Clients' }),
           items: DEFAULT_CLIENTS,
@@ -110,9 +111,10 @@ export async function ensurePartnersClientsCountriesSeeded() {
         updated = true;
       }
 
-      if (!Array.isArray(content.countries?.items) || content.countries.items.length === 0) {
+      if (content.countries === undefined) {
         content.countries = {
-          ...(content.countries || { label: 'Global Footprint', h2: 'Countries We Worked In' }),
+          label: 'Global Footprint',
+          h2: 'Countries We Worked In',
           items: DEFAULT_COUNTRIES,
         };
         updated = true;
@@ -140,9 +142,10 @@ export async function ensurePartnersClientsCountriesSeeded() {
     if (homeRows.length > 0) {
       const h = homeRows[0];
       const content = getParsedContentJson(h);
-      if (!Array.isArray(content.countries?.items) || content.countries.items.length === 0) {
+      if (content.countries === undefined) {
         content.countries = {
-          ...(content.countries || { label: 'Global Footprint', h2: 'Countries We Worked In' }),
+          label: 'Global Footprint',
+          h2: 'Countries We Worked In',
           items: DEFAULT_COUNTRIES,
         };
         await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'home'));
@@ -164,9 +167,10 @@ export async function ensurePartnersClientsCountriesSeeded() {
     if (aboutRows.length > 0) {
       const a = aboutRows[0];
       const content = getParsedContentJson(a);
-      if (!Array.isArray(content.countries?.items) || content.countries.items.length === 0) {
+      if (content.countries === undefined) {
         content.countries = {
-          ...(content.countries || { label: 'Global Footprint', h2: 'Countries We Worked In' }),
+          label: 'Global Footprint',
+          h2: 'Countries We Worked In',
           items: DEFAULT_COUNTRIES,
         };
         await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'about'));
@@ -193,7 +197,7 @@ router.get('/partners', requireAdmin, async (req: AuthenticatedRequest, res: Res
     await ensurePartnersClientsCountriesSeeded();
     const rows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
     const content = getParsedContentJson(rows[0]);
-    const items = content.partners?.items || DEFAULT_PARTNERS;
+    const items = content.partners?.items ?? DEFAULT_PARTNERS;
     res.json(items);
   } catch (err) {
     console.error(err);
@@ -206,7 +210,7 @@ router.put('/partners', requireAdmin, async (req: AuthenticatedRequest, res: Res
     const { items } = req.body;
     const cleanItems = Array.isArray(items) ? items : [];
     const rows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
-    
+
     if (rows.length > 0) {
       const content = getParsedContentJson(rows[0]);
       content.partners = {
@@ -242,7 +246,7 @@ router.get('/clients', requireAdmin, async (req: AuthenticatedRequest, res: Resp
     await ensurePartnersClientsCountriesSeeded();
     const rows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
     const content = getParsedContentJson(rows[0]);
-    const items = content.clients?.items || DEFAULT_CLIENTS;
+    const items = content.clients?.items ?? DEFAULT_CLIENTS;
     res.json(items);
   } catch (err) {
     console.error(err);
@@ -291,7 +295,7 @@ router.get('/countries', requireAdmin, async (req: AuthenticatedRequest, res: Re
     await ensurePartnersClientsCountriesSeeded();
     const rows = await db.select().from(pages).where(eq(pages.slug, 'home')).limit(1);
     const content = getParsedContentJson(rows[0]);
-    const items = content.countries?.items || DEFAULT_COUNTRIES;
+    const items = content.countries?.items ?? DEFAULT_COUNTRIES;
     res.json(items);
   } catch (err) {
     console.error(err);

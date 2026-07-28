@@ -191,7 +191,7 @@ export function AboutPage() {
   const storyInView = useInView(storyRef, { once: true, margin: '-40px' });
   const [pageData, setPageData] = useState<any>(null);
 
-  const rawCountries = pageData?.content_json?.countries?.items || DEFAULT_COUNTRIES;
+  const rawCountries = pageData?.content_json?.countries?.items ?? DEFAULT_COUNTRIES;
 
   const duplicatedCountries = (() => {
     if (!rawCountries || rawCountries.length === 0) return [];
