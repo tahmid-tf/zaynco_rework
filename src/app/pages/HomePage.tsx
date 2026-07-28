@@ -1424,7 +1424,7 @@ export function HomePage() {
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ duration: 0.3 }}
                     key={tech.name}
-                    className="w-[108px] h-[48px] sm:w-[154px] sm:h-[58px] flex items-center justify-center rounded-lg sm:rounded-xl p-2 sm:p-2.5 flex-shrink-0 bg-white shadow-sm transition-all duration-300 border border-slate-200/80 dark:border-white/20 overflow-hidden group"
+                    className="w-[108px] h-[48px] sm:w-[154px] sm:h-[58px] flex items-center justify-center rounded-lg sm:rounded-xl p-2 sm:p-2.5 flex-shrink-0 bg-white shadow-none border-0 dark:shadow-sm dark:border dark:border-white/20 overflow-hidden group transition-all duration-300"
                     whileHover={{
                       scale: 1.06,
                       boxShadow: '0 8px 24px rgba(39,118,234,0.25)',
