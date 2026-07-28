@@ -1371,50 +1371,108 @@ export function HomePage() {
             viewport={{ once: true }}
             transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           >
-            <SectionLabel>Ready to Start?</SectionLabel>
+            <SectionLabel>{pageData?.content_json?.cta?.label || 'Ready to Start?'}</SectionLabel>
             <h2
               className="font-display font-bold leading-[1.05] mb-8"
               style={{ fontSize: 'clamp(2.5rem,6vw,4.5rem)', color: 'var(--foreground)' }}
             >
-              {"Let's Build Something"}
-              <br />
-              <span
-                style={{
-                  background: 'linear-gradient(135deg,#2776ea 0%,#00E8FF 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}
-              >
-                Exceptional Together
-              </span>
+              {pageData?.content_json?.cta?.h2_lines ? (
+                pageData.content_json.cta.h2_lines.map((line: string, i: number) => (
+                  <span key={i} className="block">
+                    {i === 1 ? (
+                      <span
+                        style={{
+                          background: 'linear-gradient(135deg,#2776ea 0%,#00E8FF 100%)',
+                          WebkitBackgroundClip: 'text',
+                          WebkitTextFillColor: 'transparent',
+                          backgroundClip: 'text',
+                        }}
+                      >
+                        {line}
+                      </span>
+                    ) : (
+                      line
+                    )}
+                  </span>
+                ))
+              ) : (
+                <>
+                  {"Let's Build Something"}
+                  <br />
+                  <span
+                    style={{
+                      background: 'linear-gradient(135deg,#2776ea 0%,#00E8FF 100%)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      backgroundClip: 'text',
+                    }}
+                  >
+                    Exceptional Together
+                  </span>
+                </>
+              )}
             </h2>
             <p
               className="text-[1rem] md:text-[1.05rem] mb-12 max-w-lg mx-auto"
               style={{ color: 'var(--muted-foreground)', lineHeight: '1.75' }}
             >
-              Share your vision with us. {"We'll"} shape it into a digital product that outperforms,
-              outlasts, and outshines.
+              {pageData?.content_json?.cta?.desc ||
+                "Share your vision with us. We'll shape it into a digital product that outperforms, outlasts, and outshines."}
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
-              <Link
-                to="/brief"
-                className="inline-flex items-center gap-2.5 px-9 py-4 rounded-full font-display font-bold text-sm transition-all duration-300 hover:gap-3.5 hover:shadow-2xl"
-                style={{
-                  background: 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)',
-                  color: '#fff',
-                  boxShadow: '0 14px 50px rgba(39,118,234,0.25)',
-                }}
-              >
-                Build Your Project Brief <ArrowRight size={16} />
-              </Link>
-              <Link
-                to="/profile"
-                className="inline-flex items-center gap-2.5 px-9 py-4 rounded-full font-display font-bold text-sm transition-all duration-300 hover:bg-muted"
-                style={{ border: '1px solid var(--border)', color: 'var(--foreground)' }}
-              >
-                <FileText size={15} /> Our Company Profile
-              </Link>
+              {(
+                pageData?.content_json?.cta?.buttons || [
+                  { label: 'Build Your Project Brief', url: '/brief' },
+                  { label: 'Our Company Profile', url: '/profile' },
+                ]
+              ).map((btn: any, idx: number) => {
+                const isPrimary = idx === 0;
+                const targetUrl = btn.url || '/';
+                const isExternal =
+                  targetUrl.startsWith('http') || targetUrl.startsWith('mailto');
+                const className = `inline-flex items-center gap-2.5 px-9 py-4 rounded-full font-display font-bold text-sm transition-all duration-300 ${
+                  isPrimary ? 'hover:gap-3.5 hover:shadow-2xl' : 'hover:bg-muted'
+                }`;
+                const style = isPrimary
+                  ? {
+                      background:
+                        'linear-gradient(135deg, #2776ea 0%, #00317a 100%)',
+                      color: '#fff',
+                      boxShadow: '0 14px 50px rgba(39,118,234,0.25)',
+                    }
+                  : { border: '1px solid var(--border)', color: 'var(--foreground)' };
+
+                const btnContent = isPrimary ? (
+                  <>
+                    {btn.label} <ArrowRight size={16} />
+                  </>
+                ) : (
+                  <>
+                    <FileText size={15} /> {btn.label}
+                  </>
+                );
+
+                if (isExternal) {
+                  return (
+                    <a
+                      key={idx}
+                      href={targetUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={className}
+                      style={style}
+                    >
+                      {btnContent}
+                    </a>
+                  );
+                }
+
+                return (
+                  <Link key={idx} to={targetUrl} className={className} style={style}>
+                    {btnContent}
+                  </Link>
+                );
+              })}
             </div>
           </motion.div>
         </div>
