@@ -98,7 +98,11 @@ export async function ensurePartnersClientsCountriesSeeded() {
         updated = true;
       }
 
-      if (!Array.isArray(content.clients?.items) || content.clients.items.length === 0) {
+      const hasBrokenWpUrls = (items: any[]) =>
+        Array.isArray(items) &&
+        items.some((i: any) => typeof i.logo === 'string' && i.logo.includes('wp-content'));
+
+      if (!Array.isArray(content.clients?.items) || content.clients.items.length < 10 || hasBrokenWpUrls(content.clients.items)) {
         content.clients = {
           ...(content.clients || { label: 'Global Footprint', h2: 'Our Valued Clients' }),
           items: DEFAULT_CLIENTS,

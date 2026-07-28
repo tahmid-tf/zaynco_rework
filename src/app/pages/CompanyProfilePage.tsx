@@ -147,7 +147,22 @@ export function CompanyProfilePage() {
       .catch(console.error);
   }, []);
 
-  const rawPartners = pageData?.content_json?.partners?.items || PARTNERS;
+  const rawPartners =
+    pageData?.content_json?.partners?.items?.length > 0
+      ? pageData.content_json.partners.items
+      : PARTNERS;
+
+  const rawClients = (() => {
+    const items = pageData?.content_json?.clients?.items;
+    if (
+      Array.isArray(items) &&
+      items.length >= 10 &&
+      !items.some((i: any) => typeof i.logo === 'string' && i.logo.includes('wp-content'))
+    ) {
+      return items;
+    }
+    return CLIENTS;
+  })();
 
   const duplicatedPartners = (() => {
     if (!rawPartners || rawPartners.length === 0) return [];
@@ -357,21 +372,22 @@ export function CompanyProfilePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-4 md:gap-5">
-            {(pageData?.content_json?.clients?.items || CLIENTS).map((client: any, i: number) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4">
+            {rawClients.map((client: any, i: number) => (
               <motion.div
-                key={client.name}
+                key={`${client.name}-${i}`}
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: (i % 8) * 0.03, duration: 0.4 }}
-                className="flex items-center justify-center aspect-square hover:scale-[1.05] transition-transform duration-300"
+                className="bg-white rounded-xl p-3 sm:p-3.5 flex items-center justify-center aspect-[4/3] border border-slate-200/80 shadow-sm hover:scale-[1.04] transition-all duration-300 group relative"
               >
                 <img
                   src={client.logo}
                   alt={client.name}
+                  title={client.name}
                   loading="lazy"
-                  className="w-full h-full object-contain"
+                  className="w-full h-full object-contain filter contrast-[1.05]"
                 />
               </motion.div>
             ))}
@@ -429,12 +445,7 @@ export function CompanyProfilePage() {
             {duplicatedPartners.map((partner: any, idx: number) => (
               <div
                 key={`${partner.name || 'partner'}-${idx}`}
-                className="w-40 sm:w-48 h-20 sm:h-24 px-5 py-3 rounded-2xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group/card relative select-none"
-                style={{
-                  background: 'var(--card)',
-                  border: '1px solid var(--border)',
-                  backdropFilter: 'blur(12px)',
-                }}
+                className="w-40 sm:w-48 h-20 sm:h-24 px-5 py-3 rounded-2xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group/card relative select-none bg-white border border-slate-200/80 shadow-sm"
               >
                 {/* Subtle hover accent glow & border */}
                 <div
