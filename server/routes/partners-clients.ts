@@ -1,6 +1,6 @@
 import { Router, Response } from 'express';
 import { db } from '../db';
-import { pages } from '../../src/db/schema';
+import { pages, globalSettings } from '../../src/db/schema';
 import { requireAdmin, AuthenticatedRequest } from '../middleware/auth';
 import { eq } from 'drizzle-orm';
 import * as crypto from 'crypto';
@@ -210,8 +210,21 @@ export async function ensurePartnersClientsCountriesSeeded() {
         await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'contact'));
       }
     }
+
+    // 5. Ensure Turnstile Credentials
+    const turnstileSettings = [
+      { key: 'turnstileEnabled', value: '1' },
+      { key: 'turnstileSiteKey', value: '0x4AAAAAAEAQ-3rAHo8HhnLB' },
+      { key: 'turnstileSecretKey', value: '0x4AAAAAAEAQ-_tMgASxwv7lZHH5KX9I9ZM' },
+    ];
+    for (const setting of turnstileSettings) {
+      await db
+        .insert(globalSettings)
+        .values(setting)
+        .onDuplicateKeyUpdate({ set: { value: setting.value } });
+    }
   } catch (err) {
-    console.error('Error auto-seeding partners/clients/countries:', err);
+    console.error('Error auto-seeding partners/clients/countries/turnstile:', err);
   }
 }
 
