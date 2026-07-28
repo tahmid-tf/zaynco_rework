@@ -1424,15 +1424,10 @@ export function HomePage() {
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ duration: 0.3 }}
                     key={tech.name}
-                    className="w-[105px] h-[52px] sm:w-[150px] sm:h-[72px] flex items-center justify-center rounded-xl p-0 flex-shrink-0"
-                    style={{
-                      background: 'rgba(255, 255, 255, 0.02)',
-                      border: '1px solid rgba(255, 255, 255, 0.05)',
-                    }}
+                    className="w-[105px] h-[52px] sm:w-[150px] sm:h-[72px] flex items-center justify-center rounded-xl p-2.5 flex-shrink-0 bg-white shadow-sm transition-all duration-300 border border-slate-200/80 dark:border-white/20"
                     whileHover={{
                       scale: 1.06,
-                      background: 'rgba(255, 255, 255, 0.05)',
-                      borderColor: 'rgba(255, 255, 255, 0.1)',
+                      boxShadow: '0 8px 24px rgba(39,118,234,0.25)',
                     }}
                   >
                     {tech.logo ? (
@@ -1440,12 +1435,12 @@ export function HomePage() {
                         src={tech.logo}
                         alt={tech.name}
                         title={tech.name}
-                        className="w-[70%] h-[70%] object-contain"
+                        className="w-[80%] h-[80%] object-contain"
                         loading="lazy"
                       />
                     ) : (
                       <span
-                        className="w-[70%] h-[70%] flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
+                        className="w-[75%] h-[75%] flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
                         style={{ color: tech.color }}
                         title={tech.name}
                       >

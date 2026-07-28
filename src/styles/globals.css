@@ -29,21 +29,22 @@
   /* 56px */
   border-radius: 0.85rem;
   /* ~14px */
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--border);
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .zs-tech-badge:hover {
   transform: translateY(-2px) scale(1.06);
-  border-color: rgba(39, 118, 234, 0.4);
-  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(39, 118, 234, 0.6);
+  background: #ffffff;
   box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.15),
-    0 0 8px rgba(39, 118, 234, 0.15);
+    0 6px 16px rgba(0, 0, 0, 0.2),
+    0 0 12px rgba(39, 118, 234, 0.25);
 }
 
 .zs-tech-badge img,
