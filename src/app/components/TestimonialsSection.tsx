@@ -188,9 +188,21 @@ export function TestimonialsSection() {
 
       {/* Marquee Wrapper with soft edge fades */}
       <div className="relative w-full space-y-6 overflow-hidden">
-        {/* Left and Right Edge Fade Gradients */}
-        <div className="absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-white to-transparent pointer-events-none z-10" />
-        <div className="absolute inset-y-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-white to-transparent pointer-events-none z-10" />
+        {/* Left and Right Edge Fade Gradients (Theme Adaptive) */}
+        <div
+          className="absolute inset-y-0 left-0 w-16 sm:w-32 pointer-events-none z-10"
+          style={{
+            background:
+              'linear-gradient(to right, var(--background) 0%, transparent 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-y-0 right-0 w-16 sm:w-32 pointer-events-none z-10"
+          style={{
+            background:
+              'linear-gradient(to left, var(--background) 0%, transparent 100%)',
+          }}
+        />
 
         {/* Row 1: Left-to-Right / Forward */}
         <div className="marquee-container w-full overflow-hidden flex">
