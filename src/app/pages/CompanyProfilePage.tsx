@@ -376,7 +376,7 @@ export function CompanyProfilePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-2.5 md:gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 xl:grid-cols-8 gap-1 sm:gap-1.5 md:gap-2">
             {rawClients.map((client: any, i: number) => (
               <motion.div
                 key={`${client.name}-${i}`}
@@ -391,7 +391,7 @@ export function CompanyProfilePage() {
                   alt={client.name}
                   title={client.name}
                   loading="lazy"
-                  className="w-full h-auto max-h-32 sm:max-h-36 md:max-h-40 object-contain rounded-xl scale-110 group-hover:scale-115 transition-transform duration-300"
+                  className="w-full h-auto max-h-32 sm:max-h-36 md:max-h-40 object-contain rounded-xl scale-105 group-hover:scale-110 transition-transform duration-300"
                 />
               </motion.div>
             ))}
