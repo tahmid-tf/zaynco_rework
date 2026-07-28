@@ -138,17 +138,25 @@ export async function ensurePartnersClientsCountriesSeeded() {
       });
     }
 
-    // 2. Ensure Home (Countries)
+    // 2. Ensure Home (Countries & Process)
     const homeRows = await db.select().from(pages).where(eq(pages.slug, 'home')).limit(1);
     if (homeRows.length > 0) {
       const h = homeRows[0];
       const content = getParsedContentJson(h);
+      let updated = false;
       if (content.countries === undefined) {
         content.countries = {
           label: 'Global Footprint',
           h2: 'Countries We Worked In',
           items: DEFAULT_COUNTRIES,
         };
+        updated = true;
+      }
+      if (content.process) {
+        content.process.desc = 'Five proven phases that take your idea from first concept to a digital product and a growth engine — one that performs, converts, and keeps improving long after launch.';
+        updated = true;
+      }
+      if (updated) {
         await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'home'));
       }
     } else {
