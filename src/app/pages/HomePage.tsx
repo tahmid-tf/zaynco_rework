@@ -1509,7 +1509,7 @@ export function HomePage() {
                 ))
               ) : (
                 <>
-                  {"Let's Build Something"}
+                  {"Let's Create Something"}
                   <br />
                   <span
                     style={{
@@ -1519,7 +1519,7 @@ export function HomePage() {
                       backgroundClip: 'text',
                     }}
                   >
-                    Exceptional Together
+                    Great Together
                   </span>
                 </>
               )}

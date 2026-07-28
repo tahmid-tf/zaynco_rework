@@ -182,7 +182,7 @@ const ALL_PAGES: PageSeed[] = [
       },
       cta: {
         label: 'Ready to Start?',
-        h2_lines: ["Let's Build Something", 'Exceptional Together'],
+        h2_lines: ["Let's Create Something", 'Great Together'],
         desc: "Share your vision with us. We'll shape it into a digital product that outperforms, outlasts, and outshines.",
         buttons: [
           { label: 'Build Your Project Brief', url: '/brief' },
@@ -216,7 +216,7 @@ const ALL_PAGES: PageSeed[] = [
     content_json: {
       hero: {
         label: 'About Zaynco',
-        title_lines: ['Engineering Digital Products Built to Scale', 'With Clarity, Craft & Trust'],
+        title_lines: ['Designing, Building & Growing Digital Products With', 'Clarity, Craft & Trust'],
         subtitle:
           'Zaynco is a cross-border digital agency based in Dhaka and Vilnius. We combine robust engineering with thoughtful design to build scalable platforms, mobile apps, and IoT solutions for ambitious businesses worldwide.',
       },
@@ -516,7 +516,7 @@ const ALL_PAGES: PageSeed[] = [
     content_json: {
       hero: {
         label: 'Get in Touch',
-        title_lines: ["Let's Build Something", 'Exceptional Together'],
+        title_lines: ["Let's Create Something", 'Great Together'],
         subtitle:
           'Have a game-changing product concept or system integration? Fill out the brief below and our product architects will analyze your project scope.',
         accent: '#2776ea',

@@ -294,7 +294,7 @@ export function AboutPage() {
             </>
           ) : (
             <>
-              {'Engineering Digital Futures with'}
+              {'Designing, Building & Growing Digital Products With'}
               <br />
               <span
                 style={{
@@ -304,7 +304,7 @@ export function AboutPage() {
                   backgroundClip: 'text',
                 }}
               >
-                Transparency & Trust
+                Clarity, Craft & Trust
               </span>
             </>
           )

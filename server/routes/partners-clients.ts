@@ -138,7 +138,7 @@ export async function ensurePartnersClientsCountriesSeeded() {
       });
     }
 
-    // 2. Ensure Home (Countries & Process)
+    // 2. Ensure Home (Countries, Process, CTA)
     const homeRows = await db.select().from(pages).where(eq(pages.slug, 'home')).limit(1);
     if (homeRows.length > 0) {
       const h = homeRows[0];
@@ -156,44 +156,47 @@ export async function ensurePartnersClientsCountriesSeeded() {
         content.process.desc = 'Five proven phases that take your idea from first concept to a digital product and a growth engine — one that performs, converts, and keeps improving long after launch.';
         updated = true;
       }
+      if (content.cta) {
+        content.cta.h2_lines = ["Let's Create Something", 'Great Together'];
+        updated = true;
+      }
       if (updated) {
         await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'home'));
       }
-    } else {
-      await db.insert(pages).values({
-        id: crypto.randomUUID(),
-        slug: 'home',
-        title: 'Home',
-        is_published: true,
-        content_json: JSON.stringify({
-          countries: { label: 'Global Footprint', h2: 'Countries We Worked In', items: DEFAULT_COUNTRIES },
-        }),
-      });
     }
 
-    // 3. Ensure About (Countries)
+    // 3. Ensure About (Countries, Hero title)
     const aboutRows = await db.select().from(pages).where(eq(pages.slug, 'about')).limit(1);
     if (aboutRows.length > 0) {
       const a = aboutRows[0];
       const content = getParsedContentJson(a);
+      let updated = false;
       if (content.countries === undefined) {
         content.countries = {
           label: 'Global Footprint',
           h2: 'Countries We Worked In',
           items: DEFAULT_COUNTRIES,
         };
+        updated = true;
+      }
+      if (content.hero) {
+        content.hero.title_lines = ['Designing, Building & Growing Digital Products With', 'Clarity, Craft & Trust'];
+        updated = true;
+      }
+      if (updated) {
         await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'about'));
       }
-    } else {
-      await db.insert(pages).values({
-        id: crypto.randomUUID(),
-        slug: 'about',
-        title: 'About Us',
-        is_published: true,
-        content_json: JSON.stringify({
-          countries: { label: 'Global Footprint', h2: 'Countries We Worked In', items: DEFAULT_COUNTRIES },
-        }),
-      });
+    }
+
+    // 4. Ensure Contact (Hero title)
+    const contactRows = await db.select().from(pages).where(eq(pages.slug, 'contact')).limit(1);
+    if (contactRows.length > 0) {
+      const c = contactRows[0];
+      const content = getParsedContentJson(c);
+      if (content.hero) {
+        content.hero.title_lines = ["Let's Create Something", 'Great Together'];
+        await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'contact'));
+      }
     }
   } catch (err) {
     console.error('Error auto-seeding partners/clients/countries:', err);
