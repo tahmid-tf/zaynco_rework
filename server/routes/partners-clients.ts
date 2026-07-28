@@ -22,11 +22,16 @@ export const DEFAULT_COUNTRIES = [
 ];
 
 export const DEFAULT_PARTNERS = [
-  { name: 'zmstudio', logo: '/uploads/partners/zmstudio.png' },
-  { name: 'Crossword M&C', logo: '/uploads/partners/crossword.png' },
-  { name: 'Macomm', logo: '/uploads/partners/macomm.png' },
-  { name: 'Mustache Digital', logo: '/uploads/partners/mustache.png' },
-  { name: '4C Communications', logo: '/uploads/partners/4c-communications.png' },
+  { name: 'Markedium', logo: '/uploads/markedium-476eb3.webp' },
+  { name: 'Host Tonic', logo: '/uploads/host-tonic-41e708.webp' },
+  { name: 'PSQR', logo: '/uploads/psqr-48cdcf.webp' },
+  { name: 'Blackboard Strategies', logo: '/uploads/blackboard-strategies-c02d21.webp' },
+  { name: 'Crossword M&C', logo: '/uploads/crossword-m-c-a39fb9.webp' },
+  { name: 'Mustache', logo: '/uploads/mustache-ff36ac.webp' },
+  { name: 'InfoTotan', logo: '/uploads/info-titan-90a8c2.webp' },
+  { name: '4C Communications', logo: '/uploads/4c-com-6e79b7.webp' },
+  { name: 'Macomm', logo: '/uploads/macomm-257da7.webp' },
+  { name: 'ZM Studio', logo: '/uploads/zm-studio-928c16.webp' },
 ];
 
 export const DEFAULT_CLIENTS = [
@@ -58,14 +63,9 @@ export const DEFAULT_CLIENTS = [
   { name: 'Gazipur Pourashava', logo: '/uploads/gazipur-pourashava-042030.webp' },
   { name: 'Glenrich International School', logo: '/uploads/glenrich-international-school-6c6e84.webp' },
   { name: 'FV Bangladesh', logo: '/uploads/fv-bangladesh-444776.webp' },
-  { name: 'BK Flowers', logo: '/uploads/bk-flowers-708c28.webp' },
-  { name: 'Aristo Corporation Limited', logo: '/uploads/aristo-corporation-limited-58055e.webp' },
-  { name: 'Bookworm Bangladesh', logo: '/uploads/bookworm-bangladesh-004489.webp' },
-  { name: 'Colorplus Masterbatch', logo: '/uploads/colorplus-masterbatch-300497.webp' },
-  { name: 'NSU Yes', logo: '/uploads/nsu-yes-ebccc6.webp' },
 ];
 
-function getParsedContentJson(page: any) {
+export function getParsedContentJson(page: any) {
   if (!page) return {};
   let content = page.content_json;
   if (typeof content === 'string') {
@@ -85,8 +85,9 @@ export async function ensurePartnersClientsCountriesSeeded() {
       items.some((i: any) => typeof i.logo === 'string' && i.logo.includes('wp-content'));
 
     const hasOldPartnerLogos = (items: any[]) =>
-      Array.isArray(items) &&
-      items.some((i: any) => typeof i.logo === 'string' && (i.logo.includes('/uploads/clients/') || i.logo.includes('aws')));
+      !Array.isArray(items) ||
+      items.length !== DEFAULT_PARTNERS.length ||
+      items.some((i: any) => typeof i.logo === 'string' && (i.logo.includes('/uploads/partners/') || i.logo.includes('zmstudio.png')));
 
     // 1. Ensure Profile (Partners & Clients & Countries)
     const profileRows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);

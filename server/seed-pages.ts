@@ -859,11 +859,16 @@ const ALL_PAGES: PageSeed[] = [
         intro:
           'We collaborate with global technology providers, cloud platforms, and innovation alliances to deliver end-to-end excellence.',
         items: [
-          { name: 'zmstudio', logo: '/uploads/partners/zmstudio.png' },
-          { name: 'Crossword M&C', logo: '/uploads/partners/crossword.png' },
-          { name: 'Macomm', logo: '/uploads/partners/macomm.png' },
-          { name: 'Mustache Digital', logo: '/uploads/partners/mustache.png' },
-          { name: '4C Communications', logo: '/uploads/partners/4c-communications.png' },
+          { name: 'Markedium', logo: '/uploads/markedium-476eb3.webp' },
+          { name: 'Host Tonic', logo: '/uploads/host-tonic-41e708.webp' },
+          { name: 'PSQR', logo: '/uploads/psqr-48cdcf.webp' },
+          { name: 'Blackboard Strategies', logo: '/uploads/blackboard-strategies-c02d21.webp' },
+          { name: 'Crossword M&C', logo: '/uploads/crossword-m-c-a39fb9.webp' },
+          { name: 'Mustache', logo: '/uploads/mustache-ff36ac.webp' },
+          { name: 'InfoTotan', logo: '/uploads/info-titan-90a8c2.webp' },
+          { name: '4C Communications', logo: '/uploads/4c-com-6e79b7.webp' },
+          { name: 'Macomm', logo: '/uploads/macomm-257da7.webp' },
+          { name: 'ZM Studio', logo: '/uploads/zm-studio-928c16.webp' },
         ],
       },
       cta: {
