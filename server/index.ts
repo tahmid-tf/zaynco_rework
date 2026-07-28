@@ -75,15 +75,20 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-const allowedOrigins = process.env.ALLOWED_ORIGINS
+const DEFAULT_ALLOWED_ORIGINS = [
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'http://localhost:5173',
+  'https://zaynco.com',
+  'https://www.zaynco.com',
+  'https://zsnew.zaynco.com',
+];
+
+const envAllowed = process.env.ALLOWED_ORIGINS
   ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
-  : [
-      'http://localhost:3000',
-      'http://localhost:3001',
-      'http://localhost:5173', // Vite dev server default port
-      'https://zaynco.com',
-      'https://www.zaynco.com',
-    ];
+  : [];
+
+const allowedOrigins = Array.from(new Set([...DEFAULT_ALLOWED_ORIGINS, ...envAllowed]));
 
 app.use(
   cors({
