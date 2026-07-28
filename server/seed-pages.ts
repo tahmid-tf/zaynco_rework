@@ -976,30 +976,60 @@ const ALL_PAGES: PageSeed[] = [
 ];
 
 export async function seedAllPages() {
-  console.log('🌱 Seeding all frontend pages...\n');
+  const isForce = process.argv.includes('--force');
+  console.log(`🌱 Seeding all frontend pages... ${isForce ? '(FORCE RESET MODE)' : '(SAFE PRESERVE & MERGE MODE)'}\n`);
 
   for (const p of ALL_PAGES) {
     try {
       // Check if page with this slug already exists
       const existing = await db
-        .select({ id: pages.id })
+        .select({ id: pages.id, content_json: pages.content_json })
         .from(pages)
         .where(eq(pages.slug, p.slug))
         .limit(1);
 
       if (existing.length > 0) {
-        // Update existing page — preserve id, update everything else including content
-        await db
-          .update(pages)
-          .set({
-            title: p.title,
-            seo_title: p.seo_title,
-            seo_desc: p.seo_desc,
-            is_published: p.is_published,
-            content_json: p.content_json,
-          })
-          .where(eq(pages.slug, p.slug));
-        console.log(`  ✓ Updated:  /${p.slug}`);
+        if (isForce) {
+          // Force reset existing page back to seed defaults
+          await db
+            .update(pages)
+            .set({
+              title: p.title,
+              seo_title: p.seo_title,
+              seo_desc: p.seo_desc,
+              is_published: p.is_published,
+              content_json: p.content_json,
+            })
+            .where(eq(pages.slug, p.slug));
+          console.log(`  🔄 Force-Reset: /${p.slug}`);
+        } else {
+          // Safe Mode: Preserve user's CMS edits in database while merging any missing new schema keys
+          const existingRow = existing[0];
+          let userContentJson = existingRow.content_json;
+          if (typeof userContentJson === 'string') {
+            try {
+              userContentJson = JSON.parse(userContentJson);
+            } catch {}
+          }
+
+          if (userContentJson && typeof userContentJson === 'object') {
+            // Fill in any missing new top-level section keys (e.g. 'countries') without overwriting user edits
+            const mergedContent = { ...p.content_json, ...userContentJson };
+            await db
+              .update(pages)
+              .set({
+                content_json: mergedContent,
+              })
+              .where(eq(pages.slug, p.slug));
+            console.log(`  ✓ Preserved DB Edits & Merged: /${p.slug}`);
+          } else {
+            await db
+              .update(pages)
+              .set({ content_json: p.content_json })
+              .where(eq(pages.slug, p.slug));
+            console.log(`  ✓ Initialized: /${p.slug}`);
+          }
+        }
       } else {
         // Insert new page
         await db.insert(pages).values({
