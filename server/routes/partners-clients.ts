@@ -6,6 +6,67 @@ import { eq } from 'drizzle-orm';
 
 const router = Router();
 
+const DEFAULT_COUNTRIES = [
+  { name: 'Canada', flag: 'https://flagcdn.com/w160/ca.png' },
+  { name: 'United Kingdom', flag: 'https://flagcdn.com/w160/gb.png' },
+  { name: 'France', flag: 'https://flagcdn.com/w160/fr.png' },
+  { name: 'Finland', flag: 'https://flagcdn.com/w160/fi.png' },
+  { name: 'Scotland', flag: 'https://flagcdn.com/w160/gb-sct.png' },
+  { name: 'United States', flag: 'https://flagcdn.com/w160/us.png' },
+  { name: 'Australia', flag: 'https://flagcdn.com/w160/au.png' },
+  { name: 'Denmark', flag: 'https://flagcdn.com/w160/dk.png' },
+  { name: 'Dubai (UAE)', flag: 'https://flagcdn.com/w160/ae.png' },
+  { name: 'Kuwait', flag: 'https://flagcdn.com/w160/kw.png' },
+  { name: 'Saudi Arabia', flag: 'https://flagcdn.com/w160/sa.png' },
+];
+
+const DEFAULT_PARTNERS = [
+  { name: 'Amazon Web Services (AWS)', logo: '/uploads/clients/1-png.webp' },
+  { name: 'Google Cloud Platform', logo: '/uploads/clients/2-png.webp' },
+  { name: 'Microsoft Azure', logo: '/uploads/clients/3-png.webp' },
+  { name: 'Cloudflare', logo: '/uploads/clients/4-png.webp' },
+  { name: 'Stripe', logo: '/uploads/clients/5-png.webp' },
+  { name: 'Shopify', logo: '/uploads/clients/6-png.webp' },
+  { name: 'HubSpot', logo: '/uploads/clients/7-png.webp' },
+  { name: 'Vercel', logo: '/uploads/clients/8-png.webp' },
+];
+
+const DEFAULT_CLIENTS = [
+  { name: 'Strategic Finance Limited SFIL', logo: '/uploads/strategic-finance-limited-sfil-47ff10.webp' },
+  { name: 'The Indie Room', logo: '/uploads/the-indie-room-8ca424.webp' },
+  { name: 'Claris Inc', logo: '/uploads/claris-inc-aeb114.webp' },
+  { name: 'Sitak Industries Pvt. Ltd', logo: '/uploads/sitak-industries-pvt-ltd-d9d393.webp' },
+  { name: 'Sand Castle Beach Resort', logo: '/uploads/sand-castle-beach-resort-b1959e.webp' },
+  { name: 'Shoishob', logo: '/uploads/shoishob-28fb29.webp' },
+  { name: 'Sana Plastic', logo: '/uploads/sana-plastic-b95bd4.webp' },
+  { name: 'N.M Group Bangladesh', logo: '/uploads/n-m-group-bangladesh-8132a7.webp' },
+  { name: 'Remains ORWA', logo: '/uploads/remains-orwa-309f47.webp' },
+  { name: 'Women In IP', logo: '/uploads/women-in-ip-03cce1.webp' },
+  { name: 'Plus Group Bangladesh', logo: '/uploads/plus-group-bangladesh-600b2a.webp' },
+  { name: 'Queen Angels', logo: '/uploads/queen-angels-9a8c82.webp' },
+  { name: 'Moon E Meen', logo: '/uploads/moon-e-meen-d8fe59.webp' },
+  { name: 'Lighthouse Bangladesh NGO', logo: '/uploads/lighthouse-bangladesh-ngo-6a7010.webp' },
+  { name: 'Macomm', logo: '/uploads/macomm-1e7082.webp' },
+  { name: 'Markedium', logo: '/uploads/markedium-1cabdf.webp' },
+  { name: 'Mustache Digital', logo: '/uploads/mustache-digital-6189dc.webp' },
+  { name: 'LCSCF', logo: '/uploads/lcscf-0a875e.webp' },
+  { name: 'Jessore Dairy', logo: '/uploads/jessore-dairy-b32c13.webp' },
+  { name: 'Wolora Ashfaque Associates', logo: '/uploads/wolora-ashfaque-associates-62e6aa.webp' },
+  { name: 'Tung Tang', logo: '/uploads/tung-tang-19f620.webp' },
+  { name: 'Trendy Hub', logo: '/uploads/trendy-hub-be4223.webp' },
+  { name: 'The Kite', logo: '/uploads/the-kite-2882e2.webp' },
+  { name: 'Splash', logo: '/uploads/splash-4b6629.webp' },
+  { name: 'Normand Residential', logo: '/uploads/normand-residential-147a8a.webp' },
+  { name: 'Gazipur Pourashava', logo: '/uploads/gazipur-pourashava-042030.webp' },
+  { name: 'Glenrich International School', logo: '/uploads/glenrich-international-school-6c6e84.webp' },
+  { name: 'FV Bangladesh', logo: '/uploads/fv-bangladesh-444776.webp' },
+  { name: 'BK Flowers', logo: '/uploads/bk-flowers-708c28.webp' },
+  { name: 'Aristo Corporation Limited', logo: '/uploads/aristo-corporation-limited-58055e.webp' },
+  { name: 'Bookworm Bangladesh', logo: '/uploads/bookworm-bangladesh-004489.webp' },
+  { name: 'Colorplus Masterbatch', logo: '/uploads/colorplus-masterbatch-300497.webp' },
+  { name: 'NSU Yes', logo: '/uploads/nsu-yes-ebccc6.webp' },
+];
+
 function getParsedContentJson(page: any) {
   if (!page) return {};
   let content = page.content_json;
@@ -24,7 +85,23 @@ router.get('/partners', requireAdmin, async (req: AuthenticatedRequest, res: Res
   try {
     const rows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
     const content = getParsedContentJson(rows[0]);
-    const items = content.partners?.items || [];
+    let items = content.partners?.items;
+
+    // Seed defaults if empty
+    if (!Array.isArray(items) || items.length === 0) {
+      items = DEFAULT_PARTNERS;
+      if (rows[0]) {
+        content.partners = {
+          ...(content.partners || { label: 'Strategic Ecosystem', h2: 'Our Partners' }),
+          items: DEFAULT_PARTNERS,
+        };
+        await db
+          .update(pages)
+          .set({ content_json: JSON.stringify(content) })
+          .where(eq(pages.slug, 'profile'));
+      }
+    }
+
     res.json(items);
   } catch (err) {
     console.error(err);
@@ -35,11 +112,12 @@ router.get('/partners', requireAdmin, async (req: AuthenticatedRequest, res: Res
 router.put('/partners', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { items } = req.body;
+    const cleanItems = Array.isArray(items) ? items : [];
     const rows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
     const content = getParsedContentJson(rows[0]);
     content.partners = {
       ...(content.partners || { label: 'Strategic Ecosystem', h2: 'Our Partners' }),
-      items: Array.isArray(items) ? items : [],
+      items: cleanItems,
     };
     await db
       .update(pages)
@@ -57,7 +135,23 @@ router.get('/clients', requireAdmin, async (req: AuthenticatedRequest, res: Resp
   try {
     const rows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
     const content = getParsedContentJson(rows[0]);
-    const items = content.clients?.items || [];
+    let items = content.clients?.items;
+
+    // Seed defaults if empty
+    if (!Array.isArray(items) || items.length === 0) {
+      items = DEFAULT_CLIENTS;
+      if (rows[0]) {
+        content.clients = {
+          ...(content.clients || { label: 'Global Footprint', h2: 'Our Valued Clients' }),
+          items: DEFAULT_CLIENTS,
+        };
+        await db
+          .update(pages)
+          .set({ content_json: JSON.stringify(content) })
+          .where(eq(pages.slug, 'profile'));
+      }
+    }
+
     res.json(items);
   } catch (err) {
     console.error(err);
@@ -68,11 +162,12 @@ router.get('/clients', requireAdmin, async (req: AuthenticatedRequest, res: Resp
 router.put('/clients', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
   try {
     const { items } = req.body;
+    const cleanItems = Array.isArray(items) ? items : [];
     const rows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
     const content = getParsedContentJson(rows[0]);
     content.clients = {
       ...(content.clients || { label: 'Global Footprint', h2: 'Our Valued Clients' }),
-      items: Array.isArray(items) ? items : [],
+      items: cleanItems,
     };
     await db
       .update(pages)
@@ -90,7 +185,29 @@ router.get('/countries', requireAdmin, async (req: AuthenticatedRequest, res: Re
   try {
     const rows = await db.select().from(pages).where(eq(pages.slug, 'home')).limit(1);
     const content = getParsedContentJson(rows[0]);
-    const items = content.countries?.items || [];
+    let items = content.countries?.items;
+
+    // Seed defaults if empty
+    if (!Array.isArray(items) || items.length === 0) {
+      items = DEFAULT_COUNTRIES;
+      // Auto save default list across home, about, and profile
+      const slugs = ['home', 'about', 'profile'];
+      for (const slug of slugs) {
+        const pRows = await db.select().from(pages).where(eq(pages.slug, slug)).limit(1);
+        if (pRows[0]) {
+          const pContent = getParsedContentJson(pRows[0]);
+          pContent.countries = {
+            ...(pContent.countries || { label: 'Global Footprint', h2: 'Countries We Worked In' }),
+            items: DEFAULT_COUNTRIES,
+          };
+          await db
+            .update(pages)
+            .set({ content_json: JSON.stringify(pContent) })
+            .where(eq(pages.slug, slug));
+        }
+      }
+    }
+
     res.json(items);
   } catch (err) {
     console.error(err);
