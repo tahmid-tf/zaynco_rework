@@ -181,6 +181,7 @@ export async function ensurePartnersClientsCountriesSeeded() {
       }
       if (content.hero) {
         content.hero.title_lines = ['Designing, Building & Growing Digital Products With', 'Clarity, Craft & Trust'];
+        content.hero.subtitle = 'Zaynco is a full-stack digital partner for ambitious businesses worldwide — engineering, design, and marketing working as one team to build scalable platforms, mobile apps, and industrial IoT systems that perform.';
         updated = true;
       }
       if (updated) {

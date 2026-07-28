@@ -311,7 +311,7 @@ export function AboutPage() {
         }
         subtitle={
           pageData?.content_json?.hero?.subtitle ||
-          'Zaynco is a cross-border digital agency operating from Dhaka and Vilnius. We combine deep engineering capabilities with premium design to build scalable platforms, mobile apps, and IoT systems for clients globally.'
+          'Zaynco is a full-stack digital partner for ambitious businesses worldwide — engineering, design, and marketing working as one team to build scalable platforms, mobile apps, and industrial IoT systems that perform.'
         }
       />
 

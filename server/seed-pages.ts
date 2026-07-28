@@ -218,7 +218,7 @@ const ALL_PAGES: PageSeed[] = [
         label: 'About Zaynco',
         title_lines: ['Designing, Building & Growing Digital Products With', 'Clarity, Craft & Trust'],
         subtitle:
-          'Zaynco is a cross-border digital agency based in Dhaka and Vilnius. We combine robust engineering with thoughtful design to build scalable platforms, mobile apps, and IoT solutions for ambitious businesses worldwide.',
+          'Zaynco is a full-stack digital partner for ambitious businesses worldwide — engineering, design, and marketing working as one team to build scalable platforms, mobile apps, and industrial IoT systems that perform.',
       },
       credentials: {
         title: 'Our Business Credentials',
