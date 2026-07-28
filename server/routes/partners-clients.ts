@@ -22,14 +22,11 @@ export const DEFAULT_COUNTRIES = [
 ];
 
 export const DEFAULT_PARTNERS = [
-  { name: 'Amazon Web Services (AWS)', logo: '/uploads/clients/1-png.webp' },
-  { name: 'Google Cloud Platform', logo: '/uploads/clients/2-png.webp' },
-  { name: 'Microsoft Azure', logo: '/uploads/clients/3-png.webp' },
-  { name: 'Cloudflare', logo: '/uploads/clients/4-png.webp' },
-  { name: 'Stripe', logo: '/uploads/clients/5-png.webp' },
-  { name: 'Shopify', logo: '/uploads/clients/6-png.webp' },
-  { name: 'HubSpot', logo: '/uploads/clients/7-png.webp' },
-  { name: 'Vercel', logo: '/uploads/clients/8-png.webp' },
+  { name: 'zmstudio', logo: '/uploads/partners/zmstudio.png' },
+  { name: 'Crossword M&C', logo: '/uploads/partners/crossword.png' },
+  { name: 'Macomm', logo: '/uploads/partners/macomm.png' },
+  { name: 'Mustache Digital', logo: '/uploads/partners/mustache.png' },
+  { name: '4C Communications', logo: '/uploads/partners/4c-communications.png' },
 ];
 
 export const DEFAULT_CLIENTS = [
@@ -87,6 +84,10 @@ export async function ensurePartnersClientsCountriesSeeded() {
       Array.isArray(items) &&
       items.some((i: any) => typeof i.logo === 'string' && i.logo.includes('wp-content'));
 
+    const hasOldPartnerLogos = (items: any[]) =>
+      Array.isArray(items) &&
+      items.some((i: any) => typeof i.logo === 'string' && (i.logo.includes('/uploads/clients/') || i.logo.includes('aws')));
+
     // 1. Ensure Profile (Partners & Clients & Countries)
     const profileRows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
     if (profileRows.length > 0) {
@@ -94,7 +95,7 @@ export async function ensurePartnersClientsCountriesSeeded() {
       const content = getParsedContentJson(p);
       let updated = false;
 
-      if (content.partners === undefined) {
+      if (content.partners === undefined || hasOldPartnerLogos(content.partners?.items)) {
         content.partners = {
           label: 'Strategic Ecosystem',
           h2: 'Our Partners',

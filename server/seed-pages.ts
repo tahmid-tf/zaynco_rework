@@ -859,14 +859,11 @@ const ALL_PAGES: PageSeed[] = [
         intro:
           'We collaborate with global technology providers, cloud platforms, and innovation alliances to deliver end-to-end excellence.',
         items: [
-          { name: 'Amazon Web Services (AWS)', logo: '/uploads/clients/1-png.webp' },
-          { name: 'Google Cloud Platform', logo: '/uploads/clients/2-png.webp' },
-          { name: 'Microsoft Azure', logo: '/uploads/clients/3-png.webp' },
-          { name: 'Cloudflare', logo: '/uploads/clients/4-png.webp' },
-          { name: 'Stripe', logo: '/uploads/clients/5-png.webp' },
-          { name: 'Shopify', logo: '/uploads/clients/6-png.webp' },
-          { name: 'HubSpot', logo: '/uploads/clients/7-png.webp' },
-          { name: 'Vercel', logo: '/uploads/clients/8-png.webp' },
+          { name: 'zmstudio', logo: '/uploads/partners/zmstudio.png' },
+          { name: 'Crossword M&C', logo: '/uploads/partners/crossword.png' },
+          { name: 'Macomm', logo: '/uploads/partners/macomm.png' },
+          { name: 'Mustache Digital', logo: '/uploads/partners/mustache.png' },
+          { name: '4C Communications', logo: '/uploads/partners/4c-communications.png' },
         ],
       },
       cta: {
