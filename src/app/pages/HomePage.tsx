@@ -1413,7 +1413,7 @@ export function HomePage() {
           </div>
 
           {/* Technologies Grid */}
-          <motion.div layout className="flex flex-wrap justify-center gap-[5px]">
+          <motion.div layout className="flex flex-wrap justify-center gap-2.5 sm:gap-3.5">
             <AnimatePresence mode="popLayout">
               {filteredTechItems.map((tech) => {
                 return (
@@ -1424,7 +1424,7 @@ export function HomePage() {
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ duration: 0.3 }}
                     key={tech.name}
-                    className="w-[105px] h-[52px] sm:w-[150px] sm:h-[72px] flex items-center justify-center rounded-xl p-2.5 flex-shrink-0 bg-white shadow-sm transition-all duration-300 border border-slate-200/80 dark:border-white/20"
+                    className="w-[108px] h-[48px] sm:w-[154px] sm:h-[58px] flex items-center justify-center rounded-lg sm:rounded-xl p-1.5 sm:p-2 flex-shrink-0 bg-white shadow-sm transition-all duration-300 border border-slate-200/80 dark:border-white/20"
                     whileHover={{
                       scale: 1.06,
                       boxShadow: '0 8px 24px rgba(39,118,234,0.25)',
@@ -1435,12 +1435,12 @@ export function HomePage() {
                         src={tech.logo}
                         alt={tech.name}
                         title={tech.name}
-                        className="w-[80%] h-[80%] object-contain"
+                        className="w-[90%] h-[88%] object-contain"
                         loading="lazy"
                       />
                     ) : (
                       <span
-                        className="w-[75%] h-[75%] flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
+                        className="w-[88%] h-[86%] flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"
                         style={{ color: tech.color }}
                         title={tech.name}
                       >
