@@ -571,21 +571,21 @@ export function ServiceDetailPage() {
                   >
                     {siteSettings?.service_side_cta_label || 'READY TO GET STARTED?'}
                   </div>
-                  <h3
-                    className="font-display text-xl font-bold mb-3"
-                    style={{ color: 'var(--foreground)' }}
-                  >
-                    {dbService?.side_cta_title ||
-                      siteSettings?.service_side_cta_title ||
-                      `Let's build your ${service.title.toLowerCase()} project`}
-                  </h3>
+                  {(dbService?.side_cta_title || siteSettings?.service_side_cta_title) && (
+                    <h3
+                      className="font-display text-xl font-bold mb-3"
+                      style={{ color: 'var(--foreground)' }}
+                    >
+                      {dbService?.side_cta_title || siteSettings?.service_side_cta_title}
+                    </h3>
+                  )}
                   <p
                     className="text-sm leading-relaxed mb-6"
                     style={{ color: 'var(--muted-foreground)' }}
                   >
                     {dbService?.side_cta_desc ||
                       siteSettings?.service_side_cta_desc ||
-                      "Tell us about your project and we'll get back to you within one business day."}
+                      "Tell us what you're working on — no obligation, no sales pressure, just a real answer from a real person."}
                   </p>
                   {isSpecialist ? (
                     <a

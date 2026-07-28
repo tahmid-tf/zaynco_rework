@@ -771,7 +771,7 @@ export function AdminSettings() {
                       {...inputProps('service_side_cta_desc', {
                         className: `${inputCls} min-h-[70px] resize-y`,
                       })}
-                      placeholder="Tell us about your project and we'll get back to you within one business day."
+                      placeholder="Tell us what you're working on — no obligation, no sales pressure, just a real answer from a real person."
                     />
                   </Field>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
