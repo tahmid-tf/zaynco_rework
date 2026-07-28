@@ -205,7 +205,7 @@ export function ContactPage() {
             </>
           ) : (
             <>
-              {"Let's Create Something"}
+              {"Let's Design, Build,"}
               <br />
               <span
                 style={{
@@ -215,14 +215,14 @@ export function ContactPage() {
                   backgroundClip: 'text',
                 }}
               >
-                Great Together
+                and Grow Together
               </span>
             </>
           )
         }
         subtitle={
           pageData?.content_json?.hero?.subtitle ||
-          'Have a game-changing product concept or system integration? Fill out the brief below and our product architects will analyze your project scope.'
+          "Have a bold product idea, a brand that needs rebuilding, or a growth problem no one's solved yet? Tell us where you're stuck below, and the right specialists — strategists, engineers, or growth leads, depending on what you actually need — will review it and get back to you."
         }
       />
 

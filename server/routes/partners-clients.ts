@@ -188,13 +188,14 @@ export async function ensurePartnersClientsCountriesSeeded() {
       }
     }
 
-    // 4. Ensure Contact (Hero title)
+    // 4. Ensure Contact (Hero title & subtitle)
     const contactRows = await db.select().from(pages).where(eq(pages.slug, 'contact')).limit(1);
     if (contactRows.length > 0) {
       const c = contactRows[0];
       const content = getParsedContentJson(c);
       if (content.hero) {
-        content.hero.title_lines = ["Let's Create Something", 'Great Together'];
+        content.hero.title_lines = ["Let's Design, Build,", 'and Grow Together'];
+        content.hero.subtitle = "Have a bold product idea, a brand that needs rebuilding, or a growth problem no one's solved yet? Tell us where you're stuck below, and the right specialists — strategists, engineers, or growth leads, depending on what you actually need — will review it and get back to you.";
         await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'contact'));
       }
     }
