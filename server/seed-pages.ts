@@ -120,19 +120,19 @@ const ALL_PAGES: PageSeed[] = [
         principles: [
           {
             title: 'Secure by Design',
-            desc: 'Security is considered from the start, with proven development practices and safeguards built throughout the product lifecycle.',
+            desc: 'Every build starts with security in mind — protecting the platform, the customer data it collects, and the campaigns that drive people to it. Trust isn’t a feature we add later; it’s built in from the first line of code and the first ad we run.',
           },
           {
             title: 'Quality at Every Release',
-            desc: 'We test, review, and refine before deployment to reduce risk and deliver stable, dependable digital products.',
+            desc: 'Before anything goes live, we hold the code and the message to the same standard. A feature that works and a campaign that converts both go through real review — tested, refined, and proven, never just shipped and hoped for.',
           },
           {
             title: 'Built to Scale',
-            desc: 'We engineer flexible systems designed to support growing users, data, features, and business demands.',
+            desc: 'We engineer systems that grow with you — architecture that handles more users, more data, more demand — and we build marketing the same way: SEO, content, and campaigns designed to compound, not just perform once and plateau.',
           },
           {
             title: 'Clear at Every Step',
-            desc: 'You stay informed throughout the project with transparent communication, visible progress, and clear decisions.',
+            desc: 'You always know where things stand. Development milestones and marketing performance, reported the same way — plainly, on a schedule you can count on. No black boxes on either side of the work.',
           },
         ],
       },

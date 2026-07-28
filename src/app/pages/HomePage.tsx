@@ -1153,58 +1153,70 @@ export function HomePage() {
                 )}
               </h2>
               <p
-                className="text-[0.95rem] leading-relaxed mb-10"
-                style={{ color: 'var(--muted-foreground)', lineHeight: '1.78', maxWidth: '26rem' }}
+                className="text-[0.95rem] leading-relaxed mb-8 max-w-lg"
+                style={{ color: 'var(--muted-foreground)', lineHeight: '1.78' }}
               >
                 {pageData?.content_json?.process?.desc ||
                   'Five proven phases that take your project from initial concept to a continuously improving digital product.'}
               </p>
               <div
-                className="rounded-2xl p-6 border transition-all duration-300 max-w-sm mt-4"
+                className="rounded-2xl p-7 sm:p-8 border transition-all duration-300 w-full mt-4 relative overflow-hidden group"
                 style={{
                   background: 'var(--card)',
                   borderColor: 'var(--border)',
-                  boxShadow: '0 8px 30px var(--border)',
+                  backdropFilter: 'blur(16px)',
+                  boxShadow: '0 12px 40px rgba(0,0,0,0.06)',
                 }}
               >
-                <h4 className="font-display font-bold text-xs uppercase tracking-wider text-primary mb-4">
-                  Our Delivery Principles
-                </h4>
-                <div className="space-y-4">
-                  {(
-                    pageData?.content_json?.process?.principles || [
-                      {
-                        title: 'Secure by Design',
-                        desc: 'Security is considered from the start, with proven development practices and safeguards built throughout the product lifecycle.',
-                      },
-                      {
-                        title: 'Quality at Every Release',
-                        desc: 'We test, review, and refine before deployment to reduce risk and deliver stable, dependable digital products.',
-                      },
-                      {
-                        title: 'Built to Scale',
-                        desc: 'We engineer flexible systems designed to support growing users, data, features, and business demands.',
-                      },
-                      {
-                        title: 'Clear at Every Step',
-                        desc: 'You stay informed throughout the project with transparent communication, visible progress, and clear decisions.',
-                      },
-                    ]
-                  ).map((p: any, idx: number) => (
-                    <div key={idx} className="flex gap-3 items-start">
-                      <div className="w-5 h-5 rounded-full flex items-center justify-center bg-primary/10 border border-primary/20 text-primary mt-0.5 flex-shrink-0 text-[0.62rem] font-bold">
-                        {idx + 1}
+                {/* Ambient glow highlight */}
+                <div
+                  className="absolute inset-0 pointer-events-none opacity-40 group-hover:opacity-80 transition-opacity duration-500"
+                  style={{
+                    background:
+                      'radial-gradient(circle at 90% 10%, rgba(39,118,234,0.12) 0%, transparent 65%)',
+                  }}
+                />
+
+                <div className="relative z-10">
+                  <h4 className="font-mono-z font-bold text-[0.68rem] uppercase tracking-[0.22em] text-primary mb-6">
+                    Our Delivery Principles
+                  </h4>
+                  <div className="space-y-6">
+                    {(
+                      pageData?.content_json?.process?.principles || [
+                        {
+                          title: 'Secure by Design',
+                          desc: 'Every build starts with security in mind — protecting the platform, the customer data it collects, and the campaigns that drive people to it. Trust isn’t a feature we add later; it’s built in from the first line of code and the first ad we run.',
+                        },
+                        {
+                          title: 'Quality at Every Release',
+                          desc: 'Before anything goes live, we hold the code and the message to the same standard. A feature that works and a campaign that converts both go through real review — tested, refined, and proven, never just shipped and hoped for.',
+                        },
+                        {
+                          title: 'Built to Scale',
+                          desc: 'We engineer systems that grow with you — architecture that handles more users, more data, more demand — and we build marketing the same way: SEO, content, and campaigns designed to compound, not just perform once and plateau.',
+                        },
+                        {
+                          title: 'Clear at Every Step',
+                          desc: 'You always know where things stand. Development milestones and marketing performance, reported the same way — plainly, on a schedule you can count on. No black boxes on either side of the work.',
+                        },
+                      ]
+                    ).map((p: any, idx: number) => (
+                      <div key={idx} className="flex gap-4 items-start group/item">
+                        <div className="w-7 h-7 rounded-xl flex items-center justify-center bg-primary/10 border border-primary/25 text-primary text-xs font-mono-z font-bold flex-shrink-0 mt-0.5 group-hover/item:bg-primary group-hover/item:text-white transition-all duration-300 shadow-sm">
+                          {idx + 1}
+                        </div>
+                        <div>
+                          <h5 className="font-display text-sm sm:text-base font-bold text-[var(--foreground)] mb-1 group-hover/item:text-primary transition-colors duration-200">
+                            {p.title}
+                          </h5>
+                          <p className="text-xs sm:text-[0.82rem] leading-relaxed text-[var(--muted-foreground)]">
+                            {p.desc}
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <h5 className="font-display text-[0.8rem] font-bold text-[var(--foreground)] mb-0.5">
-                          {p.title}
-                        </h5>
-                        <p className="text-[0.72rem] leading-relaxed text-[var(--muted-foreground)]">
-                          {p.desc}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
