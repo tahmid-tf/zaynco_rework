@@ -170,7 +170,7 @@ export function ProductsPage() {
               return [];
             })(),
             icon: asset.icon,
-            accent: asset.accent,
+            accent: p.accent || asset.accent || '#00E8FF',
             badge: asset.badge,
             tagline: asset.tagline,
             deliveryTime: asset.deliveryTime,
