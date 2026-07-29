@@ -390,7 +390,7 @@ export function ServicesPage() {
                                 className="flex items-center gap-1.5 font-mono-z text-[0.65rem] uppercase tracking-widest transition-all duration-300 group-hover:gap-2.5"
                                 style={{ color: s.accent }}
                               >
-                                Learn More <ChevronRight size={13} aria-hidden="true" />
+                                Explore {s.title} <ChevronRight size={13} aria-hidden="true" />
                               </div>
                             </div>
                             <div
@@ -530,7 +530,7 @@ export function ServicesPage() {
                                 className="flex items-center gap-1.5 font-mono-z text-[0.65rem] uppercase tracking-widest transition-all duration-300 group-hover:gap-2.5"
                                 style={{ color: s.accent }}
                               >
-                                Learn More <ChevronRight size={13} aria-hidden="true" />
+                                Explore {s.title} <ChevronRight size={13} aria-hidden="true" />
                               </div>
                               <div className="text-xs font-mono-z" style={{ color: '#3A4464' }}>
                                 {s.technologies.slice(0, 2).join(' · ')}
@@ -650,7 +650,7 @@ export function ServicesPage() {
                           className="flex items-center gap-1.5 font-mono-z text-[0.65rem] uppercase tracking-widest transition-all duration-300 group-hover:gap-2.5"
                           style={{ color: s.accent }}
                         >
-                          Learn More <ChevronRight size={13} aria-hidden="true" />
+                          Explore {s.title} <ChevronRight size={13} aria-hidden="true" />
                         </div>
                         <div className="text-xs font-mono-z" style={{ color: '#3A4464' }}>
                           {s.technologies.slice(0, 2).join(' · ')}
