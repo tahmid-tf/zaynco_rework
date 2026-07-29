@@ -1,28 +1,38 @@
-# Zaynco Solutions — Full-Stack Digital Partner & Software Engineering Agency
+# Zaynco Solutions
 
 > Zaynco is a full-stack digital partner for ambitious businesses worldwide — engineering, design, and marketing working as one team to build scalable platforms, mobile apps, and industrial IoT systems that perform.
 
-## Core Capabilities & Services
+Zaynco operates as an integrated full-stack digital agency across two practices: Digital Studio (web and mobile engineering, UI/UX and brand systems, performance marketing) and Industrial IoT & Automation (hardware-to-cloud telemetry, sensor networks, industrial automation), plus specialized Digital Product Passport (DPP) implementation for EU Ecodesign (ESPR) compliance. Headquartered in Dhaka, Bangladesh, with a European office in Vilnius, Lithuania.
 
-- **Web Development**: Custom enterprise React, Next.js, Node.js, and TypeScript web applications engineered for speed, security, and global scale.
-- **Mobile App Development**: Native and cross-platform iOS & Android mobile applications built with React Native and Flutter.
-- **Digital Marketing & Growth**: Performance marketing, search engine optimization (SEO), conversion rate optimization (CRO), and ad campaign management.
-- **UI/UX & Brand Systems**: Design systems, interactive user experiences, product architecture, and brand identity design.
-- **IoT & Automation**: Custom hardware-to-cloud IoT telemetry monitoring dashboards, sensor networks, and industrial automation.
-- **DPP Compliance**: Digital Product Passport (DPP) implementation compliant with EU Ecodesign (ESPR) mandates.
-- **Staff Augmentation**: Senior frontend, backend, and DevOps engineering talent to scale technology teams instantly.
+## Services
 
-## Primary Pages & Resources
+- [Services Overview](https://zaynco.com/services): Full breakdown of engineering, design, marketing, and IoT capabilities.
+- [Web Development](https://zaynco.com/services#web-development): Custom enterprise React, Next.js, Node.js, and TypeScript web applications engineered for speed, security, and global scale.
+- [Mobile App Development](https://zaynco.com/services#mobile-app-development): Native and cross-platform iOS and Android apps built with React Native and Flutter.
+- [Digital Marketing & Growth](https://zaynco.com/services#digital-marketing): Performance marketing, SEO, conversion rate optimization (CRO), and ad campaign management.
+- [UI/UX & Brand Systems](https://zaynco.com/services#ui-ux-brand): Design systems, interactive user experiences, product architecture, and brand identity design.
+- [IoT & Automation](https://zaynco.com/services#iot-automation): Hardware-to-cloud IoT telemetry monitoring dashboards, sensor networks, and industrial automation.
+- [DPP Compliance](https://zaynco.com/services#dpp-compliance): Digital Product Passport implementation compliant with EU Ecodesign (ESPR) mandates.
+- [Staff Augmentation](https://zaynco.com/services#staff-augmentation): Senior frontend, backend, and DevOps engineering talent to scale technology teams on demand.
 
-- [Home](https://zaynco.com/): Overview of Zaynco Solutions services, process, and global footprint.
-- [Services](https://zaynco.com/services): Detailed service breakdown and engineering capabilities.
-- [Products & Packages](https://zaynco.com/products): Turnkey engagement models including LaunchKit, GrowthSuite, AppFirst, and StoreEngine.
+## Engagement Models
+
+- [Products & Packages](https://zaynco.com/products): Turnkey engagement models — LaunchKit, GrowthSuite, AppFirst, and StoreEngine.
+
+## Company
+
 - [About Us](https://zaynco.com/about): Company mission, core values, leadership team, and global operations.
-- [Our Works & Case Studies](https://zaynco.com/works): Portfolio of delivered software projects and digital platforms.
 - [Company Profile & Credentials](https://zaynco.com/profile): Enterprise capabilities, client logos, partners, and global credentials.
+- [Our Works & Case Studies](https://zaynco.com/works): Portfolio of delivered software projects and digital platforms.
+
+## Get Started
+
+- [Contact](https://zaynco.com/contact): hello@zaynco.com · +88-017-0175-4390 · Bangladesh HQ: 4th Floor, 41/16 AB, Zohuri Mohollah, Mohammadpur, Dhaka-1207, Bangladesh · European Office: Girulių g. 5, LT-12124, Vilnius, Lithuania.
+- [Project Brief Builder](https://zaynco.com/brief): Interactive brief submission tool for scoping a new project.
+
+## Optional
+
 - [Careers](https://zaynco.com/career): Open engineering, design, and marketing positions.
-- [Contact](https://zaynco.com/contact): Direct contact information and project brief builder.
-- [Project Brief Builder](https://zaynco.com/brief): Interactive brief submission tool for new client projects.
 
 ## Contact Information
 

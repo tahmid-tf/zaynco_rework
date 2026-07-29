@@ -21,9 +21,9 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'home',
     title: 'Home',
-    seo_title: 'Zaynco Solutions | Digital Agency',
+    seo_title: 'Zaynco Solutions | Software Engineering & Digital Agency',
     seo_desc:
-      'We build premium digital products, websites, and systems for businesses that want to lead.',
+      'Zaynco is a full-stack digital agency engineering scalable web platforms, mobile apps, industrial IoT systems, and performance marketing worldwide.',
     is_published: true,
     content_json: {
       hero: {
