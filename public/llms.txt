@@ -1,4 +1,4 @@
-# Zaynco Solutions
+# Zaynco Solution
 
 > Zaynco is a full-stack digital partner for ambitious businesses worldwide — engineering, design, and marketing working as one team to build scalable platforms, mobile apps, and industrial IoT systems that perform.
 

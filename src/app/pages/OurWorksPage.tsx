@@ -176,7 +176,7 @@ export function OurWorksPage() {
       name: cs.title,
       creator: {
         '@type': 'Organization',
-        name: 'Zaynco Solutions',
+        name: 'Zaynco Solution',
         url: 'https://zaynco.com',
       },
       description: cs.tagline,
@@ -279,7 +279,7 @@ export function OurWorksPage() {
                 description: selectedStudy.tagline,
                 creator: {
                   '@type': 'Organization',
-                  name: 'Zaynco Solutions',
+                  name: 'Zaynco Solution',
                   url: 'https://zaynco.com',
                 },
               }

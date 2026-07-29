@@ -23,8 +23,8 @@ export function PrivacyPage() {
     '@type': 'WebPage',
     '@id': 'https://zaynco.com/privacy/#webpage',
     url: 'https://zaynco.com/privacy',
-    name: 'Privacy Policy | Zaynco Solutions',
-    description: 'Privacy policy and data compliance frameworks for Zaynco Solutions operations.',
+    name: 'Privacy Policy | Zaynco Solution',
+    description: 'Privacy policy and data compliance frameworks for Zaynco Solution operations.',
   };
 
   return (
@@ -33,7 +33,7 @@ export function PrivacyPage() {
         title={pageData?.seo_title || 'Privacy Policy'}
         description={
           pageData?.seo_desc ||
-          'Privacy policy and data compliance frameworks for Zaynco Solutions operations.'
+          'Privacy policy and data compliance frameworks for Zaynco Solution operations.'
         }
         schema={schemaData}
         canonicalUrl={pageData?.canonical_url}
@@ -79,7 +79,7 @@ export function PrivacyPage() {
                 1. Operational Scope
               </h2>
               <p>
-                Zaynco Solutions ("we," "our," or "us") operates as a global distributed software
+                Zaynco Solution ("we," "our," or "us") operates as a global distributed software
                 engineering agency. We are committed to maintaining the confidentiality, integrity,
                 and security of all client data, project briefs, and codebase integrations. This
                 Privacy Policy details how we collect, process, and safeguard information across our

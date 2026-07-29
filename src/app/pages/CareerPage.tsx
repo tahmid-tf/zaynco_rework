@@ -237,7 +237,7 @@ export function CareerPage() {
       ...(role.focus_keyword ? { keywords: role.focus_keyword } : {}),
       hiringOrganization: {
         '@type': 'Organization',
-        name: 'Zaynco Solutions',
+        name: 'Zaynco Solution',
         sameAs: 'https://zaynco.com',
       },
       jobLocation: {
@@ -257,7 +257,7 @@ export function CareerPage() {
         title={pageData?.seo_title || 'Careers & Open Positions'}
         description={
           pageData?.seo_desc ||
-          'Join our team at Zaynco Solutions. We are hiring senior engineers, UI/UX designers, and growth marketers for our hubs in Dhaka and Vilnius.'
+          'Join our team at Zaynco Solution. We are hiring senior engineers, UI/UX designers, and growth marketers for our hubs in Dhaka and Vilnius.'
         }
         schema={careerSchema}
         canonicalUrl={pageData?.canonical_url}

@@ -286,7 +286,7 @@ const DEFAULT_ARTICLES: Article[] = [
       },
       publisher: {
         '@type': 'Organization',
-        name: 'Zaynco Solutions',
+        name: 'Zaynco Solution',
         logo: {
           '@type': 'ImageObject',
           url: 'https://zaynco.com/assets/zaynco-llc-logo.png',
@@ -1013,10 +1013,10 @@ const DEFAULT_ARTICLES: Article[] = [
     '@type': 'Blog',
     name: 'Zaynco Blog & Insights',
     description:
-      'Read the latest engineering breakthroughs, UI research, and product strategy from Zaynco Solutions.',
+      'Read the latest engineering breakthroughs, UI research, and product strategy from Zaynco Solution.',
     publisher: {
       '@type': 'Organization',
-      name: 'Zaynco Solutions',
+      name: 'Zaynco Solution',
       logo: {
         '@type': 'ImageObject',
         url: 'https://zaynco.com/assets/zaynco-llc-logo.png',

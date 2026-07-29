@@ -23,9 +23,9 @@ export function TermsPage() {
     '@type': 'WebPage',
     '@id': 'https://zaynco.com/terms/#webpage',
     url: 'https://zaynco.com/terms',
-    name: 'Terms of Service | Zaynco Solutions',
+    name: 'Terms of Service | Zaynco Solution',
     description:
-      'Terms of service and engagement frameworks for Zaynco Solutions custom software engineering contracts.',
+      'Terms of service and engagement frameworks for Zaynco Solution custom software engineering contracts.',
   };
 
   return (
@@ -34,7 +34,7 @@ export function TermsPage() {
         title={pageData?.seo_title || 'Terms of Service'}
         description={
           pageData?.seo_desc ||
-          'Terms of service and engagement frameworks for Zaynco Solutions custom software engineering contracts.'
+          'Terms of service and engagement frameworks for Zaynco Solution custom software engineering contracts.'
         }
         schema={schemaData}
         canonicalUrl={pageData?.canonical_url}
@@ -80,7 +80,7 @@ export function TermsPage() {
                 1. General Provisions
               </h2>
               <p>
-                These Terms of Service govern the engagement framework between Zaynco Solutions
+                These Terms of Service govern the engagement framework between Zaynco Solution
                 ("we," "our," or "us") and the contracting business entity ("client," "you," or
                 "your"). By accepting a custom statement of work (SOW), submitting a brief via our
                 Onboarding portal, or accessing our services, you agree to comply with these terms.

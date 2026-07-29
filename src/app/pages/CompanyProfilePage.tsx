@@ -186,12 +186,12 @@ export function CompanyProfilePage() {
   const profileSchema = {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
-    name: 'Zaynco Solutions Company Profile',
+    name: 'Zaynco Solution Company Profile',
     description:
       'Explore our digital engineering capabilities, core operations infrastructure, client success portfolios, and ESG framework compliance.',
     mainEntity: {
       '@type': 'Organization',
-      name: 'Zaynco Solutions',
+      name: 'Zaynco Solution',
       url: 'https://zaynco.com',
     },
   };

@@ -331,11 +331,9 @@ const SEEDED_WORKS = [
     tech_used_json: ['React Native', 'Expo', 'SQLite', 'Leaflet Maps', 'Firebase Sync'],
     order_index: 2,
     is_active: true,
-    seo_title: 'Turi Travel Mobile App Case Study | Zaynco Solutions',
-    seo_desc:
-      'Creating an offline-first cross-platform travel app with offline map tiles caching and asynchronous database sync.',
-    canonical_url: 'https://zaynco.com/works/turi',
-    og_title: 'Turi Travel Mobile App Case Study | Zaynco Solutions',
+    seo_title: 'Turi Travel Mobile App Case Study | Zaynco Solution',
+    seo_desc: 'Case study of how Zaynco engineered Turi, a high-performing mobile app for flight booking, hotel reservations, and custom trip planning.',
+    og_title: 'Turi Travel Mobile App Case Study | Zaynco Solution',
     og_desc:
       'Creating an offline-first cross-platform travel app with offline map tiles caching and asynchronous database sync.',
     og_image: '/uploads/zaynco-llc-social-share-image-ab4b7a.webp',

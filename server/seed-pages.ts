@@ -21,7 +21,7 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'home',
     title: 'Home',
-    seo_title: 'Zaynco Solutions | Software Engineering & Digital Agency',
+    seo_title: 'Zaynco Solution | Software Engineering & Digital Agency',
     seo_desc:
       'Zaynco is a full-stack digital agency engineering scalable web platforms, mobile apps, industrial IoT systems, and performance marketing worldwide.',
     is_published: true,
@@ -71,7 +71,7 @@ const ALL_PAGES: PageSeed[] = [
       about: {
         label: 'About Zaynco',
         h2_lines: ['Transparency, Trust,', 'and Results.'],
-        p1: '<p>Zaynco Solutions is a global-first software engineering and digital agency. Operating with a fully integrated, distributed cross-border model, we deploy premium technology solutions for enterprise clients and scaling brands across North America, Europe, and Asia.</p>',
+        p1: '<p>Zaynco Solution is a global-first software engineering and digital agency. Operating with a fully integrated, distributed cross-border model, we deploy premium technology solutions for enterprise clients and scaling brands across North America, Europe, and Asia.</p>',
         p2: '<p>By leveraging async-first communication pipelines, strict compliance standards, and unified development frameworks, we serve as an agile, borderless technology partner that adapts to your time zone.</p>',
         value_chips: ['Transparency', 'Persistence', 'Mutual Trust', 'Integrity'],
         image: '/img/home-about.webp',
@@ -209,7 +209,7 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'about',
     title: 'About',
-    seo_title: 'About Us | Zaynco Solutions',
+    seo_title: 'About Us | Zaynco Solution',
     seo_desc:
       'Learn who we are, our values, and the team behind Zaynco — a digital agency focused on quality and results.',
     is_published: true,
@@ -277,7 +277,7 @@ const ALL_PAGES: PageSeed[] = [
       },
       story: {
         label: 'Our Story',
-        h2: 'The Evolution of Zaynco Solutions',
+        h2: 'The Evolution of Zaynco Solution',
         intro:
           'From a collaborative of engineering specialists to an integrated transnational agency, we continue to design, build, and scale mission-critical systems and digital product ecosystems.',
         metric_chips: [
@@ -418,7 +418,7 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'services',
     title: 'Services',
-    seo_title: 'Our Services | Zaynco Solutions',
+    seo_title: 'Our Services | Zaynco Solution',
     seo_desc:
       "From web design to full-stack development and digital strategy — explore Zaynco's full range of digital services.",
     is_published: true,
@@ -444,7 +444,7 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'products',
     title: 'Products & Pricing',
-    seo_title: 'Pricing & Packages | Zaynco Solutions',
+    seo_title: 'Pricing & Packages | Zaynco Solution',
     seo_desc:
       'Transparent, value-based pricing packages for websites, apps, and digital systems. Find the right plan for your business.',
     is_published: true,
@@ -509,7 +509,7 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'contact',
     title: 'Contact',
-    seo_title: 'Contact Us | Zaynco Solutions',
+    seo_title: 'Contact Us | Zaynco Solution',
     seo_desc:
       "Get in touch with Zaynco. We'd love to learn about your project and see how we can help.",
     is_published: true,
@@ -543,7 +543,7 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'works',
     title: 'Our Works',
-    seo_title: 'Portfolio | Zaynco Solutions',
+    seo_title: 'Portfolio | Zaynco Solution',
     seo_desc:
       'Browse our portfolio of websites, apps, and digital systems built for businesses across industries.',
     is_published: true,
@@ -629,7 +629,7 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'articles',
     title: 'Articles',
-    seo_title: 'Blog & Articles | Zaynco Solutions',
+    seo_title: 'Blog & Articles | Zaynco Solution',
     seo_desc:
       'Insights, guides, and expert perspectives on web design, development, and digital strategy from the Zaynco team.',
     is_published: true,
@@ -692,7 +692,7 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'career',
     title: 'Career',
-    seo_title: 'Careers | Zaynco Solutions',
+    seo_title: 'Careers | Zaynco Solution',
     seo_desc:
       "Join the Zaynco team. We're always looking for talented designers, developers, and strategists who love what they do.",
     is_published: true,
@@ -796,7 +796,7 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'profile',
     title: 'Company Profile',
-    seo_title: 'Company Profile & Credentials | Zaynco Solutions',
+    seo_title: 'Company Profile & Credentials | Zaynco Solution',
     seo_desc:
       'Access our interactive Company Profile detailing our engineering methods, Vilnius & Dhaka hubs, tech credentials, and client portfolios.',
     is_published: true,
@@ -885,7 +885,7 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'brief',
     title: 'Start a Project',
-    seo_title: 'Start a Project | Zaynco Solutions',
+    seo_title: 'Start a Project | Zaynco Solution',
     seo_desc:
       "Tell us about your project. Fill in our brief form and we'll get back to you with a tailored proposal.",
     is_published: true,
@@ -900,7 +900,7 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'privacy',
     title: 'Privacy Policy',
-    seo_title: 'Privacy Policy | Zaynco Solutions',
+    seo_title: 'Privacy Policy | Zaynco Solution',
     seo_desc:
       "Read Zaynco's privacy policy to understand how we collect, use, and protect your personal information.",
     is_published: true,
@@ -916,7 +916,7 @@ const ALL_PAGES: PageSeed[] = [
         {
           index: 1,
           title: 'Operational Scope',
-          body: '<p>Zaynco Solutions operates as a global distributed software engineering agency. We are committed to maintaining the confidentiality, integrity, and security of all client data, project briefs, and codebase integrations.</p>',
+          body: '<p>Zaynco Solution operates as a global distributed software engineering agency. We are committed to maintaining the confidentiality, integrity, and security of all client data, project briefs, and codebase integrations.</p>',
         },
         {
           index: 2,
@@ -949,7 +949,7 @@ const ALL_PAGES: PageSeed[] = [
   {
     slug: 'terms',
     title: 'Terms of Service',
-    seo_title: 'Terms of Service | Zaynco Solutions',
+    seo_title: 'Terms of Service | Zaynco Solution',
     seo_desc: "Read Zaynco's terms of service governing the use of our website and services.",
     is_published: true,
     content_json: {
@@ -964,7 +964,7 @@ const ALL_PAGES: PageSeed[] = [
         {
           index: 1,
           title: 'General Provisions',
-          body: '<p>These Terms of Service govern the engagement framework between Zaynco Solutions and the contracting business entity. By accepting a custom statement of work (SOW) or submitting a brief, you agree to comply with these terms.</p>',
+          body: '<p>These Terms of Service govern the engagement framework between Zaynco Solution and the contracting business entity. By accepting a custom statement of work (SOW) or submitting a brief, you agree to comply with these terms.</p>',
         },
         {
           index: 2,

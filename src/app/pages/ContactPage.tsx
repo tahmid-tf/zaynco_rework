@@ -133,11 +133,11 @@ export function ContactPage() {
   const contactSchema = {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
-    name: 'Contact Zaynco Solutions',
+    name: 'Contact Zaynco Solution',
     description: 'Get in touch with our product architects and software engineering team.',
     mainEntity: {
       '@type': 'LocalBusiness',
-      name: 'Zaynco Solutions',
+      name: 'Zaynco Solution',
       image: 'https://zaynco.com/assets/zaynco-llc-logo.png',
       telephone: '+8801701754390',
       email: 'hello@zaynco.com',

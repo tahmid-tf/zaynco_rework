@@ -368,7 +368,7 @@ export function AdminSettings() {
               <div className="p-5 space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Field label="Site Name">
-                    <input type="text" {...inputProps('siteName')} placeholder="Zaynco Solutions" />
+                    <input type="text" {...inputProps('siteName')} placeholder="Zaynco Solution" />
                   </Field>
                   <Field label="Brand Tagline" hint="Short line under the logo / hero">
                     <input
@@ -1010,7 +1010,7 @@ export function AdminSettings() {
                     <input
                       type="text"
                       {...inputProps('smtpFromName')}
-                      placeholder="Zaynco Solutions"
+                      placeholder="Zaynco Solution"
                     />
                   </Field>
                 </div>

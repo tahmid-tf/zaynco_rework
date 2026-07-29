@@ -1038,7 +1038,7 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto px-5 lg:px-8 h-16 flex items-center justify-between">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2" onMouseEnter={handleMouseLeave}>
-          <img src={logoSrc} alt="Zaynco Solutions Logo" className="h-7 w-auto object-contain" />
+          <img src={logoSrc} alt="Zaynco Solution Logo" className="h-7 w-auto object-contain" />
         </Link>
 
         {/* Desktop Navigation */}
@@ -1703,7 +1703,7 @@ export function Footer() {
             className="font-mono-z text-[0.65rem] tracking-wide"
             style={{ color: 'var(--muted-foreground)' }}
           >
-            © {new Date().getFullYear()} Zaynco Solutions. All rights reserved.
+            © {new Date().getFullYear()} Zaynco Solution. All rights reserved.
           </div>
 
           <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">

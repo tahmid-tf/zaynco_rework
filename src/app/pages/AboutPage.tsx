@@ -227,7 +227,7 @@ export function AboutPage() {
   const aboutSchema = {
     '@context': 'https://schema.org',
     '@type': 'Corporation',
-    name: 'Zaynco Solutions',
+    name: 'Zaynco Solution',
     url: 'https://zaynco.com',
     logo: 'https://zaynco.com/assets/zaynco-llc-logo.png',
     description:
@@ -616,7 +616,7 @@ export function AboutPage() {
                         backgroundClip: 'text',
                       }}
                     >
-                      Zaynco Solutions
+                      Zaynco Solution
                     </span>
                   </>
                 )}

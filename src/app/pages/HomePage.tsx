@@ -612,7 +612,7 @@ export function HomePage() {
       {
         '@type': 'Organization',
         '@id': 'https://zaynco.com/#organization',
-        name: 'Zaynco Solutions',
+        name: 'Zaynco Solution',
         url: 'https://zaynco.com',
         logo: 'https://zaynco.com/uploads/zaynco-llc-social-share-image-ab4b7a.webp',
         sameAs: [
@@ -626,7 +626,7 @@ export function HomePage() {
       {
         '@type': 'LocalBusiness',
         '@id': 'https://zaynco.com/#localbusiness',
-        name: 'Zaynco Solutions',
+        name: 'Zaynco Solution',
         url: 'https://zaynco.com',
         logo: 'https://zaynco.com/uploads/zaynco-llc-social-share-image-ab4b7a.webp',
         image: 'https://zaynco.com/uploads/zaynco-llc-social-share-image-ab4b7a.webp',
@@ -665,7 +665,7 @@ export function HomePage() {
         '@type': 'WebSite',
         '@id': 'https://zaynco.com/#website',
         url: 'https://zaynco.com',
-        name: 'Zaynco Solutions',
+        name: 'Zaynco Solution',
         description:
           'Enterprise software engineering, full-stack product development, AI automation, and performance marketing.',
         publisher: {
@@ -1051,7 +1051,7 @@ export function HomePage() {
                   className="text-[0.95rem] leading-relaxed mb-5"
                   style={{ color: 'var(--muted-foreground)', lineHeight: '1.78' }}
                 >
-                  Zaynco Solutions is a global-first software engineering and digital agency.
+                  Zaynco Solution is a global-first software engineering and digital agency.
                   Operating with a fully integrated, distributed cross-border model, we deploy
                   premium technology solutions for enterprise clients and scaling brands across
                   North America, Europe, and Asia.

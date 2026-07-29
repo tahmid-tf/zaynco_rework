@@ -10,7 +10,7 @@ async function seed() {
     // 1. Seed Global Settings
     console.log('Seeding settings...');
     const settings = [
-      { key: 'siteName', value: 'Zaynco Solutions' },
+      { key: 'siteName', value: 'Zaynco Solution' },
       {
         key: 'siteDescription',
         value: 'Modern digital agency building scalable and beautiful web applications.',

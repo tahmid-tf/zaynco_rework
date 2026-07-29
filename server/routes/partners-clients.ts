@@ -161,9 +161,9 @@ export async function ensurePartnersClientsCountriesSeeded() {
         content.cta.h2_lines = ["Let's Create Something", 'Great Together'];
         updated = true;
       }
-      if (h.seo_title !== 'Zaynco Solutions | Software Engineering & Digital Agency' || h.seo_desc !== 'Zaynco is a full-stack digital agency engineering scalable web platforms, mobile apps, industrial IoT systems, and performance marketing worldwide.') {
+      if (h.seo_title !== 'Zaynco Solution | Software Engineering & Digital Agency' || h.seo_desc !== 'Zaynco is a full-stack digital agency engineering scalable web platforms, mobile apps, industrial IoT systems, and performance marketing worldwide.') {
         await db.update(pages).set({
-          seo_title: 'Zaynco Solutions | Software Engineering & Digital Agency',
+          seo_title: 'Zaynco Solution | Software Engineering & Digital Agency',
           seo_desc: 'Zaynco is a full-stack digital agency engineering scalable web platforms, mobile apps, industrial IoT systems, and performance marketing worldwide.',
         }).where(eq(pages.slug, 'home'));
       }
