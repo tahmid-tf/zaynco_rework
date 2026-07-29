@@ -105,9 +105,15 @@ export function AdminWorks() {
     setLoading(true);
     try {
       const res = await fetch('/api/bossman/works', { headers: authHeader() });
-      if (res.ok) setItems(await res.json());
+      if (res.ok) {
+        const data = await res.json();
+        setItems(Array.isArray(data) ? data : []);
+      } else {
+        setItems([]);
+      }
     } catch (err) {
       console.error(err);
+      setItems([]);
     } finally {
       setLoading(false);
     }

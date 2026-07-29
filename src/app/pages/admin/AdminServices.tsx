@@ -44,9 +44,15 @@ export function AdminServices() {
       const res = await fetch('/api/bossman/services', {
         headers: authHeader(),
       });
-      if (res.ok) setServices(await res.json());
+      if (res.ok) {
+        const data = await res.json();
+        setServices(Array.isArray(data) ? data : []);
+      } else {
+        setServices([]);
+      }
     } catch (err) {
       console.error(err);
+      setServices([]);
     } finally {
       setLoading(false);
     }
@@ -65,13 +71,14 @@ export function AdminServices() {
         method: 'DELETE',
         headers: authHeader(),
       });
-      setServices((prev) => prev.filter((s) => s.id !== id));
+      setServices((prev) => (Array.isArray(prev) ? prev.filter((s) => s.id !== id) : []));
     } catch (err) {
       console.error(err);
     }
   };
 
-  const active = services.filter((s) => s.is_active).length;
+  const safeServices = Array.isArray(services) ? services : [];
+  const active = safeServices.filter((s) => s?.is_active).length;
 
   return (
     <>
@@ -79,7 +86,7 @@ export function AdminServices() {
         <AdminPageHeader
           icon={Layers}
           title="Services"
-          subtitle={`${active} active · ${services.length} total`}
+          subtitle={`${active} active · ${safeServices.length} total`}
           accent="#A855F7"
           actions={
             <div className="flex items-center gap-2">
@@ -100,7 +107,7 @@ export function AdminServices() {
         {/* Stats strip */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {['Development', 'Marketing', 'Design', 'Technology'].map((cat) => {
-            const count = services.filter((s) => s.category === cat).length;
+            const count = safeServices.filter((s) => s.category === cat).length;
             const color = CATEGORY_COLORS[cat];
             return (
               <div
@@ -124,7 +131,7 @@ export function AdminServices() {
           headers={['Service', 'Category', 'Technologies', 'Features', 'Status', 'Actions']}
           colCount={6}
           empty={
-            !loading && services.length === 0 ? (
+            !loading && safeServices.length === 0 ? (
               <EmptyState
                 icon={Layers}
                 title="No services yet"
@@ -136,7 +143,7 @@ export function AdminServices() {
           {loading ? (
             <SkeletonRows rows={8} cols={6} />
           ) : (
-            services.map((svc) => {
+            safeServices.map((svc) => {
               const techList = Array.isArray(svc.technologies_json) ? svc.technologies_json : [];
               const featList = Array.isArray(svc.features_json) ? svc.features_json : [];
               const catColor = CATEGORY_COLORS[svc.category] || C.blue;

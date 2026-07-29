@@ -83,9 +83,15 @@ export function AdminArticles() {
     setLoading(true);
     try {
       const res = await fetch('/api/bossman/articles', { headers: authHeader() });
-      if (res.ok) setItems(await res.json());
+      if (res.ok) {
+        const data = await res.json();
+        setItems(Array.isArray(data) ? data : []);
+      } else {
+        setItems([]);
+      }
     } catch (err) {
       console.error(err);
+      setItems([]);
     } finally {
       setLoading(false);
     }
@@ -101,16 +107,17 @@ export function AdminArticles() {
     if (!confirmed) return;
     try {
       await fetch(`/api/bossman/articles/${id}`, { method: 'DELETE', headers: authHeader() });
-      setItems((prev) => prev.filter((a) => a.id !== id));
+      setItems((prev) => (Array.isArray(prev) ? prev.filter((a) => a.id !== id) : []));
     } catch (err) {
       console.error(err);
     }
   };
 
-  const active = items.filter((a) => a.is_active).length;
+  const safeItems = Array.isArray(items) ? items : [];
+  const active = safeItems.filter((a) => a.is_active).length;
 
   // Extract unique filter options
-  const categories = Array.from(new Set(items.map((i) => i.category).filter(Boolean))) as string[];
+  const categories = Array.from(new Set(safeItems.map((i) => i.category).filter(Boolean))) as string[];
 
   const years = Array.from(
     new Set(

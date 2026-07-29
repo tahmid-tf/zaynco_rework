@@ -14,7 +14,7 @@ import pagesRoutes from './routes/pages';
 import productsRoutes from './routes/products';
 import inquiriesRoutes from './routes/inquiries';
 import mediaRoutes from './routes/media';
-import servicesRoutes from './routes/services';
+import servicesRoutes, { ensureServicesSeeded } from './routes/services';
 import techStackRoutes from './routes/tech-stack';
 import worksRoutes from './routes/works';
 import articlesRoutes from './routes/articles';
@@ -484,6 +484,9 @@ app.listen(PORT, () => {
   console.log(`🚀 Express server running on http://localhost:${PORT}`);
   ensurePartnersClientsCountriesSeeded().catch((err) =>
     console.error('Failed auto-seed on startup:', err),
+  );
+  ensureServicesSeeded().catch((err) =>
+    console.error('Failed services auto-seed on startup:', err),
   );
   ensure301RedirectsSeeded().catch((err) =>
     console.error('Failed 301 redirects seed on startup:', err),
