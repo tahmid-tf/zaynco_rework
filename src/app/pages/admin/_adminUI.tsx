@@ -206,13 +206,16 @@ export function DangerIconBtn({
   icon: Icon,
   title,
 }: {
-  onClick: () => void;
+  onClick: (e: React.MouseEvent) => void;
   icon: React.ElementType;
   title?: string;
 }) {
   return (
     <button
-      onClick={onClick}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick(e);
+      }}
       title={title}
       className="w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-200 hover:bg-red-500/15 text-[#4A5568] hover:text-[#F43F5E]"
     >
@@ -228,14 +231,17 @@ export function IconBtn({
   title,
   accent = C.blue,
 }: {
-  onClick: () => void;
+  onClick: (e: React.MouseEvent) => void;
   icon: React.ElementType;
   title?: string;
   accent?: string;
 }) {
   return (
     <button
-      onClick={onClick}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick(e);
+      }}
       title={title}
       className="w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-200 text-[#4A5568] hover:text-white"
       style={{ ['--accent' as any]: accent }}
