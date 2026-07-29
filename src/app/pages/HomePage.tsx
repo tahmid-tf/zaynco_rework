@@ -1257,131 +1257,142 @@ export function HomePage() {
       </section>
 
       {/* ═══ PROCESS */}
-      <section id="process" className="py-24 md:py-32">
+      <section id="process" className="py-24 md:py-32 relative">
         <div className="max-w-7xl mx-auto px-5 lg:px-8">
-          <div className="grid md:grid-cols-2 gap-16 items-start">
-            <div className="md:sticky md:top-24">
-              <SectionLabel>{pageData?.content_json?.process?.label || 'How We Work'}</SectionLabel>
-              <h2
-                className="font-display font-bold mb-6"
-                style={{
-                  fontSize: 'clamp(2rem,4vw,3rem)',
-                  color: 'var(--foreground)',
-                  lineHeight: 1.1,
-                }}
-              >
-                {pageData?.content_json?.process?.h2_lines ? (
-                  <>
-                    {pageData.content_json.process.h2_lines.map((line: string, i: number) => (
-                      <div key={i}>
-                        {i === 1 ? (
-                          <span
-                            style={{
-                              background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                              WebkitBackgroundClip: 'text',
-                              WebkitTextFillColor: 'transparent',
-                              backgroundClip: 'text',
-                            }}
-                          >
-                            {line}
-                          </span>
-                        ) : (
-                          line
-                        )}
-                      </div>
-                    ))}
-                  </>
-                ) : (
-                  <>
-                    A Process Built
-                    <br />
-                    <span
-                      style={{
-                        background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                      }}
-                    >
-                      for Results
-                    </span>
-                  </>
-                )}
-              </h2>
-              <p
-                className="text-[0.95rem] leading-relaxed mb-8 max-w-lg"
-                style={{ color: 'var(--muted-foreground)', lineHeight: '1.78' }}
-              >
-                {pageData?.content_json?.process?.desc ||
-                  'Four proven phases that take your idea from first concept to a digital product and a growth engine — one that performs, converts, and keeps improving long after launch.'}
-              </p>
-              <div
-                className="rounded-2xl p-7 sm:p-8 border transition-all duration-300 w-full mt-4 relative overflow-hidden group"
-                style={{
-                  background: 'var(--card)',
-                  borderColor: 'var(--border)',
-                  backdropFilter: 'blur(16px)',
-                  boxShadow: '0 12px 40px rgba(0,0,0,0.06)',
-                }}
-              >
-                {/* Ambient glow highlight */}
-                <div
-                  className="absolute inset-0 pointer-events-none opacity-40 group-hover:opacity-80 transition-opacity duration-500"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 90% 10%, rgba(39,118,234,0.12) 0%, transparent 65%)',
-                  }}
-                />
+          {/* Top Section Header */}
+          <div className="mb-16 md:mb-20 max-w-3xl">
+            <SectionLabel>{pageData?.content_json?.process?.label || 'How We Work'}</SectionLabel>
+            <h2
+              className="font-display font-bold mb-6"
+              style={{
+                fontSize: 'clamp(2.2rem, 4.5vw, 3.4rem)',
+                color: 'var(--foreground)',
+                lineHeight: 1.1,
+              }}
+            >
+              {pageData?.content_json?.process?.h2_lines ? (
+                <>
+                  {pageData.content_json.process.h2_lines.map((line: string, i: number) => (
+                    <div key={i}>
+                      {i === 1 ? (
+                        <span
+                          style={{
+                            background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
+                            WebkitBackgroundClip: 'text',
+                            WebkitTextFillColor: 'transparent',
+                            backgroundClip: 'text',
+                          }}
+                        >
+                          {line}
+                        </span>
+                      ) : (
+                        line
+                      )}
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <>
+                  A Process Built{' '}
+                  <span
+                    style={{
+                      background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      backgroundClip: 'text',
+                    }}
+                  >
+                    for Results
+                  </span>
+                </>
+              )}
+            </h2>
+            <p
+              className="text-[0.98rem] leading-relaxed max-w-2xl"
+              style={{ color: 'var(--muted-foreground)', lineHeight: '1.8' }}
+            >
+              {pageData?.content_json?.process?.desc ||
+                'Five proven phases that take your idea from first concept to a digital product and a growth engine — backed by strict engineering and delivery principles.'}
+            </p>
+          </div>
 
-                <div className="relative z-10">
-                  <h4 className="font-mono-z font-bold text-[0.68rem] uppercase tracking-[0.22em] text-primary mb-6">
-                    Our Delivery Principles
-                  </h4>
-                  <div className="space-y-6">
-                    {(
-                      pageData?.content_json?.process?.principles || [
-                        {
-                          title: 'Secure by Design',
-                          desc: 'Every build starts with security in mind — protecting the platform, the customer data it collects, and the campaigns that drive people to it. Trust isn’t a feature we add later; it’s built in from the first line of code and the first ad we run.',
-                        },
-                        {
-                          title: 'Quality at Every Release',
-                          desc: 'Before anything goes live, we hold the code and the message to the same standard. A feature that works and a campaign that converts both go through real review — tested, refined, and proven, never just shipped and hoped for.',
-                        },
-                        {
-                          title: 'Built to Scale',
-                          desc: 'We engineer systems that grow with you — architecture that handles more users, more data, more demand — and we build marketing the same way: SEO, content, and campaigns designed to compound, not just perform once and plateau.',
-                        },
-                        {
-                          title: 'Clear at Every Step',
-                          desc: 'You always know where things stand. Development milestones and marketing performance, reported the same way — plainly, on a schedule you can count on. No black boxes on either side of the work.',
-                        },
-                      ]
-                    ).map((p: any, idx: number) => (
-                      <div key={idx} className="flex gap-4 items-start group/item">
-                        <div className="w-7 h-7 rounded-xl flex items-center justify-center bg-primary/10 border border-primary/25 text-primary text-xs font-mono-z font-bold flex-shrink-0 mt-0.5 group-hover/item:bg-primary group-hover/item:text-white transition-all duration-300 shadow-sm">
-                          {idx + 1}
-                        </div>
-                        <div>
-                          <h5 className="font-display text-sm sm:text-base font-bold text-[var(--foreground)] mb-1 group-hover/item:text-primary transition-colors duration-200">
-                            {p.title}
-                          </h5>
-                          <p className="text-xs sm:text-[0.82rem] leading-relaxed text-[var(--muted-foreground)]">
-                            {p.desc}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+          {/* Synchronized 2-Column Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-start">
+            {/* Column 1: Execution Phases */}
+            <div className="space-y-6">
+              <div className="flex items-center gap-3 mb-8 pb-3 border-b" style={{ borderColor: 'var(--border)' }}>
+                <div className="w-2.5 h-2.5 rounded-full bg-[#2776ea] animate-pulse" />
+                <h3 className="font-mono-z font-bold text-xs uppercase tracking-[0.22em] text-[var(--foreground)]">
+                  Execution Phases
+                </h3>
+              </div>
+
+              <div className="space-y-4">
+                {(pageData?.content_json?.process?.steps || PROCESS_STEPS).map(
+                  (step: any, i: number, arr: any[]) => (
+                    <ProcessStep key={step.num || i} step={step} index={i} total={arr.length} />
+                  ),
+                )}
               </div>
             </div>
-            <div className="pt-1">
-              {(pageData?.content_json?.process?.steps || PROCESS_STEPS).map(
-                (step: any, i: number, arr: any[]) => (
-                  <ProcessStep key={step.num || i} step={step} index={i} total={arr.length} />
-                ),
-              )}
+
+            {/* Column 2: Delivery Principles */}
+            <div className="space-y-6">
+              <div className="flex items-center gap-3 mb-8 pb-3 border-b" style={{ borderColor: 'var(--border)' }}>
+                <div className="w-2.5 h-2.5 rounded-full bg-[#00E8FF] animate-pulse" />
+                <h3 className="font-mono-z font-bold text-xs uppercase tracking-[0.22em] text-[var(--foreground)]">
+                  Delivery Principles
+                </h3>
+              </div>
+
+              <div className="space-y-4">
+                {(
+                  pageData?.content_json?.process?.principles || [
+                    {
+                      title: 'Secure by Design',
+                      desc: 'Every build starts with security in mind — protecting the platform, customer data, and campaign telemetry from day one.',
+                    },
+                    {
+                      title: 'Quality at Every Release',
+                      desc: 'Code and marketing assets undergo rigorous peer review and testing — proven, never just shipped on hope.',
+                    },
+                    {
+                      title: 'Built to Scale',
+                      desc: 'Architectures engineered to handle compound growth — more users, higher concurrency, and expanding data needs.',
+                    },
+                    {
+                      title: 'Clear at Every Step',
+                      desc: 'Transparent milestones and metrics delivered on schedule. Zero black boxes in technical or growth execution.',
+                    },
+                  ]
+                ).map((p: any, idx: number) => (
+                  <motion.div
+                    key={idx}
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: idx * 0.1, duration: 0.5 }}
+                    className="p-6 rounded-2xl border relative overflow-hidden group/p flex gap-4 items-start transition-all duration-300"
+                    style={{
+                      background: 'var(--card)',
+                      borderColor: 'var(--border)',
+                      backdropFilter: 'blur(16px)',
+                    }}
+                  >
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-primary/10 border border-primary/25 text-primary text-xs font-mono-z font-bold flex-shrink-0 group-hover/p:bg-primary group-hover/p:text-white transition-all duration-300 shadow-sm">
+                      0{idx + 1}
+                    </div>
+                    <div>
+                      <h4 className="font-display text-base font-bold text-[var(--foreground)] mb-1.5 group-hover/p:text-primary transition-colors duration-200">
+                        {p.title}
+                      </h4>
+                      <p className="text-xs sm:text-[0.85rem] leading-relaxed text-[var(--muted-foreground)]">
+                        {p.desc}
+                      </p>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
