@@ -350,9 +350,33 @@ const BUDGET_RANGES = [
 
 const TIMELINE_RANGES = ['ASAP', '1 month', '2–3 months', 'Flexible', 'Just exploring'];
 
+const LOCAL_STORAGE_KEY = 'zaynco_project_brief_draft';
+
+function loadSavedDraft(): { formData: OnboardingState; stepIndex: number } | null {
+  try {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem(LOCAL_STORAGE_KEY) : null;
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed.formData === 'object' && typeof parsed.stepIndex === 'number') {
+        return parsed;
+      }
+    }
+  } catch {}
+  return null;
+}
+
 export function OnboardingPage() {
-  const [formData, setFormData] = useState<OnboardingState>(INITIAL_STATE);
-  const [stepIndex, setStepIndex] = useState(0);
+  const [formData, setFormData] = useState<OnboardingState>(() => {
+    const draft = loadSavedDraft();
+    return draft ? { ...INITIAL_STATE, ...draft.formData } : INITIAL_STATE;
+  });
+  const [stepIndex, setStepIndex] = useState<number>(() => {
+    const draft = loadSavedDraft();
+    return draft ? draft.stepIndex : 0;
+  });
+  const [hasRestoredDraft, setHasRestoredDraft] = useState<boolean>(() => {
+    return loadSavedDraft() !== null;
+  });
   const [isCopied, setIsCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { state, submit } = useLeadSubmit();
@@ -360,6 +384,34 @@ export function OnboardingPage() {
   const [honeypot, setHoneypot] = useState('');
   const [turnstileSiteKey, setTurnstileSiteKey] = useState('');
   const [pageData, setPageData] = useState<any>(null);
+
+  // Auto-save draft changes
+  useEffect(() => {
+    try {
+      if (JSON.stringify(formData) !== JSON.stringify(INITIAL_STATE) || stepIndex > 0) {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify({ formData, stepIndex }));
+      }
+    } catch {}
+  }, [formData, stepIndex]);
+
+  // Clear draft on successful submission
+  useEffect(() => {
+    if (state === 'success') {
+      try {
+        localStorage.removeItem(LOCAL_STORAGE_KEY);
+      } catch {}
+      setHasRestoredDraft(false);
+    }
+  }, [state]);
+
+  const handleClearDraft = () => {
+    try {
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+    } catch {}
+    setFormData(INITIAL_STATE);
+    setStepIndex(0);
+    setHasRestoredDraft(false);
+  };
 
   // Fetch settings for Cloudflare Turnstile
   useEffect(() => {

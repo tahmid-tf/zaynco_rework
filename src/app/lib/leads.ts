@@ -1,4 +1,4 @@
-export type LeadSource = 'contact' | 'home' | 'career' | 'brief';
+export type LeadSource = 'contact' | 'home' | 'career' | 'brief' | 'lead-drawer';
 
 export interface LeadPayload {
   source: LeadSource;

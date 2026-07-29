@@ -241,15 +241,130 @@ app.use(async (req, res, next) => {
   next();
 });
 
+import fs from 'fs';
+import { articles, works, services, redirects, globalSettings } from '../src/db/schema';
+
+async function getSeoMetadataForPath(reqPath: string): Promise<{
+  title?: string;
+  description?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  canonicalUrl?: string;
+} | null> {
+  try {
+    if (reqPath.startsWith('/articles/')) {
+      const slugOrId = reqPath.replace('/articles/', '').trim();
+      if (slugOrId) {
+        const rows = await db.select().from(articles).where(eq(articles.slug, slugOrId)).limit(1);
+        const item = rows[0] || (await db.select().from(articles).where(eq(articles.id, slugOrId)).limit(1))[0];
+        if (item) {
+          return {
+            title: item.seo_title || `${item.title} | Zaynco Solution`,
+            description: item.seo_desc || item.excerpt,
+            ogTitle: item.og_title || item.seo_title || item.title,
+            ogDescription: item.og_desc || item.seo_desc || item.excerpt,
+            ogImage: item.og_image || item.image,
+            canonicalUrl: item.canonical_url || `https://zaynco.com/articles/${item.slug}`,
+          };
+        }
+      }
+    }
+
+    if (reqPath.startsWith('/works/')) {
+      const slugOrId = reqPath.replace('/works/', '').trim();
+      if (slugOrId) {
+        const rows = await db.select().from(works).where(eq(works.slug, slugOrId)).limit(1);
+        const item = rows[0] || (await db.select().from(works).where(eq(works.id, slugOrId)).limit(1))[0];
+        if (item) {
+          return {
+            title: item.seo_title || `${item.title} Case Study | Zaynco Solution`,
+            description: item.seo_desc || item.subtitle,
+            ogTitle: item.og_title || item.seo_title || item.title,
+            ogDescription: item.og_desc || item.seo_desc || item.subtitle,
+            ogImage: item.og_image || item.image,
+            canonicalUrl: item.canonical_url || `https://zaynco.com/works/${item.slug}`,
+          };
+        }
+      }
+    }
+
+    if (reqPath.startsWith('/services/')) {
+      const slug = reqPath.replace('/services/', '').trim();
+      if (slug) {
+        const rows = await db.select().from(services).where(eq(services.slug, slug)).limit(1);
+        const item = rows[0];
+        if (item) {
+          return {
+            title: item.seo_title || `${item.title} | Zaynco Solution`,
+            description: item.seo_desc || item.subtitle,
+            ogTitle: item.og_title || item.seo_title || item.title,
+            ogDescription: item.og_desc || item.seo_desc || item.subtitle,
+            canonicalUrl: `https://zaynco.com/services/${item.slug}`,
+          };
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Failed to resolve SEO metadata:', err);
+  }
+  return null;
+}
+
 // Serve SPA in production (compiled React frontend build)
 if (process.env.NODE_ENV === 'production') {
   app.use(express.static(path.join(process.cwd(), 'dist')));
 
-  app.get('*splat', (req, res, next) => {
+  app.get('*splat', async (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
       return next();
     }
-    res.sendFile(path.join(process.cwd(), 'dist/index.html'));
+    const htmlPath = path.join(process.cwd(), 'dist/index.html');
+    if (!fs.existsSync(htmlPath)) return res.sendFile(htmlPath);
+
+    try {
+      let html = fs.readFileSync(htmlPath, 'utf-8');
+      const seo = await getSeoMetadataForPath(req.path);
+
+      if (seo) {
+        if (seo.title) {
+          html = html.replace(/<title>.*?<\/title>/i, `<title>${seo.title}</title>`);
+        }
+        if (seo.description) {
+          html = html.replace(
+            /<meta name="description" content=".*?"\/?>/i,
+            `<meta name="description" content="${seo.description}">`,
+          );
+        }
+        if (seo.ogTitle) {
+          html = html.replace(
+            /<meta property="og:title" content=".*?"\/?>/i,
+            `<meta property="og:title" content="${seo.ogTitle}">`,
+          );
+        }
+        if (seo.ogDescription) {
+          html = html.replace(
+            /<meta property="og:description" content=".*?"\/?>/i,
+            `<meta property="og:description" content="${seo.ogDescription}">`,
+          );
+        }
+        if (seo.ogImage) {
+          html = html.replace(
+            /<meta property="og:image" content=".*?"\/?>/i,
+            `<meta property="og:image" content="${seo.ogImage}">`,
+          );
+        }
+        if (seo.canonicalUrl) {
+          html = html.replace(
+            /<link rel="canonical" href=".*?"\/?>/i,
+            `<link rel="canonical" href="${seo.canonicalUrl}">`,
+          );
+        }
+      }
+      res.send(html);
+    } catch {
+      res.sendFile(htmlPath);
+    }
   });
 }
 

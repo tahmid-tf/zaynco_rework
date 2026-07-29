@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowRight, ChevronRight, Layers, Target, Trophy, Check, ArrowLeft } from 'lucide-react';
+import { ArrowRight, ChevronRight, Layers, Target, Trophy, Check, ArrowLeft, ExternalLink } from 'lucide-react';
 import { PageHero, TiltCard, SEO } from '../_shared';
 
 // ── Case Studies Data ─────────────────────────────────────────────────────────
@@ -20,6 +20,7 @@ interface CaseStudy {
   outcomes: string[];
   techUsed: string[];
   focus_keyword?: string;
+  canonicalUrl?: string;
 }
 
 const DEFAULT_WORKS: CaseStudy[] = [
@@ -472,7 +473,15 @@ export function OurWorksPage() {
                   Let's collaborate to architect a secure, high-performance solution tailored to
                   your operational scale and objectives.
                 </p>
-                <div className="pt-4">
+                <div className="pt-4 flex flex-wrap gap-4 justify-center">
+                  <a
+                    href={selectedStudy.canonicalUrl || 'https://zaynco.com'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 border border-primary/40 text-primary hover:bg-primary/10"
+                  >
+                    Visit Live Platform <ExternalLink size={14} />
+                  </a>
                   <Link
                     to="/contact"
                     className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-primary/20 hover:shadow-primary/45 hover:-translate-y-0.5 cursor-pointer"

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { motion, useInView, AnimatePresence } from 'motion/react';
 import heroVideo from '../../assets/zaynco-video.mp4';
+import { useLeadDrawer } from '../components/LeadDrawer';
 import {
   ArrowRight,
   CheckCircle2,
@@ -481,6 +482,7 @@ export function HomePage() {
     return () => clearInterval(interval);
   }, [rotatingLines, rotationInterval]);
 
+  const { openLeadDrawer } = useLeadDrawer();
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('dark');
   const [activeCategory, setActiveCategory] = useState('all');
   const [techData, setTechData] = useState<any[] | null>(null);
@@ -786,24 +788,23 @@ export function HomePage() {
               transition={{ duration: 0.65, delay: 0.95 }}
               className="flex flex-wrap gap-4 justify-center"
             >
-              <Link
-                to={pageData?.content_json?.hero?.cta_primary?.url || '/services'}
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full font-display font-semibold text-sm transition-all duration-300 hover:gap-3.5 hover:shadow-2xl"
+              <button
+                onClick={() => openLeadDrawer('Web Development')}
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full font-display font-semibold text-sm transition-all duration-300 hover:gap-3.5 hover:shadow-2xl cursor-pointer"
                 style={{
                   background: 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)',
                   color: '#fff',
                   boxShadow: '0 8px 32px rgba(39,118,234,0.4)',
                 }}
               >
-                {pageData?.content_json?.hero?.cta_primary?.label || 'View Services'}{' '}
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
+                Start Your Project <ArrowRight size={15} aria-hidden="true" />
+              </button>
               <Link
-                to={pageData?.content_json?.hero?.cta_secondary?.url || '/products'}
+                to={pageData?.content_json?.hero?.cta_primary?.url || '/services'}
                 className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full font-display font-semibold text-sm transition-all duration-300 hover:bg-white/10"
                 style={{ border: '1px solid rgba(255, 255, 255, 0.25)', color: '#ffffff' }}
               >
-                {pageData?.content_json?.hero?.cta_secondary?.label || 'View Packages'}
+                {pageData?.content_json?.hero?.cta_primary?.label || 'Explore Services'}
               </Link>
             </motion.div>
           </div>

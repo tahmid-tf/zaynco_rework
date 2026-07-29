@@ -2,6 +2,7 @@ import { useEffect, useState, Suspense } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { Helmet } from 'react-helmet-async';
 import { KEYFRAMES, Navbar, Footer, ChatWidget } from '../_shared';
+import { LeadDrawerProvider } from '../components/LeadDrawer';
 
 const THEME_KEY = 'zaynco-theme';
 const SID_KEY = 'zaynco_sid';
@@ -220,35 +221,37 @@ export function Root() {
   }, []);
 
   return (
-    <div
-      className="relative min-h-screen w-full overflow-x-clip"
-      style={{
-        background: 'var(--background)',
-        color: 'var(--foreground)',
-        fontFamily: "'DM Sans', sans-serif",
-      }}
-    >
-      <Helmet>
-        <style>{KEYFRAMES}</style>
-      </Helmet>
-      <a href="#main-content" className="skip-link">
-        Skip to Content
-      </a>
-      <ScrollRestoration />
-      <Navbar />
-      <main id="main-content" tabIndex={-1} className="outline-none">
-        <Suspense
-          fallback={
-            <div className="flex h-[50vh] items-center justify-center">
-              <div className="w-6 h-6 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin" />
-            </div>
-          }
-        >
-          <Outlet />
-        </Suspense>
-      </main>
-      <Footer />
-      <ChatWidget settings={settings} />
-    </div>
+    <LeadDrawerProvider>
+      <div
+        className="relative min-h-screen w-full overflow-x-clip"
+        style={{
+          background: 'var(--background)',
+          color: 'var(--foreground)',
+          fontFamily: "'DM Sans', sans-serif",
+        }}
+      >
+        <Helmet>
+          <style>{KEYFRAMES}</style>
+        </Helmet>
+        <a href="#main-content" className="skip-link">
+          Skip to Content
+        </a>
+        <ScrollRestoration />
+        <Navbar />
+        <main id="main-content" tabIndex={-1} className="outline-none">
+          <Suspense
+            fallback={
+              <div className="flex h-[50vh] items-center justify-center">
+                <div className="w-6 h-6 border-2 border-[var(--primary)] border-t-transparent rounded-full animate-spin" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
+        </main>
+        <Footer />
+        <ChatWidget settings={settings} />
+      </div>
+    </LeadDrawerProvider>
   );
 }
