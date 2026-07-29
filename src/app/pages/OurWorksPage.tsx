@@ -30,7 +30,7 @@ const DEFAULT_WORKS: CaseStudy[] = [
     title: 'Claris Financial Analytics Platform',
     client: 'Claris Inc, USA',
     accent: '#8B5CF6',
-    image: '/uploads/works/clariss-organic-beauty-portal-png.webp',
+    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format',
     tagline:
       'High-performance trading dashboard rendering millions of data points per second with latency under 100ms.',
     metrics: ['100ms telemetry speed', '99.99% uptime', '+24% user session time'],
@@ -44,6 +44,7 @@ const DEFAULT_WORKS: CaseStudy[] = [
       'Achieved a 70% decrease in network data payload size.',
     ],
     techUsed: ['React', 'Node.js', 'WebSockets', 'Recharts', 'AWS Fargate', 'Redis'],
+    canonicalUrl: 'https://zaynco.com/works/claris',
   },
   {
     id: 'smartagro',
@@ -51,7 +52,7 @@ const DEFAULT_WORKS: CaseStudy[] = [
     title: 'SmartAgro Automation System',
     client: 'Agriculture Ministry, LT',
     accent: '#F97316',
-    image: '/uploads/works/smart-agro-automation-system-jpg.webp',
+    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=500&fit=crop&auto=format',
     tagline:
       'Automated sensor mesh and monitoring platform built for large-scale agricultural greenhouses.',
     metrics: ['-35% labor costs', '+18% crop yields', '0% telemetry loss'],
@@ -65,6 +66,7 @@ const DEFAULT_WORKS: CaseStudy[] = [
       'Delivered real-time telemetry dashboards.',
     ],
     techUsed: ['ESP32 Firmware', 'MQTT Broker', 'React', 'Grafana', 'InfluxDB'],
+    canonicalUrl: 'https://zaynco.com/works/smartagro',
   },
   {
     id: 'turi',
@@ -72,7 +74,7 @@ const DEFAULT_WORKS: CaseStudy[] = [
     title: 'Turi Travel Companion App',
     client: 'Turi Travel, Vilnius',
     accent: '#00E8FF',
-    image: '/uploads/works/orwa-community-management-png.webp',
+    image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&h=500&fit=crop&auto=format',
     tagline:
       'Offline-first mobile application tracking tourist itineraries and routing without internet connectivity.',
     metrics: ['4.8★ app rating', '2M+ itineraries', '-60% crash reports'],
@@ -86,6 +88,7 @@ const DEFAULT_WORKS: CaseStudy[] = [
       'Achieved a 99.9% crash-free session rate.',
     ],
     techUsed: ['React Native', 'Expo', 'SQLite', 'Leaflet Maps', 'Firebase Sync'],
+    canonicalUrl: 'https://zaynco.com/works/turi',
   },
 ];
 
