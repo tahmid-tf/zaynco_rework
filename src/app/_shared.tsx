@@ -29,6 +29,7 @@ import {
   Moon,
   Laptop,
   MessageCircle,
+  MessageSquare,
   Send,
   Server,
   ExternalLink,
@@ -1926,19 +1927,19 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
 
   return (
     <div
-      className={`fixed z-40 flex flex-col items-center gap-3 transition-all duration-300 ${
-        isLeft ? 'left-5' : 'right-5'
-      } bottom-[88px] md:bottom-6`}
+      className={`fixed z-40 flex flex-col items-center gap-2.5 transition-all duration-300 ${
+        isLeft ? 'left-4 md:left-6' : 'right-4 md:right-6'
+      } bottom-[84px] md:bottom-6`}
     >
       {/* Sub-buttons showing when isOpen is true */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.8 }}
+            initial={{ opacity: 0, y: 14, scale: 0.8 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.8 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="flex flex-col items-center gap-3"
+            exit={{ opacity: 0, y: 14, scale: 0.8 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col items-center gap-2.5"
           >
             {/* Green WhatsApp Action Button */}
             <a
@@ -1947,20 +1948,18 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
               rel="noopener noreferrer"
               aria-label="Chat on WhatsApp"
               onClick={() => setIsOpen(false)}
-              className="group relative rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-300 hover:scale-110"
+              className="group relative w-[36px] h-[36px] md:w-[40px] md:h-[40px] rounded-full flex items-center justify-center text-white shadow-lg transition-all duration-300 hover:scale-110"
               style={{
-                width: '52px',
-                height: '52px',
                 background: 'linear-gradient(135deg, #25D366 0%, #128C7E 100%)',
-                boxShadow: '0 8px 24px rgba(37, 211, 102, 0.4)',
+                boxShadow: '0 6px 18px rgba(37, 211, 102, 0.35)',
               }}
             >
-              <MessageCircle size={24} className="text-white" aria-hidden="true" />
+              <MessageCircle className="w-[18px] h-[18px] md:w-[20px] md:h-[20px] text-white" aria-hidden="true" />
               {/* Tooltip Label */}
               <span
                 className={`absolute ${
-                  isLeft ? 'left-16' : 'right-16'
-                } top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none shadow-lg`}
+                  isLeft ? 'left-14' : 'right-14'
+                } top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-[0.7rem] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none shadow-lg`}
                 style={{
                   background: '#0D1117',
                   color: '#fff',
@@ -1978,20 +1977,18 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
               rel="noopener noreferrer"
               aria-label="Chat on Messenger"
               onClick={() => setIsOpen(false)}
-              className="group relative rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-300 hover:scale-110"
+              className="group relative w-[36px] h-[36px] md:w-[40px] md:h-[40px] rounded-full flex items-center justify-center text-white shadow-lg transition-all duration-300 hover:scale-110"
               style={{
-                width: '52px',
-                height: '52px',
                 background: 'linear-gradient(135deg, #0084FF 0%, #0056B3 100%)',
-                boxShadow: '0 8px 24px rgba(0, 132, 255, 0.4)',
+                boxShadow: '0 6px 18px rgba(0, 132, 255, 0.35)',
               }}
             >
-              <Send size={22} className="text-white" aria-hidden="true" />
+              <Send className="w-[16px] h-[16px] md:w-[18px] md:h-[18px] text-white" aria-hidden="true" />
               {/* Tooltip Label */}
               <span
                 className={`absolute ${
-                  isLeft ? 'left-16' : 'right-16'
-                } top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none shadow-lg`}
+                  isLeft ? 'left-14' : 'right-14'
+                } top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-[0.7rem] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none shadow-lg`}
                 style={{
                   background: '#0D1117',
                   color: '#fff',
@@ -2011,20 +2008,22 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? 'Close chat options' : 'Open chat options'}
         aria-expanded={isOpen}
-        className="rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none"
+        className="w-[38px] h-[38px] md:w-[45px] md:h-[45px] rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none"
         style={{
-          width: '56px',
-          height: '56px',
-          background: 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)',
-          boxShadow: '0 10px 30px rgba(39, 118, 234, 0.45)',
-          border: '1px solid rgba(255, 255, 255, 0.2)',
+          background: 'linear-gradient(135deg, #1b65e0 0%, #0d46a8 100%)',
+          boxShadow: '0 6px 20px rgba(27, 101, 224, 0.45)',
+          border: '1px solid rgba(147, 197, 253, 0.4)',
         }}
       >
         <motion.div
           animate={{ rotate: isOpen ? 90 : 0 }}
-          transition={{ duration: 0.25, ease: 'easeInOut' }}
+          transition={{ duration: 0.22, ease: 'easeInOut' }}
         >
-          {isOpen ? <X size={24} /> : <MessageCircle size={24} />}
+          {isOpen ? (
+            <X className="w-[20px] h-[20px] md:w-[22px] md:h-[22px]" />
+          ) : (
+            <MessageCircle className="w-[20px] h-[20px] md:w-[22px] md:h-[22px]" strokeWidth={2.2} />
+          )}
         </motion.div>
       </button>
     </div>
