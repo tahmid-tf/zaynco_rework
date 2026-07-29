@@ -21,6 +21,7 @@ import {
   Cpu,
   Code2,
   Megaphone,
+  TrendingUp,
 } from 'lucide-react';
 import {
   SERVICES,
@@ -848,148 +849,216 @@ export function HomePage() {
       </section>
 
       {/* ═══ SERVICES PREVIEW */}
-      <section id="services" className="py-24 md:py-32">
+      <section id="services" className="py-24 md:py-32 relative">
         <div className="max-w-7xl mx-auto px-5 lg:px-8">
           <div className="mb-16">
             <SectionLabel>
-              {pageData?.content_json?.services_preview?.label || 'What We Do'}
+              {pageData?.content_json?.services_preview?.label || 'Value-Driven Solutions'}
             </SectionLabel>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <h2
-                className="font-display font-bold"
-                style={{
-                  fontSize: 'clamp(2rem, 4.5vw, 3.4rem)',
-                  color: 'var(--foreground)',
-                  lineHeight: 1.1,
-                }}
-              >
-                {pageData?.content_json?.services_preview?.h2_lines ? (
-                  <>
-                    {pageData.content_json.services_preview.h2_lines.map(
-                      (line: string, i: number) => (
-                        <div key={i}>
-                          {i === 1 ? (
-                            <span
-                              style={{
-                                background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                                WebkitBackgroundClip: 'text',
-                                WebkitTextFillColor: 'transparent',
-                                backgroundClip: 'text',
-                              }}
-                            >
-                              {line}
-                            </span>
-                          ) : (
-                            line
-                          )}
-                        </div>
-                      ),
-                    )}
-                  </>
-                ) : (
-                  <>
-                    Services That Move
-                    <br />
-                    <span
-                      style={{
-                        background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                      }}
-                    >
-                      Businesses Forward
-                    </span>
-                  </>
-                )}
-              </h2>
+              <div>
+                <h2
+                  className="font-display font-bold"
+                  style={{
+                    fontSize: 'clamp(2rem, 4.5vw, 3.4rem)',
+                    color: 'var(--foreground)',
+                    lineHeight: 1.1,
+                  }}
+                >
+                  Engineering Solutions <br />
+                  <span
+                    style={{
+                      background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                      backgroundClip: 'text',
+                    }}
+                  >
+                    Engineered for Measurable Impact
+                  </span>
+                </h2>
+              </div>
               <p
-                className="max-w-xs text-sm leading-relaxed md:text-right"
+                className="max-w-sm text-sm leading-relaxed md:text-right"
                 style={{ color: 'var(--muted-foreground)' }}
               >
                 {pageData?.content_json?.services_preview?.desc ||
-                  'End-to-end digital solutions — from strategy through execution. Crafted by specialists, delivered with precision.'}
+                  'We do not just deliver features — we engineer scalable systems that lower operating costs, boost customer conversion, and accelerate business growth.'}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
-            {servicesToRender
-              .filter((s) => s.slug !== 'branding' && s.slug !== 'staff-augmentation')
-              .map((s, i) => (
-                <motion.div
-                  key={s.slug}
-                  className="h-full"
-                  initial={{ opacity: 0, y: 36 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-40px' }}
-                  transition={{ delay: i * 0.09, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <Link to={`/services/${s.slug}`} className="block h-full">
-                    <TiltCard
-                      className="relative rounded-2xl p-6 group overflow-hidden transition-all duration-300 h-full flex flex-col justify-between"
-                      style={{
-                        background: 'var(--card)',
-                        border: '1px solid var(--border)',
-                        backdropFilter: 'blur(14px)',
-                      }}
-                    >
-                      <div
-                        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                        style={{
-                          background: `radial-gradient(ellipse at 0% 0%, ${s.accent}15 0%, transparent 65%)`,
-                        }}
-                      />
-                      <div
-                        className="absolute top-5 right-5 font-mono-z text-[0.6rem]"
-                        style={{ color: 'var(--border)' }}
-                      >
-                        {String(i + 1).padStart(2, '0')}
-                      </div>
-                      <div className="flex-1">
+          {/* Upgraded Benefit-Driven Service Cards Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+            {servicesToRender.map((s, i) => (
+              <motion.div
+                key={s.slug}
+                className="h-full"
+                initial={{ opacity: 0, y: 36 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ delay: i * 0.07, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <Link to={`/services/${s.slug}`} className="block h-full group">
+                  <TiltCard
+                    className="relative rounded-3xl p-7 h-full flex flex-col justify-between transition-all duration-500 overflow-hidden"
+                    style={{
+                      background: 'var(--card)',
+                      border: '1px solid var(--border)',
+                      backdropFilter: 'blur(16px)',
+                      boxShadow: '0 10px 30px -15px rgba(0,0,0,0.3)',
+                    }}
+                  >
+                    {/* Glowing radial accent background */}
+                    <div
+                      className="absolute -top-24 -right-24 w-60 h-60 rounded-full opacity-0 group-hover:opacity-20 transition-opacity duration-700 pointer-events-none blur-3xl"
+                      style={{ background: s.accent }}
+                    />
+
+                    <div>
+                      {/* Top Header Row: Category Badge + Icon */}
+                      <div className="flex items-center justify-between mb-6">
                         <div
-                          className="mb-5 w-11 h-11 rounded-xl flex items-center justify-center"
-                          style={{ background: `${s.accent}18`, border: `1px solid ${s.accent}38` }}
+                          className="w-12 h-12 rounded-2xl flex items-center justify-center transition-transform duration-500 group-hover:scale-110"
+                          style={{
+                            background: `radial-gradient(circle at 30% 30%, ${s.accent}30, ${s.accent}10)`,
+                            border: `1px solid ${s.accent}45`,
+                            boxShadow: `0 8px 20px -6px ${s.accent}30`,
+                          }}
                         >
-                          <s.icon size={20} style={{ color: s.accent }} />
+                          <s.icon size={22} style={{ color: s.accent }} />
                         </div>
-                        <h3
-                          className="font-display text-lg font-bold mb-3 group-hover:text-primary transition-colors"
-                          style={{ color: 'var(--foreground)' }}
+                        <span
+                          className="px-3 py-1 rounded-full font-mono-z text-[0.65rem] tracking-wider font-semibold uppercase"
+                          style={{
+                            background: `${s.accent}12`,
+                            color: getSoothingColor(s.accent, resolvedTheme === 'dark'),
+                            border: `1px solid ${s.accent}30`,
+                          }}
                         >
-                          {s.title}
-                        </h3>
-                        <p
-                          className="text-sm leading-relaxed mb-6"
-                          style={{ color: 'var(--muted-foreground)', lineHeight: '1.7' }}
-                        >
-                          {s.shortDesc}
-                        </p>
+                          {s.category || 'Engineering'}
+                        </span>
                       </div>
-                      <div
-                        className="flex items-center gap-1 font-mono-z text-[0.65rem] uppercase tracking-widest opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300"
+
+                      {/* Card Title & Tagline */}
+                      <h3
+                        className="font-display text-xl font-bold mb-2 group-hover:text-primary transition-colors flex items-center justify-between"
+                        style={{ color: 'var(--foreground)' }}
+                      >
+                        <span>{s.title}</span>
+                        <ChevronRight
+                          size={18}
+                          className="opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300"
+                          style={{ color: s.accent }}
+                        />
+                      </h3>
+                      <p
+                        className="text-xs font-medium mb-6 leading-relaxed"
                         style={{ color: getSoothingColor(s.accent, resolvedTheme === 'dark') }}
                       >
-                        Explore <ChevronRight size={12} />
+                        {s.tagline}
+                      </p>
+
+                      {/* 4 Core Value Pillars */}
+                      <div className="space-y-4 pt-4 border-t border-white/10 text-xs">
+                        {/* 1. What is it */}
+                        <div>
+                          <div className="font-semibold text-[0.7rem] uppercase tracking-wider mb-1 flex items-center gap-1.5 opacity-80" style={{ color: 'var(--foreground)' }}>
+                            <span className="w-1.5 h-1.5 rounded-full" style={{ background: s.accent }} />
+                            What It Is
+                          </div>
+                          <p className="leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
+                            {s.whatIsIt || s.shortDesc}
+                          </p>
+                        </div>
+
+                        {/* 2. Who Needs It */}
+                        <div>
+                          <div className="font-semibold text-[0.7rem] uppercase tracking-wider mb-1 flex items-center gap-1.5 opacity-80" style={{ color: 'var(--foreground)' }}>
+                            <span className="w-1.5 h-1.5 rounded-full" style={{ background: s.accent }} />
+                            Who Needs It
+                          </div>
+                          <p className="leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
+                            {s.whoNeedsIt}
+                          </p>
+                        </div>
+
+                        {/* 3. Why Choose Us */}
+                        <div>
+                          <div className="font-semibold text-[0.7rem] uppercase tracking-wider mb-1 flex items-center gap-1.5 opacity-80" style={{ color: 'var(--foreground)' }}>
+                            <span className="w-1.5 h-1.5 rounded-full" style={{ background: s.accent }} />
+                            Why Choose Zaynco
+                          </div>
+                          <p className="leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
+                            {s.whyChooseUs}
+                          </p>
+                        </div>
                       </div>
+                    </div>
+
+                    {/* Bottom Expected Outcome Pill */}
+                    <div className="mt-6 pt-4 border-t border-white/10">
                       <div
-                        className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
-                        style={{ boxShadow: `inset 0 0 0 1px rgba(39,118,234,0.3)` }}
-                      />
-                    </TiltCard>
-                  </Link>
-                </motion.div>
-              ))}
+                        className="p-3 rounded-2xl flex items-center gap-3 transition-colors duration-300 group-hover:border-opacity-60"
+                        style={{
+                          background: `${s.accent}0d`,
+                          border: `1px solid ${s.accent}25`,
+                        }}
+                      >
+                        <div
+                          className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0"
+                          style={{ background: `${s.accent}20` }}
+                        >
+                          <TrendingUp size={14} style={{ color: s.accent }} />
+                        </div>
+                        <div>
+                          <div className="text-[0.65rem] uppercase tracking-wider font-bold" style={{ color: getSoothingColor(s.accent, resolvedTheme === 'dark') }}>
+                            Expected Outcome
+                          </div>
+                          <div className="text-xs font-semibold" style={{ color: 'var(--foreground)' }}>
+                            {s.expectedOutcome}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Interactive Hover Border */}
+                    <div
+                      className="absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+                      style={{ boxShadow: `inset 0 0 0 1.5px ${s.accent}60` }}
+                    />
+                  </TiltCard>
+                </Link>
+              </motion.div>
+            ))}
           </div>
 
-          <div className="text-center">
-            <Link
-              to="/services"
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-display font-semibold text-sm transition-all duration-300 hover:gap-3"
-              style={{ border: '1px solid var(--border)', color: 'var(--foreground)' }}
-            >
-              View All Services <ArrowRight size={14} />
-            </Link>
+          {/* Bottom Conversion CTA Banner */}
+          <div
+            className="rounded-3xl p-8 md:p-10 text-center relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6"
+            style={{
+              background: 'linear-gradient(135deg, rgba(39,118,234,0.12), rgba(0,232,255,0.06))',
+              border: '1px solid rgba(39,118,234,0.3)',
+              backdropFilter: 'blur(16px)',
+            }}
+          >
+            <div className="text-left max-w-xl">
+              <h3 className="font-display text-2xl md:text-3xl font-bold mb-2" style={{ color: 'var(--foreground)' }}>
+                Need a Custom Software Solution?
+              </h3>
+              <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>
+                Schedule a 30-minute free technical consultation with our Vilnius & Dhaka engineering leads.
+              </p>
+            </div>
+            <div className="flex items-center gap-4 shrink-0">
+              <button
+                onClick={() => openLeadDrawer()}
+                className="px-7 py-3.5 rounded-full font-display font-semibold text-sm transition-all duration-300 hover:scale-105 shadow-lg shadow-primary/25 cursor-pointer"
+                style={{ background: 'linear-gradient(135deg,#2776ea,#00E8FF)', color: '#ffffff' }}
+              >
+                Book Technical Strategy Call
+              </button>
+            </div>
           </div>
         </div>
       </section>
