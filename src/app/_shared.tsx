@@ -1698,12 +1698,23 @@ export function Footer() {
               </ul>
             </div>
 
-            {/* BASIS & DUNS Registered Certificate Image */}
-            <img
-              src="/img/BASIS-Member-DUNS-Registered-Zaynco-llc.png"
-              alt="BASIS Member & Dun & Bradstreet D-U-N-S Registered Seal - Zaynco LLC"
-              className="zs-certificates"
-            />
+            {/* BASIS & DUNS Registered Certificate Image & LinkedIn Trust Badge */}
+            <div className="flex flex-col gap-3">
+              <img
+                src="/img/BASIS-Member-DUNS-Registered-Zaynco-llc.png"
+                alt="BASIS Member & Dun & Bradstreet D-U-N-S Registered Seal - Zaynco LLC"
+                className="zs-certificates"
+              />
+              <a
+                href="https://www.linkedin.com/company/zayncosolutions/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-[0.7rem] font-mono-z text-[#00E8FF] hover:underline"
+              >
+                <Linkedin size={14} />
+                <span>Verify Corporate Credentials on LinkedIn ↗</span>
+              </a>
+            </div>
           </div>
         </div>
 

@@ -3,6 +3,7 @@ import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { Helmet } from 'react-helmet-async';
 import { KEYFRAMES, Navbar, Footer, ChatWidget } from '../_shared';
 import { LeadDrawerProvider } from '../components/LeadDrawer';
+import { MobileQuickActionBar } from '../components/MobileQuickActionBar';
 
 const THEME_KEY = 'zaynco-theme';
 const SID_KEY = 'zaynco_sid';
@@ -251,6 +252,7 @@ export function Root() {
         </main>
         <Footer />
         <ChatWidget settings={settings} />
+        <MobileQuickActionBar />
       </div>
     </LeadDrawerProvider>
   );
