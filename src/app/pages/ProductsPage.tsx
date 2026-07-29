@@ -13,6 +13,7 @@ import {
   Palette,
   Cpu,
   ShieldCheck,
+  Bot,
 } from 'lucide-react';
 import { PRODUCTS, TiltCard, SectionLabel, PageHero, FeatureCheck, SEO } from '../_shared';
 
@@ -29,6 +30,14 @@ const PRODUCT_ASSETS: Record<
     pricePeriod?: string;
   }
 > = {
+  aiworkflow: {
+    icon: Bot,
+    accent: '#00E8FF',
+    badge: 'AI Automation',
+    tagline: 'Automate repetitive works — live hassle-free',
+    deliveryTime: '2–4 weeks',
+    ideal: ['Businesses with repetitive workflows', 'Ops & Support teams', 'Scaling Startups'],
+  },
   launchkit: {
     icon: Zap,
     accent: '#6B35FF',

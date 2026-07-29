@@ -11,7 +11,7 @@ import authRoutes from './routes/auth';
 import settingsRoutes from './routes/settings';
 import navigationRoutes from './routes/navigation';
 import pagesRoutes from './routes/pages';
-import productsRoutes from './routes/products';
+import productsRoutes, { ensureProductsSeeded } from './routes/products';
 import inquiriesRoutes from './routes/inquiries';
 import mediaRoutes from './routes/media';
 import servicesRoutes, { ensureServicesSeeded } from './routes/services';
@@ -487,6 +487,9 @@ app.listen(PORT, () => {
   );
   ensureServicesSeeded().catch((err) =>
     console.error('Failed services auto-seed on startup:', err),
+  );
+  ensureProductsSeeded().catch((err) =>
+    console.error('Failed products auto-seed on startup:', err),
   );
   ensure301RedirectsSeeded().catch((err) =>
     console.error('Failed 301 redirects seed on startup:', err),

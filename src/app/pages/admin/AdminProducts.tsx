@@ -44,9 +44,15 @@ export function AdminProducts() {
     setLoading(true);
     try {
       const res = await fetch('/api/bossman/products', { headers: authHeader() });
-      if (res.ok) setProducts(await res.json());
+      if (res.ok) {
+        const data = await res.json();
+        setProducts(Array.isArray(data) ? data : []);
+      } else {
+        setProducts([]);
+      }
     } catch (err) {
       console.error(err);
+      setProducts([]);
     } finally {
       setLoading(false);
     }

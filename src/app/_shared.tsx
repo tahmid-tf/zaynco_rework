@@ -33,6 +33,7 @@ import {
   Server,
   ExternalLink,
   Building2,
+  Bot,
   Briefcase,
   ShieldCheck,
 } from 'lucide-react';
@@ -574,6 +575,27 @@ export const SERVICES: Service[] = [
 // ── Products data ─────────────────────────────────────────────────────────────
 
 export const PRODUCTS: Product[] = [
+  {
+    id: 'aiworkflow',
+    name: 'AI Workflow Automation',
+    tagline: 'Automate your repetitive work and live hassle-free',
+    badge: 'AI Powered',
+    icon: Bot,
+    accent: '#00E8FF',
+    priceFrom: '$999',
+    description:
+      'Tell us your repetitive tasks and business processes, and we will build custom AI agents, automated webhooks, and integrations to make your daily operations hassle-free.',
+    features: [
+      'Repetitive task & process automation',
+      'Custom AI agent & LLM workflow integration',
+      'Multi-app webhooks (Zapier, Make, custom APIs)',
+      'Automated document, lead & email processing',
+      'Smart error handling & alert notifications',
+      '30-day managed optimization & support',
+    ],
+    ideal: ['Businesses with repetitive workflows', 'Ops & Support teams', 'Scaling Startups'],
+    deliveryTime: '2–4 weeks',
+  },
   {
     id: 'launchkit',
     name: 'LaunchKit',

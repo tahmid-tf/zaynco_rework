@@ -7,9 +7,139 @@ import * as crypto from 'crypto';
 
 const router = Router();
 
+export const DEFAULT_PRODUCTS = [
+  {
+    id: 'aiworkflow',
+    title: 'AI Workflow Automation',
+    description:
+      'Tell us your repetitive tasks and business workflows, and we will automate them end-to-end with custom AI agents and integrations to make your operations hassle-free.',
+    price: 999,
+    features_json: [
+      'Repetitive task & process automation',
+      'Custom AI agent & LLM workflow integration',
+      'Multi-app webhooks (Zapier, Make, custom APIs)',
+      'Automated document, lead & email processing',
+      'Smart error handling & alert notifications',
+      '30-day managed optimization & support',
+    ],
+    is_active: true,
+  },
+  {
+    id: 'launchkit',
+    title: 'LaunchKit',
+    description:
+      'Everything a new business needs to establish a compelling online presence — delivered fast, built to last.',
+    price: 999,
+    features_json: [
+      '5-page responsive website',
+      'Custom logo & brand kit',
+      '1 year managed hosting',
+      '3-month SEO foundation',
+      'Google Analytics & Search Console setup',
+      '60-day post-launch support',
+    ],
+    is_active: true,
+  },
+  {
+    id: 'growthsuite',
+    title: 'GrowthSuite',
+    description:
+      'A complete monthly digital marketing retainer — SEO, ads, social, and transparent reporting handled end-to-end.',
+    price: 499,
+    features_json: [
+      'SEO content strategy & execution',
+      'Google Ads campaign management',
+      'Social media management (3 platforms)',
+      '4 email campaigns per month',
+      'Monthly analytics & ROI report',
+      'Dedicated account manager',
+    ],
+    is_active: true,
+  },
+  {
+    id: 'appfirst',
+    title: 'AppFirst',
+    description:
+      'A production-ready cross-platform mobile app on iOS and Android, from concept to App Store submission.',
+    price: 3999,
+    features_json: [
+      'iOS & Android apps (React Native / Flutter)',
+      'UX research & high-fidelity UI design',
+      'Backend API & database development',
+      'Push notification system',
+      'App Store & Play Store launch',
+      '3-month post-launch warranty',
+    ],
+    is_active: true,
+  },
+  {
+    id: 'brandforge',
+    title: 'BrandForge',
+    description:
+      'Strategic brand identity that positions your business with authority and visual clarity across every touchpoint.',
+    price: 599,
+    features_json: [
+      'Brand strategy & positioning workshop',
+      'Primary + secondary logo suite',
+      'Full color & typography system',
+      'Brand style guide (50+ pages)',
+      'Business card & letterhead templates',
+      'Social media profile & cover templates',
+    ],
+    is_active: true,
+  },
+  {
+    id: 'smartconnect',
+    title: 'SmartConnect',
+    description:
+      'A turnkey IoT deployment for agricultural, industrial, or commercial environments — hardware to live dashboard.',
+    price: 2499,
+    features_json: [
+      'Site survey & sensor placement mapping',
+      'Hardware procurement & installation',
+      'Real-time monitoring web dashboard',
+      'Alert & notification system',
+      '12-month hardware warranty',
+      'Cloud data storage (1 year included)',
+    ],
+    is_active: true,
+  },
+  {
+    id: 'storeengine',
+    title: 'StoreEngine',
+    description:
+      'A fully built eCommerce platform — product catalog, payment gateway, logistics integration, and conversion-optimized from day one.',
+    price: 1999,
+    features_json: [
+      'Custom WooCommerce or Shopify store',
+      'Up to 200 product listings setup',
+      'Payment gateway integration (Stripe, SSLCommerz)',
+      'Inventory & order management system',
+      'Shipping & logistics integration',
+      '3-month SEO + CRO foundation',
+    ],
+    is_active: true,
+  },
+];
+
+export async function ensureProductsSeeded() {
+  try {
+    const existing = await db.select().from(products);
+    const existingIds = new Set(existing.map((p) => p.id));
+    for (const p of DEFAULT_PRODUCTS) {
+      if (!existingIds.has(p.id)) {
+        await db.insert(products).values(p);
+      }
+    }
+  } catch (err) {
+    console.error('Failed to seed products:', err);
+  }
+}
+
 // GET /api/bossman/products
 router.get('/', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
   try {
+    await ensureProductsSeeded();
     const results = await db.select().from(products);
 
     // Format response to ensure is_active is 1/0 and features_json is formatted
