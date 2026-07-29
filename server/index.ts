@@ -155,10 +155,10 @@ app.use(async (req, res, next) => {
       }
 
       if (cfg.secCspEnabled !== '0' && cfg.secCspEnabled !== 'false') {
-        // Broad CSP allowing challenges.cloudflare.com for Turnstile
+        // Broad CSP allowing Cloudflare Turnstile, Cloudflare Insights & GTM
         res.setHeader(
           'Content-Security-Policy',
-          "default-src 'self' http://localhost:3001 http://localhost:3000; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: http:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https: http: ws: wss:; frame-src 'self' https://challenges.cloudflare.com https://www.canva.com https://*.canva.com https://*.canva.cn;",
+          "default-src 'self' http://localhost:3001 http://localhost:3000; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: http:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https: http: ws: wss:; frame-src 'self' https://challenges.cloudflare.com https://www.canva.com https://*.canva.com https://*.canva.cn;",
         );
       }
     }
@@ -170,9 +170,18 @@ app.use(async (req, res, next) => {
 
 app.use(express.json());
 
-// Serve uploaded media statically
-app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
-app.use(express.static(path.join(process.cwd(), 'public')));
+// Serve uploaded media statically with caching headers for fast mobile loading
+app.use(
+  '/uploads',
+  express.static(path.join(process.cwd(), 'uploads'), {
+    maxAge: '30d',
+  }),
+);
+app.use(
+  express.static(path.join(process.cwd(), 'public'), {
+    maxAge: '7d',
+  }),
+);
 
 // Basic health check route
 app.get('/api/health', (req, res) => {
@@ -393,7 +402,17 @@ async function getSeoMetadataForPath(reqPath: string): Promise<{
 
 // Serve SPA in production (compiled React frontend build)
 if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(process.cwd(), 'dist')));
+  app.use(
+    express.static(path.join(process.cwd(), 'dist'), {
+      maxAge: '1y',
+      immutable: true,
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.html')) {
+          res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+        }
+      },
+    }),
+  );
 
   app.get('*splat', async (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
