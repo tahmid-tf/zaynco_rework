@@ -1912,8 +1912,9 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
 
   return (
     <div
-      className="fixed z-40 flex flex-col gap-3"
-      style={{ bottom: 20, [left ? 'left' : 'right']: 20 } as React.CSSProperties}
+      className={`fixed z-40 flex flex-col gap-3 transition-all duration-300 ${
+        left ? 'left-5' : 'right-5'
+      } bottom-[88px] md:bottom-5`}
     >
       {whatsapp && btn(whatsapp, 'Chat on WhatsApp', '#25D366', MessageCircle)}
       {messenger && btn(messenger, 'Chat on Messenger', '#0084FF', Send)}
