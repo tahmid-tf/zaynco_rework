@@ -120,21 +120,34 @@ export const KEYFRAMES = `
   html { scroll-behavior: smooth; }
   ::selection { background: rgba(39,118,234,0.3); color: #E8EEFF; }
   .skip-link {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+  .skip-link:focus {
     position: fixed;
-    top: -100px;
+    top: 1rem;
     left: 1.25rem;
+    width: auto;
+    height: auto;
+    padding: 0.75rem 1.5rem;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
     background: #2776ea;
     color: #ffffff;
-    padding: 0.75rem 1.5rem;
-    border-radius: 0 0 0.5rem 0.5rem;
+    border-radius: 0.5rem;
     font-weight: bold;
     z-index: 9999;
     font-family: 'DM Sans', sans-serif;
-    transition: top 0.2s ease;
-  }
-  .skip-link:focus {
-    top: 0;
-    outline-offset: -4px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
   }
   @media (prefers-reduced-motion: reduce) {
     .ambient-glow-1,
