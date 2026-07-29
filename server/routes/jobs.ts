@@ -2,10 +2,23 @@ import { Router, Response } from 'express';
 import { db } from '../db';
 import { jobs } from '../../src/db/schema';
 import { requireAdmin, AuthenticatedRequest } from '../middleware/auth';
-import { eq, asc } from 'drizzle-orm';
+import { eq, asc, inArray } from 'drizzle-orm';
 import * as crypto from 'crypto';
 
 const router = Router();
+
+export async function clearLegacyJobsOnStartup() {
+  try {
+    await db
+      .delete(jobs)
+      .where(inArray(jobs.slug, ['fs-engineer', 'uiux-designer', 'marketing-lead']));
+    await db
+      .delete(jobs)
+      .where(inArray(jobs.id, ['fs-engineer', 'uiux-designer', 'marketing-lead']));
+  } catch (err) {
+    console.error('Failed to clear legacy jobs:', err);
+  }
+}
 
 const normalize = (v: any) => (Array.isArray(v) ? v : typeof v === 'string' ? safeParse(v) : []);
 const safeParse = (s: string) => {
@@ -25,6 +38,7 @@ const row = (j: any) => ({
 // GET /api/bossman/jobs
 router.get('/', requireAdmin, async (_req: AuthenticatedRequest, res: Response) => {
   try {
+    await clearLegacyJobsOnStartup();
     const results = await db.select().from(jobs).orderBy(asc(jobs.order_index));
     res.json(results.map(row));
   } catch (error) {

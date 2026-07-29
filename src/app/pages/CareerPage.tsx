@@ -147,6 +147,7 @@ export function CareerPage() {
       .catch(console.error);
   }, []);
   const [dbJobs, setDbJobs] = useState<JobRole[]>([]);
+  const [jobsLoaded, setJobsLoaded] = useState(false);
   const [pageData, setPageData] = useState<any>(null);
 
   useEffect(() => {
@@ -176,7 +177,7 @@ export function CareerPage() {
     fetch('/api/jobs')
       .then((res) => res.json())
       .then((data) => {
-        if (Array.isArray(data) && data.length) {
+        if (Array.isArray(data)) {
           setDbJobs(
             data.map((j: any) => ({
               id: j.slug || j.id,
@@ -193,11 +194,15 @@ export function CareerPage() {
             })),
           );
         }
+        setJobsLoaded(true);
       })
-      .catch((err) => console.error('Failed to fetch jobs:', err));
+      .catch((err) => {
+        console.error('Failed to fetch jobs:', err);
+        setJobsLoaded(true);
+      });
   }, []);
 
-  const roles = dbJobs.length > 0 ? dbJobs : JOB_ROLES;
+  const roles = jobsLoaded ? dbJobs : JOB_ROLES;
 
   const toggleJob = (id: string) => {
     setExpandedJob((prev) => (prev === id ? null : id));
@@ -352,12 +357,40 @@ export function CareerPage() {
             Open Positions
           </h2>
           <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>
-            Click on a role to review the scope, stack details, and application instructions.
+            {roles.length > 0
+              ? 'Click on a role to review the scope, stack details, and application instructions.'
+              : 'There are currently no open positions available.'}
           </p>
         </div>
 
         <div className="space-y-4">
-          {roles.map((job) => {
+          {roles.length === 0 ? (
+            <div
+              className="rounded-3xl p-10 md:p-14 text-center flex flex-col items-center justify-center border transition-all"
+              style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
+            >
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 bg-primary/10 border border-primary/20 text-primary">
+                <Briefcase size={26} />
+              </div>
+              <h3 className="font-display text-xl md:text-2xl font-bold text-[var(--foreground)] mb-2">
+                No Job Available
+              </h3>
+              <p className="text-sm max-w-md mx-auto mb-6" style={{ color: 'var(--muted-foreground)' }}>
+                There are currently no active job openings available at this moment. You can still send your spontaneous application to our team.
+              </p>
+              <a
+                href="mailto:hello@zaynco.com?subject=Open Application — Zaynco Careers"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-display text-sm font-semibold text-white transition-all hover:gap-3"
+                style={{
+                  background: 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)',
+                  boxShadow: '0 4px 20px rgba(39, 118, 234, 0.3)',
+                }}
+              >
+                <Send size={15} /> Send Open Application
+              </a>
+            </div>
+          ) : (
+            roles.map((job) => {
             const isExpanded = expandedJob === job.id;
             return (
               <div
@@ -473,7 +506,8 @@ export function CareerPage() {
                 </AnimatePresence>
               </div>
             );
-          })}
+          })
+        )}
         </div>
       </section>
 

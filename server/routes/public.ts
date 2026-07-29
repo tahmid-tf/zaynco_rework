@@ -153,6 +153,8 @@ router.get('/articles', async (_req: Request, res: Response) => {
 // GET /api/jobs
 router.get('/jobs', async (_req: Request, res: Response) => {
   try {
+    const { clearLegacyJobsOnStartup } = await import('./jobs');
+    await clearLegacyJobsOnStartup();
     const results = await db
       .select()
       .from(jobs)
