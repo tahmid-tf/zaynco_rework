@@ -65,6 +65,57 @@ export const DEFAULT_CLIENTS = [
   { name: 'FV Bangladesh', logo: '/uploads/fv-bangladesh-444776.webp' },
 ];
 
+export const DEFAULT_PORTFOLIO = [
+  {
+    name: 'Strategic Finance & Investment Ltd.',
+    img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'NM Group Bangladesh',
+    img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Sitak Electronics Ltd.',
+    img: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'BK Flowers Kuwait',
+    img: 'https://images.unsplash.com/photo-1526047932273-341f2a7631f9?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Fabones | Sonic Group',
+    img: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Mustache Digital',
+    img: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'LCSCF Bangladesh',
+    img: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Light House Bangladesh',
+    img: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Tung Tung Entertainment',
+    img: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Remians | DRMC',
+    img: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Mehboob Optics',
+    img: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Wolora Ashfaque & Associates',
+    img: 'https://images.unsplash.com/photo-1450133064473-71024230f91b?w=800&h=500&fit=crop&auto=format',
+  },
+];
+
 export function getParsedContentJson(page: any) {
   if (!page) return {};
   let content = page.content_json;
@@ -89,7 +140,19 @@ export async function ensurePartnersClientsCountriesSeeded() {
       items.length !== DEFAULT_PARTNERS.length ||
       items.some((i: any) => typeof i.logo === 'string' && (i.logo.includes('/uploads/partners/') || i.logo.includes('zmstudio.png')));
 
-    // 1. Ensure Profile (Partners & Clients & Countries)
+    const hasBrokenPortfolio = (items: any[]) =>
+      !Array.isArray(items) ||
+      items.length === 0 ||
+      items.some(
+        (i: any) =>
+          typeof i.img === 'string' &&
+          (i.img.includes('wp-content') ||
+            i.img.includes('/uploads/11-') ||
+            i.img.includes('/uploads/8-') ||
+            i.img.includes('strategic-finance-limited-sfil-47ff10.webp')),
+      );
+
+    // 1. Ensure Profile (Partners & Clients & Countries & Portfolio)
     const profileRows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
     if (profileRows.length > 0) {
       const p = profileRows[0];
@@ -122,6 +185,17 @@ export async function ensurePartnersClientsCountriesSeeded() {
         updated = true;
       }
 
+      if (content.portfolio === undefined || hasBrokenPortfolio(content.portfolio?.items)) {
+        content.portfolio = {
+          label: 'Client Success',
+          h2: 'Our Project Works',
+          intro:
+            'A selection of software platforms, corporate web portals, and custom system solutions designed and executed by our distributed team.',
+          items: DEFAULT_PORTFOLIO,
+        };
+        updated = true;
+      }
+
       if (updated) {
         await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'profile'));
       }
@@ -135,6 +209,13 @@ export async function ensurePartnersClientsCountriesSeeded() {
           partners: { label: 'Strategic Ecosystem', h2: 'Our Partners', items: DEFAULT_PARTNERS },
           clients: { label: 'Global Footprint', h2: 'Our Valued Clients', items: DEFAULT_CLIENTS },
           countries: { label: 'Global Footprint', h2: 'Countries We Worked In', items: DEFAULT_COUNTRIES },
+          portfolio: {
+            label: 'Client Success',
+            h2: 'Our Project Works',
+            intro:
+              'A selection of software platforms, corporate web portals, and custom system solutions designed and executed by our distributed team.',
+            items: DEFAULT_PORTFOLIO,
+          },
         }),
       });
     }
@@ -381,6 +462,66 @@ router.put('/countries', requireAdmin, async (req: AuthenticatedRequest, res: Re
   } catch (err) {
     console.error('Error saving countries:', err);
     res.status(500).json({ error: 'Failed to save countries' });
+  }
+});
+
+// ── PORTFOLIO API ─────────────────────────────────────────────────────────────
+router.get('/portfolio', async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    await ensurePartnersClientsCountriesSeeded();
+    const rows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
+    const content = getParsedContentJson(rows[0]);
+    const items = content.portfolio?.items ?? DEFAULT_PORTFOLIO;
+    res.json(items);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch portfolio' });
+  }
+});
+
+router.put('/portfolio', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { items } = req.body;
+    const cleanItems = Array.isArray(items) ? items : [];
+    const rows = await db.select().from(pages).where(eq(pages.slug, 'profile')).limit(1);
+
+    if (rows.length > 0) {
+      const content = getParsedContentJson(rows[0]);
+      content.portfolio = {
+        ...(content.portfolio || {
+          label: 'Client Success',
+          h2: 'Our Project Works',
+          intro:
+            'A selection of software platforms, corporate web portals, and custom system solutions designed and executed by our distributed team.',
+        }),
+        items: cleanItems,
+      };
+      await db
+        .update(pages)
+        .set({ content_json: JSON.stringify(content) })
+        .where(eq(pages.slug, 'profile'));
+    } else {
+      await db.insert(pages).values({
+        id: crypto.randomUUID(),
+        slug: 'profile',
+        title: 'Company Profile',
+        is_published: true,
+        content_json: JSON.stringify({
+          portfolio: {
+            label: 'Client Success',
+            h2: 'Our Project Works',
+            intro:
+              'A selection of software platforms, corporate web portals, and custom system solutions designed and executed by our distributed team.',
+            items: cleanItems,
+          },
+        }),
+      });
+    }
+
+    res.json({ success: true, items: cleanItems });
+  } catch (err) {
+    console.error('Error saving portfolio:', err);
+    res.status(500).json({ error: 'Failed to save portfolio' });
   }
 });
 

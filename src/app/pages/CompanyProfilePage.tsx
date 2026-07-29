@@ -9,21 +9,51 @@ import { PageHero, SectionLabel, SEO, TiltCard } from '../_shared';
 const PORTFOLIO_ITEMS = [
   {
     name: 'Strategic Finance & Investment Ltd.',
-    img: '/uploads/strategic-finance-limited-sfil-47ff10.webp',
+    img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format',
   },
-  { name: 'NM Group Bangladesh', img: '/uploads/n-m-group-bangladesh-8132a7.webp' },
-  { name: 'Sitak Electronics Ltd.', img: '/uploads/sitak-industries-pvt-ltd-d9d393.webp' },
-  { name: 'BK Flowers Kuwait', img: '/uploads/bk-flowers-708c28.webp' },
-  { name: 'Fabones | Sonic Group', img: '/uploads/11-bd5bf3.webp' },
-  { name: 'Mustache Digital', img: '/uploads/mustache-digital-6189dc.webp' },
-  { name: 'LCSCF Bangladesh', img: '/uploads/lcscf-0a875e.webp' },
-  { name: 'Light House Bangladesh', img: '/uploads/lighthouse-bangladesh-ngo-6a7010.webp' },
-  { name: 'Tung Tung Entertainment', img: '/uploads/tung-tang-19f620.webp' },
-  { name: 'Remians | DRMC', img: '/uploads/remains-orwa-309f47.webp' },
-  { name: 'Mehboob Optics', img: '/uploads/8-fddd13.webp' },
+  {
+    name: 'NM Group Bangladesh',
+    img: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Sitak Electronics Ltd.',
+    img: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'BK Flowers Kuwait',
+    img: 'https://images.unsplash.com/photo-1526047932273-341f2a7631f9?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Fabones | Sonic Group',
+    img: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Mustache Digital',
+    img: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'LCSCF Bangladesh',
+    img: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Light House Bangladesh',
+    img: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Tung Tung Entertainment',
+    img: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Remians | DRMC',
+    img: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&h=500&fit=crop&auto=format',
+  },
+  {
+    name: 'Mehboob Optics',
+    img: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=800&h=500&fit=crop&auto=format',
+  },
   {
     name: 'Wolora Ashfaque & Associates',
-    img: '/uploads/wolora-ashfaque-associates-62e6aa.webp',
+    img: 'https://images.unsplash.com/photo-1450133064473-71024230f91b?w=800&h=500&fit=crop&auto=format',
   },
 ];
 
@@ -161,6 +191,24 @@ export function CompanyProfilePage() {
     return PARTNERS;
   })();
 
+  const rawPortfolio = (() => {
+    const items = pageData?.content_json?.portfolio?.items;
+    if (
+      Array.isArray(items) &&
+      items.length > 0 &&
+      !items.some(
+        (i: any) =>
+          typeof i.img === 'string' &&
+          (i.img.includes('/uploads/11-') ||
+            i.img.includes('/uploads/8-') ||
+            i.img.includes('strategic-finance-limited-sfil-47ff10.webp')),
+      )
+    ) {
+      return items;
+    }
+    return PORTFOLIO_ITEMS;
+  })();
+
   const rawClients = (() => {
     const items = pageData?.content_json?.clients?.items;
     if (
@@ -212,12 +260,18 @@ export function CompanyProfilePage() {
         ogImageAlt={pageData?.og_image_alt}
         robots={pageData?.robots}
       />
+
+      {/* Background glow spots */}
+      <div className="absolute top-[10%] left-[-15%] w-[60vw] h-[60vw] ambient-glow-1 pointer-events-none z-0" />
+      <div className="absolute top-[45%] right-[-15%] w-[50vw] h-[50vw] ambient-glow-2 pointer-events-none z-0" />
+
+      {/* ── Page Hero */}
       <PageHero
         label={pageData?.content_json?.hero?.label || 'Company Profile'}
         accent={pageData?.content_json?.hero?.accent || '#00E8FF'}
         title={
           <>
-            {pageData?.content_json?.hero?.title_lines?.[0] || 'Discover Our Journey, Vision &'}
+            Discover Our Journey, Vision &
             <br />
             <span
               style={{
@@ -227,7 +281,7 @@ export function CompanyProfilePage() {
                 backgroundClip: 'text',
               }}
             >
-              {pageData?.content_json?.hero?.title_lines?.[1] || 'Technical Credentials'}
+              Technical Credentials
             </span>
           </>
         }
@@ -237,36 +291,17 @@ export function CompanyProfilePage() {
         }
       />
 
-      {/* ── Canva Embed Section */}
-      <section className="max-w-7xl mx-auto px-5 lg:px-8 pb-16">
-        <div
-          className="relative w-full rounded-2xl overflow-hidden p-1.5"
-          style={{
-            background: 'rgba(13,17,35,0.65)',
-            border: '1px solid rgba(39,118,234,0.25)',
-            boxShadow: '0 24px 64px rgba(0,0,0,0.6)',
-            backdropFilter: 'blur(14px)',
-          }}
-        >
+      {/* ── Canva Presentation Embed */}
+      <section className="max-w-7xl mx-auto px-5 lg:px-8 py-12">
+        <div className="rounded-2xl overflow-hidden border border-border shadow-2xl bg-card">
           <div
-            className="relative w-full overflow-hidden rounded-xl bg-white/90 dark:bg-card/90"
+            className="relative w-full overflow-hidden"
             style={{
-              paddingTop: '56.25%', // 16:9 Aspect Ratio
-              willChange: 'transform',
+              paddingTop: '56.25%' /* 16:9 aspect ratio */,
             }}
           >
             <iframe
-              loading="lazy"
-              style={{
-                position: 'absolute',
-                width: '100%',
-                height: '100%',
-                top: 0,
-                left: 0,
-                border: 'none',
-                padding: 0,
-                margin: 0,
-              }}
+              className="absolute inset-0 w-full h-full border-0"
               src={
                 pageData?.embed?.url ||
                 'https://www.canva.com/design/DAHOpBHSfm0/-qe4NIY_-lI9k4hdpu2ErA/view?embed'
@@ -318,46 +353,48 @@ export function CompanyProfilePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {(pageData?.content_json?.portfolio?.items || PORTFOLIO_ITEMS).map(
-              (item: any, i: number) => (
-                <motion.div
-                  key={item.name}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-40px' }}
-                  transition={{ delay: i * 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            {rawPortfolio.map((item: any, i: number) => (
+              <motion.div
+                key={item.name}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ delay: i * 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <TiltCard
+                  className="rounded-2xl overflow-hidden group border transition-all duration-300 hover:shadow-2xl"
+                  style={{
+                    background: 'var(--card)',
+                    borderColor: 'var(--border)',
+                    backdropFilter: 'blur(12px)',
+                  }}
                 >
-                  <TiltCard
-                    className="rounded-2xl overflow-hidden group border transition-all duration-300 hover:shadow-2xl"
-                    style={{
-                      background: 'var(--card)',
-                      borderColor: 'var(--border)',
-                      backdropFilter: 'blur(12px)',
-                    }}
+                  <div
+                    className="aspect-square overflow-hidden relative"
+                    style={{ borderBottom: '1px solid var(--border)' }}
                   >
-                    <div
-                      className="aspect-square overflow-hidden relative"
-                      style={{ borderBottom: '1px solid var(--border)' }}
-                    >
-                      <img
-                        src={item.img}
-                        alt={item.name}
-                        width="400"
-                        height="400"
-                        loading="lazy"
-                        className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#06080F]/50 via-transparent to-transparent opacity-60" />
-                    </div>
-                    <div className="p-5">
-                      <h3 className="font-display text-sm font-bold text-[var(--foreground)] group-hover:text-primary transition-colors duration-200">
-                        {item.name}
-                      </h3>
-                    </div>
-                  </TiltCard>
-                </motion.div>
-              ),
-            )}
+                    <img
+                      src={item.img}
+                      alt={item.name}
+                      width="400"
+                      height="400"
+                      loading="lazy"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src =
+                          'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format';
+                      }}
+                      className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#06080F]/50 via-transparent to-transparent opacity-60" />
+                  </div>
+                  <div className="p-5">
+                    <h3 className="font-display text-sm font-bold text-[var(--foreground)] group-hover:text-primary transition-colors duration-200">
+                      {item.name}
+                    </h3>
+                  </div>
+                </TiltCard>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>

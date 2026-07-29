@@ -30,7 +30,7 @@ const DEFAULT_WORKS: CaseStudy[] = [
     title: 'Claris Financial Analytics Platform',
     client: 'Claris Inc, USA',
     accent: '#8B5CF6',
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format',
+    image: '/uploads/works/clariss-organic-beauty-portal-png.webp',
     tagline:
       'High-performance trading dashboard rendering millions of data points per second with latency under 100ms.',
     metrics: ['100ms telemetry speed', '99.99% uptime', '+24% user session time'],
@@ -44,7 +44,6 @@ const DEFAULT_WORKS: CaseStudy[] = [
       'Achieved a 70% decrease in network data payload size.',
     ],
     techUsed: ['React', 'Node.js', 'WebSockets', 'Recharts', 'AWS Fargate', 'Redis'],
-    canonicalUrl: 'https://zaynco.com/works/claris',
   },
   {
     id: 'smartagro',
@@ -52,7 +51,7 @@ const DEFAULT_WORKS: CaseStudy[] = [
     title: 'SmartAgro Automation System',
     client: 'Agriculture Ministry, LT',
     accent: '#F97316',
-    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=500&fit=crop&auto=format',
+    image: '/uploads/works/smart-agro-automation-system-jpg.webp',
     tagline:
       'Automated sensor mesh and monitoring platform built for large-scale agricultural greenhouses.',
     metrics: ['-35% labor costs', '+18% crop yields', '0% telemetry loss'],
@@ -66,7 +65,6 @@ const DEFAULT_WORKS: CaseStudy[] = [
       'Delivered real-time telemetry dashboards.',
     ],
     techUsed: ['ESP32 Firmware', 'MQTT Broker', 'React', 'Grafana', 'InfluxDB'],
-    canonicalUrl: 'https://zaynco.com/works/smartagro',
   },
   {
     id: 'turi',
@@ -74,7 +72,7 @@ const DEFAULT_WORKS: CaseStudy[] = [
     title: 'Turi Travel Companion App',
     client: 'Turi Travel, Vilnius',
     accent: '#00E8FF',
-    image: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&h=500&fit=crop&auto=format',
+    image: '/uploads/works/orwa-community-management-png.webp',
     tagline:
       'Offline-first mobile application tracking tourist itineraries and routing without internet connectivity.',
     metrics: ['4.8★ app rating', '2M+ itineraries', '-60% crash reports'],
@@ -88,7 +86,6 @@ const DEFAULT_WORKS: CaseStudy[] = [
       'Achieved a 99.9% crash-free session rate.',
     ],
     techUsed: ['React Native', 'Expo', 'SQLite', 'Leaflet Maps', 'Firebase Sync'],
-    canonicalUrl: 'https://zaynco.com/works/turi',
   },
 ];
 
@@ -129,7 +126,7 @@ export function OurWorksPage() {
         if (data && typeof data.content_json === 'string') {
           try {
             data.content_json = JSON.parse(data.content_json);
-          } catch {}
+          } catch { }
         }
         setPageData(data);
       })
@@ -167,7 +164,7 @@ export function OurWorksPage() {
 
   const fallbackStudies =
     Array.isArray(pageData?.content_json?.case_studies) &&
-    pageData.content_json.case_studies.length > 0
+      pageData.content_json.case_studies.length > 0
       ? pageData.content_json.case_studies
       : DEFAULT_WORKS;
 
@@ -240,13 +237,13 @@ export function OurWorksPage() {
   const rawCats =
     backendCats.length > 0
       ? [
-          'All',
-          ...backendCats
-            .filter((bc: any) =>
-              studies.some((item: any) => item.category === bc.name || item.category === bc.slug),
-            )
-            .map((bc: any) => bc.name),
-        ]
+        'All',
+        ...backendCats
+          .filter((bc: any) =>
+            studies.some((item: any) => item.category === bc.name || item.category === bc.slug),
+          )
+          .map((bc: any) => bc.name),
+      ]
       : ['All', ...Array.from(new Set(studies.map((item: any) => item.category))).filter(Boolean)];
 
   const displayedCats = Array.from(new Set(rawCats)).sort((a, b) => {
@@ -272,21 +269,21 @@ export function OurWorksPage() {
           selectedStudy
             ? selectedStudy.tagline
             : pageData?.seo_desc ||
-              'Explore our portfolio of scalable web applications, native mobile developments, custom IoT integrations, and premium UI/UX case studies.'
+            'Explore our portfolio of scalable web applications, native mobile developments, custom IoT integrations, and premium UI/UX case studies.'
         }
         schema={
           selectedStudy
             ? {
-                '@context': 'https://schema.org',
-                '@type': 'CreativeWork',
-                name: selectedStudy.title,
-                description: selectedStudy.tagline,
-                creator: {
-                  '@type': 'Organization',
-                  name: 'Zaynco Solution',
-                  url: 'https://zaynco.com',
-                },
-              }
+              '@context': 'https://schema.org',
+              '@type': 'CreativeWork',
+              name: selectedStudy.title,
+              description: selectedStudy.tagline,
+              creator: {
+                '@type': 'Organization',
+                name: 'Zaynco Solution',
+                url: 'https://zaynco.com',
+              },
+            }
             : worksSchema
         }
         canonicalUrl={
@@ -497,34 +494,34 @@ export function OurWorksPage() {
             </div>
           </div>
         ) : /* Loading or Not Found States */
-        isLoadingWorks ? (
-          <div className="max-w-7xl mx-auto px-5 lg:px-8 pt-36 pb-32 animate-pulse space-y-12">
-            <div className="h-6 w-32 bg-border rounded-full" />
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-              <div className="lg:col-span-7 space-y-6">
-                <div className="h-10 w-3/4 bg-border rounded-lg" />
-                <div className="h-4 w-1/4 bg-border rounded-full" />
-                <div className="h-24 w-full bg-border rounded-2xl" />
+          isLoadingWorks ? (
+            <div className="max-w-7xl mx-auto px-5 lg:px-8 pt-36 pb-32 animate-pulse space-y-12">
+              <div className="h-6 w-32 bg-border rounded-full" />
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                <div className="lg:col-span-7 space-y-6">
+                  <div className="h-10 w-3/4 bg-border rounded-lg" />
+                  <div className="h-4 w-1/4 bg-border rounded-full" />
+                  <div className="h-24 w-full bg-border rounded-2xl" />
+                </div>
+                <div className="lg:col-span-5 h-64 bg-border rounded-2xl" />
               </div>
-              <div className="lg:col-span-5 h-64 bg-border rounded-2xl" />
             </div>
-          </div>
-        ) : (
-          <div className="max-w-md mx-auto text-center pt-48 pb-32 space-y-6">
-            <h2 className="font-display text-2xl font-bold text-foreground">
-              Case Study Not Found
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              The case study you are looking for does not exist or has been moved.
-            </p>
-            <button
-              onClick={() => navigate('/works')}
-              className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full font-display font-bold text-xs bg-primary text-white cursor-pointer"
-            >
-              <ArrowLeft size={13} /> Back to Works
-            </button>
-          </div>
-        )
+          ) : (
+            <div className="max-w-md mx-auto text-center pt-48 pb-32 space-y-6">
+              <h2 className="font-display text-2xl font-bold text-foreground">
+                Case Study Not Found
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                The case study you are looking for does not exist or has been moved.
+              </p>
+              <button
+                onClick={() => navigate('/works')}
+                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full font-display font-bold text-xs bg-primary text-white cursor-pointer"
+              >
+                <ArrowLeft size={13} /> Back to Works
+              </button>
+            </div>
+          )
       ) : (
         /* Works Grid (All case studies) */
         <>
