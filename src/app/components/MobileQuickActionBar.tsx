@@ -17,7 +17,7 @@ export function MobileQuickActionBar() {
       >
         {/* Call Us */}
         <a
-          href="tel:+8801828308304"
+          href="tel:+8801701754390"
           className="flex flex-col items-center gap-1 px-3 py-1.5 rounded-full text-white/80 hover:text-white transition-colors"
           aria-label="Call Zaynco Solution"
         >
