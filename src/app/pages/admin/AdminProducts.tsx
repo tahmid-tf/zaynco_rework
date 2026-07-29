@@ -64,6 +64,7 @@ export function AdminProducts() {
       title: 'New Package',
       description: '',
       price: 0,
+      accent: '#00E8FF',
       features_json: '[\n  "Feature 1",\n  "Feature 2"\n]',
       is_active: 1,
     });
@@ -80,6 +81,7 @@ export function AdminProducts() {
           title: editing.title,
           description: editing.description,
           price: editing.price,
+          accent: editing.accent || '#00E8FF',
           featuresJson: JSON.parse(editing.features_json || '[]'),
           isActive: editing.is_active,
         }),
@@ -182,6 +184,26 @@ export function AdminProducts() {
                     placeholder="0.00"
                   />
                 </Field>
+                <Field label="Accent Theme Color" hint="Pick a color for cards, buttons & glows">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="color"
+                      value={editing.accent || '#00E8FF'}
+                      onChange={(e) => setEditing({ ...editing, accent: e.target.value })}
+                      className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0"
+                    />
+                    <input
+                      type="text"
+                      value={editing.accent || '#00E8FF'}
+                      onChange={(e) => setEditing({ ...editing, accent: e.target.value })}
+                      className={inputCls}
+                      style={inputStyle}
+                      onFocus={inputFocus}
+                      onBlur={inputBlur}
+                      placeholder="#00E8FF"
+                    />
+                  </div>
+                </Field>
                 <Field label="Description" wide>
                   <textarea
                     value={editing.description || ''}
@@ -265,7 +287,11 @@ export function AdminProducts() {
                       <div className="flex items-center gap-3">
                         <div
                           className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold flex-shrink-0"
-                          style={{ background: 'rgba(16,185,129,0.12)', color: C.green }}
+                          style={{
+                            background: `${prod.accent || '#00E8FF'}20`,
+                            color: prod.accent || '#00E8FF',
+                            border: `1px solid ${prod.accent || '#00E8FF'}40`,
+                          }}
                         >
                           {prod.title.charAt(0)}
                         </div>

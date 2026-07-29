@@ -160,7 +160,7 @@ router.get('/', requireAdmin, async (req: AuthenticatedRequest, res: Response) =
 
 // POST /api/bossman/products
 router.post('/', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
-  const { title, description, price, featuresJson, features_json, isActive, is_active } = req.body;
+  const { title, description, price, accent, featuresJson, features_json, isActive, is_active } = req.body;
   const id = crypto.randomUUID();
 
   try {
@@ -172,6 +172,7 @@ router.post('/', requireAdmin, async (req: AuthenticatedRequest, res: Response) 
       title,
       description: description || '',
       price: price || 0,
+      accent: accent || '#00E8FF',
       features_json: finalFeatures,
       is_active: finalActive === 1 || finalActive === true,
     });
@@ -186,7 +187,7 @@ router.post('/', requireAdmin, async (req: AuthenticatedRequest, res: Response) 
 // PUT /api/bossman/products/:id
 router.put('/:id', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const { title, description, price, featuresJson, features_json, isActive, is_active } = req.body;
+  const { title, description, price, accent, featuresJson, features_json, isActive, is_active } = req.body;
 
   try {
     const finalFeatures = featuresJson || features_json || [];
@@ -198,6 +199,7 @@ router.put('/:id', requireAdmin, async (req: AuthenticatedRequest, res: Response
         title,
         description: description || '',
         price: price || 0,
+        accent: accent || '#00E8FF',
         features_json: finalFeatures,
         is_active: finalActive === 1 || finalActive === true,
       })

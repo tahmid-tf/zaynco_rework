@@ -224,6 +224,7 @@ export const products = mysqlTable('products', {
   title: varchar('title', { length: 255 }).notNull(),
   description: text('description').notNull(),
   price: int('price').notNull(),
+  accent: varchar('accent', { length: 20 }).notNull().default('#00E8FF'),
   features_json: json('features_json').notNull(),
   seo_title: varchar('seo_title', { length: 255 }),
   seo_desc: text('seo_desc'),
