@@ -20,7 +20,7 @@
     "seed:pages": "tsx server/seed-pages.ts",
     "seed:pages:force": "tsx server/seed-pages.ts --force",
     "validate:html": "tsx scripts/validate-html.ts",
-    "build:server": "npx esbuild server/index.ts --platform=node --bundle --outfile=dist-server/index.cjs --external:mysql2 --external:sharp --external:drizzle-orm --external:express --external:dotenv --external:bcryptjs --external:cors --external:express-rate-limit --external:jsonwebtoken"
+    "build:server": "npx esbuild server/index.ts --platform=node --bundle --outfile=dist-server/index.cjs --external:mysql2 --external:sharp --external:drizzle-orm --external:express --external:dotenv --external:bcryptjs --external:cors --external:express-rate-limit --external:jsonwebtoken --external:nodemailer"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "1.2.3",

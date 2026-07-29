@@ -1585,7 +1585,9 @@ export function AdminSettings() {
                             <div className="flex items-start gap-3 mt-3">
                               <div className="p-2 bg-white rounded-lg inline-block">
                                 <img
-                                  src={`https://chart.googleapis.com/chart?cht=qr&chs=120x120&chl=otpauth://totp/ZayncoAdmin:${encodeURIComponent(settings.contactEmail || 'admin@zaynco.com')}?secret=${settings.totpSecret}%26issuer=Zaynco`}
+                                  src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(
+                                    `otpauth://totp/Zaynco:${accountEmail || settings.contactEmail || 'admin@zaynco.com'}?secret=${settings.totpSecret}&issuer=Zaynco`,
+                                  )}`}
                                   alt="TOTP QR Code"
                                   className="w-24 h-24"
                                 />

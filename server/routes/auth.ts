@@ -203,12 +203,14 @@ router.post('/verify-2fa', async (req: Request, res: Response): Promise<void> =>
         res.status(500).json({ error: 'TOTP 2FA secret is not configured in settings.' });
         return;
       }
-      isValid = verifyTOTP(code, totpSecret);
+      const cleanCode = String(code).replace(/\s+|-/g, '').trim();
+      isValid = verifyTOTP(cleanCode, totpSecret, 2);
     } else {
+      const cleanCode = String(code).trim();
       const record = cfg[`tfa_code_${decoded.id}`];
       if (record) {
         const parsed = JSON.parse(record);
-        if (parsed.code === code && parsed.expires > Date.now()) {
+        if (parsed.code === cleanCode && parsed.expires > Date.now()) {
           isValid = true;
           await db.delete(globalSettings).where(eq(globalSettings.key, `tfa_code_${decoded.id}`));
         }
