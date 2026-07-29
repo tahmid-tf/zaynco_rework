@@ -1911,40 +1911,122 @@ export function PageHero({
 // ── Component: ChatWidget ─────────────────────────────────────────────────────
 
 export function ChatWidget({ settings }: { settings: Record<string, string> }) {
-  const on = (k: string) => settings[k] === '1' || settings[k] === 'true';
+  const [isOpen, setIsOpen] = useState(false);
 
-  const whatsapp =
-    on('whatsappEnabled') && settings.whatsappNumber
-      ? `https://wa.me/${settings.whatsappNumber.replace(/[^0-9]/g, '')}${settings.whatsappPrefillMessage ? `?text=${encodeURIComponent(settings.whatsappPrefillMessage)}` : ''}`
-      : null;
-  const messenger = on('messengerEnabled') && settings.messengerUrl ? settings.messengerUrl : null;
+  // Construct links with fallbacks
+  const whatsappNumber = settings.whatsappNumber || '+8801701754390';
+  const whatsappUrl = `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, '')}${
+    settings.whatsappPrefillMessage
+      ? `?text=${encodeURIComponent(settings.whatsappPrefillMessage)}`
+      : ''
+  }`;
 
-  if (!whatsapp && !messenger) return null;
-
-  const left = (settings.chatPosition || 'bottom-right') === 'bottom-left';
-
-  const btn = (href: string, label: string, color: string, Icon: any) => (
-    <a
-      key={label}
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={label}
-      className="w-12 h-12 rounded-full flex items-center justify-center text-white shadow-lg transition-transform hover:scale-110"
-      style={{ background: color, boxShadow: `0 6px 18px ${color}55` }}
-    >
-      <Icon size={20} aria-hidden="true" />
-    </a>
-  );
+  const messengerUrl = settings.messengerUrl || 'https://m.me/zaynco';
+  const isLeft = (settings.chatPosition || 'bottom-right') === 'bottom-left';
 
   return (
     <div
-      className={`fixed z-40 flex flex-col gap-3 transition-all duration-300 ${
-        left ? 'left-5' : 'right-5'
-      } bottom-[88px] md:bottom-5`}
+      className={`fixed z-40 flex flex-col items-center gap-3 transition-all duration-300 ${
+        isLeft ? 'left-5' : 'right-5'
+      } bottom-[88px] md:bottom-6`}
     >
-      {whatsapp && btn(whatsapp, 'Chat on WhatsApp', '#25D366', MessageCircle)}
-      {messenger && btn(messenger, 'Chat on Messenger', '#0084FF', Send)}
+      {/* Sub-buttons showing when isOpen is true */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 16, scale: 0.8 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.8 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="flex flex-col items-center gap-3"
+          >
+            {/* Green WhatsApp Action Button */}
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on WhatsApp"
+              onClick={() => setIsOpen(false)}
+              className="group relative rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-300 hover:scale-110"
+              style={{
+                width: '52px',
+                height: '52px',
+                background: 'linear-gradient(135deg, #25D366 0%, #128C7E 100%)',
+                boxShadow: '0 8px 24px rgba(37, 211, 102, 0.4)',
+              }}
+            >
+              <MessageCircle size={24} className="text-white" aria-hidden="true" />
+              {/* Tooltip Label */}
+              <span
+                className={`absolute ${
+                  isLeft ? 'left-16' : 'right-16'
+                } top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none shadow-lg`}
+                style={{
+                  background: '#0D1117',
+                  color: '#fff',
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                }}
+              >
+                WhatsApp Chat
+              </span>
+            </a>
+
+            {/* Blue Messenger / Direct Message Action Button */}
+            <a
+              href={messengerUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on Messenger"
+              onClick={() => setIsOpen(false)}
+              className="group relative rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-300 hover:scale-110"
+              style={{
+                width: '52px',
+                height: '52px',
+                background: 'linear-gradient(135deg, #0084FF 0%, #0056B3 100%)',
+                boxShadow: '0 8px 24px rgba(0, 132, 255, 0.4)',
+              }}
+            >
+              <Send size={22} className="text-white" aria-hidden="true" />
+              {/* Tooltip Label */}
+              <span
+                className={`absolute ${
+                  isLeft ? 'left-16' : 'right-16'
+                } top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none shadow-lg`}
+                style={{
+                  background: '#0D1117',
+                  color: '#fff',
+                  border: '1px solid rgba(255, 255, 255, 0.12)',
+                }}
+              >
+                Direct Message
+              </span>
+            </a>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Main Floating Trigger Button */}
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-label={isOpen ? 'Close chat options' : 'Open chat options'}
+        aria-expanded={isOpen}
+        className="rounded-full flex items-center justify-center text-white shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none"
+        style={{
+          width: '56px',
+          height: '56px',
+          background: 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)',
+          boxShadow: '0 10px 30px rgba(39, 118, 234, 0.45)',
+          border: '1px solid rgba(255, 255, 255, 0.2)',
+        }}
+      >
+        <motion.div
+          animate={{ rotate: isOpen ? 90 : 0 }}
+          transition={{ duration: 0.25, ease: 'easeInOut' }}
+        >
+          {isOpen ? <X size={24} /> : <MessageCircle size={24} />}
+        </motion.div>
+      </button>
     </div>
   );
 }
