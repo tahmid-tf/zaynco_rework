@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowRight, ChevronRight, Globe2, TrendingUp } from 'lucide-react';
+import { ArrowRight, ChevronRight, Globe2 } from 'lucide-react';
 import { SERVICES, TiltCard, SectionLabel, PageHero, SEO, getSoothingColor } from '../_shared';
 import { getTechLogo } from './techLogos';
 
@@ -317,91 +317,46 @@ export function ServicesPage() {
                             <div className="flex-1 flex flex-col">
                               <div className="relative flex items-start justify-between mb-6">
                                 <div
-                                  className="w-12 h-12 rounded-2xl flex items-center justify-center transition-transform duration-500 group-hover:scale-110"
+                                  className="w-12 h-12 rounded-xl flex items-center justify-center"
                                   style={{
-                                    background: `radial-gradient(circle at 30% 30%, ${s.accent}30, ${s.accent}10)`,
-                                    border: `1px solid ${s.accent}45`,
-                                    boxShadow: `0 8px 20px -6px ${s.accent}30`,
+                                    background: `${s.accent}18`,
+                                    border: `1px solid ${s.accent}40`,
                                   }}
                                 >
                                   <Icon size={22} style={{ color: s.accent }} aria-hidden="true" />
                                 </div>
                                 <span
-                                  className="font-mono-z text-[0.65rem] uppercase tracking-wider px-3 py-1 rounded-full font-semibold"
+                                  className="font-mono-z text-[0.6rem] uppercase tracking-wider px-3 py-1 rounded-full"
                                   style={{
                                     background: `${s.accent}15`,
                                     color: getSoothingColor(s.accent, resolvedTheme === 'dark'),
                                     border: `1px solid ${s.accent}30`,
                                   }}
                                 >
-                                  {(s as any).category || SERVICE_CATS[s.slug] || 'Engineering'}
+                                  {SERVICE_CATS[s.slug]}
                                 </span>
                               </div>
                               <h2
-                                className="relative font-display text-2xl font-bold mb-2 group-hover:text-primary transition-colors flex items-center justify-between"
+                                className="relative font-display text-2xl font-bold mb-2 group-hover:text-primary transition-colors"
                                 style={{ color: 'var(--foreground)' }}
                               >
-                                <span>{s.title}</span>
-                                <ChevronRight size={18} className="opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" style={{ color: s.accent }} />
+                                {s.title}
                               </h2>
                               <p
-                                className="relative font-mono-z text-[0.7rem] uppercase tracking-wider mb-5"
+                                className="relative font-mono-z text-[0.7rem] uppercase tracking-wider mb-4"
                                 style={{
                                   color: getSoothingColor(s.accent, resolvedTheme === 'dark'),
                                 }}
                               >
                                 {s.tagline}
                               </p>
-
-                              {/* 4 Value Pillars */}
-                              <div className="relative space-y-3 pt-3 border-t border-white/10 text-xs mb-6">
-                                <div>
-                                  <div className="font-semibold text-[0.68rem] uppercase tracking-wider mb-0.5 opacity-80" style={{ color: 'var(--foreground)' }}>
-                                    What It Is
-                                  </div>
-                                  <p className="leading-relaxed text-[0.82rem]" style={{ color: 'var(--muted-foreground)' }}>
-                                    {(s as any).whatIsIt || s.shortDesc}
-                                  </p>
-                                </div>
-                                <div>
-                                  <div className="font-semibold text-[0.68rem] uppercase tracking-wider mb-0.5 opacity-80" style={{ color: 'var(--foreground)' }}>
-                                    Who Needs It
-                                  </div>
-                                  <p className="leading-relaxed text-[0.82rem]" style={{ color: 'var(--muted-foreground)' }}>
-                                    {(s as any).whoNeedsIt || 'Enterprise teams & growing platforms'}
-                                  </p>
-                                </div>
-                                <div>
-                                  <div className="font-semibold text-[0.68rem] uppercase tracking-wider mb-0.5 opacity-80" style={{ color: 'var(--foreground)' }}>
-                                    Why Choose Zaynco
-                                  </div>
-                                  <p className="leading-relaxed text-[0.82rem]" style={{ color: 'var(--muted-foreground)' }}>
-                                    {(s as any).whyChooseUs || 'Vilnius & Dhaka engineering hubs, 99.99% uptime, zero tech debt.'}
-                                  </p>
-                                </div>
-                              </div>
-
-                              {/* Expected Outcome Badge */}
-                              {(s as any).expectedOutcome && (
-                                <div
-                                  className="relative p-3 rounded-2xl flex items-center gap-3 mb-6"
-                                  style={{ background: `${s.accent}0d`, border: `1px solid ${s.accent}25` }}
-                                >
-                                  <div className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${s.accent}20` }}>
-                                    <TrendingUp size={14} style={{ color: s.accent }} />
-                                  </div>
-                                  <div>
-                                    <div className="text-[0.62rem] uppercase tracking-wider font-bold" style={{ color: getSoothingColor(s.accent, resolvedTheme === 'dark') }}>
-                                      Expected Outcome
-                                    </div>
-                                    <div className="text-xs font-semibold" style={{ color: 'var(--foreground)' }}>
-                                      {(s as any).expectedOutcome}
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
-
-                              <div className="relative flex flex-wrap items-center gap-2 mb-6 mt-auto">
+                              <p
+                                className="relative text-sm leading-relaxed mb-6"
+                                style={{ color: 'var(--muted-foreground)', lineHeight: '1.75' }}
+                              >
+                                {s.shortDesc}
+                              </p>
+                              <div className="relative flex flex-wrap items-center gap-2 mb-8 mt-auto">
                                 {s.technologies.slice(0, 5).map((tech: any) => (
                                   <div key={tech.name} className="zs-tech-badge" title={tech.name}>
                                     {tech.logo ? (
@@ -417,6 +372,14 @@ export function ServicesPage() {
                                     )}
                                   </div>
                                 ))}
+                                {s.technologies.length > 5 && (
+                                  <span
+                                    className="zs-tech-badge font-mono-z text-[0.62rem] tracking-wide text-muted-foreground select-none"
+                                    style={{ borderStyle: 'dashed' }}
+                                  >
+                                    +{s.technologies.length - 5}
+                                  </span>
+                                )}
                               </div>
                             </div>
                             <div
@@ -492,89 +455,72 @@ export function ServicesPage() {
                             <div className="flex-1 flex flex-col">
                               <div className="relative flex items-start justify-between mb-6">
                                 <div
-                                  className="w-12 h-12 rounded-2xl flex items-center justify-center transition-transform duration-500 group-hover:scale-110"
+                                  className="w-12 h-12 rounded-xl flex items-center justify-center"
                                   style={{
-                                    background: `radial-gradient(circle at 30% 30%, ${s.accent}30, ${s.accent}10)`,
-                                    border: `1px solid ${s.accent}45`,
-                                    boxShadow: `0 8px 20px -6px ${s.accent}30`,
+                                    background: `${s.accent}18`,
+                                    border: `1px solid ${s.accent}40`,
                                   }}
                                 >
                                   <Icon size={22} style={{ color: s.accent }} aria-hidden="true" />
                                 </div>
                                 <span
-                                  className="font-mono-z text-[0.65rem] uppercase tracking-wider px-3 py-1 rounded-full font-semibold"
+                                  className="font-mono-z text-[0.6rem] uppercase tracking-wider px-3 py-1 rounded-full"
                                   style={{
                                     background: `${s.accent}15`,
                                     color: getSoothingColor(s.accent, resolvedTheme === 'dark'),
                                     border: `1px solid ${s.accent}30`,
                                   }}
                                 >
-                                  {(s as any).category || SERVICE_CATS[s.slug] || 'Technology'}
+                                  {SERVICE_CATS[s.slug]}
                                 </span>
                               </div>
                               <h2
-                                className="relative font-display text-2xl font-bold mb-2 group-hover:text-primary transition-colors flex items-center justify-between"
+                                className="relative font-display text-2xl font-bold mb-2 group-hover:text-primary transition-colors"
                                 style={{ color: 'var(--foreground)' }}
                               >
-                                <span>{s.title}</span>
-                                <ChevronRight size={18} className="opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" style={{ color: s.accent }} />
+                                {s.title}
                               </h2>
                               <p
-                                className="relative font-mono-z text-[0.7rem] uppercase tracking-wider mb-5"
+                                className="relative font-mono-z text-[0.7rem] uppercase tracking-wider mb-4"
                                 style={{
                                   color: getSoothingColor(s.accent, resolvedTheme === 'dark'),
                                 }}
                               >
                                 {s.tagline}
                               </p>
-
-                              {/* 4 Value Pillars */}
-                              <div className="relative space-y-3 pt-3 border-t border-white/10 text-xs mb-6">
-                                <div>
-                                  <div className="font-semibold text-[0.68rem] uppercase tracking-wider mb-0.5 opacity-80" style={{ color: 'var(--foreground)' }}>
-                                    What It Is
-                                  </div>
-                                  <p className="leading-relaxed text-[0.82rem]" style={{ color: 'var(--muted-foreground)' }}>
-                                    {(s as any).whatIsIt || s.shortDesc}
-                                  </p>
-                                </div>
-                                <div>
-                                  <div className="font-semibold text-[0.68rem] uppercase tracking-wider mb-0.5 opacity-80" style={{ color: 'var(--foreground)' }}>
-                                    Who Needs It
-                                  </div>
-                                  <p className="leading-relaxed text-[0.82rem]" style={{ color: 'var(--muted-foreground)' }}>
-                                    {(s as any).whoNeedsIt || 'Industrial operations & EU compliance leads'}
-                                  </p>
-                                </div>
-                                <div>
-                                  <div className="font-semibold text-[0.68rem] uppercase tracking-wider mb-0.5 opacity-80" style={{ color: 'var(--foreground)' }}>
-                                    Why Choose Zaynco
-                                  </div>
-                                  <p className="leading-relaxed text-[0.82rem]" style={{ color: 'var(--muted-foreground)' }}>
-                                    {(s as any).whyChooseUs || 'Turnkey hardware firmware & GS1 compliant software.'}
-                                  </p>
-                                </div>
+                              <p
+                                className="relative text-sm leading-relaxed mb-6"
+                                style={{ color: 'var(--muted-foreground)', lineHeight: '1.75' }}
+                              >
+                                {s.shortDesc}
+                              </p>
+                              <div className="relative flex flex-wrap gap-2 mb-8 mt-auto">
+                                {s.features.slice(0, 3).map((f: string) => (
+                                  <span
+                                    key={f}
+                                    className="font-mono-z text-[0.58rem] uppercase tracking-wide px-2.5 py-1 rounded"
+                                    style={{
+                                      background: 'var(--border)',
+                                      color: 'var(--muted-foreground)',
+                                      border: '1px solid var(--border)',
+                                    }}
+                                  >
+                                    {f}
+                                  </span>
+                                ))}
+                                {s.features.length > 3 && (
+                                  <span
+                                    className="font-mono-z text-[0.58rem] uppercase tracking-wide px-2.5 py-1 rounded"
+                                    style={{
+                                      background: 'var(--border)',
+                                      color: 'var(--muted-foreground)',
+                                      border: '1px solid var(--border)',
+                                    }}
+                                  >
+                                    +{s.features.length - 3} more
+                                  </span>
+                                )}
                               </div>
-
-                              {/* Expected Outcome Badge */}
-                              {(s as any).expectedOutcome && (
-                                <div
-                                  className="relative p-3 rounded-2xl flex items-center gap-3 mb-6"
-                                  style={{ background: `${s.accent}0d`, border: `1px solid ${s.accent}25` }}
-                                >
-                                  <div className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0" style={{ background: `${s.accent}20` }}>
-                                    <TrendingUp size={14} style={{ color: s.accent }} />
-                                  </div>
-                                  <div>
-                                    <div className="text-[0.62rem] uppercase tracking-wider font-bold" style={{ color: getSoothingColor(s.accent, resolvedTheme === 'dark') }}>
-                                      Expected Outcome
-                                    </div>
-                                    <div className="text-xs font-semibold" style={{ color: 'var(--foreground)' }}>
-                                      {(s as any).expectedOutcome}
-                                    </div>
-                                  </div>
-                                </div>
-                              )}
                             </div>
                             <div
                               className="relative flex items-center justify-between pt-5"

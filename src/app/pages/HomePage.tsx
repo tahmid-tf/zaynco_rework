@@ -21,7 +21,6 @@ import {
   Cpu,
   Code2,
   Megaphone,
-  TrendingUp,
 } from 'lucide-react';
 import {
   SERVICES,
@@ -853,7 +852,7 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-5 lg:px-8">
           <div className="mb-16">
             <SectionLabel>
-              {pageData?.content_json?.services_preview?.label || 'WHAT WE DO'}
+              {pageData?.content_json?.services_preview?.label || 'What We Do'}
             </SectionLabel>
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
               <h2
@@ -914,7 +913,7 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
             {servicesToRender
               .filter((s) => s.slug !== 'branding' && s.slug !== 'staff-augmentation')
               .map((s, i) => (
@@ -971,7 +970,7 @@ export function HomePage() {
                         className="flex items-center gap-1 font-mono-z text-[0.65rem] uppercase tracking-widest opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300"
                         style={{ color: getSoothingColor(s.accent, resolvedTheme === 'dark') }}
                       >
-                        EXPLORE <ChevronRight size={12} />
+                        Explore <ChevronRight size={12} />
                       </div>
                       <div
                         className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
