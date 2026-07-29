@@ -45,6 +45,7 @@ export default defineConfig({
   build: {
     target: 'es2020',
     cssCodeSplit: true,
+    minify: 'esbuild',
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -52,13 +53,13 @@ export default defineConfig({
             if (id.includes('react') || id.includes('react-dom') || id.includes('react-router')) {
               return 'vendor-core';
             }
-            if (id.includes('lucide-react') || id.includes('@radix-ui')) {
-              return 'vendor-ui';
+            if (id.includes('lucide-react')) {
+              return 'vendor-icons';
             }
             if (id.includes('motion')) {
               return 'vendor-motion';
             }
-            if (id.includes('@tiptap')) {
+            if (id.includes('@tiptap') || id.includes('prosemirror')) {
               return 'vendor-editor';
             }
           }
