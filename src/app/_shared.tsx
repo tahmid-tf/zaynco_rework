@@ -579,7 +579,6 @@ export const PRODUCTS: Product[] = [
     id: 'aiworkflow',
     name: 'AI Workflow Automation',
     tagline: 'Automate your repetitive work and live hassle-free',
-    badge: 'AI Powered',
     icon: Bot,
     accent: '#00E8FF',
     priceFrom: '$999',

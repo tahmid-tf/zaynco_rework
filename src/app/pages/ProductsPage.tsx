@@ -33,7 +33,6 @@ const PRODUCT_ASSETS: Record<
   aiworkflow: {
     icon: Bot,
     accent: '#00E8FF',
-    badge: 'AI Automation',
     tagline: 'Automate repetitive works — live hassle-free',
     deliveryTime: '2–4 weeks',
     ideal: ['Businesses with repetitive workflows', 'Ops & Support teams', 'Scaling Startups'],
