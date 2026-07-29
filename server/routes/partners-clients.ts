@@ -197,7 +197,7 @@ export async function ensurePartnersClientsCountriesSeeded() {
       }
 
       if (updated) {
-        await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'profile'));
+        await db.update(pages).set({ content_json: content }).where(eq(pages.slug, 'profile'));
       }
     } else {
       await db.insert(pages).values({
@@ -249,7 +249,7 @@ export async function ensurePartnersClientsCountriesSeeded() {
         }).where(eq(pages.slug, 'home'));
       }
       if (updated) {
-        await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'home'));
+        await db.update(pages).set({ content_json: content }).where(eq(pages.slug, 'home'));
       }
     }
 
@@ -282,7 +282,7 @@ export async function ensurePartnersClientsCountriesSeeded() {
         updated = true;
       }
       if (updated) {
-        await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'about'));
+        await db.update(pages).set({ content_json: content }).where(eq(pages.slug, 'about'));
       }
     }
 
@@ -294,7 +294,7 @@ export async function ensurePartnersClientsCountriesSeeded() {
       if (content.hero) {
         content.hero.title_lines = ["Let's Design, Build,", 'and Grow Together'];
         content.hero.subtitle = "Have a bold product idea, a brand that needs rebuilding, or a growth problem no one's solved yet? Tell us where you're stuck below, and the right specialists — strategists, engineers, or growth leads, depending on what you actually need — will review it and get back to you.";
-        await db.update(pages).set({ content_json: JSON.stringify(content) }).where(eq(pages.slug, 'contact'));
+        await db.update(pages).set({ content_json: content }).where(eq(pages.slug, 'contact'));
       }
     }
 
@@ -343,7 +343,7 @@ router.put('/partners', requireAdmin, async (req: AuthenticatedRequest, res: Res
       };
       await db
         .update(pages)
-        .set({ content_json: JSON.stringify(content) })
+        .set({ content_json: content })
         .where(eq(pages.slug, 'profile'));
     } else {
       await db.insert(pages).values({
@@ -392,7 +392,7 @@ router.put('/clients', requireAdmin, async (req: AuthenticatedRequest, res: Resp
       };
       await db
         .update(pages)
-        .set({ content_json: JSON.stringify(content) })
+        .set({ content_json: content })
         .where(eq(pages.slug, 'profile'));
     } else {
       await db.insert(pages).values({
@@ -443,7 +443,7 @@ router.put('/countries', requireAdmin, async (req: AuthenticatedRequest, res: Re
         };
         await db
           .update(pages)
-          .set({ content_json: JSON.stringify(content) })
+          .set({ content_json: content })
           .where(eq(pages.slug, slug));
       } else {
         await db.insert(pages).values({
@@ -498,7 +498,7 @@ router.put('/portfolio', requireAdmin, async (req: AuthenticatedRequest, res: Re
       };
       await db
         .update(pages)
-        .set({ content_json: JSON.stringify(content) })
+        .set({ content_json: content })
         .where(eq(pages.slug, 'profile'));
     } else {
       await db.insert(pages).values({

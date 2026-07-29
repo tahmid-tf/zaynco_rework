@@ -242,7 +242,53 @@ app.use(async (req, res, next) => {
 });
 
 import fs from 'fs';
+import * as crypto from 'crypto';
 import { articles, works, services, redirects, globalSettings } from '../src/db/schema';
+
+const DEFAULT_301_REDIRECTS = [
+  { from_path: '/portfolio', to_path: '/works', status_code: 301 },
+  { from_path: '/portfolio/', to_path: '/works', status_code: 301 },
+  { from_path: '/services/bulk-sms-and-emails', to_path: '/services', status_code: 301 },
+  { from_path: '/services/bulk-sms-and-emails/', to_path: '/services', status_code: 301 },
+  { from_path: '/services/bulk-sms', to_path: '/services', status_code: 301 },
+  { from_path: '/services/bulk-sms/', to_path: '/services', status_code: 301 },
+  { from_path: '/sysops', to_path: '/services/web-development', status_code: 301 },
+  { from_path: '/sysops/', to_path: '/services/web-development', status_code: 301 },
+  { from_path: '/contact-us', to_path: '/contact', status_code: 301 },
+  { from_path: '/contact-us/', to_path: '/contact', status_code: 301 },
+  { from_path: '/about-us', to_path: '/about', status_code: 301 },
+  { from_path: '/about-us/', to_path: '/about', status_code: 301 },
+  { from_path: '/our-team', to_path: '/about', status_code: 301 },
+  { from_path: '/our-team/', to_path: '/about', status_code: 301 },
+  { from_path: '/privacy-policy', to_path: '/privacy', status_code: 301 },
+  { from_path: '/privacy-policy/', to_path: '/privacy', status_code: 301 },
+  { from_path: '/terms-and-conditions', to_path: '/terms', status_code: 301 },
+  { from_path: '/terms-and-conditions/', to_path: '/terms', status_code: 301 },
+];
+
+export async function ensure301RedirectsSeeded() {
+  try {
+    for (const redir of DEFAULT_301_REDIRECTS) {
+      const existing = await db
+        .select()
+        .from(redirects)
+        .where(eq(redirects.from_path, redir.from_path))
+        .limit(1);
+      if (existing.length === 0) {
+        await db.insert(redirects).values({
+          id: crypto.randomUUID(),
+          from_path: redir.from_path,
+          to_path: redir.to_path,
+          status_code: redir.status_code,
+          is_active: true,
+          hits: 0,
+        });
+      }
+    }
+  } catch (err) {
+    console.error('Failed to seed 301 redirects:', err);
+  }
+}
 
 async function getSeoMetadataForPath(reqPath: string): Promise<{
   title?: string;
@@ -251,6 +297,8 @@ async function getSeoMetadataForPath(reqPath: string): Promise<{
   ogDescription?: string;
   ogImage?: string;
   canonicalUrl?: string;
+  schemaJson?: any;
+  bodyContent?: string;
 } | null> {
   try {
     if (reqPath.startsWith('/articles/')) {
@@ -259,13 +307,25 @@ async function getSeoMetadataForPath(reqPath: string): Promise<{
         const rows = await db.select().from(articles).where(eq(articles.slug, slugOrId)).limit(1);
         const item = rows[0] || (await db.select().from(articles).where(eq(articles.id, slugOrId)).limit(1))[0];
         if (item) {
+          const canonical = item.canonical_url || `https://zaynco.com/articles/${item.slug}`;
           return {
             title: item.seo_title || `${item.title} | Zaynco Solution`,
             description: item.seo_desc || item.excerpt,
             ogTitle: item.og_title || item.seo_title || item.title,
             ogDescription: item.og_desc || item.seo_desc || item.excerpt,
             ogImage: item.og_image || item.image,
-            canonicalUrl: item.canonical_url || `https://zaynco.com/articles/${item.slug}`,
+            canonicalUrl: canonical,
+            schemaJson: {
+              '@context': 'https://schema.org',
+              '@type': 'Article',
+              headline: item.title,
+              description: item.excerpt,
+              image: item.image,
+              author: { '@type': 'Organization', name: item.author || 'Zaynco Solution' },
+              publisher: { '@type': 'Organization', name: 'Zaynco Solution', url: 'https://zaynco.com' },
+              mainEntityOfPage: canonical,
+            },
+            bodyContent: `<h1>${item.title}</h1><p>${item.excerpt}</p><div>${item.content_html || ''}</div>`,
           };
         }
       }
@@ -277,13 +337,24 @@ async function getSeoMetadataForPath(reqPath: string): Promise<{
         const rows = await db.select().from(works).where(eq(works.slug, slugOrId)).limit(1);
         const item = rows[0] || (await db.select().from(works).where(eq(works.id, slugOrId)).limit(1))[0];
         if (item) {
+          const canonical = item.canonical_url || `https://zaynco.com/works/${item.slug}`;
           return {
             title: item.seo_title || `${item.title} Case Study | Zaynco Solution`,
             description: item.seo_desc || item.subtitle,
             ogTitle: item.og_title || item.seo_title || item.title,
             ogDescription: item.og_desc || item.seo_desc || item.subtitle,
             ogImage: item.og_image || item.image,
-            canonicalUrl: item.canonical_url || `https://zaynco.com/works/${item.slug}`,
+            canonicalUrl: canonical,
+            schemaJson: {
+              '@context': 'https://schema.org',
+              '@type': 'CreativeWork',
+              name: item.title,
+              description: item.subtitle,
+              image: item.image,
+              creator: { '@type': 'Organization', name: 'Zaynco Solution', url: 'https://zaynco.com' },
+              mainEntityOfPage: canonical,
+            },
+            bodyContent: `<h1>${item.title}</h1><p>${item.subtitle}</p><div>${item.challenge || ''}${item.solution || ''}</div>`,
           };
         }
       }
@@ -295,12 +366,21 @@ async function getSeoMetadataForPath(reqPath: string): Promise<{
         const rows = await db.select().from(services).where(eq(services.slug, slug)).limit(1);
         const item = rows[0];
         if (item) {
+          const canonical = `https://zaynco.com/services/${item.slug}`;
           return {
             title: item.seo_title || `${item.title} | Zaynco Solution`,
             description: item.seo_desc || item.subtitle,
             ogTitle: item.og_title || item.seo_title || item.title,
             ogDescription: item.og_desc || item.seo_desc || item.subtitle,
-            canonicalUrl: `https://zaynco.com/services/${item.slug}`,
+            canonicalUrl: canonical,
+            schemaJson: {
+              '@context': 'https://schema.org',
+              '@type': 'Service',
+              name: item.title,
+              description: item.subtitle,
+              provider: { '@type': 'Organization', name: 'Zaynco Solution', url: 'https://zaynco.com' },
+            },
+            bodyContent: `<h1>${item.title}</h1><p>${item.subtitle}</p><p>${item.short_desc || ''}</p>`,
           };
         }
       }
@@ -360,6 +440,18 @@ if (process.env.NODE_ENV === 'production') {
             `<link rel="canonical" href="${seo.canonicalUrl}">`,
           );
         }
+        if (seo.schemaJson) {
+          html = html.replace(
+            '</head>',
+            `<script type="application/ld+json">${JSON.stringify(seo.schemaJson)}</script></head>`,
+          );
+        }
+        if (seo.bodyContent) {
+          html = html.replace(
+            '<div id="root"></div>',
+            `<div id="root"></div><div id="seo-pre-rendered" style="display:none;">${seo.bodyContent}</div>`,
+          );
+        }
       }
       res.send(html);
     } catch {
@@ -392,5 +484,8 @@ app.listen(PORT, () => {
   console.log(`🚀 Express server running on http://localhost:${PORT}`);
   ensurePartnersClientsCountriesSeeded().catch((err) =>
     console.error('Failed auto-seed on startup:', err),
+  );
+  ensure301RedirectsSeeded().catch((err) =>
+    console.error('Failed 301 redirects seed on startup:', err),
   );
 });
