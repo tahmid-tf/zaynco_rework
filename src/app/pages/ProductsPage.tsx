@@ -157,7 +157,7 @@ export function ProductsPage() {
             id: p.id,
             name: p.title,
             description: p.description,
-            priceFrom: p.price === 0 ? 'Custom Price' : `€${p.price.toLocaleString()}`,
+            priceFrom: p.price === 0 ? 'Custom Price' : `$${p.price.toLocaleString()}`,
             features: (() => {
               if (Array.isArray(p.features_json)) return p.features_json;
               if (typeof p.features_json === 'string') {

@@ -168,6 +168,8 @@ router.get('/jobs', async (_req: Request, res: Response) => {
 // GET /api/products
 router.get('/products', async (req: Request, res: Response) => {
   try {
+    const { ensureProductsSeeded } = await import('./products');
+    await ensureProductsSeeded();
     const results = await db.select().from(products).where(eq(products.is_active, true));
     const formatted = results.map((p) => ({
       ...p,

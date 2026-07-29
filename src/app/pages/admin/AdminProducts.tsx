@@ -124,13 +124,15 @@ export function AdminProducts() {
     }
   };
 
+  const safeProducts = Array.isArray(products) ? products : [];
+
   return (
     <>
       <AdminPage>
         <AdminPageHeader
           icon={ShoppingBag}
           title="Packages & Products"
-          subtitle={`${products.filter((p) => p.is_active).length} active · ${products.length} total`}
+          subtitle={`${safeProducts.filter((p) => p.is_active).length} active · ${safeProducts.length} total`}
           accent={C.green}
           actions={
             <PrimaryBtn icon={Plus} onClick={handleCreate}>
@@ -239,7 +241,7 @@ export function AdminProducts() {
           headers={['Package', 'Price', 'Features', 'Status', 'Actions']}
           colCount={5}
           empty={
-            !loading && products.length === 0 ? (
+            !loading && safeProducts.length === 0 ? (
               <EmptyState
                 icon={ShoppingBag}
                 title="No packages yet"
@@ -251,7 +253,7 @@ export function AdminProducts() {
           {loading ? (
             <SkeletonRows rows={3} cols={5} />
           ) : (
-            products.map((prod) => {
+            safeProducts.map((prod) => {
               const features = parseFeatures(prod.features_json);
               return (
                 <>
