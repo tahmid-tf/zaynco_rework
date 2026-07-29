@@ -259,49 +259,45 @@ router.post('/contact', async (req: Request, res: Response): Promise<void> => {
       status: 'new',
     });
 
-    // SMTP settings (DB) override env vars — admin → Settings → SMTP tab.
-    // smtpPassword = provider API key, smtpFromEmail = from, contactEmail = recipient.
-
-    const resendApiKey = cfg.smtpPassword || process.env.RESEND_API_KEY;
-    const resendFrom =
-      cfg.smtpFromEmail || process.env.RESEND_FROM || 'Zaynco Leads <leads@zaynco.com>';
-    // Career applications route to a dedicated address when configured.
-    const resendTo =
-      payload.source === 'career' && cfg.careersNotifyEmail
-        ? cfg.careersNotifyEmail
-        : cfg.contactEmail || process.env.RESEND_TO || 'hello@zaynco.com';
-
-    if (resendApiKey && resendApiKey !== 're_xxxxxxxxxxxx') {
-      const { subject, html, text } = renderLeadEmail(v.value);
-
-      const emailRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: resendFrom,
-          to: resendTo,
-          reply_to: v.value.email,
-          subject,
-          html,
-          text,
-        }),
-      });
-
-      if (!emailRes.ok) {
-        const errorDetail = await emailRes.text();
-        console.error('Resend email delivery failed:', emailRes.status, errorDetail);
-      }
-    } else {
-      console.log('✉️ (Dev Mode) Lead received but Resend API Key is missing. Recorded in CRM.');
-    }
+    // Send lead notification email using CMS SMTP configuration
+    const { sendLeadNotificationEmail } = await import('../lib/sendEmail');
+    await sendLeadNotificationEmail({ payload: v.value, cfg });
 
     res.json({ ok: true });
   } catch (error) {
     console.error('Error submitting lead/inquiry:', error);
     res.status(500).json({ ok: false, error: 'Internal Server Error' });
+  }
+});
+
+// POST /api/bossman/test-smtp
+router.post('/bossman/test-smtp', async (req: Request, res: Response): Promise<void> => {
+  try {
+    const sRows = await db.select().from(globalSettings);
+    const cfg: Record<string, string> = {};
+    sRows.forEach((r) => {
+      cfg[r.key] = r.value;
+    });
+
+    const { sendLeadNotificationEmail } = await import('../lib/sendEmail');
+    const result = await sendLeadNotificationEmail({
+      payload: {
+        name: 'Zaynco Admin Test',
+        email: cfg.contactEmail || 'hello@zaynco.com',
+        source: 'contact',
+        message: 'This is a test notification email sent from the Zaynco CMS SMTP Settings panel.',
+      },
+      cfg,
+    });
+
+    if (result.ok) {
+      res.json({ ok: true, message: `Test email dispatched successfully via ${result.provider}.` });
+    } else {
+      res.status(400).json({ ok: false, error: result.error || 'Failed to send test email.' });
+    }
+  } catch (err: any) {
+    console.error('SMTP test error:', err);
+    res.status(500).json({ ok: false, error: err?.message || 'SMTP test error' });
   }
 });
 

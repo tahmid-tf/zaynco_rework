@@ -272,12 +272,31 @@ export async function ensureServicesSeeded() {
   }
 }
 
+const normalize = (v: any) => (Array.isArray(v) ? v : typeof v === 'string' ? safeParse(v) : []);
+const safeParse = (s: string) => {
+  try {
+    const j = JSON.parse(s);
+    return Array.isArray(j) ? j : [];
+  } catch {
+    return [];
+  }
+};
+const row = (s: any) => ({
+  ...s,
+  features_json: normalize(s.features_json),
+  technologies_json: normalize(s.technologies_json),
+  process_json: normalize(s.process_json),
+  outcomes_json: normalize(s.outcomes_json),
+  related_slugs_json: normalize(s.related_slugs_json),
+  faqs_json: normalize(s.faqs_json),
+});
+
 // GET /api/bossman/services
 router.get('/', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
   try {
     await ensureServicesSeeded();
     const results = await db.select().from(services).orderBy(asc(services.order_index));
-    res.json(results);
+    res.json(results.map(row));
   } catch (error) {
     console.error('Error fetching services:', error);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -296,7 +315,7 @@ router.get(
         res.status(404).json({ error: 'Service not found' });
         return;
       }
-      res.json(results[0]);
+      res.json(row(results[0]));
     } catch (error) {
       console.error('Error fetching service:', error);
       res.status(500).json({ error: 'Internal Server Error' });

@@ -149,6 +149,30 @@ export function AdminSettings() {
     }
   };
 
+  const [testingSmtp, setTestingSmtp] = useState(false);
+
+  const handleTestSmtp = async () => {
+    setTestingSmtp(true);
+    setMsg(null);
+    try {
+      await handleSave();
+      const res = await fetch('/api/bossman/test-smtp', {
+        method: 'POST',
+        headers: { ...jsonHeader(), ...authHeader() },
+      });
+      const data = (await res.json()) as any;
+      if (res.ok && data.ok) {
+        setMsg({ type: 'success', text: data.message || 'SMTP Connection test succeeded!' });
+      } else {
+        setMsg({ type: 'error', text: data.error || 'SMTP Connection test failed.' });
+      }
+    } catch (err: any) {
+      setMsg({ type: 'error', text: err?.message || 'SMTP test error.' });
+    } finally {
+      setTestingSmtp(false);
+    }
+  };
+
   // Redirects state
   const [redirectList, setRedirectList] = useState<any[]>([]);
   const [loadingRedirects, setLoadingRedirects] = useState(false);
@@ -1014,11 +1038,27 @@ export function AdminSettings() {
                     />
                   </Field>
                 </div>
-                <Toggle
-                  checked={on('smtpSecure')}
-                  onChange={(v) => setToggle('smtpSecure', v)}
-                  label="Use TLS / secure connection"
-                />
+                <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                  <Toggle
+                    checked={on('smtpSecure')}
+                    onChange={(v) => setToggle('smtpSecure', v)}
+                    label="Use TLS / secure connection"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleTestSmtp}
+                    disabled={testingSmtp}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium text-xs text-white transition-all disabled:opacity-50"
+                    style={{
+                      background: 'rgba(245,158,11,0.2)',
+                      border: '1px solid rgba(245,158,11,0.4)',
+                      color: C.amber,
+                    }}
+                  >
+                    <Mail size={14} />
+                    {testingSmtp ? 'Testing Connection…' : 'Send Test Email'}
+                  </button>
+                </div>
               </div>
             </AdminCard>
           )}

@@ -144,9 +144,31 @@ export function AdminServices() {
             <SkeletonRows rows={8} cols={6} />
           ) : (
             safeServices.map((svc) => {
-              const techList = Array.isArray(svc.technologies_json) ? svc.technologies_json : [];
-              const featList = Array.isArray(svc.features_json) ? svc.features_json : [];
-              const catColor = CATEGORY_COLORS[svc.category] || C.blue;
+              const techList = Array.isArray(svc?.technologies_json)
+                ? svc.technologies_json
+                : typeof svc?.technologies_json === 'string'
+                  ? (() => {
+                      try {
+                        const parsed = JSON.parse(svc.technologies_json);
+                        return Array.isArray(parsed) ? parsed : [];
+                      } catch {
+                        return [];
+                      }
+                    })()
+                  : [];
+              const featList = Array.isArray(svc?.features_json)
+                ? svc.features_json
+                : typeof svc?.features_json === 'string'
+                  ? (() => {
+                      try {
+                        const parsed = JSON.parse(svc.features_json);
+                        return Array.isArray(parsed) ? parsed : [];
+                      } catch {
+                        return [];
+                      }
+                    })()
+                  : [];
+              const catColor = CATEGORY_COLORS[svc?.category] || C.blue;
               return (
                 <AdminTr key={svc.id} onClick={() => navigate(`/bossman/services/${svc.id}`)}>
                   <AdminTd>
@@ -155,11 +177,11 @@ export function AdminServices() {
                       <div
                         className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
                         style={{
-                          background: `${svc.accent}20`,
-                          border: `1px solid ${svc.accent}40`,
+                          background: `${svc.accent || '#2776ea'}20`,
+                          border: `1px solid ${svc.accent || '#2776ea'}40`,
                         }}
                       >
-                        <div className="w-3 h-3 rounded-full" style={{ background: svc.accent }} />
+                        <div className="w-3 h-3 rounded-full" style={{ background: svc.accent || '#2776ea' }} />
                       </div>
                       <div>
                         <p className="font-semibold text-white text-sm">{svc.title}</p>
@@ -186,19 +208,23 @@ export function AdminServices() {
                   </AdminTd>
                   <AdminTd>
                     <div className="flex flex-wrap gap-1 max-w-[180px]">
-                      {techList.slice(0, 3).map((t: string) => (
-                        <span
-                          key={t}
-                          className="text-[0.6rem] px-2 py-0.5 rounded"
-                          style={{
-                            background: 'rgba(255,255,255,0.05)',
-                            color: C.textMuted,
-                            border: `1px solid ${C.border}`,
-                          }}
-                        >
-                          {t}
-                        </span>
-                      ))}
+                      {techList.slice(0, 3).map((t: any, idx: number) => {
+                        const name = typeof t === 'string' ? t : t?.name || '';
+                        if (!name) return null;
+                        return (
+                          <span
+                            key={idx}
+                            className="text-[0.6rem] px-2 py-0.5 rounded"
+                            style={{
+                              background: 'rgba(255,255,255,0.05)',
+                              color: C.textMuted,
+                              border: `1px solid ${C.border}`,
+                            }}
+                          >
+                            {name}
+                          </span>
+                        );
+                      })}
                       {techList.length > 3 && (
                         <span
                           className="text-[0.6rem] px-2 py-0.5 rounded"
