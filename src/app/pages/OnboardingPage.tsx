@@ -526,7 +526,7 @@ export function OnboardingPage() {
     }));
   };
 
-  // Generate an internal summary
+  // Generate a clean summary
   const generateSummaryText = () => {
     const serviceName =
       PROJECT_TYPES.find((t) => t.id === formData.projectType)?.title || formData.projectType;
@@ -538,75 +538,70 @@ export function OnboardingPage() {
       formData.problemOption === 'I need a brand new website'
     ) {
       conditionalInfo = `
-### Smart Details (Brand New Site)
-- **Branding Ready?** ${formData.webBranding || 'No'}
-- **Copywriting Needed?** ${formData.webCopywriting || 'No'}
-- **Photography Needed?** ${formData.webPhotography || 'No'}
-- **Multilingual Support?** ${formData.webMultilingual || 'No'}`;
+[ Smart Details - Brand New Site ]
+• Branding Ready? ${formData.webBranding || 'No'}
+• Copywriting Needed? ${formData.webCopywriting || 'No'}
+• Photography Needed? ${formData.webPhotography || 'No'}
+• Multilingual Support? ${formData.webMultilingual || 'No'}`;
     } else if (formData.projectType === 'web-development') {
       conditionalInfo = `
-### Smart Details (Redesign / Improvements)
-- **Current Website:** ${formData.webUrl || 'None'}
-- **Dislikes / Pain Points:** ${formData.webDislike || 'None'}
-- **Working Well Today:** ${formData.webWorking || 'None'}
-- **Competitors Admired:** ${formData.webCompetitors || 'None'}`;
+[ Smart Details - Redesign / Improvements ]
+• Current Website: ${formData.webUrl || 'None'}
+• Dislikes / Pain Points: ${formData.webDislike || 'None'}
+• Working Well Today: ${formData.webWorking || 'None'}
+• Competitors Admired: ${formData.webCompetitors || 'None'}`;
     } else if (
       formData.projectType === 'iot-solutions' &&
       formData.problemOption === 'Reduce energy consumption'
     ) {
       conditionalInfo = `
-### Smart Details (Energy Monitoring)
-- **Facility Type:** ${formData.iotFacilityType || 'Not specified'}
-- **Approx. Monthly Electricity Cost:** ${formData.iotElectricityCost || 'Not specified'}
-- **Using Smart Meters?** ${formData.iotSmartMeters || 'No'}`;
+[ Smart Details - Energy Monitoring ]
+• Facility Type: ${formData.iotFacilityType || 'Not specified'}
+• Approx. Monthly Electricity Cost: ${formData.iotElectricityCost || 'Not specified'}
+• Using Smart Meters? ${formData.iotSmartMeters || 'No'}`;
     } else if (
       formData.projectType === 'dpp' &&
       formData.problemOption === 'Export products to Europe'
     ) {
       conditionalInfo = `
-### Smart Details (DPP Compliance)
-- **Product Category:** ${formData.dppCategory || 'Not specified'}
-- **Current Labeling Method:** ${formData.dppLabeling || 'Not specified'}
-- **GS1 Company Prefix:** ${formData.dppGs1Prefix || 'Not specified'}
-- **Target Compliance Deadline:** ${formData.dppDeadline || 'Not specified'}`;
+[ Smart Details - DPP Compliance ]
+• Product Category: ${formData.dppCategory || 'Not specified'}
+• Current Labeling Method: ${formData.dppLabeling || 'Not specified'}
+• GS1 Company Prefix: ${formData.dppGs1Prefix || 'Not specified'}
+• Target Compliance Deadline: ${formData.dppDeadline || 'Not specified'}`;
     }
 
     const filesStr =
       formData.files.length > 0
-        ? formData.files.map((f) => `- ${f.name} (${f.size})`).join('\n') +
-          '\n(Filenames only — not uploaded through this form. Send actual files to hello@zaynco.com.)'
+        ? formData.files.map((f) => `• ${f.name} (${f.size})`).join('\n')
         : 'None listed';
 
-    return `ZAYNCO interactive onboarding brief
-==================================================
+    return `ZAYNCO PROJECT BRIEF & ONBOARDING SPECIFICATION
 
-### Client Profile
-- **Name:** ${formData.name}
-- **Email:** ${formData.email}
-- **Company:** ${formData.companyName || 'Not specified'}
-- **Industry:** ${formData.industry || 'Not specified'}
-- **Company Size:** ${formData.companySize || 'Not specified'}
-- **Website:** ${formData.businessWebsite || 'Not specified'}
-- **Country:** ${formData.country || 'Not specified'}
+[ Client Profile ]
+Name: ${formData.name}
+Email: ${formData.email}
+Company: ${formData.companyName || 'Not specified'}
+Industry: ${formData.industry || 'Not specified'}
+Company Size: ${formData.companySize || 'Not specified'}
+Website: ${formData.businessWebsite || 'Not specified'}
+Country: ${formData.country || 'Not specified'}
 
-### Project Overview
-- **Service:** ${serviceName}
-- **Situation/Need:** ${formData.problemOption}
-- **Goals:** ${formData.goals.join(', ') || 'Not specified'}
-- **Scope Status:** ${formData.progressLevel || 'Not specified'}
-- **Existing Assets:** ${formData.existingAssets.join(', ') || 'None'}
-- **Estimated Budget:** ${formData.budget || 'Not specified'}
-- **Preferred Timeline:** ${formData.timeline || 'Not specified'}
+[ Project Overview ]
+Service: ${serviceName}
+Situation / Need: ${formData.problemOption}
+Goals: ${formData.goals.join(', ') || 'Not specified'}
+Scope Status: ${formData.progressLevel || 'Not specified'}
+Existing Assets: ${formData.existingAssets.join(', ') || 'None'}
+Estimated Budget: ${formData.budget || 'Not specified'}
+Preferred Timeline: ${formData.timeline || 'Not specified'}
 ${conditionalInfo}
 
-### Files Mentioned (not attached)
+[ Files Mentioned ]
 ${filesStr}
 
-### Primary Business Challenge (The ONE Problem)
-"${formData.primaryProblem || 'No specific single problem provided.'}"
-
----
-*Generated by Zaynco Interactive Project Planner*`;
+[ Primary Business Challenge ]
+"${formData.primaryProblem || 'No specific single problem provided.'}"`;
   };
 
   const handleCopyBrief = () => {

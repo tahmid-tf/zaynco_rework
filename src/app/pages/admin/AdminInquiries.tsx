@@ -28,6 +28,67 @@ import {
   AdminDialog,
 } from './_adminUI';
 
+function FormattedInquiryMessage({ text }: { text: string }) {
+  if (!text) return <p className="text-xs text-gray-400">—</p>;
+
+  const lines = text.split('\n');
+  const blocks: { type: 'header' | 'field' | 'text' | 'divider'; content: string; value?: string }[] = [];
+
+  for (let rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    if (/^[=\-]{3,}$/.test(line)) {
+      blocks.push({ type: 'divider', content: '' });
+      continue;
+    }
+    if (line.startsWith('### ') || (line.startsWith('[') && line.endsWith(']'))) {
+      const title = line.replace(/^###\s*/, '').replace(/^\[\s*/, '').replace(/\s*\]$/, '');
+      blocks.push({ type: 'header', content: title });
+      continue;
+    }
+    if (line.includes(':') && !line.startsWith('http') && !line.startsWith('"')) {
+      const parts = line.split(':');
+      const label = parts[0].replace(/^[-*•]\s*/, '').replace(/\*\*/g, '').trim();
+      const val = parts.slice(1).join(':').replace(/\*\*/g, '').trim();
+      blocks.push({ type: 'field', content: label, value: val });
+      continue;
+    }
+    blocks.push({ type: 'text', content: line.replace(/^[-*•]\s*/, '').replace(/\*\*/g, '') });
+  }
+
+  return (
+    <div className="space-y-1.5 pt-1">
+      {blocks.map((b, idx) => {
+        if (b.type === 'header') {
+          return (
+            <div key={idx} className="pt-3 pb-1 border-b border-blue-500/20">
+              <span className="text-[0.7rem] font-bold uppercase tracking-wider text-blue-400">
+                {b.content}
+              </span>
+            </div>
+          );
+        }
+        if (b.type === 'divider') {
+          return <div key={idx} className="my-2 border-t border-white/10" />;
+        }
+        if (b.type === 'field') {
+          return (
+            <div key={idx} className="flex flex-col sm:flex-row sm:items-baseline gap-1.5 py-1 text-xs">
+              <span className="font-semibold text-gray-400 min-w-[140px]">{b.content}:</span>
+              <span className="text-gray-100 font-medium">{b.value || '—'}</span>
+            </div>
+          );
+        }
+        return (
+          <p key={idx} className="text-xs text-gray-300 leading-relaxed py-0.5">
+            {b.content}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
 export function AdminInquiries() {
   const [inquiries, setInquiries] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -280,24 +341,19 @@ export function AdminInquiries() {
                   </div>
 
                   <div
-                    className="rounded-xl p-4"
+                    className="rounded-xl p-4 space-y-2"
                     style={{
                       background: 'rgba(255,255,255,0.03)',
                       border: `1px solid ${C.border}`,
                     }}
                   >
                     <p
-                      className="text-[0.65rem] uppercase tracking-wider mb-2"
+                      className="text-[0.65rem] uppercase tracking-wider mb-2 font-bold"
                       style={{ color: C.textMuted }}
                     >
-                      Message
+                      Submitted Details / Message
                     </p>
-                    <p
-                      className="text-sm whitespace-pre-wrap leading-relaxed"
-                      style={{ color: C.textSoft }}
-                    >
-                      {selected.message || '—'}
-                    </p>
+                    <FormattedInquiryMessage text={selected.message || ''} />
                   </div>
 
                   <div className="flex gap-2 pt-1">
