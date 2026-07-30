@@ -21,7 +21,7 @@
     "seed:pages:force": "tsx server/seed-pages.ts --force",
     "seed:aeo": "tsx server/seed-aeo-articles.ts",
     "validate:html": "tsx scripts/validate-html.ts",
-    "build:server": "npx esbuild server/index.ts --platform=node --bundle --outfile=dist-server/index.cjs --external:mysql2 --external:sharp --external:drizzle-orm --external:express --external:dotenv --external:bcryptjs --external:cors --external:express-rate-limit --external:jsonwebtoken --external:nodemailer"
+    "build:server": "npx esbuild server/index.ts --platform=node --bundle --outfile=dist-server/index.cjs --external:mysql2 --external:sharp --external:drizzle-orm --external:express --external:dotenv --external:bcryptjs --external:cors --external:express-rate-limit --external:jsonwebtoken --external:nodemailer --external:compression"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "1.2.3",
@@ -61,6 +61,7 @@
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "compression": "^1.8.1",
     "cors": "^2.8.6",
     "dompurify": "^3.4.12",
     "dotenv": "^17.4.2",
@@ -91,6 +92,7 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@types/bcryptjs": "^2.4.6",
+    "@types/compression": "^1.8.1",
     "@types/cors": "^2.8.19",
     "@types/dompurify": "^3.0.5",
     "@types/express": "^5.0.6",

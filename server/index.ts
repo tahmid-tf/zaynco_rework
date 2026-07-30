@@ -1,6 +1,8 @@
 import express from 'express';
+import compression from 'compression';
 import cors from 'cors';
 import path from 'path';
+import fs from 'fs';
 import * as dotenv from 'dotenv';
 import { db } from './db';
 import { redirects, globalSettings } from '../src/db/schema';
@@ -43,6 +45,17 @@ if (!process.env.JWT_SECRET) {
 
 const app = express();
 app.disable('x-powered-by');
+
+// Enable Gzip / Deflate HTTP response compression (reduces payload sizes by ~70%)
+app.use(
+  compression({
+    filter: (req, res) => {
+      if (req.headers['x-no-compression']) return false;
+      return compression.filter(req, res);
+    },
+    level: 6,
+  }),
+);
 
 // Enforce HTTPS in production
 if (process.env.NODE_ENV === 'production') {
@@ -170,16 +183,38 @@ app.use(async (req, res, next) => {
 
 app.use(express.json());
 
-// Serve uploaded media statically with caching headers for fast mobile loading
+// Helper function to attach Expires and Cache-Control headers for browser caching & performance
+const attachCacheAndExpiresHeaders = (
+  res: express.Response,
+  filePath: string,
+  maxAgeMs: number = 31536000000,
+) => {
+  if (filePath.endsWith('.html')) {
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.setHeader('Expires', '0');
+  } else {
+    const expiresDate = new Date(Date.now() + maxAgeMs).toUTCString();
+    res.setHeader('Expires', expiresDate);
+    res.setHeader('Cache-Control', `public, max-age=${Math.floor(maxAgeMs / 1000)}, immutable`);
+  }
+};
+
+// Serve uploaded media statically with Expires & Cache-Control headers for fast mobile loading
 app.use(
   '/uploads',
   express.static(path.join(process.cwd(), 'uploads'), {
     maxAge: '30d',
+    setHeaders: (res, filePath) => {
+      attachCacheAndExpiresHeaders(res, filePath, 30 * 24 * 60 * 60 * 1000);
+    },
   }),
 );
 app.use(
   express.static(path.join(process.cwd(), 'public'), {
     maxAge: '7d',
+    setHeaders: (res, filePath) => {
+      attachCacheAndExpiresHeaders(res, filePath, 7 * 24 * 60 * 60 * 1000);
+    },
   }),
 );
 
@@ -407,9 +442,7 @@ if (process.env.NODE_ENV === 'production') {
       maxAge: '1y',
       immutable: true,
       setHeaders: (res, filePath) => {
-        if (filePath.endsWith('.html')) {
-          res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
-        }
+        attachCacheAndExpiresHeaders(res, filePath, 365 * 24 * 60 * 60 * 1000);
       },
     }),
   );
