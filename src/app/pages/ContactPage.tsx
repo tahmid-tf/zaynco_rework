@@ -60,17 +60,15 @@ export function ContactPage() {
 
   const { state, errors, submit } = useLeadSubmit();
   const [token, setToken] = useState('');
-  const [turnstileSiteKey, setTurnstileSiteKey] = useState(
-    import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAEAQ-3rAHo8HhnLB',
-  );
+  const [turnstileSiteKey, setTurnstileSiteKey] = useState('');
   useEffect(() => {
     fetch('/api/settings')
       .then((res) => res.json())
       .then((data: any) => {
-        if (data.turnstileEnabled === '0' || data.turnstileEnabled === 'false') {
-          setTurnstileSiteKey('');
-        } else if (data.turnstileSiteKey) {
-          setTurnstileSiteKey(data.turnstileSiteKey);
+        if (data.turnstileEnabled === '1' || data.turnstileEnabled === 'true') {
+          setTurnstileSiteKey(
+            data.turnstileSiteKey || import.meta.env.VITE_TURNSTILE_SITE_KEY || '',
+          );
         }
       })
       .catch(console.error);
