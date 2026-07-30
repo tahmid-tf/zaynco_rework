@@ -187,19 +187,31 @@ export function AdminInquiries() {
 
   const formatDate = (s: any) => {
     if (!s) return '—';
-    try {
-      const d = new Date(s);
-      if (isNaN(d.getTime())) return String(s);
-      return d.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return String(s);
+    let valToParse = s;
+    if (typeof s === 'object') {
+      if (s instanceof Date) {
+        valToParse = s;
+      } else if (s.created_at) {
+        valToParse = s.created_at;
+      } else if (s.date) {
+        valToParse = s.date;
+      } else {
+        return '—';
+      }
     }
+    try {
+      const d = new Date(valToParse);
+      if (!isNaN(d.getTime())) {
+        return d.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+      }
+    } catch {}
+    return typeof valToParse === 'string' ? valToParse : '—';
   };
 
   const newCount = inquiries.filter((i) => i.status === 'new').length;

@@ -23,13 +23,22 @@ router.get('/', requireAdmin, async (_req: AuthenticatedRequest, res: Response) 
         console.error('Failed to parse payload_json for inquiry:', inq.id);
       }
 
+      let formattedDate = '';
+      if (inq.created_at) {
+        try {
+          formattedDate = new Date(inq.created_at).toISOString();
+        } catch {
+          formattedDate = String(inq.created_at);
+        }
+      }
+
       return {
+        ...payload,
         id: inq.id,
         type: inq.type,
         status: inq.status,
-        created_at: inq.created_at,
-        payload_json: payload, // Preserve raw payload_json for frontend attachment access
-        ...payload,
+        created_at: formattedDate || inq.created_at,
+        payload_json: payload,
       };
     });
 
