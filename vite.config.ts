@@ -50,8 +50,11 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('react') || id.includes('react-dom') || id.includes('react-router')) {
-              return 'vendor-core';
+            if (id.includes('react-router')) {
+              return 'vendor-router';
+            }
+            if (id.includes('react') || id.includes('react-dom')) {
+              return 'vendor-react';
             }
             if (id.includes('lucide-react')) {
               return 'vendor-icons';
@@ -61,6 +64,9 @@ export default defineConfig({
             }
             if (id.includes('@tiptap') || id.includes('prosemirror')) {
               return 'vendor-editor';
+            }
+            if (id.includes('@radix-ui')) {
+              return 'vendor-radix';
             }
           }
         },
