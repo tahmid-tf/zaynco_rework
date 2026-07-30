@@ -7,6 +7,8 @@ import {
   Inbox,
   RefreshCw,
   ExternalLink,
+  FileText,
+  Download,
 } from 'lucide-react';
 import {
   AdminPage,
@@ -28,24 +30,42 @@ import {
   AdminDialog,
 } from './_adminUI';
 
-function FormattedInquiryMessage({ text }: { text: string }) {
+function FormattedInquiryMessage({ text, files = [] }: { text: string; files?: any[] }) {
   if (!text) return <p className="text-xs text-gray-400">—</p>;
 
   const lines = text.split('\n');
-  const blocks: { type: 'header' | 'field' | 'text' | 'divider'; content: string; value?: string }[] = [];
+  const blocks: {
+    type: 'header' | 'field' | 'file' | 'text' | 'divider';
+    content: string;
+    value?: string;
+    url?: string;
+  }[] = [];
 
   for (let rawLine of lines) {
     const line = rawLine.trim();
     if (!line) continue;
+
     if (/^[=\-]{3,}$/.test(line)) {
       blocks.push({ type: 'divider', content: '' });
       continue;
     }
+
     if (line.startsWith('### ') || (line.startsWith('[') && line.endsWith(']'))) {
       const title = line.replace(/^###\s*/, '').replace(/^\[\s*/, '').replace(/\s*\]$/, '');
       blocks.push({ type: 'header', content: title });
       continue;
     }
+
+    // Check if line mentions a file (ends in .pdf, .docx, .png, .jpg, .webp, .gif, .zip, etc.)
+    const fileExtMatch = line.match(/([a-zA-Z0-9_\-.]+\.(pdf|docx?|xlsx?|png|jpe?g|webp|gif|zip|txt))/i);
+    if (fileExtMatch) {
+      const matchedFileName = fileExtMatch[1];
+      const matchedObj = files.find((f) => f.name && (f.name === matchedFileName || line.includes(f.name)));
+      const fileUrl = matchedObj?.url || `/uploads/briefs/${matchedFileName}`;
+      blocks.push({ type: 'file', content: line.replace(/^[-*•]\s*/, ''), value: matchedFileName, url: fileUrl });
+      continue;
+    }
+
     if (line.includes(':') && !line.startsWith('http') && !line.startsWith('"')) {
       const parts = line.split(':');
       const label = parts[0].replace(/^[-*•]\s*/, '').replace(/\*\*/g, '').trim();
@@ -53,6 +73,7 @@ function FormattedInquiryMessage({ text }: { text: string }) {
       blocks.push({ type: 'field', content: label, value: val });
       continue;
     }
+
     blocks.push({ type: 'text', content: line.replace(/^[-*•]\s*/, '').replace(/\*\*/g, '') });
   }
 
@@ -70,6 +91,28 @@ function FormattedInquiryMessage({ text }: { text: string }) {
         }
         if (b.type === 'divider') {
           return <div key={idx} className="my-2 border-t border-white/10" />;
+        }
+        if (b.type === 'file') {
+          return (
+            <div
+              key={idx}
+              className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 my-1.5 rounded-lg border border-blue-500/30 bg-blue-500/10 text-xs gap-2"
+            >
+              <div className="flex items-center gap-2">
+                <FileText size={15} className="text-blue-400 flex-shrink-0" />
+                <span className="font-semibold text-gray-100">{b.content}</span>
+              </div>
+              <a
+                href={b.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-all shadow-sm flex-shrink-0"
+              >
+                <Download size={12} />
+                Download / View File
+              </a>
+            </div>
+          );
         }
         if (b.type === 'field') {
           return (
@@ -142,15 +185,20 @@ export function AdminInquiries() {
     }
   };
 
-  const formatDate = (s: string) => {
+  const formatDate = (s: any) => {
+    if (!s) return '—';
     try {
-      return new Date(s).toLocaleDateString('en-US', {
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return String(s);
+      return d.toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
       });
     } catch {
-      return s;
+      return String(s);
     }
   };
 
@@ -353,7 +401,10 @@ export function AdminInquiries() {
                     >
                       Submitted Details / Message
                     </p>
-                    <FormattedInquiryMessage text={selected.message || ''} />
+                    <FormattedInquiryMessage
+                      text={selected.message || ''}
+                      files={selected.payload_json?.files || []}
+                    />
                   </div>
 
                   {selected.payload_json?.files && selected.payload_json.files.length > 0 && (

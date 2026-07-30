@@ -1,4 +1,6 @@
-import { Router, Request, Response } from 'express';
+import { Router, Response } from 'express';
+import path from 'path';
+import fs from 'fs';
 import { db } from '../db';
 import { inquiries } from '../../src/db/schema';
 import { requireAdmin, AuthenticatedRequest } from '../middleware/auth';
@@ -7,7 +9,7 @@ import { eq, desc } from 'drizzle-orm';
 const router = Router();
 
 // GET /api/bossman/inquiries
-router.get('/', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
+router.get('/', requireAdmin, async (_req: AuthenticatedRequest, res: Response) => {
   try {
     const results = await db.select().from(inquiries).orderBy(desc(inquiries.created_at));
 
@@ -26,7 +28,7 @@ router.get('/', requireAdmin, async (req: AuthenticatedRequest, res: Response) =
         type: inq.type,
         status: inq.status,
         created_at: inq.created_at,
-        // Spread payload fields (name, email, company, message, etc.)
+        payload_json: payload, // Preserve raw payload_json for frontend attachment access
         ...payload,
       };
     });
@@ -56,6 +58,54 @@ router.put('/:id', requireAdmin, async (req: AuthenticatedRequest, res: Response
 router.delete('/:id', requireAdmin, async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
   try {
+    // 1. Fetch inquiry record to locate associated disk files
+    const records = await db.select().from(inquiries).where(eq(inquiries.id, id)).limit(1);
+    if (records.length > 0) {
+      const inq = records[0];
+      let payload: any = {};
+      try {
+        payload =
+          typeof inq.payload_json === 'string' ? JSON.parse(inq.payload_json) : inq.payload_json;
+      } catch {}
+
+      // Delete files from payload.files array
+      if (payload && Array.isArray(payload.files)) {
+        for (const f of payload.files) {
+          if (f.url) {
+            const relPath = f.url.startsWith('/') ? f.url.substring(1) : f.url;
+            const diskPath = path.join(process.cwd(), relPath);
+            if (fs.existsSync(diskPath)) {
+              try {
+                fs.unlinkSync(diskPath);
+                console.log(`✓ Deleted inquiry file from disk: ${diskPath}`);
+              } catch (e) {
+                console.error(`Failed to delete disk file: ${diskPath}`, e);
+              }
+            }
+          }
+        }
+      }
+
+      // Also scan payload.message for any uploaded filename paths in /uploads/
+      const messageText = payload?.message || '';
+      const uploadMatches = messageText.match(/\/uploads\/[^\s"')]+/g);
+      if (uploadMatches) {
+        for (const u of uploadMatches) {
+          const relPath = u.startsWith('/') ? u.substring(1) : u;
+          const diskPath = path.join(process.cwd(), relPath);
+          if (fs.existsSync(diskPath)) {
+            try {
+              fs.unlinkSync(diskPath);
+              console.log(`✓ Deleted message upload file from disk: ${diskPath}`);
+            } catch (e) {
+              console.error(`Failed to delete message file: ${diskPath}`, e);
+            }
+          }
+        }
+      }
+    }
+
+    // 2. Delete inquiry database record
     await db.delete(inquiries).where(eq(inquiries.id, id));
     res.json({ success: true });
   } catch (error) {
