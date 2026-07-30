@@ -49,17 +49,19 @@ export async function sendLeadNotificationEmail({ payload, cfg }: EmailDeliveryO
   // 1. Try standard SMTP Transport via Nodemailer if SMTP Host is configured
   if (host && pass) {
     try {
-      const isSecure = port === 465 || useTls;
+      const isPort465 = port === 465;
       const transporter = nodemailer.createTransport({
         host,
         port,
-        secure: isSecure,
+        secure: isPort465,
+        requireTLS: !isPort465 && useTls,
         auth: user ? { user, pass } : undefined,
         connectionTimeout: 10000,
         greetingTimeout: 10000,
         socketTimeout: 15000,
         tls: {
           rejectUnauthorized: false, // Prevents self-signed cert failures
+          ciphers: 'SSLv3',
         },
       });
 
