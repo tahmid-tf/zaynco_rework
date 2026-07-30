@@ -120,12 +120,13 @@ export function ContactPage() {
     submit(payload);
   };
 
-  const BUDGETS = ['Under $10k', '$10k - $30k', '$30k - $100k', '$100k+'];
+  const BUDGETS = ['Under $10k', '$10k - $30k', '$30k - $100k', '$100k+', "Let's Discuss"];
   const SERVICES_LIST = [
     'Web Dev',
     'Mobile Apps',
     'UX Design',
     'IoT Systems',
+    'AI Automation',
     'Branding',
     'Digital Marketing',
   ];
@@ -491,11 +492,11 @@ export function ContactPage() {
                             className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"
                             aria-hidden="true"
                           />
-                          Processing Scope...
+                          Sending Message...
                         </>
                       ) : (
                         <>
-                          Submit Project Brief <Send size={14} aria-hidden="true" />
+                          Send Message <Send size={14} aria-hidden="true" />
                         </>
                       )}
                     </button>
@@ -535,7 +536,7 @@ export function ContactPage() {
                     className="font-display text-3xl font-bold mb-4"
                     style={{ color: 'var(--foreground)' }}
                   >
-                    Brief Received!
+                    Message Received!
                   </h3>
                   <p
                     className="text-sm leading-relaxed max-w-md mx-auto mb-10"
@@ -543,7 +544,7 @@ export function ContactPage() {
                   >
                     Thank you,{' '}
                     <span className="text-[var(--foreground)] font-bold">{formData.name}</span>.
-                    We've captured your brief. Our team will review the requirements and contact you
+                    We've received your message. Our team will review your inquiry and contact you
                     at <span className="text-[#2776ea] font-mono-z">{formData.email}</span> soon.
                   </p>
                   <button
