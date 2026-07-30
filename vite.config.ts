@@ -42,6 +42,9 @@ export default defineConfig({
       },
     },
   },
+  esbuild: {
+    drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : [],
+  },
   build: {
     target: 'es2020',
     cssCodeSplit: true,
