@@ -1079,8 +1079,6 @@ export function Navbar() {
             className="h-7 w-auto object-contain"
             width="112"
             height="28"
-            decoding="async"
-            fetchPriority="high"
           />
         </Link>
 

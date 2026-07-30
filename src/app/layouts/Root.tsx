@@ -175,24 +175,23 @@ export function Root() {
     };
   }, []);
 
-  // 3. Scroll reset to top on route change.
+  // 3. Focus management + instant scroll-to-top on route change.
   useEffect(() => {
-    const scrollToTop = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+
+    requestAnimationFrame(() => {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
-    };
-
-    scrollToTop();
+    });
 
     const mainEl = document.getElementById('main-content');
     if (mainEl) {
       mainEl.focus({ preventScroll: true });
     }
-
-    const timer = setTimeout(scrollToTop, 50);
-    return () => clearTimeout(timer);
-  }, [location.pathname, location.search]);
+  }, [location.pathname]);
 
   // 4. Analytics: record a page view on every route change (public pages only).
   useEffect(() => {
@@ -244,7 +243,7 @@ export function Root() {
         <a href="#main-content" className="skip-link">
           Skip to Content
         </a>
-        <ScrollRestoration getKey={(location) => location.pathname} />
+        <ScrollRestoration />
         <Navbar />
         <main id="main-content" tabIndex={-1} className="outline-none">
           <Suspense

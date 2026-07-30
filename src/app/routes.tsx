@@ -78,12 +78,8 @@ const AdminNavigation = lazy(() =>
 const AdminAnalytics = lazy(() =>
   import('./pages/admin/AdminAnalytics').then((m) => ({ default: m.AdminAnalytics })),
 );
-const AdminServices = lazy(() =>
-  import('./pages/admin/AdminServices').then((m) => ({ default: m.AdminServices })),
-);
-const AdminServiceEditor = lazy(() =>
-  import('./pages/admin/AdminServiceEditor').then((m) => ({ default: m.AdminServiceEditor })),
-);
+import { AdminServices } from './pages/admin/AdminServices';
+import { AdminServiceEditor } from './pages/admin/AdminServiceEditor';
 const AdminTechStack = lazy(() =>
   import('./pages/admin/AdminTechStack').then((m) => ({ default: m.AdminTechStack })),
 );
