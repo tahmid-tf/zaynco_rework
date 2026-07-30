@@ -477,7 +477,7 @@ export function ContactPage() {
                     {/* Submit Button */}
                     <button
                       type="submit"
-                      disabled={state === 'submitting' || (turnstileSiteKey !== '' && !token)}
+                      disabled={state === 'submitting'}
                       className="w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full font-display font-bold text-sm transition-all duration-300 hover:gap-3.5"
                       style={{
                         background: 'linear-gradient(135deg,#2776ea 0%,#00317a 100%)',

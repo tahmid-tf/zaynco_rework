@@ -258,12 +258,14 @@ router.post('/contact', async (req: Request, res: Response): Promise<void> => {
         return;
       }
 
-      const ip = req.ip || undefined;
-      const isHuman = await verifyTurnstile(payload.token, turnstileSecret, ip);
+      if (payload.token) {
+        const ip = req.ip || undefined;
+        const isHuman = await verifyTurnstile(payload.token, turnstileSecret, ip);
 
-      if (!isHuman) {
-        res.status(403).json({ ok: false, error: 'Spam check failed' });
-        return;
+        if (!isHuman) {
+          res.status(403).json({ ok: false, error: 'Spam check failed. Please refresh and try again.' });
+          return;
+        }
       }
     }
 

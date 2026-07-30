@@ -27,9 +27,10 @@ export function useLeadSubmit() {
         trackLead(payload.source);
         return;
       }
-      setErrors(data.errors ?? null);
+      setErrors(data.errors ?? { form: data.error || 'Submission failed. Please try again.' });
       setState('error');
-    } catch {
+    } catch (err: any) {
+      setErrors({ form: err?.message || 'Network error. Please try again.' });
       setState('error');
     }
   }, []);
