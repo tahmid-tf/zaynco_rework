@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { applyFavicon } from '../../lib/favicon';
 import {
   Settings,
   Save,
@@ -271,7 +272,13 @@ export function AdminSettings() {
     setLoading(true);
     try {
       const res = await fetch('/api/bossman/settings', { headers: authHeader() });
-      if (res.ok) setSettings((await res.json()) as Record<string, string>);
+      if (res.ok) {
+        const data = (await res.json()) as Record<string, string>;
+        setSettings(data);
+        if (data.brandFaviconUrl || data.siteFavicon) {
+          applyFavicon(data.brandFaviconUrl || data.siteFavicon);
+        }
+      }
 
       // Fetch active admin account info
       const verifyRes = await fetch('/api/bossman/auth/verify', { headers: authHeader() });
@@ -292,12 +299,22 @@ export function AdminSettings() {
     setSaving(true);
     setMsg(null);
     try {
+      const favUrl = settings.brandFaviconUrl || settings.siteFavicon;
+      const updatedSettings = {
+        ...settings,
+        brandFaviconUrl: favUrl,
+        siteFavicon: favUrl,
+      };
+
       const res = await fetch('/api/bossman/settings', {
         method: 'PUT',
         headers: jsonHeader(),
-        body: JSON.stringify(settings),
+        body: JSON.stringify(updatedSettings),
       });
       if (!res.ok) throw new Error('Failed to save');
+
+      if (favUrl) applyFavicon(favUrl);
+
       setMsg({ type: 'success', text: 'Settings saved successfully!' });
       setTimeout(() => setMsg(null), 4000);
     } catch {
@@ -307,7 +324,14 @@ export function AdminSettings() {
     }
   };
 
-  const set = (k: string, v: string) => setSettings((prev) => ({ ...prev, [k]: v }));
+  const set = (k: string, v: string) => {
+    if (k === 'brandFaviconUrl' || k === 'siteFavicon') {
+      applyFavicon(v);
+      setSettings((prev) => ({ ...prev, brandFaviconUrl: v, siteFavicon: v }));
+    } else {
+      setSettings((prev) => ({ ...prev, [k]: v }));
+    }
+  };
   const setToggle = (k: string, v: boolean) => set(k, v ? '1' : '0');
   const on = (k: string) => settings[k] === '1' || settings[k] === 'true';
 

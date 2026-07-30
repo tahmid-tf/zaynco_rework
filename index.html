@@ -12,6 +12,17 @@
     <meta name="robots" content="index, follow" />
     <link rel="icon" href="/uploads/zaynco-square-logo-f1553f.webp" type="image/webp" />
     <link rel="apple-touch-icon" href="/uploads/zaynco-square-logo-f1553f.webp" />
+    <script>
+      (function() {
+        fetch('/api/settings').then(function(r){ return r.json(); }).then(function(s){
+          var fav = (s && (s.brandFaviconUrl || s.siteFavicon)) ? (s.brandFaviconUrl || s.siteFavicon) : '';
+          if (fav) {
+            var links = document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]');
+            links.forEach(function(l){ l.href = fav; });
+          }
+        }).catch(function(){});
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

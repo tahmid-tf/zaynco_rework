@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { KEYFRAMES, Navbar, Footer, ChatWidget } from '../_shared';
 import { LeadDrawerProvider } from '../components/LeadDrawer';
 import { MobileQuickActionBar } from '../components/MobileQuickActionBar';
+import { applyFavicon } from '../lib/favicon';
 
 const THEME_KEY = 'zaynco-theme';
 const SID_KEY = 'zaynco_sid';
@@ -142,15 +143,9 @@ export function Root() {
         }
 
         // Favicon override.
-        if (data.brandFaviconUrl) {
-          let link = document.querySelector<HTMLLinkElement>('link[data-injected="favicon"]');
-          if (!link) {
-            link = document.createElement('link');
-            link.rel = 'icon';
-            link.setAttribute('data-injected', 'favicon');
-            document.head.appendChild(link);
-          }
-          link.href = data.brandFaviconUrl;
+        const favUrl = data.brandFaviconUrl || data.siteFavicon;
+        if (favUrl) {
+          applyFavicon(favUrl);
         }
 
         // Default Open Graph / Twitter share image override.
