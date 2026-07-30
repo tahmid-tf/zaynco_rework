@@ -8,7 +8,31 @@ import { techStack, works, articles, jobs, services, testimonials } from '../../
 import { eq, asc } from 'drizzle-orm';
 import * as crypto from 'crypto';
 
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
+
 const router = Router();
+
+const BRIEF_UPLOADS_DIR = path.join(process.cwd(), 'uploads/briefs');
+if (!fs.existsSync(BRIEF_UPLOADS_DIR)) {
+  fs.mkdirSync(BRIEF_UPLOADS_DIR, { recursive: true });
+}
+
+const briefUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => {
+      cb(null, BRIEF_UPLOADS_DIR);
+    },
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      const cleanBase = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '_');
+      const uniqueName = `${cleanBase}_${Date.now()}_${crypto.randomBytes(3).toString('hex')}${ext}`;
+      cb(null, uniqueName);
+    },
+  }),
+  limits: { fileSize: 25 * 1024 * 1024 },
+});
 
 // GET /api/navigation
 router.get('/navigation', async (req: Request, res: Response) => {
@@ -255,6 +279,7 @@ router.post('/contact', async (req: Request, res: Response): Promise<void> => {
         service: payload.service || null,
         budget: payload.budget || null,
         message: payload.message,
+        files: payload.files || [],
       },
       status: 'new',
     });
@@ -268,6 +293,23 @@ router.post('/contact', async (req: Request, res: Response): Promise<void> => {
     console.error('Error submitting lead/inquiry:', error);
     res.status(500).json({ ok: false, error: 'Internal Server Error' });
   }
+});
+
+// POST /api/upload-brief-file
+router.post('/upload-brief-file', briefUpload.single('file'), (req: Request, res: Response) => {
+  if (!req.file) {
+    res.status(400).json({ ok: false, error: 'No file provided' });
+    return;
+  }
+  const relativeUrl = `/uploads/briefs/${req.file.filename}`;
+  const sizeMB = (req.file.size / (1024 * 1024)).toFixed(2);
+  res.json({
+    ok: true,
+    name: req.file.originalname,
+    size: `${sizeMB} MB`,
+    url: relativeUrl,
+    mimeType: req.file.mimetype,
+  });
 });
 
 // POST /api/bossman/test-smtp

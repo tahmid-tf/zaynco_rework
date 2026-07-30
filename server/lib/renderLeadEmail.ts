@@ -186,6 +186,40 @@ export function renderLeadEmail(p: LeadPayload): RenderedEmail {
                 ${formattedMessage}
               </div>
 
+              ${
+                p.files && p.files.length > 0
+                  ? `
+              <!-- Attached Reference Files -->
+              <h3 style="color:#0f172a;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin:24px 0 12px 0;padding-bottom:6px;border-bottom:2px solid #2776ea;">
+                Attached Reference Documents (${p.files.length})
+              </h3>
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;">
+                ${p.files
+                  .map(
+                    (f) => `
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:8px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;">
+                    <div>
+                      <strong style="color:#0f172a;font-size:13px;display:block;">${escapeHtml(
+                        f.name,
+                      )}</strong>
+                      <span style="color:#64748b;font-size:11px;">${escapeHtml(
+                        f.size || '',
+                      )}</span>
+                    </div>
+                    ${
+                      f.url
+                        ? `<a href="https://zaynco.com${escapeHtml(
+                            f.url,
+                          )}" target="_blank" style="padding:6px 12px;background:#2776ea;color:#ffffff;text-decoration:none;font-size:12px;font-weight:600;border-radius:6px;">Download / View</a>`
+                        : ''
+                    }
+                  </div>`,
+                  )
+                  .join('')}
+              </div>`
+                  : ''
+              }
+
               <!-- Reply Action Button -->
               <div style="margin-top:28px;text-align:center;">
                 <a href="mailto:${escapeHtml(

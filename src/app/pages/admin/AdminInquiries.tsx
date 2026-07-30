@@ -356,6 +356,48 @@ export function AdminInquiries() {
                     <FormattedInquiryMessage text={selected.message || ''} />
                   </div>
 
+                  {selected.payload_json?.files && selected.payload_json.files.length > 0 && (
+                    <div
+                      className="rounded-xl p-4 space-y-2"
+                      style={{
+                        background: 'rgba(255,255,255,0.03)',
+                        border: `1px solid ${C.border}`,
+                      }}
+                    >
+                      <p
+                        className="text-[0.65rem] uppercase tracking-wider mb-2 font-bold"
+                        style={{ color: C.textMuted }}
+                      >
+                        Attached Reference Files ({selected.payload_json.files.length})
+                      </p>
+                      <div className="space-y-2">
+                        {selected.payload_json.files.map((file: any, fIdx: number) => (
+                          <div
+                            key={fIdx}
+                            className="flex items-center justify-between p-2.5 rounded-lg border border-white/10 bg-white/5 text-xs"
+                          >
+                            <div>
+                              <span className="font-medium text-gray-200 block">{file.name}</span>
+                              <span className="text-[0.65rem] text-gray-400">{file.size}</span>
+                            </div>
+                            {file.url ? (
+                              <a
+                                href={file.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-all"
+                              >
+                                Download File
+                              </a>
+                            ) : (
+                              <span className="text-[0.65rem] text-gray-500 italic">No URL</span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   <div className="flex gap-2 pt-1">
                     <button
                       onClick={() =>

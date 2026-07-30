@@ -9,6 +9,7 @@ export interface LeadPayload {
   service?: string;
   budget?: string;
   message: string;
+  files?: Array<{ name: string; size: string; url: string; mimeType?: string }>;
   consent: boolean;
   /** honeypot — must be empty */
   website?: string;

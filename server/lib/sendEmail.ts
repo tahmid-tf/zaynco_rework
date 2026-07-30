@@ -1,4 +1,6 @@
 import nodemailer from 'nodemailer';
+import path from 'path';
+import fs from 'fs';
 import type { LeadPayload } from '../../src/app/lib/leads';
 import { renderLeadEmail } from './renderLeadEmail';
 
@@ -46,6 +48,31 @@ export async function sendLeadNotificationEmail({ payload, cfg }: EmailDeliveryO
 
   const { subject, html, text } = renderLeadEmail(payload);
 
+  // Prepare attachments if files were uploaded
+  const nodemailerAttachments: Array<{ filename: string; path: string }> = [];
+  const resendAttachments: Array<{ filename: string; content: string }> = [];
+
+  if (payload.files && Array.isArray(payload.files)) {
+    for (const f of payload.files) {
+      if (f.url) {
+        const relativeUrl = f.url.startsWith('/') ? f.url.substring(1) : f.url;
+        const diskPath = path.join(process.cwd(), relativeUrl);
+        if (fs.existsSync(diskPath)) {
+          nodemailerAttachments.push({ filename: f.name, path: diskPath });
+          try {
+            const fileBuf = fs.readFileSync(diskPath);
+            resendAttachments.push({
+              filename: f.name,
+              content: fileBuf.toString('base64'),
+            });
+          } catch (e) {
+            console.error(`Failed to read file for Resend attachment: ${diskPath}`, e);
+          }
+        }
+      }
+    }
+  }
+
   // 1. Try standard SMTP Transport via Nodemailer if SMTP Host is configured
   if (host && pass) {
     try {
@@ -71,6 +98,7 @@ export async function sendLeadNotificationEmail({ payload, cfg }: EmailDeliveryO
         subject,
         html,
         text,
+        attachments: nodemailerAttachments,
       });
 
       console.log(`✓ Email sent successfully via SMTP (${host}:${port}):`, info.messageId);
@@ -89,20 +117,26 @@ export async function sendLeadNotificationEmail({ payload, cfg }: EmailDeliveryO
   ).trim();
   if (resendApiKey && resendApiKey.startsWith('re_')) {
     try {
+      const resendBody: any = {
+        from: formattedFrom,
+        to: recipient,
+        reply_to: payload.email,
+        subject,
+        html,
+        text,
+      };
+
+      if (resendAttachments.length > 0) {
+        resendBody.attachments = resendAttachments;
+      }
+
       const emailRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${resendApiKey}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          from: formattedFrom,
-          to: recipient,
-          reply_to: payload.email,
-          subject,
-          html,
-          text,
-        }),
+        body: JSON.stringify(resendBody),
       });
 
       if (emailRes.ok) {

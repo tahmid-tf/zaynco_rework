@@ -38,6 +38,8 @@ import { useLeadSubmit } from '../lib/useLeadSubmit';
 interface UploadedFile {
   name: string;
   size: string;
+  url: string;
+  mimeType?: string;
 }
 
 interface OnboardingState {
@@ -507,16 +509,50 @@ export function OnboardingPage() {
     });
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
-    const fileList = Array.from(e.target.files).map((f) => {
-      const sizeMB = (f.size / (1024 * 1024)).toFixed(2);
-      return {
-        name: f.name,
-        size: `${sizeMB} MB`,
-      };
-    });
-    setFormData((prev) => ({ ...prev, files: [...prev.files, ...fileList] }));
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files || e.target.files.length === 0) return;
+    const selectedFiles = Array.from(e.target.files);
+
+    for (const file of selectedFiles) {
+      try {
+        const formDataUpload = new FormData();
+        formDataUpload.append('file', file);
+
+        const res = await fetch('/api/upload-brief-file', {
+          method: 'POST',
+          body: formDataUpload,
+        });
+
+        if (res.ok) {
+          const uploaded = await res.json();
+          setFormData((prev) => ({
+            ...prev,
+            files: [
+              ...prev.files,
+              {
+                name: uploaded.name || file.name,
+                size: uploaded.size || `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
+                url: uploaded.url,
+                mimeType: uploaded.mimeType || file.type,
+              },
+            ],
+          }));
+        } else {
+          const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+          setFormData((prev) => ({
+            ...prev,
+            files: [...prev.files, { name: file.name, size: `${sizeMB} MB`, url: '' }],
+          }));
+        }
+      } catch (err) {
+        console.error('File upload failed:', err);
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        setFormData((prev) => ({
+          ...prev,
+          files: [...prev.files, { name: file.name, size: `${sizeMB} MB`, url: '' }],
+        }));
+      }
+    }
   };
 
   const handleRemoveFile = (index: number) => {
@@ -621,6 +657,7 @@ ${filesStr}
       message: generateSummaryText(),
       service: serviceName,
       budget: formData.budget,
+      files: formData.files,
       consent: true,
       token,
       website: honeypot, // honeypot
