@@ -5,7 +5,7 @@ import path from 'path';
 import fs from 'fs';
 import * as dotenv from 'dotenv';
 import { db } from './db';
-import { redirects, globalSettings } from '../src/db/schema';
+import { redirects, globalSettings, articles } from '../src/db/schema';
 import { eq, and } from 'drizzle-orm';
 
 // Import routes
@@ -553,8 +553,22 @@ process.on('uncaughtException', (error) => {
   process.exit(1);
 });
 
+async function ensureArticleAuthorsUpdated() {
+  try {
+    await db.update(articles).set({
+      author_name: 'Staff Correspondent',
+      author_role: 'Technical Writer',
+    });
+  } catch (err) {
+    console.error('Failed to update article authors on startup:', err);
+  }
+}
+
 app.listen(PORT, () => {
   console.log(`🚀 Express server running on http://localhost:${PORT}`);
+  ensureArticleAuthorsUpdated().catch((err) =>
+    console.error('Failed article authors update on startup:', err),
+  );
   ensurePartnersClientsCountriesSeeded().catch((err) =>
     console.error('Failed auto-seed on startup:', err),
   );
