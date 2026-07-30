@@ -82,7 +82,11 @@ export async function sendLeadNotificationEmail({ payload, cfg }: EmailDeliveryO
   }
 
   // 2. Fallback to Resend HTTP REST API if API Key is available
-  const resendApiKey = pass || process.env.RESEND_API_KEY;
+  const resendApiKey = (
+    cfg.resendApiKey ||
+    process.env.RESEND_API_KEY ||
+    (pass.startsWith('re_') ? pass : '')
+  ).trim();
   if (resendApiKey && resendApiKey.startsWith('re_')) {
     try {
       const emailRes = await fetch('https://api.resend.com/emails', {

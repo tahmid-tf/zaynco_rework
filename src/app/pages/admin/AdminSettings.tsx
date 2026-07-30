@@ -1037,6 +1037,13 @@ export function AdminSettings() {
                       placeholder="Zaynco Solution"
                     />
                   </Field>
+                  <Field label="Resend API Key (Fallback)" hint="Automatic HTTP API fallback if SMTP fails">
+                    <input
+                      type="password"
+                      {...inputProps('resendApiKey')}
+                      placeholder="re_BF2BEJgX_38ZFSGxbUJSfLKCVhTeUyFwU"
+                    />
+                  </Field>
                 </div>
                 <div className="flex items-center justify-between pt-3 border-t border-white/10">
                   <Toggle
