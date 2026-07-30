@@ -448,11 +448,20 @@ if (process.env.NODE_ENV === 'production') {
   );
 
   app.get('*splat', async (req, res, next) => {
-    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
-      return next();
+    if (req.path.startsWith('/api')) {
+      return res.status(404).json({ error: 'API endpoint not found' });
     }
+
+    const isMissingUpload = req.path.startsWith('/uploads');
+
     const htmlPath = path.join(process.cwd(), 'dist/index.html');
-    if (!fs.existsSync(htmlPath)) return res.sendFile(htmlPath);
+    if (!fs.existsSync(htmlPath)) {
+      return res.status(404).send('Page Not Found');
+    }
+
+    if (isMissingUpload) {
+      res.status(404);
+    }
 
     try {
       let html = fs.readFileSync(htmlPath, 'utf-8');
@@ -511,6 +520,18 @@ if (process.env.NODE_ENV === 'production') {
     }
   });
 }
+
+// Fallback 404 handler for missing uploads or unhandled routes
+app.use((req: express.Request, res: express.Response) => {
+  if (req.path.startsWith('/api')) {
+    return res.status(404).json({ error: 'Endpoint not found' });
+  }
+  const htmlPath = path.join(process.cwd(), 'dist/index.html');
+  if (fs.existsSync(htmlPath)) {
+    return res.status(404).sendFile(htmlPath);
+  }
+  res.status(404).send('404 - Page Not Found');
+});
 
 // Custom Global Error Handler to prevent stack trace leaks in production
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
