@@ -222,6 +222,17 @@ router.get('/admin', requireAdmin, async (req, res) => {
   }
 });
 
+// DELETE /api/bossman/analytics  — clear all analytics tracking data
+router.delete('/admin', requireAdmin, async (_req, res) => {
+  try {
+    await db.delete(pageViews);
+    res.json({ ok: true, message: 'All analytics data cleared successfully' });
+  } catch (err) {
+    console.error('Failed to clear analytics:', err);
+    res.status(500).json({ error: 'Failed to clear analytics data' });
+  }
+});
+
 // ── Link / image audit helpers ────────────────────────────────────────────────
 
 type Candidate = { kind: 'image' | 'link'; url: string; source: string };

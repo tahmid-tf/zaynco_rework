@@ -14,6 +14,7 @@ import {
   Activity,
   Zap,
   ExternalLink,
+  Trash2,
 } from 'lucide-react';
 import { AdminPage, AdminPageHeader, AdminCard, AdminCardHeader, C, authHeader } from './_adminUI';
 
@@ -311,6 +312,7 @@ export function AdminAnalytics() {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [clearing, setClearing] = useState(false);
 
   const load = () => {
     setLoading(true);
@@ -319,6 +321,31 @@ export function AdminAnalytics() {
       .then((d) => setData(d))
       .catch(console.error)
       .finally(() => setLoading(false));
+  };
+
+  const handleClearAnalytics = () => {
+    if (
+      !confirm(
+        'Are you sure you want to clear all recorded analytics data? This will reset all page views to start tracking fresh data.',
+      )
+    ) {
+      return;
+    }
+    setClearing(true);
+    fetch('/api/bossman/analytics/admin', {
+      method: 'DELETE',
+      headers: authHeader(),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.ok) {
+          load();
+        } else {
+          alert(d.error || 'Failed to clear analytics');
+        }
+      })
+      .catch((err) => alert(err.message))
+      .finally(() => setClearing(false));
   };
 
   useEffect(() => {
@@ -397,6 +424,20 @@ export function AdminAnalytics() {
         accent={C.blue}
         actions={
           <div className="flex items-center gap-2">
+            <button
+              onClick={handleClearAnalytics}
+              disabled={clearing}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all hover:bg-red-500/20"
+              style={{
+                background: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+                color: '#EF4444',
+              }}
+              title="Clear all recorded page views"
+            >
+              <Trash2 size={13} />
+              {clearing ? 'Clearing...' : 'Clear Data'}
+            </button>
             <div
               className="flex gap-0.5 p-1 rounded-xl"
               style={{ background: C.surface, border: `1px solid ${C.border}` }}
