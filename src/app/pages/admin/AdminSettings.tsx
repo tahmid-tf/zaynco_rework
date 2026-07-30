@@ -155,10 +155,10 @@ export function AdminSettings() {
     setTestingSmtp(true);
     setMsg(null);
     try {
-      await handleSave();
       const res = await fetch('/api/bossman/test-smtp', {
         method: 'POST',
         headers: { ...jsonHeader(), ...authHeader() },
+        body: JSON.stringify(settings),
       });
       const data = (await res.json()) as any;
       if (res.ok && data.ok) {

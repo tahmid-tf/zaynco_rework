@@ -279,6 +279,10 @@ router.post('/bossman/test-smtp', async (req: Request, res: Response): Promise<v
       cfg[r.key] = r.value;
     });
 
+    if (req.body && typeof req.body === 'object') {
+      Object.assign(cfg, req.body);
+    }
+
     const { sendLeadNotificationEmail } = await import('../lib/sendEmail');
     const result = await sendLeadNotificationEmail({
       payload: {

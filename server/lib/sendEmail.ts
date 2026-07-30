@@ -8,17 +8,29 @@ export interface EmailDeliveryOptions {
 }
 
 export async function sendLeadNotificationEmail({ payload, cfg }: EmailDeliveryOptions) {
-  const host = cfg.smtpHost || process.env.SMTP_HOST;
-  const port = parseInt(cfg.smtpPort || process.env.SMTP_PORT || '587', 10);
-  const user = cfg.smtpUser || process.env.SMTP_USER || process.env.RESEND_USER;
-  const pass = cfg.smtpPassword || process.env.SMTP_PASSWORD || process.env.RESEND_API_KEY;
+  const rawHost = (cfg.smtpHost || process.env.SMTP_HOST || '').trim();
+  // Auto-correct common typos like letter 'o' instead of zero '0' in 'smtpo101' -> 'smtp0101'
+  const host = rawHost.replace(/^smtpo([0-9]+)/i, 'smtp0$1');
+  const port = parseInt(cfg.smtpPort || process.env.SMTP_PORT || '465', 10);
+  const user = (cfg.smtpUser || process.env.SMTP_USER || process.env.RESEND_USER || '').trim();
+  const pass = (cfg.smtpPassword || process.env.SMTP_PASSWORD || process.env.RESEND_API_KEY || '').trim();
   const rawFrom =
-    cfg.smtpFromEmail ||
+    (cfg.smtpFromEmail ||
     process.env.SMTP_FROM_EMAIL ||
     process.env.RESEND_FROM ||
-    'Zaynco Leads <leads@zaynco.com>';
-  const fromName = cfg.smtpFromName || process.env.SMTP_FROM_NAME || 'Zaynco Solutions';
-  const useTls = cfg.smtpTls === '1' || cfg.smtpTls === 'true' || cfg.smtpTls === 'on';
+    'Zaynco Leads <no-reply@zaynco.com>').trim();
+  const fromName = (cfg.smtpFromName || process.env.SMTP_FROM_NAME || 'Zaynco Solution').trim();
+
+  // Support both smtpTls and smtpSecure setting keys
+  const useTls =
+    cfg.smtpTls === '1' ||
+    cfg.smtpTls === 'true' ||
+    cfg.smtpTls === 'on' ||
+    cfg.smtpSecure === '1' ||
+    cfg.smtpSecure === 'true' ||
+    cfg.smtpSecure === 'on';
+
+  let lastSmtpError = '';
 
   // Determine recipient based on form type / source
   let recipient = cfg.contactEmail || process.env.RESEND_TO || 'hello@zaynco.com';
@@ -37,11 +49,15 @@ export async function sendLeadNotificationEmail({ payload, cfg }: EmailDeliveryO
   // 1. Try standard SMTP Transport via Nodemailer if SMTP Host is configured
   if (host && pass) {
     try {
+      const isSecure = port === 465 || useTls;
       const transporter = nodemailer.createTransport({
         host,
         port,
-        secure: port === 465 || useTls,
+        secure: isSecure,
         auth: user ? { user, pass } : undefined,
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
         tls: {
           rejectUnauthorized: false, // Prevents self-signed cert failures
         },
@@ -58,14 +74,15 @@ export async function sendLeadNotificationEmail({ payload, cfg }: EmailDeliveryO
 
       console.log(`✓ Email sent successfully via SMTP (${host}:${port}):`, info.messageId);
       return { ok: true, provider: 'smtp', messageId: info.messageId };
-    } catch (smtpErr) {
-      console.error('⚠️ SMTP delivery failed, attempting Resend HTTP API fallback:', smtpErr);
+    } catch (smtpErr: any) {
+      lastSmtpError = smtpErr?.message || String(smtpErr);
+      console.error(`⚠️ SMTP delivery failed (${host}:${port}):`, lastSmtpError);
     }
   }
 
   // 2. Fallback to Resend HTTP REST API if API Key is available
   const resendApiKey = pass || process.env.RESEND_API_KEY;
-  if (resendApiKey && resendApiKey !== 're_xxxxxxxxxxxx') {
+  if (resendApiKey && resendApiKey.startsWith('re_')) {
     try {
       const emailRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
@@ -96,6 +113,10 @@ export async function sendLeadNotificationEmail({ payload, cfg }: EmailDeliveryO
     }
   }
 
-  console.log(`✉️ (Dev Mode) Lead recorded in CRM for source: ${payload.source}`);
-  return { ok: false, error: 'No valid SMTP credentials or Resend API key' };
+  return {
+    ok: false,
+    error: lastSmtpError
+      ? `SMTP Connection Error (${host}:${port}): ${lastSmtpError}`
+      : 'No valid SMTP credentials or Resend API key configured in Settings',
+  };
 }
