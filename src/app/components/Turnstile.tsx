@@ -1,27 +1,37 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 declare global {
   interface Window {
+    onloadTurnstileCallback?: () => void;
     turnstile?: {
       render: (
-        el: HTMLElement,
+        el: HTMLElement | string,
         opts: {
           sitekey: string;
           callback: (token: string) => void;
+          'error-callback'?: () => void;
+          'expired-callback'?: () => void;
           theme?: 'light' | 'dark' | 'auto';
           size?: 'normal' | 'compact';
         },
       ) => string;
       remove: (id: string) => void;
+      reset: (id?: string) => void;
     };
   }
 }
 
 const SCRIPT_ID = 'cf-turnstile-script';
+let scriptPromise: Promise<void> | null = null;
 
 function loadScript(): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (window.turnstile) return resolve();
+  if (window.turnstile) return Promise.resolve();
+  if (scriptPromise) return scriptPromise;
+
+  scriptPromise = new Promise((resolve, reject) => {
+    window.onloadTurnstileCallback = () => {
+      resolve();
+    };
 
     const existingScript = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
     if (existingScript) {
@@ -41,25 +51,17 @@ function loadScript(): Promise<void> {
 
     const s = document.createElement('script');
     s.id = SCRIPT_ID;
-    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback';
     s.async = true;
     s.defer = true;
-    s.onload = () => {
-      let attempts = 0;
-      const interval = setInterval(() => {
-        attempts++;
-        if (window.turnstile) {
-          clearInterval(interval);
-          resolve();
-        } else if (attempts > 20) {
-          clearInterval(interval);
-          resolve();
-        }
-      }, 50);
+    s.onerror = (err) => {
+      scriptPromise = null;
+      reject(err);
     };
-    s.onerror = () => reject(new Error('Failed to load Turnstile'));
     document.head.appendChild(s);
   });
+
+  return scriptPromise;
 }
 
 export function Turnstile({
@@ -71,67 +73,53 @@ export function Turnstile({
   onToken: (token: string) => void;
   theme?: 'light' | 'dark' | 'auto';
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const widgetId = useRef<string | null>(null);
-  const [error, setError] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!siteKey) return;
-    let cancelled = false;
+    let isMounted = true;
 
     loadScript()
       .then(() => {
-        if (cancelled || !ref.current) return;
+        if (!isMounted || !containerRef.current || !window.turnstile) return;
 
-        let renderAttempts = 0;
-        const tryRender = () => {
-          if (cancelled || !ref.current) return;
-          if (window.turnstile && typeof window.turnstile.render === 'function') {
-            try {
-              if (widgetId.current && window.turnstile.remove) {
-                try {
-                  window.turnstile.remove(widgetId.current);
-                } catch {}
-              }
-              widgetId.current = window.turnstile.render(ref.current, {
-                sitekey: siteKey,
-                theme,
-                callback: onToken,
-              });
-            } catch (err) {
-              console.error('Turnstile render error:', err);
-            }
-          } else if (renderAttempts < 30) {
-            renderAttempts++;
-            setTimeout(tryRender, 100);
-          }
-        };
+        if (widgetIdRef.current && window.turnstile.remove) {
+          try {
+            window.turnstile.remove(widgetIdRef.current);
+          } catch {}
+          widgetIdRef.current = null;
+        }
 
-        tryRender();
+        try {
+          const id = window.turnstile.render(containerRef.current, {
+            sitekey: siteKey,
+            theme,
+            callback: (t: string) => {
+              if (isMounted) onToken(t);
+            },
+          });
+          widgetIdRef.current = id;
+        } catch (err) {
+          console.error('Turnstile render error:', err);
+        }
       })
       .catch((err) => {
-        console.error('Turnstile script error:', err);
-        setError(true);
+        console.error('Turnstile script load error:', err);
       });
 
     return () => {
-      cancelled = true;
-      if (widgetId.current && window.turnstile && typeof window.turnstile.remove === 'function') {
+      isMounted = false;
+      if (widgetIdRef.current && window.turnstile?.remove) {
         try {
-          window.turnstile.remove(widgetId.current);
+          window.turnstile.remove(widgetIdRef.current);
         } catch {}
+        widgetIdRef.current = null;
       }
     };
-  }, [siteKey, onToken, theme]);
+  }, [siteKey]);
 
   if (!siteKey) return null;
 
-  if (error)
-    return (
-      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-        Spam protection active.
-      </p>
-    );
-
-  return <div ref={ref} className="my-4 flex justify-center min-h-[65px]" />;
+  return <div ref={containerRef} className="my-4 flex justify-center min-h-[65px]" />;
 }
