@@ -334,9 +334,37 @@ const DEFAULT_ARTICLES: Article[] = [
       });
     };
 
+    const parseFaqSchema = (htmlContent: string) => {
+      const faqRegex = /<h3[^>]*>\s*(?:Q:\s*)?(.*?)\s*<\/h3>\s*<p[^>]*>\s*(?:A:\s*)?(.*?)\s*<\/p>/gi;
+      const questions: any[] = [];
+      let m;
+      while ((m = faqRegex.exec(htmlContent)) !== null) {
+        const questionText = m[1].replace(/<[^>]*>/g, '').trim();
+        const answerText = m[2].replace(/<[^>]*>/g, '').trim();
+        if (questionText && answerText && (questionText.length > 5 || answerText.length > 10)) {
+          questions.push({
+            '@type': 'Question',
+            name: questionText,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: answerText,
+            },
+          });
+        }
+      }
+      if (questions.length === 0) return null;
+      return {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: questions,
+      };
+    };
+
     const rawHtml = readingArticle.content.length === 1 ? readingArticle.content[0] : '';
     const headings = rawHtml ? parseHeadings(rawHtml) : [];
     const processedHtml = rawHtml ? injectHeadingIds(rawHtml) : '';
+    const faqSchema = rawHtml ? parseFaqSchema(rawHtml) : null;
+    const schemasToPass = faqSchema ? [articleSchema, faqSchema] : articleSchema;
 
     // Related articles logic
     const relatedArticles = list
@@ -357,7 +385,7 @@ const DEFAULT_ARTICLES: Article[] = [
         <SEO
           title={readingArticle.title}
           description={readingArticle.excerpt}
-          schema={articleSchema}
+          schema={schemasToPass}
         />
         {/* Full-Page Article Reader */}
         <div className="relative min-h-screen pt-28 pb-32">
