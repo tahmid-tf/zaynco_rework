@@ -13,8 +13,8 @@ const SEEDED_ARTICLES = [
       'Explore how translucent layers, dynamic backdrop blur filters, and subtle neon glows establish high-fidelity depth hierarchies in modern interfaces.',
     date: 'July 2, 2026',
     read_time: '5 min read',
-    author_name: 'Justina Marcinkutė',
-    author_role: 'Head of UI/UX',
+    author_name: 'Staff Correspondent',
+    author_role: 'Technical Writer',
     author_img:
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces&auto=format',
     image:
@@ -53,8 +53,8 @@ const SEEDED_ARTICLES = [
       'An engineering-focused comparison assessing architectural constraints, ORM productivity, and WebSocket transaction performance in digital systems.',
     date: 'June 15, 2026',
     read_time: '8 min read',
-    author_name: 'Tanvir Ahmed',
-    author_role: 'Head of Technology',
+    author_name: 'Staff Correspondent',
+    author_role: 'Technical Writer',
     author_img:
       'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=faces&auto=format',
     image:
@@ -91,8 +91,8 @@ const SEEDED_ARTICLES = [
       'How Largest Contentful Paint (LCP) and Interaction to Next Paint (INP) scores translate directly into user conversions and Google keyword rankings.',
     date: 'May 28, 2026',
     read_time: '6 min read',
-    author_name: 'Zayn Rahman',
-    author_role: 'Co-Founder & CEO',
+    author_name: 'Staff Correspondent',
+    author_role: 'Technical Writer',
     author_img:
       'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=faces&auto=format',
     image:

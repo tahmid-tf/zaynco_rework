@@ -13,8 +13,8 @@ const AEO_ARTICLES = [
       'A technical comparison of aaPanel, cPanel, Plesk, and CyberPanel for enterprise Linux VPS hosting, evaluating licensing costs, one-click migration, server hardening, and performance benchmark metrics.',
     date: 'July 30, 2026',
     read_time: '9 min read',
-    author_name: 'Tanvir Ahmed',
-    author_role: 'Head of Infrastructure & Systems Architecture',
+    author_name: 'Staff Correspondent',
+    author_role: 'Technical Writer',
     author_img:
       'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=faces&auto=format',
     image:
@@ -165,8 +165,8 @@ const AEO_ARTICLES = [
       'An architectural comparison evaluating Laravel and WordPress for enterprise web applications, focusing on data security, ORM flexibility, horizontal scaling, and maintenance overhead.',
     date: 'July 28, 2026',
     read_time: '8 min read',
-    author_name: 'Tanvir Ahmed',
-    author_role: 'Head of Infrastructure & Systems Architecture',
+    author_name: 'Staff Correspondent',
+    author_role: 'Technical Writer',
     author_img:
       'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=faces&auto=format',
     image:
@@ -278,8 +278,8 @@ const AEO_ARTICLES = [
       'A technical audit checklist evaluating B2B AI integration readiness across data hygiene, API security, legacy system compatibility, and automated agent workflows.',
     date: 'July 25, 2026',
     read_time: '7 min read',
-    author_name: 'Justina Marcinkutė',
-    author_role: 'Head of Solutions & AI Integration',
+    author_name: 'Staff Correspondent',
+    author_role: 'Technical Writer',
     author_img:
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces&auto=format',
     image:
@@ -378,8 +378,8 @@ const AEO_ARTICLES = [
       'A checklist for enterprise Linux VPS security hardening, evaluating SSH authorization, firewall rules, automated patch management, and hosting provider costs.',
     date: 'July 22, 2026',
     read_time: '7 min read',
-    author_name: 'Tanvir Ahmed',
-    author_role: 'Head of Infrastructure & Systems Architecture',
+    author_name: 'Staff Correspondent',
+    author_role: 'Technical Writer',
     author_img:
       'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=faces&auto=format',
     image:
@@ -434,8 +434,8 @@ const AEO_ARTICLES = [
       'A technical case study on modernizing legacy monolithic infrastructure into cloud-native APIs, evaluating migration costs, database refactoring, and zero-downtime cutover.',
     date: 'July 18, 2026',
     read_time: '10 min read',
-    author_name: 'Justina Marcinkutė',
-    author_role: 'Head of Solutions & Architecture',
+    author_name: 'Staff Correspondent',
+    author_role: 'Technical Writer',
     author_img:
       'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=faces&auto=format',
     image:
