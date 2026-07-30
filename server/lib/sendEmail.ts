@@ -54,14 +54,13 @@ export async function sendLeadNotificationEmail({ payload, cfg }: EmailDeliveryO
         host,
         port,
         secure: isPort465,
-        requireTLS: !isPort465 && useTls,
         auth: user ? { user, pass } : undefined,
-        connectionTimeout: 10000,
-        greetingTimeout: 10000,
-        socketTimeout: 15000,
+        connectionTimeout: 15000,
+        greetingTimeout: 15000,
+        socketTimeout: 20000,
         tls: {
-          rejectUnauthorized: false, // Prevents self-signed cert failures
-          ciphers: 'SSLv3',
+          rejectUnauthorized: false,
+          servername: host,
         },
       });
 
