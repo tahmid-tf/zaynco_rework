@@ -3,12 +3,12 @@
 }
 
 @media (min-width: 1025px) {
-  img.zs-certificates {
-    width: 18%;
-    position: absolute;
-    top: 190px;
-    right: 30px;
-  }
+    img.zs-certificates {
+        width: 18%;
+        position: absolute;
+        top: 225px;
+        right: 30px;
+    }
 }
 
 @media (max-width: 1024px) {
