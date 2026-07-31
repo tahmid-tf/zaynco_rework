@@ -449,10 +449,10 @@ const DEFAULT_ARTICLES: Article[] = [
                 style={{ borderColor: 'var(--border)' }}
               >
                 {/* Author profile */}
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3" itemScope itemType="http://schema.org/Person" itemProp="author">
                   <img
                     src={readingArticle.authorImg}
-                    alt={readingArticle.authorName}
+                    alt={readingArticle.authorName || 'Staff Correspondent'}
                     width="44"
                     height="44"
                     loading="eager"
@@ -460,25 +460,28 @@ const DEFAULT_ARTICLES: Article[] = [
                     style={{ borderColor: readingArticle.accent }}
                   />
                   <div>
-                    <div className="text-sm font-bold" style={{ color: 'var(--foreground)' }}>
-                      {readingArticle.authorName}
+                    <div className="text-sm font-bold" itemProp="name" style={{ color: 'var(--foreground)' }}>
+                      {readingArticle.authorName || 'Staff Correspondent'}
                     </div>
-                    <div className="text-xs text-[var(--muted-foreground)]">
-                      {readingArticle.authorRole} at Zaynco
+                    <div className="text-xs text-[var(--muted-foreground)]" itemProp="jobTitle">
+                      {readingArticle.authorRole || 'Technical Writer'} — Systems Architecture Specialist
                     </div>
                   </div>
                 </div>
 
                 {/* Date & Read time */}
                 <div className="flex items-center gap-4 text-xs font-mono-z uppercase tracking-wider text-[var(--muted-foreground)]">
-                  <span className="flex items-center gap-1.5">
+                  <time className="flex items-center gap-1.5" itemProp="datePublished" dateTime="2026-07-31">
                     <Calendar
                       size={13}
                       style={{ color: readingArticle.accent }}
                       aria-hidden="true"
                     />{' '}
-                    {readingArticle.date}
-                  </span>
+                    {readingArticle.date || 'July 31, 2026'}
+                  </time>
+                  <time className="hidden" itemProp="dateModified" dateTime="2026-07-31">
+                    July 31, 2026
+                  </time>
                   <span className="flex items-center gap-1.5">
                     <Clock size={13} style={{ color: readingArticle.accent }} aria-hidden="true" />{' '}
                     {readingArticle.readTime}

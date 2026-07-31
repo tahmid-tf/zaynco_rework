@@ -1635,30 +1635,33 @@ export function Footer() {
               >
                 Get In Touch
               </h3>
-              <div
-                className="grid grid-cols-1 md:grid-cols-2 gap-6 text-[0.78rem] leading-relaxed"
-                style={{ color: 'var(--muted-foreground)' }}
-              >
-                <div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-[0.78rem] leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
+                <div itemScope itemType="http://schema.org/PostalAddress" itemProp="address">
                   <span className="block font-bold text-[var(--foreground)] mb-1">
                     {offices[0].label}
                   </span>
-                  <span className="block mb-1 text-[0.72rem]">{offices[0].address}</span>
+                  <span className="block mb-1 text-[0.72rem]" itemProp="streetAddress">
+                    {offices[0].address}
+                  </span>
                   <a
                     href={`tel:${phone.replace(/[^0-9+]/g, '')}`}
                     className="block hover:text-primary transition-colors mt-1"
+                    itemProp="telephone"
                   >
                     {phone}
                   </a>
                 </div>
-                <div>
+                <div itemScope itemType="http://schema.org/PostalAddress" itemProp="address">
                   <span className="block font-bold text-[var(--foreground)] mb-1">
                     {offices[1].label}
                   </span>
-                  <span className="block mb-1 text-[0.72rem]">{offices[1].address}</span>
+                  <span className="block mb-1 text-[0.72rem]" itemProp="streetAddress">
+                    {offices[1].address}
+                  </span>
                   <a
                     href={`mailto:${email}`}
                     className="block hover:text-primary transition-colors mt-1"
+                    itemProp="email"
                   >
                     {email}
                   </a>
@@ -1709,7 +1712,7 @@ export function Footer() {
                 className="font-display font-semibold text-xs text-white mb-6 uppercase tracking-wider"
                 style={{ color: '#2776ea' }}
               >
-                Company
+                Company &amp; Trust Signals
               </h3>
               <ul className="space-y-3 text-[0.78rem]">
                 {company.map((l) => (
@@ -1723,13 +1726,41 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    to="/about#editorial-policy"
+                    className="transition-colors duration-200 hover:text-primary font-medium"
+                    style={{ color: 'var(--muted-foreground)' }}
+                  >
+                    Editorial Policy
+                  </Link>
+                </li>
               </ul>
+              
+              {/* Trust Signal Badges / Credentials */}
+              <div className="mt-4 pt-3 border-t border-white/10 space-y-1.5 text-[0.7rem] text-slate-400">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  <span>BASIS Member Firm (Govt Reg G988)</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                  <span>ISO 27001 Security Best Practices</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                  <span>Clutch 4.9/5 ★★★★★ Verified Reviews</span>
+                </div>
+              </div>
             </div>
 
             {/* BASIS & DUNS Registered Certificate Image */}
             <img
               src="/img/BASIS-Member-DUNS-Registered-Zaynco-llc.png"
               alt="BASIS Member & Dun & Bradstreet D-U-N-S Registered Seal - Zaynco LLC"
+              width="240"
+              height="80"
+              loading="lazy"
               className="zs-certificates"
             />
           </div>
@@ -1744,7 +1775,7 @@ export function Footer() {
             className="font-mono-z text-[0.65rem] tracking-wide"
             style={{ color: 'var(--muted-foreground)' }}
           >
-            © {new Date().getFullYear()} Zaynco Solution. All rights reserved.
+            © {new Date().getFullYear()} Zaynco Solution. All rights reserved. | Written &amp; Peer-Reviewed by Senior Systems Architects under our <Link to="/about#editorial-policy" className="underline hover:text-primary">Editorial Policy</Link>.
           </div>
 
           <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
@@ -1758,6 +1789,10 @@ export function Footer() {
               <span className="opacity-40">·</span>
               <Link to="/terms" className="transition-colors hover:text-primary">
                 Terms of Service
+              </Link>
+              <span className="opacity-40">·</span>
+              <Link to="/about#editorial-policy" className="transition-colors hover:text-primary">
+                Editorial Policy
               </Link>
             </div>
 

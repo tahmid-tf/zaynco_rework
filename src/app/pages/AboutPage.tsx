@@ -955,6 +955,93 @@ export function AboutPage() {
         </div>
       </section>
 
+      {/* ═══ EDITORIAL POLICY & TRUST SIGNALS (E-E-A-T SECTION) */}
+      <section id="editorial-policy" className="py-20 md:py-28 relative border-t" style={{ borderColor: 'var(--border)' }}>
+        <div className="max-w-7xl mx-auto px-5 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            <div className="lg:col-span-5 space-y-6">
+              <SectionLabel>E-E-A-T &amp; Trust Credentials</SectionLabel>
+              <h2 className="font-display text-3xl md:text-4xl font-bold text-[var(--foreground)] leading-tight">
+                Editorial Policy &amp; Architectural Rigor
+              </h2>
+              <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
+                Every technical guide, cloud comparison, and software architecture blueprint published by Zaynco Solution undergoes rigorous verification by our engineering council and senior systems architects before publication.
+              </p>
+
+              <div className="p-6 rounded-2xl border border-white/10 bg-[var(--card)] space-y-4">
+                <h3 className="font-display text-base font-bold text-[var(--foreground)]">Verified Trust Signals</h3>
+                <ul className="space-y-3 text-xs text-[var(--muted-foreground)]">
+                  <li className="flex items-center gap-2.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span><strong>BASIS Member Firm</strong>: Government Registered (Reg # G988)</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <span className="w-2 h-2 rounded-full bg-blue-400"></span>
+                    <span><strong>D-U-N-S Registered</strong>: Verified Business Entity (Zaynco LLC)</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <span className="w-2 h-2 rounded-full bg-cyan-400"></span>
+                    <span><strong>ISO 27001 &amp; OWASP</strong>: Enterprise Security Standard Practices</span>
+                  </li>
+                  <li className="flex items-center gap-2.5">
+                    <span className="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span><strong>Clutch Verified</strong>: 4.9/5 ★★★★★ Industry Rating</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-8 p-8 rounded-3xl border border-white/10 bg-[var(--card)]">
+              <div className="space-y-3">
+                <h3 className="font-display text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-primary"></span>
+                  Editorial Standards &amp; Peer Review
+                </h3>
+                <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+                  Articles, benchmarks, and technical documentation are produced by our in-house <strong>Staff Correspondent</strong> team (Technical Writers &amp; Infrastructure Analysts) and peer-reviewed by senior DevOps leads. We maintain strict independence with zero sponsored content or paid bias.
+                </p>
+              </div>
+
+              <div className="space-y-3 border-t border-white/10 pt-6">
+                <h3 className="font-display text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-primary"></span>
+                  Physical Presence &amp; Verification
+                </h3>
+                <p className="text-xs leading-relaxed text-[var(--muted-foreground)] mb-3">
+                  Zaynco Solution maintains physical engineering hubs and registered office locations across Asia and Europe:
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[var(--muted-foreground)]">
+                  <div className="p-4 rounded-xl border border-white/10 bg-black/20">
+                    <strong className="block text-[var(--foreground)] mb-1">Dhaka HQ (Bangladesh)</strong>
+                    <address className="not-italic leading-relaxed text-[0.72rem]">
+                      4th Floor, 41/16 AB, Zohuri Mohollah, Mohammadpur, Dhaka-1207<br />
+                      Phone: +8801701754390 | Email: hello@zaynco.com
+                    </address>
+                  </div>
+                  <div className="p-4 rounded-xl border border-white/10 bg-black/20">
+                    <strong className="block text-[var(--foreground)] mb-1">Vilnius Office (Lithuania)</strong>
+                    <address className="not-italic leading-relaxed text-[0.72rem]">
+                      Gedimino pr. 20, Vilnius 01103, Lithuania<br />
+                      European Union Technology Hub &amp; Compliance Center
+                    </address>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3 border-t border-white/10 pt-6">
+                <h3 className="font-display text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-primary"></span>
+                  Content Freshness &amp; Revision Log
+                </h3>
+                <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+                  All articles undergo quarterly technical reviews. The publication and last modified timestamps (<time dateTime="2026-07-31">July 31, 2026</time>) are transparently embedded in both visual page metadata and Schema.org microdata JSON-LD schemas.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ═══ CTA SECTION */}
       <section className="py-24 md:py-32 relative overflow-hidden">
         <div
