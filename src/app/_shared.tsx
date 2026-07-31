@@ -1736,22 +1736,6 @@ export function Footer() {
                   </Link>
                 </li>
               </ul>
-              
-              {/* Trust Signal Badges / Credentials */}
-              <div className="mt-4 pt-3 border-t border-white/10 space-y-1.5 text-[0.7rem] text-slate-400">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                  <span>BASIS Member Firm (Govt Reg G988)</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
-                  <span>ISO 27001 Security Best Practices</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                  <span>Clutch 4.9/5 ★★★★★ Verified Reviews</span>
-                </div>
-              </div>
             </div>
 
             {/* BASIS & DUNS Registered Certificate Image */}
