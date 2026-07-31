@@ -82,6 +82,39 @@
         height: 100%;
       }
     </style>
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://zaynco.com/#organization",
+            "name": "Zaynco Solution",
+            "url": "https://zaynco.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://zaynco.com/uploads/zaynco-square-logo-f1553f.webp"
+            },
+            "sameAs": [
+              "https://www.facebook.com/zayncosolution",
+              "https://linkedin.com/company/zaynco",
+              "https://twitter.com/zaynco"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://zaynco.com/#website",
+            "url": "https://zaynco.com/",
+            "name": "Zaynco Solution",
+            "publisher": {
+              "@id": "https://zaynco.com/#organization"
+            }
+          }
+        ]
+      }
+    </script>
+
     <!-- Theme init: runs before React to avoid flash of wrong theme -->
     <script>
       (function () {
@@ -109,16 +142,25 @@
         <nav>
           <a href="https://zaynco.com/">Home</a>
           <a href="https://zaynco.com/services">Services</a>
+          <a href="https://zaynco.com/services/web-development">Web Development</a>
+          <a href="https://zaynco.com/services/mobile-apps">Mobile Apps</a>
+          <a href="https://zaynco.com/services/iot-solutions">IoT Solutions</a>
+          <a href="https://zaynco.com/services/dpp">Digital Product Passport</a>
           <a href="https://zaynco.com/products">Products</a>
           <a href="https://zaynco.com/about">About Us</a>
           <a href="https://zaynco.com/works">Case Studies</a>
+          <a href="https://zaynco.com/articles">Technical Articles</a>
+          <a href="https://zaynco.com/career">Careers</a>
           <a href="https://zaynco.com/profile">Company Profile</a>
-          <a href="https://zaynco.com/contact">Contact</a>
+          <a href="https://zaynco.com/contact">Contact Us</a>
         </nav>
       </header>
       <main style="display:none">
         <h1>Zaynco Solution — Software Engineering &amp; Digital Agency</h1>
+        <h2>Full-Stack Software Engineering &amp; Enterprise Web Platforms</h2>
         <p>Zaynco is a full-stack digital partner for ambitious businesses worldwide — engineering, design, and marketing working as one team to build scalable platforms, mobile apps, and industrial IoT systems that perform.</p>
+        <h2>Industrial IoT Systems, Automation &amp; Digital Product Passport Compliance</h2>
+        <p>Building real-time IoT sensor telemetry, cloud VPS hosting architectures, and regulatory DPP compliance platforms.</p>
         <div itemscope itemtype="http://schema.org/LocalBusiness">
           <span itemprop="name">Zaynco Solution</span>
           <span itemprop="telephone">+8801701754390</span>
@@ -132,6 +174,12 @@
         </div>
       </main>
       <footer style="display:none">
+        <a href="https://zaynco.com/">Home</a>
+        <a href="https://zaynco.com/services">Services</a>
+        <a href="https://zaynco.com/works">Case Studies</a>
+        <a href="https://zaynco.com/articles">Technical Articles</a>
+        <a href="https://zaynco.com/privacy">Privacy Policy</a>
+        <a href="https://zaynco.com/terms">Terms and Conditions</a>
         <a href="https://facebook.com/zaynco" rel="noopener noreferrer">Facebook</a>
         <a href="https://linkedin.com/company/zaynco" rel="noopener noreferrer">LinkedIn</a>
         <a href="https://twitter.com/zaynco" rel="noopener noreferrer">X (Twitter)</a>

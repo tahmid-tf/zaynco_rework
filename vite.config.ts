@@ -42,6 +42,12 @@ export default defineConfig({
       },
     },
   },
+  esbuild: {
+    legalComments: 'none',
+    minifyIdentifiers: true,
+    minifySyntax: true,
+    minifyWhitespace: true,
+  },
   build: {
     target: 'es2020',
     cssCodeSplit: true,

@@ -115,6 +115,29 @@ app.use(
     allowedHeaders: ['Content-Type', 'Authorization'],
   }),
 );
+
+// 301 Redirect www.zaynco.com to zaynco.com (non-www) for SEO canonical URL consistency
+app.use((req, res, next) => {
+  const host = req.headers.host || '';
+  if (host.startsWith('www.')) {
+    const nonWwwHost = host.slice(4);
+    const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    return res.redirect(301, `${protocol}://${nonWwwHost}${req.originalUrl}`);
+  }
+  next();
+});
+
+// Prevent directory listing on uploads and asset folders
+app.use((req, res, next) => {
+  if (req.path.endsWith('/') && req.path.length > 1) {
+    const staticDirs = ['/uploads/', '/assets/', '/public/'];
+    if (staticDirs.some((dir) => req.path.startsWith(dir))) {
+      return res.status(403).send('403 Forbidden: Directory listing is disabled.');
+    }
+  }
+  next();
+});
+
 // Middleware to recursively rewrite absolute /uploads/ URLs to relative paths
 app.use((req, res, next) => {
   const originalJson = res.json;
