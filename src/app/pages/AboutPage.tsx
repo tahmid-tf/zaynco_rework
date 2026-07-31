@@ -955,7 +955,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* ═══ EDITORIAL POLICY & TRUST SIGNALS (E-E-A-T SECTION) */}
+      {/* ═══ EDITORIAL POLICY & TRUST SIGNALS (E-E-A-T SECTION) — COMMENTED OUT AS REQUESTED
       <section id="editorial-policy" className="py-20 md:py-28 relative border-t" style={{ borderColor: 'var(--border)' }}>
         <div className="max-w-7xl mx-auto px-5 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
@@ -1041,6 +1041,7 @@ export function AboutPage() {
           </div>
         </div>
       </section>
+      */}
 
       {/* ═══ CTA SECTION */}
       <section className="py-24 md:py-32 relative overflow-hidden">
