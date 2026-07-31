@@ -54,24 +54,24 @@
 }
 
 .dark {
-  --background: #06080f;
+  --background: #000000;
   --foreground: #e8eeff;
-  --card: #0d1123;
+  --card: #0a0a0c;
   --card-foreground: #e8eeff;
-  --popover: #0d1123;
+  --popover: #0a0a0c;
   --popover-foreground: #e8eeff;
   --primary: #2776ea;
   --primary-foreground: #ffffff;
-  --secondary: #1a2240;
+  --secondary: #121216;
   --secondary-foreground: #e8eeff;
-  --muted: #0f1828;
+  --muted: #0a0a0c;
   --muted-foreground: #a8b7e0;
   --accent: #2776ea;
   --accent-foreground: #ffffff;
   --destructive: oklch(0.396 0.141 25.723);
   --destructive-foreground: oklch(0.637 0.237 25.331);
   --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(13, 17, 35, 0.8);
+  --input: rgba(10, 10, 12, 0.8);
   --ring: #2776ea;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
@@ -90,9 +90,9 @@
   --sidebar-ring: oklch(0.439 0 0);
 
   /* Additional Adaptive Elements */
-  --navbar-bg: rgba(6, 8, 15, 0.92);
-  --footer-bg: rgba(6, 8, 15, 0.4);
-  --input-bg: rgba(6, 8, 15, 0.85);
+  --navbar-bg: rgba(0, 0, 0, 0.92);
+  --footer-bg: rgba(0, 0, 0, 0.4);
+  --input-bg: rgba(0, 0, 0, 0.85);
 }
 
 @theme inline {
