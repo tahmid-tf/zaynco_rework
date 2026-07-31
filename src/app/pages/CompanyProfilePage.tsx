@@ -432,6 +432,8 @@ export function CompanyProfilePage() {
                   src={client.logo}
                   alt={client.name}
                   title={client.name}
+                  width="160"
+                  height="96"
                   loading="lazy"
                   className="w-full h-auto max-h-32 sm:max-h-36 md:max-h-40 object-contain rounded-xl scale-105 group-hover:scale-110 transition-transform duration-300"
                 />
@@ -507,6 +509,8 @@ export function CompanyProfilePage() {
                 <img
                   src={partner.logo}
                   alt={partner.name || 'Partner Logo'}
+                  width="160"
+                  height="64"
                   loading="lazy"
                   className="w-full h-full object-contain filter contrast-[1.05] group-hover/card:scale-105 transition-transform duration-300"
                 />

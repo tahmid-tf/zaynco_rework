@@ -1241,6 +1241,8 @@ export function HomePage() {
                       <img
                         src={flagUrl}
                         alt={country.name}
+                        width="32"
+                        height="20"
                         loading="lazy"
                         className="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-300"
                       />
