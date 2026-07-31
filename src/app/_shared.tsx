@@ -1946,9 +1946,9 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
 
   return (
     <div
-      className={`fixed z-40 flex flex-col items-center gap-2.5 transition-all duration-300 ${
-        isLeft ? 'left-4 md:left-6' : 'right-4 md:right-6'
-      } bottom-[84px] md:bottom-6`}
+      className={`hidden md:flex fixed z-40 flex-col items-center gap-2.5 transition-all duration-300 ${
+        isLeft ? 'left-6' : 'right-6'
+      } bottom-6`}
     >
       {/* Sub-buttons showing when isOpen is true */}
       <AnimatePresence>
