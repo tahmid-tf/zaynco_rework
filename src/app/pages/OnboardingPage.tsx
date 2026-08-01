@@ -193,9 +193,9 @@ const PROJECT_TYPES = [
     color: '#0D9488',
   },
   {
-    id: 'staff-augmentation',
-    title: 'Staff Augmentation',
-    desc: 'Scale your team with vetted senior software developers, QA, and DevOps engineers.',
+    id: 'offshore-staff-augmentation',
+    title: 'Offshore Staff Augmentation',
+    desc: 'Scale your team with vetted senior offshore software developers, QA, and DevOps engineers.',
     icon: Users,
     color: '#EC4899',
   },
@@ -290,6 +290,17 @@ const PROBLEM_QUESTIONS: Record<string, { title: string; subtitle: string; optio
       'Interactive prototype',
       'Scalable design system',
       "I'm not sure",
+    ],
+  },
+  'offshore-staff-augmentation': {
+    title: 'What best describes your situation?',
+    subtitle: 'What capacity gap are you looking to fill?',
+    options: [
+      'Scale my development team',
+      'Need specialized technical expertise',
+      'Short-term project coverage',
+      'QA & Testing support',
+      'Not sure',
     ],
   },
   'staff-augmentation': {

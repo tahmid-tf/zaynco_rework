@@ -77,7 +77,7 @@ export function ServiceDetailPage() {
   if (!staticService) return <Navigate to="/services" replace />;
 
   const service = staticService;
-  const isSpecialist = ['iot-solutions', 'dpp', 'staff-augmentation'].includes(service.slug);
+  const isSpecialist = ['iot-solutions', 'dpp', 'offshore-staff-augmentation', 'staff-augmentation'].includes(service.slug);
   const Icon = service.icon;
   const related = service.relatedSlugs
     .map((rs) => SERVICES.find((s) => s.slug === rs))

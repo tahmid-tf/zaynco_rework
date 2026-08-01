@@ -49,6 +49,7 @@ export type ServiceSlug =
   | 'iot-solutions'
   | 'branding'
   | 'dpp'
+  | 'offshore-staff-augmentation'
   | 'staff-augmentation';
 
 export interface Service {
@@ -522,12 +523,12 @@ export const SERVICES: Service[] = [
     relatedSlugs: ['web-development', 'iot-solutions', 'ux-design'],
   },
   {
-    slug: 'staff-augmentation',
+    slug: 'offshore-staff-augmentation',
     icon: Users,
-    title: 'Staff Augmentation',
-    tagline: 'Scale your development capacity with dedicated engineers.',
+    title: 'Offshore Staff Augmentation',
+    tagline: 'Scale your engineering team with elite offshore software developers.',
     shortDesc:
-      'Add mid-to-senior frontend developers, backend specialists, QA engineers, or cloud DevOps leads directly to your Slack, Jira, and daily standups.',
+      'Embed senior React, Node.js, Python, Laravel, and Mobile engineers into your team to accelerate delivery while saving up to 60% on hiring overhead.',
     accent: '#EC4899',
     heroImg: '/img/products/product-3.webp',
     features: [

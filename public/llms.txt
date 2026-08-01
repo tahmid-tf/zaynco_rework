@@ -13,7 +13,7 @@ Zaynco operates as an integrated full-stack digital agency across two practices:
 - [UI/UX & Brand Systems](https://zaynco.com/services#ui-ux-brand): Design systems, interactive user experiences, product architecture, and brand identity design.
 - [IoT & Automation](https://zaynco.com/services#iot-automation): Hardware-to-cloud IoT telemetry monitoring dashboards, sensor networks, and industrial automation.
 - [DPP Compliance](https://zaynco.com/services#dpp-compliance): Digital Product Passport implementation compliant with EU Ecodesign (ESPR) mandates.
-- [Staff Augmentation](https://zaynco.com/services#staff-augmentation): Senior frontend, backend, and DevOps engineering talent to scale technology teams on demand.
+- [Offshore Staff Augmentation](https://zaynco.com/services/offshore-staff-augmentation): Senior offshore frontend, backend, and DevOps engineering talent to scale technology teams on demand while saving up to 60% on hiring overhead.
 
 ## Engagement Models
 

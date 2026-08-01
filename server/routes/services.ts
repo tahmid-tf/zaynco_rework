@@ -226,37 +226,81 @@ export const DEFAULT_SERVICES = [
     seo_desc: 'EU ESPR compliant Digital Product Passports, supply chain traceability, and ESG passport systems.',
   },
   {
-    id: 'svc-staff-augmentation',
-    slug: 'staff-augmentation',
-    title: 'Staff Augmentation & Dedicated Teams',
-    tagline: 'Scale your engineering capacity with senior full-stack developers.',
-    short_desc: 'Vetted React, Node, Laravel, and Mobile engineers ready to embed into your team seamlessly.',
+    id: 'svc-offshore-staff-augmentation',
+    slug: 'offshore-staff-augmentation',
+    title: 'Offshore Staff Augmentation',
+    tagline: 'Scale your engineering team with elite offshore software developers.',
+    short_desc:
+      'Embed senior React, Node.js, Python, Laravel, and Mobile engineers into your team to accelerate delivery while saving up to 60% on hiring overhead.',
     accent: '#6366F1',
     hero_img: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1200&auto=format&fit=crop',
     category: 'Development',
     features_json: [
-      'Dedicated full-stack & mobile engineers',
-      'Flexible engagement models (Hourly / Monthly retainers)',
-      'Direct Slack / Jira integration with your internal team',
-      'Zero onboarding latency & strict IP protection',
+      'Pre-vetted senior & lead offshore developers (top 3% talent pool)',
+      'Flexible engagement models (Full-Time Dedicated or Monthly Retainers)',
+      'Direct integration into Slack, Jira, GitHub & daily standups',
+      'Zero recruitment fees & 100% IP rights assignment',
+      'Full Zaynco HR, payroll, compliance & benefits management',
+      'Risk-free trial period with developer replacement guarantee',
     ],
-    technologies_json: ['React', 'Node.js', 'Laravel', 'Flutter', 'TypeScript', 'Docker', 'AWS'],
+    technologies_json: ['React & Next.js', 'Node.js & TypeScript', 'Python & Go', 'Laravel & PHP', 'Flutter & Mobile', 'Docker & Kubernetes', 'AWS & Cloud Infrastructure'],
     process_json: [
-      { step: '01', title: 'Resource Match', desc: 'Selecting candidates based on tech stack requirements.' },
-      { step: '02', title: 'Screening', desc: 'Technical interviews and code assessments.' },
-      { step: '03', title: 'Integration', desc: 'Onboarding developers directly into your daily workflow.' }
+      { step: '01', title: 'Requirements Alignment', desc: 'Analyzing tech stack, seniority, and project timelines to define targets.' },
+      { step: '02', title: 'Talent Shortlist', desc: 'Presenting a curated shortlist of pre-screened senior developers within 48 hours.' },
+      { step: '03', title: 'Direct Interview', desc: 'Live coding interviews and culture fit assessments directly with your team.' },
+      { step: '04', title: 'Seamless Integration', desc: 'Onboarding developers into your Slack, Jira, and repositories under your management.' },
     ],
-    outcomes_json: ['Onboard senior talent within 48 hours', 'Flexible scaling without long-term overhead'],
+    outcomes_json: ['Senior developers onboarded in under 48 hours', 'Save 50%-60% compared to local recruitment overhead', '95%+ 12-month developer retention rate'],
     related_slugs_json: ['web-development', 'mobile-apps'],
     faqs_json: [
-      { q: 'How quickly can dedicated engineers join our project?', a: 'Vetted senior developers can be deployed and onboarded into your team within 48 hours.' }
+      { q: 'What is Offshore Staff Augmentation?', a: 'Offshore Staff Augmentation is a flexible hiring strategy where dedicated remote software engineers join your internal team to extend development capacity without long-term recruitment overhead.' },
+      { q: 'How quickly can offshore engineers join our project?', a: 'Pre-vetted senior developers can be interviewed and onboarded directly into your team workflows within 48 hours.' },
+      { q: 'Who manages the offshore developers daily?', a: 'You maintain 100% direct management over daily tasks, standups, and code reviews while Zaynco handles HR, payroll, administrative support, and workstation setup.' },
+      { q: 'How is code security and IP protected?', a: 'We execute comprehensive NDAs and strict IP assignment agreements, ensuring 100% of code, data, and intellectual property remains exclusively yours.' }
     ],
     order_index: 8,
     is_active: true,
-    seo_title: 'Staff Augmentation & Dedicated Engineering Teams | Zaynco Solution',
-    seo_desc: 'Scale your team with experienced React, Node, Laravel, and mobile developers on demand.',
+    seo_title: 'Offshore Staff Augmentation & Dedicated Engineering Teams | Zaynco Solution',
+    seo_desc: 'Scale your team with top-tier offshore React, Node.js, Python, Laravel, and mobile developers on demand. Save up to 60% on hiring overhead with zero latency.',
   },
 ];
+
+export async function ensureOffshoreStaffAugmentationUpdated() {
+  try {
+    const target = DEFAULT_SERVICES.find((s) => s.slug === 'offshore-staff-augmentation');
+    if (!target) return;
+
+    // Check for legacy slug 'staff-augmentation' or old title in database
+    const existing = await db
+      .select({ id: services.id, slug: services.slug })
+      .from(services)
+      .where(or(eq(services.slug, 'staff-augmentation'), eq(services.slug, 'offshore-staff-augmentation'), eq(services.id, 'svc-staff-augmentation')))
+      .limit(1);
+
+    if (existing.length > 0) {
+      const rowId = existing[0].id;
+      await db
+        .update(services)
+        .set({
+          slug: target.slug,
+          title: target.title,
+          tagline: target.tagline,
+          short_desc: target.short_desc,
+          seo_title: target.seo_title,
+          seo_desc: target.seo_desc,
+          features_json: JSON.stringify(target.features_json),
+          technologies_json: JSON.stringify(target.technologies_json),
+          process_json: JSON.stringify(target.process_json),
+          outcomes_json: JSON.stringify(target.outcomes_json),
+          faqs_json: JSON.stringify(target.faqs_json),
+        })
+        .where(eq(services.id, rowId));
+      console.log('✓ Successfully updated database service record to Offshore Staff Augmentation.');
+    }
+  } catch (err) {
+    console.error('Error updating Offshore Staff Augmentation in DB:', err);
+  }
+}
 
 export async function ensureServicesSeeded() {
   try {

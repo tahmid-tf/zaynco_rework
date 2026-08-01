@@ -480,6 +480,7 @@ export function ProductsPage() {
 
                     {/* CTA */}
                     {product.id === 'smartconnect' ||
+                    product.id === 'offshore-staff-augmentation' ||
                     product.id === 'staff-augmentation' ||
                     product.id === 'dpp' ? (
                       <a

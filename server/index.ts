@@ -16,7 +16,7 @@ import pagesRoutes from './routes/pages';
 import productsRoutes, { ensureProductsSeeded } from './routes/products';
 import inquiriesRoutes from './routes/inquiries';
 import mediaRoutes from './routes/media';
-import servicesRoutes, { ensureServicesSeeded } from './routes/services';
+import servicesRoutes, { ensureServicesSeeded, ensureOffshoreStaffAugmentationUpdated } from './routes/services';
 import techStackRoutes from './routes/tech-stack';
 import worksRoutes from './routes/works';
 import articlesRoutes from './routes/articles';
@@ -339,6 +339,8 @@ const DEFAULT_301_REDIRECTS = [
   { from_path: '/blog/', to_path: '/articles', status_code: 301 },
   { from_path: '/case-studies', to_path: '/works', status_code: 301 },
   { from_path: '/case-studies/', to_path: '/works', status_code: 301 },
+  { from_path: '/services/staff-augmentation', to_path: '/services/offshore-staff-augmentation', status_code: 301 },
+  { from_path: '/services/staff-augmentation/', to_path: '/services/offshore-staff-augmentation', status_code: 301 },
 ];
 
 export async function ensure301RedirectsSeeded() {
@@ -908,6 +910,9 @@ app.listen(PORT, () => {
   );
   ensureServicesSeeded().catch((err) =>
     console.error('Failed services auto-seed on startup:', err),
+  );
+  ensureOffshoreStaffAugmentationUpdated().catch((err) =>
+    console.error('Failed Offshore Staff Augmentation update on startup:', err),
   );
   ensureProductsSeeded().catch((err) =>
     console.error('Failed products auto-seed on startup:', err),

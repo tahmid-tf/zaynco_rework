@@ -16,6 +16,7 @@ const SERVICE_CATS: Record<string, string> = {
   'iot-solutions': 'Technology',
   branding: 'Design',
   dpp: 'Technology',
+  'offshore-staff-augmentation': 'Development',
   'staff-augmentation': 'Development',
 };
 

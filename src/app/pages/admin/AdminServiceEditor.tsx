@@ -45,6 +45,7 @@ const ALL_SLUGS = [
   'iot-solutions',
   'branding',
   'dpp',
+  'offshore-staff-augmentation',
   'staff-augmentation',
 ];
 
@@ -344,6 +345,7 @@ function RelatedSelector({
     'iot-solutions': 'IoT Solutions',
     branding: 'Branding',
     dpp: 'DPP',
+    'offshore-staff-augmentation': 'Offshore Staff Aug',
     'staff-augmentation': 'Staff Aug',
   };
 

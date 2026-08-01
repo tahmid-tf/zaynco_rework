@@ -35,7 +35,7 @@ const SERVICE_SLUGS = [
   'iot-solutions',
   'branding',
   'dpp',
-  'staff-augmentation',
+  'offshore-staff-augmentation',
 ];
 
 async function main() {
