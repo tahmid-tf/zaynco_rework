@@ -24,6 +24,7 @@ import {
   Shield,
   User,
   Layers,
+  FileText,
 } from 'lucide-react';
 import {
   AdminPage,
@@ -780,6 +781,24 @@ export function AdminSettings() {
                       type="text"
                       {...inputProps('socialTwitter')}
                       placeholder="https://twitter.com/zaynco"
+                    />
+                  </Field>
+                </div>
+              </AdminCard>
+
+              <AdminCard noPad>
+                <AdminCardHeader icon={FileText} title="Footer Credit Line" accent={C.amber} />
+                <div className="p-5 space-y-4">
+                  <Field
+                    label="Footer Credit & Copyright Text"
+                    hint="Customize the credit text line shown at the bottom of every page. Use {year} to automatically insert the current year."
+                    wide
+                  >
+                    <textarea
+                      {...inputProps('footerCreditText', {
+                        className: `${inputCls} min-h-[72px] resize-y font-mono text-xs`,
+                      })}
+                      placeholder='© {year} Zaynco Solution. All rights reserved. | Written & Peer-Reviewed by Senior Systems Architects under our <a href="/about#editorial-policy">Editorial Policy</a>.'
                     />
                   </Field>
                 </div>

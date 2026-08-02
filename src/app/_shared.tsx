@@ -1601,6 +1601,10 @@ export function Footer() {
       : null,
   ].filter(Boolean) as { Icon: any; href: string; label: string }[];
   const useDbSocials = socials.length > 0;
+  const currentYear = new Date().getFullYear().toString();
+  const defaultCredit = `© ${currentYear} Zaynco Solution. All rights reserved.`;
+  const rawCredit = settings.footerCreditText || defaultCredit;
+  const formattedCredit = rawCredit.replace(/\{year\}/gi, currentYear);
 
   return (
     <footer
@@ -1713,7 +1717,7 @@ export function Footer() {
                 className="font-display font-semibold text-xs text-white mb-6 uppercase tracking-wider"
                 style={{ color: '#2776ea' }}
               >
-                Company &amp; Trust Signals
+                Company
               </h3>
               <ul className="space-y-3 text-[0.78rem]">
                 {company.map((l) => (
@@ -1727,15 +1731,6 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
-                <li>
-                  <Link
-                    to="/about#editorial-policy"
-                    className="transition-colors duration-200 hover:text-primary font-medium"
-                    style={{ color: 'var(--muted-foreground)' }}
-                  >
-                    Editorial Policy
-                  </Link>
-                </li>
               </ul>
             </div>
 
@@ -1757,11 +1752,10 @@ export function Footer() {
           style={{ borderTop: '1px solid var(--border)' }}
         >
           <div
-            className="font-mono-z text-[0.65rem] tracking-wide"
+            className="font-mono-z text-[0.65rem] tracking-wide [&_a]:underline [&_a]:hover:text-primary"
             style={{ color: 'var(--muted-foreground)' }}
-          >
-            © {new Date().getFullYear()} Zaynco Solution. All rights reserved. | Written &amp; Peer-Reviewed by Senior Systems Architects under our <Link to="/about#editorial-policy" className="underline hover:text-primary">Editorial Policy</Link>.
-          </div>
+            dangerouslySetInnerHTML={{ __html: formattedCredit }}
+          />
 
           <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
             <div
@@ -1774,10 +1768,6 @@ export function Footer() {
               <span className="opacity-40">·</span>
               <Link to="/terms" className="transition-colors hover:text-primary">
                 Terms of Service
-              </Link>
-              <span className="opacity-40">·</span>
-              <Link to="/about#editorial-policy" className="transition-colors hover:text-primary">
-                Editorial Policy
               </Link>
             </div>
 
