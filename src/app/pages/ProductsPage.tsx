@@ -497,15 +497,10 @@ export function ProductsPage() {
                     ) : (
                       <Link
                         to="/brief"
-                        className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-display font-semibold text-sm transition-all duration-300 hover:gap-3"
+                        className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-display font-semibold text-sm transition-all duration-300 hover:gap-3 text-white"
                         style={{
                           background: `linear-gradient(135deg, ${product.accent}, ${product.accent}bb)`,
-                          color:
-                            product.accent === '#2776ea' ||
-                            product.accent === '#A855F7' ||
-                            product.accent === '#6B35FF'
-                              ? '#fff'
-                              : '#06080F',
+                          color: '#ffffff',
                           boxShadow: `0 8px 26px ${product.accent}35`,
                         }}
                       >
