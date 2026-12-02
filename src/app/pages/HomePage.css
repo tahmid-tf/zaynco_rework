@@ -322,16 +322,15 @@
   height: 100%;
   inset: 0;
   object-fit: cover;
-  filter: brightness(1.48) sepia(0.55) hue-rotate(173deg) saturate(2.35);
+  filter: grayscale(1) brightness(1.32);
 }
 
 .home-hero-art::after {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, #06080fb8, transparent 24%, transparent 64%, var(--home-ink)),
-    radial-gradient(ellipse at center, #06080f72 15%, transparent 73%),
-    radial-gradient(ellipse at 50% 36%, #1f5bbf4d, transparent 65%);
+    linear-gradient(180deg, #080808b8, transparent 24%, transparent 64%, var(--home-ink)),
+    radial-gradient(ellipse at center, #08080866 15%, transparent 73%);
   content: '';
 }
 
