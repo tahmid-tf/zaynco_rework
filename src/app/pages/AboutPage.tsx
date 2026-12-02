@@ -1,44 +1,70 @@
-import { useRef, useState, useEffect } from 'react';
-import { Link } from 'react-router';
-import { motion, useInView } from 'motion/react';
+import { useEffect, useState } from 'react';
+import DOMPurify from 'dompurify';
 import {
-  Shield,
-  CheckCircle2,
-  Users,
-  MapPin,
-  Mail,
-  ArrowRight,
-  Clock,
   Award,
   Briefcase,
-  FileText,
+  CheckCircle2,
+  Clock,
+  FileCheck2,
+  Handshake,
+  Layers,
+  Mail,
+  MapPin,
+  MoveRight,
+  Shield,
+  UserRound,
+  Users,
 } from 'lucide-react';
-import { PageHero, SectionLabel, TiltCard, useCounter, SEO } from '../_shared';
+import { Link } from 'react-router';
+import { SEO } from '../_shared';
+import './AboutPage.css';
 
-// ── Local Stat Counter ─────────────────────────────────────────────────────────
+type SectionCopy = { label?: string; h2?: string; intro?: string };
+type Metric = { value: string | number; label: string };
+type Stat = { end: number; suffix?: string; label: string };
+type Country = { name: string; flag?: string; img?: string; image?: string; logo?: string };
+type CopyCard = { title: string; desc?: string };
+type TimelineItem = CopyCard & { phase?: string; year?: string; icon?: string };
+type TeamMember = { name: string; role: string; bio?: string; img?: string; avatar?: string };
+type Office = { city: string; type?: string; address?: string; timezone?: string; email?: string };
 
-function StatCounter({ end, suffix, label }: { end: number; suffix?: string; label: string }) {
-  const { count, ref } = useCounter(end);
-  return (
-    <div ref={ref} className="text-center">
-      <div
-        className="font-display text-5xl md:text-6xl font-bold"
-        style={{ color: 'var(--foreground)' }}
-      >
-        {count}
-        {suffix}
-      </div>
-      <div
-        className="font-mono-z text-[0.62rem] uppercase tracking-[0.22em] mt-2"
-        style={{ color: 'var(--muted-foreground)' }}
-      >
-        {label}
-      </div>
-    </div>
-  );
+interface AboutContent {
+  hero?: { label?: string; title_lines?: string[]; subtitle?: string };
+  credentials?: CopyCard & { button_url?: string; button_label?: string };
+  stats?: Stat[];
+  countries?: SectionCopy & { items?: Country[] };
+  values?: SectionCopy & { items?: CopyCard[] };
+  story?: SectionCopy & {
+    h2_lines?: string[];
+    metric_chips?: Metric[];
+    timeline?: TimelineItem[];
+    items?: TimelineItem[];
+  };
+  team?: SectionCopy & { members?: TeamMember[] };
+  offices?: SectionCopy & {
+    desc?: string;
+    points?: (string | { text: string })[];
+    items?: Office[];
+  };
+  cta?: {
+    label?: string;
+    h2_lines?: string[];
+    desc?: string;
+    buttons?: { label: string; url: string }[];
+  };
 }
 
-// ── Timeline Data ─────────────────────────────────────────────────────────────
+interface AboutPageData {
+  content_json?: AboutContent | string;
+  seo_title?: string;
+  seo_desc?: string;
+  canonical_url?: string;
+  og_title?: string;
+  og_desc?: string;
+  og_image?: string;
+  og_image_alt?: string;
+  robots?: string;
+}
 
 const TIMELINE = [
   {
@@ -151,7 +177,7 @@ const TEAM = [
 
 // ── Default Countries Data ───────────────────────────────────────────────────
 
-const DEFAULT_COUNTRIES = [
+const DEFAULT_COUNTRIES: Country[] = [
   { name: 'Canada', flag: 'https://flagcdn.com/w160/ca.png' },
   { name: 'United Kingdom', flag: 'https://flagcdn.com/w160/gb.png' },
   { name: 'France', flag: 'https://flagcdn.com/w160/fr.png' },
@@ -174,7 +200,6 @@ const OFFICES = [
     address: '4th Floor, 41/16 AB, Zohuri Mohollah, Mohammadpur, Dhaka-1207, Bangladesh',
     timezone: 'GMT+6 (9:00 AM - 6:00 PM CET)',
     email: 'hello@zaynco.com',
-    accent: '#2776ea',
   },
   {
     city: 'Vilnius, Lithuania',
@@ -182,76 +207,141 @@ const OFFICES = [
     address: 'Zaynco LLC, Vilnius, Girulių g. 5, LT-12124',
     timezone: 'GMT+3 / GMT+2 (9:00 AM - 6:00 PM CET)',
     email: 'hello@zaynco.com',
-    accent: '#00E8FF',
   },
 ];
 
+const aboutSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Corporation',
+  name: 'Zaynco Solution',
+  url: 'https://zaynco.com',
+  logo: 'https://zaynco.com/assets/zaynco-llc-logo.png',
+  description:
+    'Zaynco is a cross-border software engineering and digital product agency operating from Dhaka, Bangladesh and Vilnius, Lithuania.',
+  address: [
+    {
+      '@type': 'PostalAddress',
+      streetAddress: '4th Floor, 41/16 AB, Zohuri Mohollah, Mohammadpur',
+      addressLocality: 'Dhaka',
+      postalCode: '1207',
+      addressCountry: 'BD',
+    },
+    {
+      '@type': 'PostalAddress',
+      streetAddress: 'Girulių g. 5',
+      addressLocality: 'Vilnius',
+      postalCode: 'LT-12124',
+      addressCountry: 'LT',
+    },
+  ],
+};
+
+const DEFAULT_STATS: Stat[] = [
+  { end: 120, suffix: '+', label: 'Projects Delivered' },
+  { end: 8, suffix: '+', label: 'Years of Excellence' },
+  { end: 50, suffix: '+', label: 'Happy Clients' },
+  { end: 2, label: 'Global Hubs' },
+];
+
+const DEFAULT_ACTIONS = [
+  { label: 'Start a Project', url: '/#contact' },
+  { label: 'Our Company Profile', url: '/profile' },
+];
+
+const STORY_ICONS = new Map([
+  ['Award', Award],
+  ['Users', Users],
+  ['Briefcase', Briefcase],
+  ['Shield', Shield],
+]);
+
+const VALUE_ICONS = [CheckCircle2, Layers, Shield, Handshake];
+
+function RichCopy({ text, className = '' }: { text?: string; className?: string }) {
+  if (!text) return null;
+  const classes = 'about-copy ' + className;
+  if (text.trimStart().startsWith('<')) {
+    return (
+      <div className={classes} dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(text) }} />
+    );
+  }
+  return <p className={classes}>{text}</p>;
+}
+
+function AboutHeading({ id, label, title }: { id: string; label: string; title: string }) {
+  return (
+    <div>
+      <p className="home-kicker">{label}</p>
+      <h2 id={id}>{title}</h2>
+    </div>
+  );
+}
+
+function TeamPhoto({ src, name }: { src?: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div className="about-team-photo">
+      {src && !failed ? (
+        <img
+          src={src}
+          alt={name}
+          width="400"
+          height="400"
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <UserRound size={40} aria-hidden="true" />
+      )}
+    </div>
+  );
+}
+
 export function AboutPage() {
-  const storyRef = useRef<HTMLDivElement>(null);
-  const storyInView = useInView(storyRef, { once: true, margin: '-40px' });
-  const [pageData, setPageData] = useState<any>(null);
-
-  const rawCountries = pageData?.content_json?.countries?.items ?? DEFAULT_COUNTRIES;
-
-  const duplicatedCountries = (() => {
-    if (!rawCountries || rawCountries.length === 0) return [];
-    const repeats = Math.max(4, Math.ceil(24 / rawCountries.length));
-    const list: any[] = [];
-    for (let i = 0; i < repeats; i++) {
-      list.push(...rawCountries);
-    }
-    return list;
-  })();
-
-  const ICON_MAP: Record<string, any> = {
-    Award,
-    Users,
-    Briefcase,
-    Shield,
-  };
+  const [pageData, setPageData] = useState<AboutPageData>();
 
   useEffect(() => {
-    fetch('/api/pages/about')
-      .then((res) => res.json())
+    const controller = new AbortController();
+    fetch('/api/pages/about', { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('About page returned ' + response.status);
+        return response.json() as Promise<AboutPageData>;
+      })
       .then((data) => {
-        if (data && typeof data.content_json === 'string') {
+        if (typeof data?.content_json === 'string') {
           try {
-            data.content_json = JSON.parse(data.content_json);
-          } catch {}
+            data.content_json = JSON.parse(data.content_json) as AboutContent;
+          } catch {
+            data.content_json = undefined;
+          }
         }
         setPageData(data);
       })
-      .catch((err) => console.error('Failed to fetch about page data:', err));
+      .catch((error) => {
+        if (!controller.signal.aborted) console.error('Failed to fetch about page data:', error);
+      });
+    return () => controller.abort();
   }, []);
 
-  const aboutSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Corporation',
-    name: 'Zaynco Solution',
-    url: 'https://zaynco.com',
-    logo: 'https://zaynco.com/assets/zaynco-llc-logo.png',
-    description:
-      'Zaynco is a cross-border software engineering and digital product agency operating from Dhaka, Bangladesh and Vilnius, Lithuania.',
-    address: [
-      {
-        '@type': 'PostalAddress',
-        streetAddress: '4th Floor, 41/16 AB, Zohuri Mohollah, Mohammadpur',
-        addressLocality: 'Dhaka',
-        postalCode: '1207',
-        addressCountry: 'BD',
-      },
-      {
-        '@type': 'PostalAddress',
-        streetAddress: 'Girulių g. 5',
-        addressLocality: 'Vilnius',
-        postalCode: 'LT-12124',
-        addressCountry: 'LT',
-      },
-    ],
-  };
+  const copy = typeof pageData?.content_json === 'object' ? pageData.content_json : undefined;
+  const { hero, credentials, countries, values, story, team, offices, cta } = copy ?? {};
+  const heroTitle = hero?.title_lines?.filter((line) => line.trim());
+  const heroLines = heroTitle?.length
+    ? heroTitle
+    : ['Designing, Building & Growing Digital Products With', 'Clarity, Craft & Trust'];
+  const stats = copy?.stats ?? DEFAULT_STATS;
+  const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
+  const milestones = story?.timeline ?? story?.items ?? TIMELINE;
+  const storyMetrics = story?.metric_chips ?? [
+    { value: '100%', label: 'IP Ownership' },
+    { value: '99.8%', label: 'SLA Delivery' },
+  ];
+  const teamMembers: TeamMember[] = team?.members?.length ? team.members : TEAM;
 
   return (
-    <>
+    <div className="zayn-about">
       <SEO
         title={pageData?.seo_title || 'About Our Agency'}
         description={
@@ -266,692 +356,289 @@ export function AboutPage() {
         ogImageAlt={pageData?.og_image_alt}
         robots={pageData?.robots}
       />
-      {/* ═══ HERO SECTION */}
-      <PageHero
-        label={pageData?.content_json?.hero?.label || 'About Zaynco'}
-        title={
-          pageData?.content_json?.hero?.title_lines ? (
-            <>
-              {pageData.content_json.hero.title_lines.map((line: string, i: number) => (
-                <span key={i}>
-                  {i > 0 && <br />}
-                  {i === 1 ? (
-                    <span
-                      style={{
-                        background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                      }}
-                    >
-                      {line}
-                    </span>
-                  ) : (
-                    line
-                  )}
-                </span>
-              ))}
-            </>
-          ) : (
-            <>
-              {'Designing, Building & Growing Digital Products With'}
-              <br />
-              <span
-                style={{
-                  background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}
-              >
-                Clarity, Craft & Trust
-              </span>
-            </>
-          )
-        }
-        subtitle={
-          pageData?.content_json?.hero?.subtitle ||
-          'Zaynco is a full-stack digital partner for ambitious businesses worldwide — engineering, design, and marketing working as one team to build scalable platforms, mobile apps, and industrial IoT systems that perform.'
-        }
-      />
 
-      {/* ── Credentials Action Card */}
-      <section className="relative z-10 max-w-7xl mx-auto px-5 lg:px-8 mb-12">
-        <div
-          className="rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6"
-          style={{
-            background: 'var(--card)',
-            border: '1px solid var(--border)',
-            backdropFilter: 'blur(14px)',
-          }}
-        >
-          <div>
-            <h2
-              className="font-display font-bold text-lg mb-2"
-              style={{ color: 'var(--foreground)' }}
-            >
-              {pageData?.content_json?.credentials?.title || 'Our Business Credentials'}
-            </h2>
-            <p className="text-xs max-w-xl" style={{ color: 'var(--muted-foreground)' }}>
-              {pageData?.content_json?.credentials?.desc?.startsWith('<') ? (
-                <span
-                  dangerouslySetInnerHTML={{ __html: pageData.content_json.credentials.desc }}
-                />
-              ) : (
-                pageData?.content_json?.credentials?.desc ||
-                'Explore our core capabilities, detailed organogram, verified client testimonials, and industry technology methodologies in our official 2026 Company Profile.'
-              )}
+      <section className="about-hero" aria-labelledby="about-title">
+        <div className="home-wrap about-hero-grid">
+          <div className="about-hero-copy">
+            <p className="home-kicker">{hero?.label || 'About Zaynco'}</p>
+            <h1 id="about-title">
+              {heroLines.map((line, index) => (
+                <span key={index}>{line} </span>
+              ))}
+            </h1>
+            <p className="about-copy about-hero-description">
+              {hero?.subtitle ||
+                'Zaynco is a full-stack digital partner for ambitious businesses worldwide — engineering, design, and marketing working as one team to build scalable platforms, mobile apps, and industrial IoT systems that perform.'}
             </p>
+          </div>
+          <div className="about-hero-photo home-rounded">
+            <img src="/img/home-about.webp" alt="" width="600" height="600" fetchPriority="high" />
+          </div>
+        </div>
+      </section>
+
+      <div className="home-wrap about-overview">
+        <section
+          className="about-credentials home-feature-card home-rounded"
+          aria-labelledby="about-credentials-title"
+        >
+          <span className="home-icon-tile about-credentials-icon" aria-hidden="true">
+            <FileCheck2 size={23} />
+          </span>
+          <div>
+            <h2 id="about-credentials-title">{credentials?.title || 'Our Business Credentials'}</h2>
+            <RichCopy
+              text={
+                credentials?.desc ||
+                'Explore our core capabilities, detailed organogram, verified client testimonials, and industry technology methodologies in our official 2026 Company Profile.'
+              }
+            />
           </div>
           <Link
-            to={pageData?.content_json?.credentials?.button_url || '/profile'}
-            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-display font-semibold text-xs transition-all duration-300 hover:gap-3.5 hover:shadow-2xl flex-shrink-0"
-            style={{
-              background: 'linear-gradient(135deg,#2776ea 0%,#00E8FF 100%)',
-              color: '#fff',
-              boxShadow: '0 8px 32px rgba(39,118,234,0.3)',
-            }}
+            to={credentials?.button_url || '/profile'}
+            className="home-button home-button-accent"
           >
-            {pageData?.content_json?.credentials?.button_label || 'View Our Credentials'}{' '}
-            <ArrowRight size={13} />
+            {credentials?.button_label || 'View Our Credentials'}
+            <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
           </Link>
-        </div>
-      </section>
+        </section>
 
-      {/* ═══ STATS SECTION */}
-      <section className="py-12 relative z-10" style={{ borderBottom: '1px solid var(--border)' }}>
-        <div className="max-w-7xl mx-auto px-5 lg:px-8">
-          <div
-            className="grid grid-cols-2 md:grid-cols-4 gap-8 py-10"
-            style={{ borderTop: '1px solid var(--border)' }}
-          >
-            {pageData?.content_json?.stats ? (
-              pageData.content_json.stats.map((s: any, idx: number) => (
-                <StatCounter key={idx} end={s.end} suffix={s.suffix} label={s.label} />
-              ))
-            ) : (
-              <>
-                <StatCounter end={120} suffix="+" label="Projects Delivered" />
-                <StatCounter end={8} suffix="+" label="Years of Excellence" />
-                <StatCounter end={50} suffix="+" label="Happy Clients" />
-                <StatCounter end={2} suffix="" label="Global Hubs" />
-              </>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ COUNTRIES WE WORKED IN (Auto-Scrolling Marquee) */}
-      <section
-        className="py-14 md:py-20 relative overflow-hidden border-b z-10"
-        style={{ borderColor: 'var(--border)' }}
-      >
-        {/* Ambient radial background glow */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(ellipse at 50% 50%, rgba(39,118,234,0.03) 0%, transparent 70%)',
-          }}
-        />
-
-        <div className="max-w-7xl mx-auto px-5 lg:px-8 mb-10 text-center">
-          <SectionLabel>
-            {pageData?.content_json?.countries?.label || 'Global Footprint'}
-          </SectionLabel>
-          <h2 className="font-display text-2xl md:text-4xl font-bold mb-3 text-[var(--foreground)]">
-            {pageData?.content_json?.countries?.h2 || 'Countries We Worked In'}
-          </h2>
-          <p className="text-xs sm:text-sm leading-relaxed text-[var(--muted-foreground)] max-w-xl mx-auto">
-            {pageData?.content_json?.countries?.intro ||
-              'Delivering high-performance software engineering, enterprise portals, and product solutions across international borders.'}
-          </p>
-        </div>
-
-        {/* Marquee Wrapper with soft edge gradient masks & pause-on-hover */}
-        <div className="relative w-full overflow-hidden marquee-container py-1">
-          {/* Left & Right edge gradient fade masks */}
-          <div
-            className="absolute inset-y-0 left-0 w-16 sm:w-36 pointer-events-none z-10"
-            style={{
-              background:
-                'linear-gradient(to right, var(--background) 0%, transparent 100%)',
-            }}
-          />
-          <div
-            className="absolute inset-y-0 right-0 w-16 sm:w-36 pointer-events-none z-10"
-            style={{
-              background:
-                'linear-gradient(to left, var(--background) 0%, transparent 100%)',
-            }}
-          />
-
-          {/* Continuous looping marquee track */}
-          <div className="marquee-track-partners">
-            {duplicatedCountries.map((country: any, idx: number) => {
-              const flagUrl = country.flag || country.img || country.image || country.logo;
-              return (
-                <div
-                  key={`${country.name || 'country'}-${idx}`}
-                  className="px-6 py-3.5 rounded-2xl flex items-center gap-3.5 flex-shrink-0 transition-all duration-300 group/card relative select-none"
-                  style={{
-                    background: 'var(--card)',
-                    border: '1px solid var(--border)',
-                    backdropFilter: 'blur(12px)',
-                  }}
-                >
-                  {/* Hover accent glow */}
-                  <div
-                    className="absolute inset-0 rounded-2xl opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 50% 50%, rgba(39,118,234,0.1) 0%, transparent 80%)',
-                      border: '1px solid rgba(39,118,234,0.35)',
-                      boxShadow: '0 8px 24px rgba(39,118,234,0.12)',
-                    }}
-                  />
-
-                  {flagUrl && (
-                    <div className="w-8 h-5 rounded overflow-hidden flex-shrink-0 border border-white/10 shadow-sm bg-black/20 flex items-center justify-center">
-                      <img
-                        src={flagUrl}
-                        alt={country.name}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover/card:scale-110 transition-transform duration-300"
-                      />
-                    </div>
-                  )}
-
-                  <span className="font-display font-bold text-xs md:text-sm text-[var(--foreground)] group-hover/card:text-primary transition-colors duration-200 tracking-wide">
-                    {country.name}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ VALUES SECTION */}
-      <section className="py-24 md:py-32 relative overflow-hidden">
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(ellipse at 85% 50%, rgba(0,232,255,0.06) 0%, transparent 60%)',
-          }}
-        />
-        <div className="max-w-7xl mx-auto px-5 lg:px-8">
-          <div className="mb-16 text-center max-w-xl mx-auto">
-            <SectionLabel>
-              {pageData?.content_json?.values?.label || 'Our Core Values'}
-            </SectionLabel>
-            <h2
-              className="font-display text-3xl md:text-4xl font-bold mb-4"
-              style={{ color: 'var(--foreground)' }}
-            >
-              {pageData?.content_json?.values?.h2 || 'How We Work and Deliver'}
-            </h2>
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
-              {pageData?.content_json?.values?.intro?.startsWith('<') ? (
-                <span dangerouslySetInnerHTML={{ __html: pageData.content_json.values.intro }} />
-              ) : (
-                pageData?.content_json?.values?.intro ||
-                "Our values aren't slogans we post on a wall — they represent the actual operational principles we hold ourselves to every day."
-              )}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {(pageData?.content_json?.values?.items || VALUES).map((val: any, i: number) => (
-              <motion.div
-                key={val.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ delay: i * 0.08, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full"
-              >
-                <TiltCard
-                  className="relative rounded-2xl p-6 h-full transition-all duration-300 flex flex-col justify-between"
-                  style={{
-                    background: 'var(--card)',
-                    border: '1px solid var(--border)',
-                    backdropFilter: 'blur(14px)',
-                  }}
-                >
-                  <div>
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center mb-5"
-                      style={{
-                        background: 'var(--border)',
-                        border: '1px solid rgba(39,118,234,0.3)',
-                      }}
-                    >
-                      <CheckCircle2 size={18} style={{ color: '#2776ea' }} />
-                    </div>
-                    <h3
-                      className="font-display text-lg font-bold mb-3"
-                      style={{ color: 'var(--foreground)' }}
-                    >
-                      {val.title}
-                    </h3>
-                    <div
-                      className="text-xs leading-relaxed content-rich"
-                      style={{ color: 'var(--muted-foreground)', lineHeight: '1.7' }}
-                    >
-                      {val.desc?.startsWith('<') ? (
-                        <span dangerouslySetInnerHTML={{ __html: val.desc }} />
-                      ) : (
-                        val.desc
-                      )}
-                    </div>
-                  </div>
-                  <div
-                    className="absolute inset-0 rounded-2xl opacity-0 hover:opacity-100 transition-opacity pointer-events-none"
-                    style={{ boxShadow: 'inset 0 0 0 1px rgba(0,232,255,0.25)' }}
-                  />
-                </TiltCard>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ TIMELINE / STORY */}
-      <section
-        className="py-24 md:py-32 relative bg-opacity-[0.015]"
-        style={{ background: 'rgba(39,118,234,0.01)' }}
-      >
-        <div className="max-w-7xl mx-auto px-5 lg:px-8">
-          <div className="grid md:grid-cols-3 gap-12 items-start" ref={storyRef}>
-            <div className="md:sticky md:top-28 md:col-span-1 relative">
-              {/* Decorative radial glow behind text */}
-              <div
-                className="absolute -top-12 -left-12 w-48 h-48 rounded-full pointer-events-none opacity-20 blur-3xl"
-                style={{
-                  background: 'radial-gradient(circle, rgba(39,118,234,0.3) 0%, transparent 70%)',
-                }}
-              />
-
-              <SectionLabel>{pageData?.content_json?.story?.label || 'Our Story'}</SectionLabel>
-              <h2
-                className="font-display font-bold mb-6"
-                style={{
-                  fontSize: 'clamp(2rem,4vw,2.8rem)',
-                  color: 'var(--foreground)',
-                  lineHeight: 1.1,
-                }}
-              >
-                {pageData?.content_json?.story?.h2_lines ? (
-                  <>
-                    {pageData.content_json.story.h2_lines.map((line: string, i: number) => (
-                      <div key={i}>
-                        {i === 1 ? (
-                          <span
-                            style={{
-                              background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                              WebkitBackgroundClip: 'text',
-                              WebkitTextFillColor: 'transparent',
-                              backgroundClip: 'text',
-                            }}
-                          >
-                            {line}
-                          </span>
-                        ) : (
-                          line
-                        )}
-                      </div>
-                    ))}
-                  </>
-                ) : (
-                  <>
-                    The Evolution of
-                    <br />
-                    <span
-                      style={{
-                        background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                      }}
-                    >
-                      Zaynco Solution
-                    </span>
-                  </>
-                )}
-              </h2>
-              <p
-                className="text-xs leading-relaxed mb-8"
-                style={{ color: 'var(--muted-foreground)', lineHeight: '1.8' }}
-              >
-                {pageData?.content_json?.story?.intro?.startsWith('<') ? (
-                  <span dangerouslySetInnerHTML={{ __html: pageData.content_json.story.intro }} />
-                ) : (
-                  pageData?.content_json?.story?.intro ||
-                  'From a collaborative of engineering specialists to an integrated transnational agency, we continue to design, build, and scale mission-critical systems and digital product ecosystems.'
-                )}
-              </p>
-
-              {/* Minimalist interactive metrics for depth */}
-              <div
-                className="grid grid-cols-2 gap-x-4 gap-y-6 pt-8 border-t relative z-10"
-                style={{ borderColor: 'var(--border)' }}
-              >
-                {(
-                  pageData?.content_json?.story?.metric_chips || [
-                    { value: '100%', label: 'IP Ownership' },
-                    { value: '99.8%', label: 'SLA Delivery' },
-                  ]
-                ).map((chip: any, idx: number) => (
-                  <div key={idx}>
-                    <div
-                      className="font-display text-lg font-bold mb-0.5"
-                      style={{ color: 'var(--foreground)' }}
-                    >
-                      {chip.value}
-                    </div>
-                    <div className="font-mono-z text-[0.55rem] uppercase tracking-wider text-[var(--muted-foreground)]">
-                      {chip.label}
-                    </div>
-                  </div>
-                ))}
+        {stats.length > 0 && (
+          <dl className="home-stats about-stats">
+            {stats.map(({ end, suffix, label }, index) => (
+              <div key={index}>
+                <dt>{label}</dt>
+                <dd>
+                  {end}
+                  {suffix}
+                </dd>
               </div>
-            </div>
+            ))}
+          </dl>
+        )}
+      </div>
 
-            <div className="md:col-span-2 pt-2">
-              {(
-                pageData?.content_json?.story?.timeline ||
-                pageData?.content_json?.story?.items ||
-                TIMELINE
-              ).map((item: any, i: number, arr: any[]) => {
-                const Icon = ICON_MAP[item.icon] || TIMELINE[i]?.icon || Award;
+      <section className="home-section home-surface-alt" aria-labelledby="about-countries-title">
+        <div className="home-wrap about-footprint">
+          <div>
+            <AboutHeading
+              id="about-countries-title"
+              label={countries?.label || 'Global Footprint'}
+              title={countries?.h2 || 'Countries We Worked In'}
+            />
+            <RichCopy
+              text={
+                countries?.intro ||
+                'Delivering high-performance software engineering, enterprise portals, and product solutions across international borders.'
+              }
+            />
+          </div>
+          {countryItems.length > 0 && (
+            <ul className="about-country-grid">
+              {countryItems.map((country) => {
+                const flag = country.flag || country.img || country.image || country.logo;
                 return (
-                  <motion.div
-                    key={item.phase || item.year || i}
-                    initial={{ opacity: 0, x: 30 }}
-                    animate={storyInView ? { opacity: 1, x: 0 } : {}}
-                    transition={{ delay: i * 0.12, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative flex gap-6 items-start group"
-                  >
-                    {/* Left Column: Icon Circle & Glowing Connector Line */}
-                    <div className="flex flex-col items-center flex-shrink-0 mt-1">
-                      <div
-                        className="w-11 h-11 rounded-full flex items-center justify-center border transition-all duration-300 group-hover:border-[#2776ea] group-hover:shadow-[0_0_15px_rgba(39,118,234,0.35)]"
-                        style={{
-                          borderColor: 'var(--border)',
-                          background: 'var(--card)',
-                          backdropFilter: 'blur(8px)',
-                        }}
-                      >
-                        <Icon
-                          size={16}
-                          className="text-[#2776ea] transition-transform duration-300 group-hover:scale-110"
-                          aria-hidden="true"
-                        />
-                      </div>
-                      {i < arr.length - 1 && (
-                        <div
-                          className="w-[2px] flex-1 min-h-[96px] my-3"
-                          style={{
-                            background:
-                              'linear-gradient(to bottom, #2776ea, rgba(39,118,234,0.15) 75%, transparent)',
-                          }}
-                        />
-                      )}
-                    </div>
-
-                    {/* Right Column: Premium Card Content */}
-                    <div className="pb-10 flex-1">
-                      <div
-                        className="p-6 md:p-7 rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl border"
-                        style={{
-                          background: 'var(--card)',
-                          borderColor: 'var(--border)',
-                          backdropFilter: 'blur(14px)',
-                          boxShadow: '0 10px 30px -10px rgba(0, 0, 0, 0.2)',
-                        }}
-                      >
-                        {/* Title & Phase */}
-                        <div className="flex flex-wrap items-baseline gap-3 mb-2.5">
-                          <span className="font-display text-2xl font-black tracking-tight text-[#2776ea]">
-                            {item.phase || item.year}
-                          </span>
-                          <h3
-                            className="font-display text-base font-bold"
-                            style={{ color: 'var(--foreground)' }}
-                          >
-                            {item.title}
-                          </h3>
-                        </div>
-                        {/* Description */}
-                        <div
-                          className="text-xs leading-relaxed content-rich"
-                          style={{ color: 'var(--muted-foreground)', lineHeight: '1.75' }}
-                          dangerouslySetInnerHTML={{ __html: item.desc }}
-                        />
-                      </div>
-                    </div>
-                  </motion.div>
+                  <li key={country.name}>
+                    {flag && (
+                      <img
+                        src={flag}
+                        alt=""
+                        width="24"
+                        height="16"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                    <span>{country.name}</span>
+                  </li>
                 );
               })}
-            </div>
-          </div>
+            </ul>
+          )}
         </div>
       </section>
 
-      {/* ═══ TEAM SECTION */}
-      <section className="py-24 md:py-32">
-        <div className="max-w-7xl mx-auto px-5 lg:px-8">
-          <div className="mb-16 text-center max-w-xl mx-auto">
-            <SectionLabel>{pageData?.content_json?.team?.label || 'Our Leadership'}</SectionLabel>
-            <h2
-              className="font-display text-3xl md:text-4xl font-bold mb-4"
-              style={{ color: 'var(--foreground)' }}
-            >
-              {pageData?.content_json?.team?.h2 || 'Meet the Team'}
-            </h2>
-            <p className="text-sm leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
-              {pageData?.content_json?.team?.intro?.startsWith('<') ? (
-                <span dangerouslySetInnerHTML={{ __html: pageData.content_json.team.intro }} />
-              ) : (
-                pageData?.content_json?.team?.intro ||
+      <section className="home-section" aria-labelledby="about-values-title">
+        <div className="home-wrap">
+          <div className="home-section-head">
+            <AboutHeading
+              id="about-values-title"
+              label={values?.label || 'Our Core Values'}
+              title={values?.h2 || 'How We Work and Deliver'}
+            />
+            <RichCopy
+              text={
+                values?.intro ||
+                "Our values aren't slogans we post on a wall — they represent the actual operational principles we hold ourselves to every day."
+              }
+            />
+          </div>
+          <ul className="about-card-grid">
+            {(values?.items ?? VALUES).map((value, index) => {
+              const Icon = VALUE_ICONS[index % VALUE_ICONS.length];
+              return (
+                <li key={value.title} className="home-feature-card home-rounded about-value">
+                  <span className="home-icon-tile about-card-icon" aria-hidden="true">
+                    <Icon size={22} />
+                  </span>
+                  <h3>{value.title}</h3>
+                  <RichCopy text={value.desc} />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      <section className="home-section home-surface-alt" aria-labelledby="about-story-title">
+        <div className="home-wrap home-process-grid about-story">
+          <div>
+            <AboutHeading
+              id="about-story-title"
+              label={story?.label || 'Our Story'}
+              title={
+                story?.h2_lines?.join(' ').trim() || story?.h2 || 'The Evolution of Zaynco Solution'
+              }
+            />
+            <RichCopy
+              text={
+                story?.intro ||
+                'From a collaborative of engineering specialists to an integrated transnational agency, we continue to design, build, and scale mission-critical systems and digital product ecosystems.'
+              }
+            />
+            {storyMetrics.length > 0 && (
+              <dl className="about-story-metrics">
+                {storyMetrics.map(({ label, value }, index) => (
+                  <div key={index}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+          <ol className="home-process-list">
+            {milestones.map((milestone, index) => {
+              const Icon =
+                (typeof milestone.icon === 'string'
+                  ? STORY_ICONS.get(milestone.icon)
+                  : milestone.icon) ??
+                TIMELINE[index]?.icon ??
+                Award;
+              const phase = milestone.phase || ('year' in milestone ? milestone.year : undefined);
+              return (
+                <li key={phase || index}>
+                  <span className="home-icon-tile home-process-marker" aria-hidden="true">
+                    <Icon size={19} />
+                  </span>
+                  <div className="home-process-card">
+                    <div className="home-process-card-heading about-story-heading">
+                      {phase && <span>{phase}</span>}
+                      <h3>{milestone.title}</h3>
+                    </div>
+                    <RichCopy text={milestone.desc} />
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </section>
+
+      <section className="home-section" aria-labelledby="about-team-title">
+        <div className="home-wrap">
+          <div className="home-section-head">
+            <AboutHeading
+              id="about-team-title"
+              label={team?.label || 'Our Leadership'}
+              title={team?.h2 || 'Meet the Team'}
+            />
+            <RichCopy
+              text={
+                team?.intro ||
                 'A collaborative, cross-border team combining business strategy, technical architecture, and interactive design.'
-              )}
-            </p>
+              }
+            />
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {(pageData?.content_json?.team?.members &&
-            Array.isArray(pageData.content_json.team.members) &&
-            pageData.content_json.team.members.length > 0
-              ? pageData.content_json.team.members
-              : TEAM
-            ).map((member: any, i: number) => (
-              <motion.div
-                key={member.name}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ delay: i * 0.08, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <TiltCard
-                  className="relative rounded-2xl group overflow-hidden"
-                  style={{
-                    background: 'var(--card)',
-                    border: '1px solid var(--border)',
-                    backdropFilter: 'blur(14px)',
-                  }}
-                >
-                  <div
-                    className="aspect-square w-full overflow-hidden relative"
-                    style={{ borderBottom: '1px solid var(--border)' }}
-                  >
-                    <img
-                      src={member.img || member.avatar}
-                      alt={member.name}
-                      width="400"
-                      height="400"
-                      loading="lazy"
-                      className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#06080F]/90 via-transparent to-transparent opacity-60" />
+          <ul className="about-card-grid">
+            {teamMembers.map((member, index) => {
+              const src = member.img || member.avatar;
+              return (
+                <li key={member.name} className="home-feature-card home-rounded about-team-card">
+                  <TeamPhoto key={src} src={src} name={member.name} />
+                  <div className="about-team-copy">
+                    <h3>{member.name}</h3>
+                    <p className="about-meta">{member.role}</p>
+                    <RichCopy text={member.bio || TEAM[index]?.bio} />
                   </div>
-                  <div className="p-5">
-                    <h3
-                      className="font-display text-lg font-bold mb-1"
-                      style={{ color: 'var(--foreground)' }}
-                    >
-                      {member.name}
-                    </h3>
-                    <p
-                      className="font-mono-z text-[0.62rem] uppercase tracking-wider mb-4"
-                      style={{ color: '#2776ea' }}
-                    >
-                      {member.role}
-                    </p>
-                    <div
-                      className="text-xs leading-relaxed content-rich"
-                      style={{ color: 'var(--muted-foreground)' }}
-                    >
-                      {member.bio?.startsWith('<') ? (
-                        <span dangerouslySetInnerHTML={{ __html: member.bio }} />
-                      ) : (
-                        member.bio || TEAM[i]?.bio || ''
-                      )}
-                    </div>
-                  </div>
-                </TiltCard>
-              </motion.div>
-            ))}
-          </div>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      {/* ═══ GLOBAL OFFICES SECTION */}
-      <section
-        className="py-24 md:py-32 relative overflow-hidden"
-        style={{ borderTop: '1px solid var(--border)' }}
-      >
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(ellipse at 15% 50%, rgba(39,118,234,0.06) 0%, transparent 60%)',
-          }}
-        />
-        <div className="max-w-7xl mx-auto px-5 lg:px-8">
-          <div className="grid lg:grid-cols-3 gap-12 items-center">
-            <div className="lg:col-span-1">
-              <SectionLabel>
-                {pageData?.content_json?.offices?.label || 'Global Operations'}
-              </SectionLabel>
-              <h2
-                className="font-display text-3xl md:text-4xl font-bold mb-4"
-                style={{ color: 'var(--foreground)' }}
-              >
-                {pageData?.content_json?.offices?.h2 || 'Our Dual Hubs'}
-              </h2>
-              <p
-                className="text-sm leading-relaxed mb-6"
-                style={{ color: 'var(--muted-foreground)' }}
-              >
-                {pageData?.content_json?.offices?.desc?.startsWith('<') ? (
-                  <span dangerouslySetInnerHTML={{ __html: pageData.content_json.offices.desc }} />
-                ) : (
-                  pageData?.content_json?.offices?.desc ||
-                  'By establishing offices in both South Asia and Europe, Zaynco ensures 18 hours of daily operational coverage and robust compliance with EU regulations.'
-                )}
-              </p>
-              <div className="space-y-4">
-                {(
-                  pageData?.content_json?.offices?.points || [
-                    'Continuous 18h client support coverage',
-                    'Fully GDPR compliant data architectures',
-                  ]
-                ).map((pt: any, idx: number) => {
-                  const IconComponent = idx === 0 ? Clock : Shield;
-                  return (
-                    <div
-                      key={idx}
-                      className="flex items-center gap-3 text-sm"
-                      style={{ color: 'var(--muted-foreground)' }}
-                    >
-                      <IconComponent size={16} style={{ color: '#00E8FF' }} />
-                      <span>{typeof pt === 'object' && pt !== null ? pt.text : pt}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="lg:col-span-2 grid md:grid-cols-2 gap-6">
-              {(pageData?.content_json?.offices?.items || OFFICES).map((office: any) => (
-                <TiltCard
-                  key={office.city}
-                  className="rounded-2xl p-6 relative overflow-hidden transition-all duration-300"
-                  style={{
-                    background: 'var(--card)',
-                    border: '1px solid var(--border)',
-                    backdropFilter: 'blur(14px)',
-                  }}
-                >
-                  <div
-                    className="absolute inset-0 opacity-5 pointer-events-none"
-                    style={{
-                      background: `radial-gradient(circle at 100% 0%, ${office.accent} 0%, transparent 70%)`,
-                    }}
-                  />
-                  <div className="flex items-center gap-2 mb-4">
-                    <MapPin size={16} style={{ color: office.accent }} />
-                    <h3
-                      className="font-display text-xl font-bold"
-                      style={{ color: 'var(--foreground)' }}
-                    >
-                      {office.city}
-                    </h3>
-                  </div>
-                  <div
-                    className="font-mono-z text-[0.62rem] uppercase tracking-wider mb-4"
-                    style={{ color: office.accent }}
-                  >
-                    {office.type}
-                  </div>
-                  <div
-                    className="space-y-3.5 pt-4 text-xs"
-                    style={{ borderTop: '1px solid var(--border)' }}
-                  >
-                    <div style={{ color: 'var(--muted-foreground)' }}>
-                      <span className="font-bold text-[var(--foreground)] block mb-1">Address</span>
-                      {office.address}
-                    </div>
-                    <div style={{ color: 'var(--muted-foreground)' }}>
-                      <span className="font-bold text-[var(--foreground)] block mb-1">
-                        Hours / Timezone
-                      </span>
-                      {office.timezone}
-                    </div>
-                    <div
-                      className="flex items-center gap-2 text-xs"
-                      style={{ color: 'var(--muted-foreground)' }}
-                    >
-                      <Mail size={12} style={{ color: office.accent }} />
-                      <a
-                        href={`mailto:${office.email}`}
-                        className="hover:text-primary transition-colors"
-                      >
-                        {office.email}
-                      </a>
-                    </div>
-                  </div>
-                  <div
-                    className="absolute inset-0 rounded-2xl opacity-0 hover:opacity-100 transition-opacity pointer-events-none"
-                    style={{ boxShadow: `inset 0 0 0 1px ${office.accent}30` }}
-                  />
-                </TiltCard>
-              ))}
-            </div>
+      <section className="home-section home-surface-alt" aria-labelledby="about-offices-title">
+        <div className="home-wrap about-offices">
+          <div>
+            <AboutHeading
+              id="about-offices-title"
+              label={offices?.label || 'Global Operations'}
+              title={offices?.h2 || 'Our Dual Hubs'}
+            />
+            <RichCopy
+              text={
+                offices?.desc ||
+                'By establishing offices in both South Asia and Europe, Zaynco ensures 18 hours of daily operational coverage and robust compliance with EU regulations.'
+              }
+            />
+            <ul className="about-office-points">
+              {(
+                offices?.points ?? [
+                  'Continuous 18h client support coverage',
+                  'Fully GDPR compliant data architectures',
+                ]
+              ).map((point, index) => {
+                const text = typeof point === 'string' ? point : point?.text;
+                const Icon = index === 0 ? Clock : Shield;
+                return (
+                  text && (
+                    <li key={index}>
+                      <Icon size={17} aria-hidden="true" />
+                      {text}
+                    </li>
+                  )
+                );
+              })}
+            </ul>
           </div>
+          <ul className="about-office-grid">
+            {(offices?.items ?? OFFICES).map((office) => (
+              <li key={office.city} className="home-feature-card home-rounded about-office-card">
+                <span className="home-icon-tile about-card-icon" aria-hidden="true">
+                  <MapPin size={22} />
+                </span>
+                <h3>{office.city}</h3>
+                <p className="about-meta">{office.type}</p>
+                <dl className="about-office-details">
+                  <div>
+                    <dt>Address</dt>
+                    <dd>{office.address}</dd>
+                  </div>
+                  <div>
+                    <dt>Hours / Timezone</dt>
+                    <dd>{office.timezone}</dd>
+                  </div>
+                </dl>
+                {office.email && (
+                  <a className="about-office-email" href={'mailto:' + office.email}>
+                    <Mail size={16} aria-hidden="true" />
+                    {office.email}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -1043,122 +730,36 @@ export function AboutPage() {
       </section>
       */}
 
-      {/* ═══ CTA SECTION */}
-      <section className="py-24 md:py-32 relative overflow-hidden">
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: 'linear-gradient(145deg,var(--border) 0%,rgba(0,232,255,0.03) 100%)',
-            borderTop: '1px solid var(--border)',
-            borderBottom: '1px solid var(--border)',
-          }}
-        />
-        <div className="relative max-w-4xl mx-auto px-5 lg:px-8 text-center z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <SectionLabel>{pageData?.content_json?.cta?.label || 'Work With Us'}</SectionLabel>
-            <h2
-              className="font-display text-4xl md:text-5xl font-bold mb-6"
-              style={{ color: 'var(--foreground)', lineHeight: 1.15 }}
-            >
-              {pageData?.content_json?.cta?.h2_lines ? (
-                <>
-                  {pageData.content_json.cta.h2_lines.map((line: string, i: number) => (
-                    <span key={i}>
-                      {i > 0 && ' '}
-                      {i === 1 ? (
-                        <span
-                          style={{
-                            background: 'linear-gradient(135deg,#2776ea 0%,#00E8FF 100%)',
-                            WebkitBackgroundClip: 'text',
-                            WebkitTextFillColor: 'transparent',
-                            backgroundClip: 'text',
-                          }}
-                        >
-                          {line}
-                        </span>
-                      ) : (
-                        line
-                      )}
-                    </span>
-                  ))}
-                </>
-              ) : (
-                <>
-                  {"Let's Build"}{' '}
-                  <span
-                    style={{
-                      background: 'linear-gradient(135deg,#2776ea 0%,#00E8FF 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                      backgroundClip: 'text',
-                    }}
-                  >
-                    Something Great
-                  </span>{' '}
-                  Together
-                </>
-              )}
-            </h2>
-            <p
-              className="text-sm leading-relaxed mb-10 max-w-lg mx-auto"
-              style={{ color: 'var(--muted-foreground)', lineHeight: '1.75' }}
-            >
-              {pageData?.content_json?.cta?.desc ||
-                'Whether you need to outsource an entire engineering stack, design an interactive interface, or scale your reach, we have the team to make it happen.'}
-            </p>
-            <div className="flex flex-wrap gap-4 justify-center">
-              {pageData?.content_json?.cta?.buttons ? (
-                pageData.content_json.cta.buttons.map((btn: any, idx: number) => (
-                  <Link
-                    key={idx}
-                    to={btn.url}
-                    className={`inline-flex items-center gap-2.5 px-9 py-4 rounded-full font-display font-bold text-sm transition-all duration-300 hover:gap-3.5 ${
-                      idx === 0 ? 'hover:shadow-2xl' : 'hover:bg-muted'
-                    }`}
-                    style={
-                      idx === 0
-                        ? {
-                            background: 'linear-gradient(135deg,#2776ea 0%,#00317a 100%)',
-                            color: '#fff',
-                            boxShadow: '0 10px 40px rgba(39,118,234,0.45)',
-                          }
-                        : { border: '1px solid var(--border)', color: 'var(--foreground)' }
-                    }
-                  >
-                    {idx === 1 && <FileText size={15} />} {btn.label} <ArrowRight size={15} />
-                  </Link>
-                ))
-              ) : (
-                <>
-                  <Link
-                    to="/#contact"
-                    className="inline-flex items-center gap-2.5 px-9 py-4 rounded-full font-display font-bold text-sm transition-all duration-300 hover:gap-3.5 hover:shadow-2xl"
-                    style={{
-                      background: 'linear-gradient(135deg,#2776ea 0%,#00317a 100%)',
-                      color: '#fff',
-                      boxShadow: '0 10px 40px rgba(39,118,234,0.45)',
-                    }}
-                  >
-                    Start a Project <ArrowRight size={15} />
-                  </Link>
-                  <Link
-                    to="/profile"
-                    className="inline-flex items-center gap-2.5 px-9 py-4 rounded-full font-display font-bold text-sm transition-all duration-300 hover:bg-muted"
-                    style={{ border: '1px solid var(--border)', color: 'var(--foreground)' }}
-                  >
-                    <FileText size={15} /> Our Company Profile
-                  </Link>
-                </>
-              )}
-            </div>
-          </motion.div>
+      <section className="home-section about-cta" aria-labelledby="about-cta-title">
+        <div className="home-wrap about-cta-inner">
+          <div>
+            <AboutHeading
+              id="about-cta-title"
+              label={cta?.label || 'Work With Us'}
+              title={cta?.h2_lines?.join(' ').trim() || "Let's Build Something Great Together"}
+            />
+            <RichCopy
+              text={
+                cta?.desc ||
+                'Whether you need to outsource an entire engineering stack, design an interactive interface, or scale your reach, we have the team to make it happen.'
+              }
+            />
+          </div>
+          <div className="home-actions">
+            {(cta?.buttons ?? DEFAULT_ACTIONS).map(({ url, label }, index) => (
+              <Link
+                key={index}
+                to={url}
+                className={
+                  'home-button ' + (index === 0 ? 'home-button-accent' : 'home-button-outline')
+                }
+              >
+                {label} <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

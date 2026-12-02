@@ -1,4 +1,4 @@
-.zayn-home-layout {
+.zayn-light-layout {
   --home-blue: #2056ad;
   --home-blue-hover: #194589;
   --home-paper: #fff;
@@ -24,7 +24,7 @@
   --input-bg: var(--home-paper);
 }
 
-.zayn-home {
+:is(.zayn-home, .zayn-about) {
   background: var(--home-paper);
   color: var(--home-text);
   font-family: 'DM Sans', sans-serif;
@@ -35,12 +35,12 @@
   border-radius: var(--home-radius);
 }
 
-.zayn-home-layout {
+.zayn-light-layout {
   color-scheme: light;
 }
 
-.zayn-home :focus-visible,
-.zayn-home-layout .home-navigation :focus-visible {
+:is(.zayn-home, .zayn-about) :focus-visible,
+.zayn-light-layout .home-navigation :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 5px;
 }
@@ -54,20 +54,20 @@
   margin-inline: auto;
 }
 
-.zayn-home :is(h1, h2, h3) {
+:is(.zayn-home, .zayn-about) :is(h1, h2, h3) {
   color: inherit;
   font-family: var(--home-display);
   font-weight: 700;
 }
 
-.zayn-home h2 {
+:is(.zayn-home, .zayn-about) h2 {
   font-size: clamp(2.25rem, 4.8vw, 4.375rem);
   line-height: 1;
   letter-spacing: -0.043em;
   text-wrap: balance;
 }
 
-.zayn-home h3 {
+:is(.zayn-home, .zayn-about) h3 {
   font-size: clamp(1.125rem, 1.75vw, 1.5rem);
   line-height: 1.14;
   letter-spacing: -0.028em;
@@ -127,8 +127,8 @@
   flex-shrink: 0;
 }
 
-.zayn-home .lucide,
-.zayn-home-layout :is(.home-navigation, .site-footer, .home-quick-actions-panel) .lucide {
+:is(.zayn-home, .zayn-about) .lucide,
+.zayn-light-layout :is(.home-navigation, .site-footer, .home-quick-actions-panel) .lucide {
   stroke-width: 1.65;
 }
 
@@ -196,7 +196,7 @@
 }
 
 /* Homepage header */
-.zayn-home-layout .home-navigation {
+.zayn-light-layout .home-navigation {
   font-family: 'DM Sans', sans-serif;
 }
 
@@ -222,6 +222,7 @@
 }
 
 .home-navigation .home-nav-links > a[aria-current],
+.home-navigation .home-nav-links > div > a[aria-current],
 .home-navigation .home-nav-links > a:hover,
 .home-navigation .home-nav-links > div > a:hover {
   color: var(--home-accent-text) !important;
@@ -1245,44 +1246,44 @@ a:focus-visible .home-feature-card {
   color: var(--home-muted);
 }
 
-.zayn-home-layout .home-chat-trigger,
-.zayn-home-layout .home-quick-quote {
+.zayn-light-layout .home-chat-trigger,
+.zayn-light-layout .home-quick-quote {
   border-color: var(--home-blue) !important;
   background: var(--home-blue) !important;
   color: #fff !important;
   box-shadow: none !important;
 }
 
-.zayn-home-layout :is(.home-chat-trigger, .home-quick-quote):hover {
+.zayn-light-layout :is(.home-chat-trigger, .home-quick-quote):hover {
   background: var(--home-blue-hover) !important;
 }
 
-.zayn-home-layout .home-quick-quote svg {
+.zayn-light-layout .home-quick-quote svg {
   color: inherit;
 }
 
-.zayn-home-layout .home-quick-actions-panel {
+.zayn-light-layout .home-quick-actions-panel {
   border-color: var(--home-line) !important;
   border-radius: var(--home-radius);
   background: var(--home-paper) !important;
   box-shadow: 0 2px 8px #18223014 !important;
 }
 
-.zayn-home-layout .home-quick-actions-panel > a {
+.zayn-light-layout .home-quick-actions-panel > a {
   border-radius: var(--home-radius);
   color: var(--home-text);
 }
 
-.zayn-home-layout .home-quick-quote {
+.zayn-light-layout .home-quick-quote {
   border-radius: var(--home-radius);
 }
 
-.zayn-home-layout .home-quick-actions-panel > a > div {
+.zayn-light-layout .home-quick-actions-panel > a > div {
   background: var(--home-paper-alt);
   color: var(--home-accent-text);
 }
 
-.zayn-home-layout :is(.home-chat-trigger, .home-quick-quote):focus-visible {
+.zayn-light-layout :is(.home-chat-trigger, .home-quick-quote):focus-visible {
   outline: 2px solid var(--home-accent-text);
   outline-offset: 3px;
 }
@@ -1314,7 +1315,7 @@ a:focus-visible .home-feature-card {
 }
 
 @media (max-width: 767px) {
-  .zayn-home-layout {
+  .zayn-light-layout {
     --home-nav-height: 62px;
   }
 
@@ -1406,9 +1407,9 @@ a:focus-visible .home-feature-card {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zayn-home *,
-  .zayn-home *::before,
-  .zayn-home *::after {
+  :is(.zayn-home, .zayn-about) *,
+  :is(.zayn-home, .zayn-about) *::before,
+  :is(.zayn-home, .zayn-about) *::after {
     transition-duration: 0s !important;
   }
 }

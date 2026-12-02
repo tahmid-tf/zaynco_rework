@@ -2,7 +2,7 @@ import * as Accordion from '@radix-ui/react-accordion';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import DOMPurify from 'dompurify';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
   ChartNoAxesCombined,
@@ -731,6 +731,7 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
 
 export function HomePage() {
   const { openLeadDrawer } = useLeadDrawer();
+  const prefersReducedMotion = useReducedMotion();
   const [pageData, setPageData] = useState<PageData>();
   const [services, setServices] = useState<ServicePreview[]>([]);
   const [works, setWorks] = useState<WorkPreview[]>([]);
@@ -800,12 +801,12 @@ export function HomePage() {
     hero?.rotation_interval && hero.rotation_interval >= 1500 ? hero.rotation_interval : 5000;
 
   useEffect(() => {
-    if (rotatingCount <= 1) return;
+    if (prefersReducedMotion || rotatingCount <= 1) return;
     const timer = window.setInterval(() => {
       setActiveHeroIndex((prev) => (prev + 1) % rotatingCount);
     }, rotationInterval);
     return () => window.clearInterval(timer);
-  }, [rotatingCount, rotationInterval]);
+  }, [prefersReducedMotion, rotatingCount, rotationInterval]);
 
   const staticHeroLine = heading?.[0] || DEFAULT_HERO_TITLE[0];
   const activeRotatingLine =
@@ -855,10 +856,21 @@ export function HomePage() {
                       <AnimatePresence mode="wait">
                         <motion.span
                           key={activeRotatingLine.text}
-                          initial={{ y: 20, opacity: 0, filter: 'blur(8px)' }}
+                          initial={
+                            prefersReducedMotion
+                              ? false
+                              : { y: 20, opacity: 0, filter: 'blur(8px)' }
+                          }
                           animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-                          exit={{ y: -20, opacity: 0, filter: 'blur(8px)' }}
-                          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                          exit={
+                            prefersReducedMotion
+                              ? undefined
+                              : { y: -20, opacity: 0, filter: 'blur(8px)' }
+                          }
+                          transition={{
+                            duration: prefersReducedMotion ? 0 : 0.4,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
                           className="home-hero-rotating-line"
                         >
                           {activeRotatingLine.text}

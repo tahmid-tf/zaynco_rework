@@ -81,7 +81,9 @@ function injectScripts(html: string, target: 'head' | 'body') {
 
 export function Root() {
   const location = useLocation();
-  const isHome = location.pathname === '/' || location.pathname === '/home';
+  const path = location.pathname.replace(/\/+$/, '') || '/';
+  const isHome = path === '/' || path === '/home';
+  const usesLightDesign = isHome || path === '/about';
   const defaultTheme = useRef(isHome ? 'dark' : 'system');
   const [settings, setSettings] = useState<Record<string, string>>({});
 
@@ -177,23 +179,25 @@ export function Root() {
     };
   }, []);
 
-  // 3. Focus management + instant scroll-to-top on route change.
+  // Hash links use the router's scroll restoration to reach their target.
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
+    if (location.hash) return;
 
-    requestAnimationFrame(() => {
+    const scrollToTop = () => {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
-    });
+    };
+
+    scrollToTop();
+    const frame = requestAnimationFrame(scrollToTop);
 
     const mainEl = document.getElementById('main-content');
     if (mainEl) {
       mainEl.focus({ preventScroll: true });
     }
-  }, [location.pathname]);
+    return () => cancelAnimationFrame(frame);
+  }, [location.pathname, location.hash]);
 
   // 4. Analytics: record a page view on every route change (public pages only).
   useEffect(() => {
@@ -232,7 +236,7 @@ export function Root() {
   return (
     <LeadDrawerProvider>
       <div
-        className={`relative min-h-screen w-full overflow-x-clip${isHome ? ' zayn-home-layout' : ''}`}
+        className={`relative min-h-screen w-full overflow-x-clip${usesLightDesign ? ' zayn-light-layout' : ''}`}
         style={{
           background: 'var(--background)',
           color: 'var(--foreground)',

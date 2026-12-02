@@ -1045,7 +1045,10 @@ export function Navbar() {
   const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const location = useLocation();
-  const isHome = location.pathname === '/' || location.pathname === '/home';
+  const path = location.pathname.replace(/\/+$/, '') || '/';
+  const isHome = path === '/' || path === '/home';
+  const isAbout = path === '/about';
+  const usesLightDesign = isHome || isAbout;
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -1156,22 +1159,22 @@ export function Navbar() {
   ];
 
   const activeLinks = dbNavLinks.length > 0 ? dbNavLinks : navLinks;
-  const isDarkHeader = !isHome && resolvedTheme === 'dark';
+  const isDarkHeader = !usesLightDesign && resolvedTheme === 'dark';
   const logoSrc = isDarkHeader ? logoWhite : logoDark;
-  const hasBackground = scrolled || (isHome && (open || activeDropdown !== null));
+  const hasBackground = isAbout || scrolled || (isHome && (open || activeDropdown !== null));
 
   return (
     <nav
       ref={navRef}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-150${isHome ? ' home-navigation' : ''}`}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-150${usesLightDesign ? ' home-navigation' : ''}`}
       style={{
         background: hasBackground
-          ? isHome
+          ? usesLightDesign
             ? 'var(--home-paper)'
             : 'var(--navbar-bg)'
           : 'transparent',
-        backdropFilter: hasBackground && !isHome ? 'blur(22px)' : 'none',
-        WebkitBackdropFilter: hasBackground && !isHome ? 'blur(22px)' : 'none',
+        backdropFilter: hasBackground && !usesLightDesign ? 'blur(22px)' : 'none',
+        WebkitBackdropFilter: hasBackground && !usesLightDesign ? 'blur(22px)' : 'none',
         borderBottom: hasBackground ? '1px solid var(--border)' : '1px solid transparent',
       }}
       aria-label="Primary Navigation"
@@ -1236,6 +1239,7 @@ export function Navbar() {
                         : 'var(--muted-foreground)',
                   }}
                   aria-expanded={activeDropdown === l.dropdownType}
+                  aria-current={path === l.href ? 'page' : undefined}
                   aria-controls={
                     activeDropdown === l.dropdownType ? 'primary-nav-' + l.dropdownType : undefined
                   }
