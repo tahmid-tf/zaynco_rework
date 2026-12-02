@@ -571,6 +571,17 @@
   color: var(--home-accent-text);
 }
 
+.zayn-home .home-work-card-title {
+  color: var(--home-text);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.group:hover .home-work-card-title {
+  color: var(--home-accent-text);
+}
+
 .home-split {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

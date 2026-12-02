@@ -9,6 +9,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
   FileText,
   Globe2,
   Mail,
@@ -19,7 +20,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router';
 import heroVideo from '../../assets/zaynco-video.mp4';
-import { SEO, SERVICES } from '../_shared';
+import { SEO, SERVICES, TiltCard } from '../_shared';
 import { useLeadDrawer } from '../components/LeadDrawer';
 import { TestimonialsSection } from '../components/TestimonialsSection';
 import { Turnstile } from '../components/Turnstile';
@@ -96,6 +97,7 @@ interface WorkPreview {
   slug: string;
   title: string;
   category: string;
+  tagline?: string;
   image?: string;
   client?: string;
 }
@@ -238,12 +240,12 @@ const DEFAULT_ROTATING_LINES: Array<{ text: string; gradient?: string }> = [
   { text: 'Products That Comply.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
 ];
 const DEFAULT_HERO_POSTER = '/img/home-motion-poster.webp';
-const FEATURED_WORK = ['smart-agro-automation-system', 'clariss-organic-beauty-portal'];
 const LEGACY_WORK_IMAGES: Record<string, string> = {
   '/uploads/works/smart-agro-automation-system.jpg':
     '/uploads/works/smart-agro-automation-system-jpg.webp',
   '/uploads/works/clariss-organic-beauty-portal.png':
     '/uploads/works/clariss-organic-beauty-portal-png.webp',
+  '/uploads/works/shoishob-marketing.png': '/uploads/works/shoishob-marketing-png.webp',
 };
 const DEFAULT_TECH_CATEGORIES = [
   { id: 'frontend', label: 'Frontend' },
@@ -713,10 +715,7 @@ export function HomePage() {
   const heroLines = heading?.length ? heading : DEFAULT_HERO_TITLE;
   const stats = copy?.stats ?? STATS;
   const currentServices: ServicePreview[] = services.length ? services : SERVICES;
-  const featured = works
-    .filter((work) => FEATURED_WORK.includes(work.slug))
-    .sort((a, b) => FEATURED_WORK.indexOf(a.slug) - FEATURED_WORK.indexOf(b.slug));
-  const selectedWorks = featured.length ? featured : works.slice(0, 2);
+  const selectedWorks = works.slice(0, 3);
   const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
   const steps = process?.steps ?? PROCESS_STEPS;
   const principles = process?.principles ?? DEFAULT_PRINCIPLES;
@@ -883,31 +882,110 @@ export function HomePage() {
                 className="home-text-link"
               />
             </div>
-            <ul className="home-work-grid">
-              {selectedWorks.map((work) => (
-                <li key={work.slug}>
-                  <Link to={'/works/' + work.slug} className="home-work-card">
-                    {work.image && (
-                      <div className="home-work-image">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {selectedWorks.map((work) => {
+                const imageSrc = work.image ? (LEGACY_WORK_IMAGES[work.image] ?? work.image) : '';
+                const taglineText = work.tagline
+                  ? work.tagline.length > 100
+                    ? `${work.tagline.substring(0, 100)}...`
+                    : work.tagline
+                  : '';
+                return (
+                  <Link
+                    key={work.slug}
+                    to={`/works/${work.slug}`}
+                    className="block h-full no-underline text-inherit rounded-2xl focus-visible:outline-2"
+                  >
+                    <TiltCard
+                      className="relative rounded-2xl group overflow-hidden h-full flex flex-col transition-all duration-300"
+                      style={{
+                        background: 'var(--home-card)',
+                        border: '1px solid var(--home-line)',
+                        backdropFilter: 'blur(14px)',
+                      }}
+                    >
+                      {/* Visual Frame */}
+                      <div
+                        className="relative aspect-[16/10] overflow-hidden w-full"
+                        style={{ borderBottom: '1px solid var(--home-line)' }}
+                      >
                         <img
-                          src={LEGACY_WORK_IMAGES[work.image] ?? work.image}
-                          alt=""
+                          src={
+                            imageSrc ||
+                            'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format'
+                          }
+                          alt={work.title}
                           loading="lazy"
                           decoding="async"
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src =
+                              'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format';
+                          }}
                         />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-60 transition-opacity group-hover:opacity-30" />
+                        {work.category && (
+                          <div
+                            className="absolute top-3.5 left-3.5 font-mono-z text-[0.62rem] font-bold uppercase tracking-widest px-3 py-1 rounded-full text-white shadow-md z-10"
+                            style={{
+                              background: '#2776ea',
+                              boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
+                              border: '1px solid rgba(255,255,255,0.25)',
+                            }}
+                          >
+                            {work.category}
+                          </div>
+                        )}
                       </div>
-                    )}
-                    <div className="home-work-info">
-                      <div>
-                        <p>{[work.category, work.client].filter(Boolean).join(' · ')}</p>
-                        <h3>{work.title}</h3>
+
+                      {/* Body */}
+                      <div className="p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                          {work.client && (
+                            <span
+                              className="font-mono-z text-[0.6rem] uppercase tracking-widest block mb-1.5"
+                              style={{ color: 'var(--home-muted)' }}
+                            >
+                              {work.client}
+                            </span>
+                          )}
+                          <h3 className="home-work-card-title font-display text-xl font-bold mb-3 transition-colors duration-200">
+                            {work.title}
+                          </h3>
+                          {taglineText && (
+                            <p
+                              className="text-xs leading-relaxed mb-6"
+                              style={{ color: 'var(--home-muted)', lineHeight: '1.7' }}
+                            >
+                              {taglineText}
+                            </p>
+                          )}
+                        </div>
+
+                        <div
+                          className="flex items-center gap-1.5 font-mono-z text-[0.65rem] uppercase tracking-widest pt-4 group-hover:gap-2.5 transition-all duration-200"
+                          style={{
+                            borderTop: '1px solid var(--home-line)',
+                            color: 'var(--home-accent-text)',
+                          }}
+                        >
+                          View Case Study <ChevronRight size={13} aria-hidden="true" />
+                        </div>
                       </div>
-                      <ArrowUpRight size={23} aria-hidden="true" />
-                    </div>
+
+                      {/* Unified brand-blue hover border glow */}
+                      <div
+                        className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                        style={{
+                          boxShadow: 'inset 0 0 0 1.5px rgba(39,118,234,0.5)',
+                          background: 'rgba(39,118,234,0.015)',
+                        }}
+                      />
+                    </TiltCard>
                   </Link>
-                </li>
-              ))}
-            </ul>
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
