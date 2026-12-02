@@ -993,10 +993,19 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
-    const h = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', h);
-    return () => window.removeEventListener('scroll', h);
-  }, []);
+    const update = () => {
+      const hero = isHome ? document.getElementById('hero') : null;
+      const navHeight = navRef.current?.firstElementChild?.clientHeight ?? 0;
+      setScrolled(hero ? hero.getBoundingClientRect().bottom <= navHeight : window.scrollY > 40);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [isHome]);
 
   // Close mobile menu and desktop dropdowns on route change
   useEffect(() => {
@@ -1069,15 +1078,16 @@ export function Navbar() {
   const activeLinks = dbNavLinks.length > 0 ? dbNavLinks : navLinks;
   const isDarkHeader = resolvedTheme === 'dark' || isHome;
   const logoSrc = isDarkHeader ? logoWhite : logoDark;
+  const hasBackground = scrolled || (isHome && open);
 
   return (
     <nav
       ref={navRef}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500${isHome ? ' home-navigation' : ''}`}
       style={{
-        background: isHome ? 'var(--home-ink)' : scrolled ? 'var(--navbar-bg)' : 'transparent',
+        background: hasBackground ? (isHome ? 'var(--home-ink)' : 'var(--navbar-bg)') : 'transparent',
         backdropFilter: scrolled && !isHome ? 'blur(22px)' : 'none',
-        borderBottom: isHome ? '1px solid #373a32' : scrolled ? '1px solid var(--border)' : 'none',
+        borderBottom: hasBackground ? `1px solid var(${isHome ? '--home-line-on-dark' : '--border'})` : 'none',
       }}
       aria-label="Primary Navigation"
     >

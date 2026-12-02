@@ -603,7 +603,7 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
           )}
           <button
             type="submit"
-            className="home-button home-button-ink"
+            className="home-button home-button-accent"
             disabled={state === 'submitting' || (!!turnstileSiteKey && !token)}
           >
             {state === 'submitting' ? 'Sending…' : 'Send message'}{' '}
@@ -714,11 +714,6 @@ export function HomePage() {
 
       <section id="hero" className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-stage">
-          <HeroMotion
-            poster={
-              hero?.poster && hero.poster !== '/hero-poster.jpg' ? hero.poster : DEFAULT_HERO_POSTER
-            }
-          />
           <div className="home-wrap home-hero-content">
             <div className="home-hero-copy">
               <SectionLabel>
@@ -754,6 +749,11 @@ export function HomePage() {
               </div>
             </div>
           </div>
+          <HeroMotion
+            poster={
+              hero?.poster && hero.poster !== '/hero-poster.jpg' ? hero.poster : DEFAULT_HERO_POSTER
+            }
+          />
         </div>
         {stats.length > 0 && (
           <div className="home-wrap">
@@ -1017,7 +1017,9 @@ export function HomePage() {
               <ActionLink
                 key={action.url}
                 action={action}
-                className={'home-button ' + (index === 0 ? 'home-button-ink' : 'home-button-plain')}
+                className={
+                  'home-button ' + (index === 0 ? 'home-button-accent' : 'home-button-outline')
+                }
               />
             ))}
           </div>

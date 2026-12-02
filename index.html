@@ -149,10 +149,9 @@
     <script>
       (function () {
         var saved = localStorage.getItem('zaynco-theme');
-        // If no preference has ever been saved, default to system
         if (!saved) {
-          saved = 'system';
-          localStorage.setItem('zaynco-theme', 'system');
+          var path = window.location.pathname;
+          saved = path === '/' || path === '/home' ? 'dark' : 'system';
         }
         var root = document.documentElement;
         root.classList.remove('light', 'dark');

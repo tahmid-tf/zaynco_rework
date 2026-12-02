@@ -1,4 +1,4 @@
-import { useEffect, useState, Suspense } from 'react';
+import { useEffect, useRef, useState, Suspense } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { Helmet } from 'react-helmet-async';
 import { KEYFRAMES, Navbar, Footer, ChatWidget } from '../_shared';
@@ -82,16 +82,16 @@ function injectScripts(html: string, target: 'head' | 'body') {
 export function Root() {
   const location = useLocation();
   const isHome = location.pathname === '/' || location.pathname === '/home';
+  const defaultTheme = useRef(isHome ? 'dark' : 'system');
   const [settings, setSettings] = useState<Record<string, string>>({});
 
-  // 1. Theme: saved preference (or system) on mount — runs synchronously to avoid flash.
+  // 1. Apply the visitor's preference or the site's default theme.
   useEffect(() => {
-    const saved = localStorage.getItem(THEME_KEY) || 'system';
-    applyThemeClass(saved);
+    applyThemeClass(localStorage.getItem(THEME_KEY) || defaultTheme.current);
 
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const handler = () => {
-      const current = localStorage.getItem(THEME_KEY) || 'system';
+      const current = localStorage.getItem(THEME_KEY) || defaultTheme.current;
       if (current === 'system') applyThemeClass('system');
     };
     media.addEventListener('change', handler);
@@ -107,8 +107,9 @@ export function Root() {
         setSettings(data);
 
         // Default theme from settings only if the visitor hasn't chosen one.
-        if (!localStorage.getItem(THEME_KEY) && data.themeDefaultMode) {
-          applyThemeClass(data.themeDefaultMode);
+        if (data.themeDefaultMode) {
+          defaultTheme.current = data.themeDefaultMode;
+          if (!localStorage.getItem(THEME_KEY)) applyThemeClass(defaultTheme.current);
         }
 
         // Theme colors & typography → CSS custom properties.
