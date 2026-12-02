@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, useInView, AnimatePresence } from 'motion/react';
 import { Link, useLocation } from 'react-router';
@@ -11,6 +12,7 @@ import {
   Cpu,
   Layers,
   ArrowRight,
+  ArrowUpRight,
   Menu,
   X,
   Mail,
@@ -23,7 +25,6 @@ import {
   Facebook,
   Linkedin,
   Instagram,
-  Twitter,
   Users,
   Sun,
   Moon,
@@ -38,6 +39,8 @@ import {
   Briefcase,
   ShieldCheck,
 } from 'lucide-react';
+
+import './components/Footer.css';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -1547,10 +1550,73 @@ export function Navbar() {
 
 // ── Component: Footer ─────────────────────────────────────────────────────────
 
+type FooterLink = { label: string; href: string };
+
+interface FooterNavigationItem {
+  label: string;
+  url: string;
+  location?: string;
+  footer_section?: string;
+  order_index?: number;
+}
+
+function FooterLinks({ title, links }: { title: string; links: FooterLink[] }) {
+  return (
+    <nav aria-label={'Footer ' + title.toLowerCase()}>
+      <h2 className="site-footer__heading">{title}</h2>
+      <ul className="site-footer__links">
+        {links.map(({ label, href }) => (
+          <li key={label + href}>
+            <Link to={href}>{label}</Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+const FOOTER_COMPANY_LINKS: FooterLink[] = [
+  { label: 'About Us', href: '/about' },
+  { label: 'Our Works', href: '/works' },
+  { label: 'Services', href: '/services' },
+  { label: 'Products', href: '/products' },
+  { label: 'Articles', href: '/articles' },
+  { label: 'Career', href: '/career' },
+  { label: 'Our Credentials', href: '/profile' },
+  { label: 'Contact Us', href: '/contact' },
+];
+
+const FOOTER_SOCIALS = [
+  {
+    key: 'socialFacebook',
+    Icon: Facebook,
+    href: 'https://facebook.com/zaynco',
+    label: 'Visit our Facebook page',
+  },
+  {
+    key: 'socialLinkedin',
+    Icon: Linkedin,
+    href: 'https://linkedin.com/company/zaynco',
+    label: 'Visit our LinkedIn page',
+  },
+  {
+    key: 'socialInstagram',
+    Icon: Instagram,
+    href: 'https://instagram.com/zaynco',
+    label: 'Visit our Instagram page',
+  },
+  {
+    key: 'socialTwitter',
+    Icon: XIcon,
+    href: 'https://x.com/zaynco',
+    label: 'Visit our X feed',
+  },
+];
+
 export function Footer() {
   const { pathname } = useLocation();
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('dark');
-  const [footerNav, setFooterNav] = useState<any[]>([]);
+  const [footerNav, setFooterNav] = useState<FooterNavigationItem[]>([]);
   const [settings, setSettings] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -1558,11 +1624,10 @@ export function Footer() {
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data)) {
-          // Only footer-placed links, grouped later by footer_section
           setFooterNav(
-            data
-              .filter((l: any) => (l.location || 'header') === 'footer')
-              .sort((a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0)),
+            (data as FooterNavigationItem[])
+              .filter((link) => link.location === 'footer')
+              .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)),
           );
         }
       })
@@ -1580,40 +1645,23 @@ export function Footer() {
 
   useEffect(() => {
     const update = () => {
-      const isDark = document.documentElement.classList.contains('dark');
-      setResolvedTheme(isDark ? 'dark' : 'light');
+      setResolvedTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     };
     update();
-    const obs = new MutationObserver(update);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
   }, []);
 
-  const logoSrc = resolvedTheme === 'dark' || pathname === '/' || pathname === '/home' ? logoWhite : logoDark;
+  const isHomeRoute = pathname === '/' || pathname === '/home';
+  const logoSrc = resolvedTheme === 'dark' || isHomeRoute ? logoWhite : logoDark;
+  const services = footerNav
+    .filter((link) => link.footer_section === 'services')
+    .map(({ label, url }) => ({ label, href: url }));
+  const company = footerNav
+    .filter((link) => link.footer_section === 'company')
+    .map(({ label, url }) => ({ label, href: url }));
 
-  const fallbackCompany = [
-    { label: 'About Us', href: '/about' },
-    { label: 'Our Works', href: '/works' },
-    { label: 'Services', href: '/services' },
-    { label: 'Products', href: '/products' },
-    { label: 'Articles', href: '/articles' },
-    { label: 'Career', href: '/career' },
-    { label: 'Our Credentials', href: '/profile' },
-    { label: 'Contact Us', href: '/contact' },
-  ];
-
-  // Footer links grouped by column (empty → falls back to hardcoded defaults)
-  const servicesLinks = footerNav
-    .filter((l) => l.footer_section === 'services')
-    .map((l) => ({ label: l.label, href: l.url }));
-  const companyLinks = footerNav
-    .filter((l) => l.footer_section === 'company')
-    .map((l) => ({ label: l.label, href: l.url }));
-
-  const company = companyLinks.length > 0 ? companyLinks : fallbackCompany;
-  const useDbServices = servicesLinks.length > 0;
-
-  // Offices / contact / social — settings override hardcoded defaults
   const offices = [
     settings.officeLabel1 || settings.officeAddress1
       ? { label: settings.officeLabel1 || '', address: settings.officeAddress1 || '' }
@@ -1632,244 +1680,124 @@ export function Footer() {
     settings.siteDescription ||
     'Intelligent Technology for a Smarter World';
 
-  const socials = [
-    settings.socialFacebook
-      ? { Icon: Facebook, href: settings.socialFacebook, label: 'Visit our Facebook page' }
-      : null,
-    settings.socialLinkedin
-      ? { Icon: Linkedin, href: settings.socialLinkedin, label: 'Visit our LinkedIn page' }
-      : null,
-    settings.socialInstagram
-      ? { Icon: Instagram, href: settings.socialInstagram, label: 'Visit our Instagram page' }
-      : null,
-    settings.socialTwitter
-      ? { Icon: Twitter, href: settings.socialTwitter, label: 'Visit our Twitter/X feed' }
-      : null,
-  ].filter(Boolean) as { Icon: any; href: string; label: string }[];
-  const useDbSocials = socials.length > 0;
-  const currentYear = new Date().getFullYear().toString();
-  const defaultCredit = `© ${currentYear} Zaynco Solution. All rights reserved.`;
-  const rawCredit = settings.footerCreditText || defaultCredit;
-  const formattedCredit = rawCredit.replace(/\{year\}/gi, currentYear);
+  const configuredSocials = FOOTER_SOCIALS.filter(({ key }) => settings[key]).map((social) => ({
+    ...social,
+    href: settings[social.key],
+  }));
+  const socials = configuredSocials.length ? configuredSocials : FOOTER_SOCIALS;
+  const year = String(new Date().getFullYear());
+  const credit = (
+    settings.footerCreditText || '© ' + year + ' Zaynco Solution. All rights reserved.'
+  ).replace(/\{year\}/gi, year);
 
   return (
-    <footer
-      className="py-20 relative overflow-hidden"
-      style={{ borderTop: '1px solid var(--border)', background: 'var(--footer-bg)' }}
-    >
-      {/* Background glow */}
-      <div
-        className="absolute bottom-0 right-0 w-[400px] h-[400px] pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle, rgba(39,118,234,0.02) 0%, transparent 70%)',
-          filter: 'blur(50px)',
-        }}
-      />
-
-      <div className="max-w-7xl mx-auto px-5 lg:px-8 relative">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-12 mb-16">
-          {/* Left Column (Logo, Get In Touch, Offices) */}
-          <div className="lg:col-span-2 space-y-6">
-            <div>
-              <Link to="/" className="inline-block mb-3">
-                <img src={logoSrc} alt="Zaynco LLC Logo" className="h-8 w-auto object-contain" />
-              </Link>
-              <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                {tagline}
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <h3
-                className="font-display font-semibold text-xs text-white tracking-wider uppercase"
-                style={{ color: '#2776ea' }}
-              >
-                Get In Touch
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-[0.78rem] leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
-                <div itemScope itemType="http://schema.org/PostalAddress" itemProp="address">
-                  <span className="block font-bold text-[var(--foreground)] mb-1">
-                    {offices[0].label}
-                  </span>
-                  <span className="block mb-1 text-[0.72rem]" itemProp="streetAddress">
-                    {offices[0].address}
-                  </span>
-                  <a
-                    href={`tel:${phone.replace(/[^0-9+]/g, '')}`}
-                    className="block hover:text-primary transition-colors mt-1"
-                    itemProp="telephone"
-                  >
-                    {phone}
-                  </a>
-                </div>
-                <div itemScope itemType="http://schema.org/PostalAddress" itemProp="address">
-                  <span className="block font-bold text-[var(--foreground)] mb-1">
-                    {offices[1].label}
-                  </span>
-                  <span className="block mb-1 text-[0.72rem]" itemProp="streetAddress">
-                    {offices[1].address}
-                  </span>
-                  <a
-                    href={`mailto:${email}`}
-                    className="block hover:text-primary transition-colors mt-1"
-                    itemProp="email"
-                  >
-                    {email}
-                  </a>
-                </div>
-              </div>
-            </div>
+    <footer className="site-footer">
+      <div className="site-footer__wrap">
+        <div className="site-footer__intro">
+          <div className="site-footer__brand">
+            <Link to="/" className="site-footer__logo">
+              <img src={logoSrc} alt="Zaynco home" width="128" height="32" loading="lazy" />
+            </Link>
+            <p className="site-footer__tagline">{tagline}</p>
           </div>
-
-          {/* Middle Column (Services) */}
-          <div>
-            <h3
-              className="font-display font-semibold text-xs text-white mb-6 uppercase tracking-wider"
-              style={{ color: '#2776ea' }}
-            >
-              Services
-            </h3>
-            <ul className="space-y-3 text-[0.78rem]">
-              {useDbServices
-                ? servicesLinks.map((l) => (
-                    <li key={l.label + l.href}>
-                      <Link
-                        to={l.href}
-                        className="transition-colors duration-200 hover:text-primary"
-                        style={{ color: 'var(--muted-foreground)' }}
-                      >
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))
-                : SERVICES.map((s) => (
-                    <li key={s.slug}>
-                      <Link
-                        to={`/services/${s.slug}`}
-                        className="transition-colors duration-200 hover:text-primary"
-                        style={{ color: 'var(--muted-foreground)' }}
-                      >
-                        {s.title}
-                      </Link>
-                    </li>
-                  ))}
+          <div className="site-footer__contact">
+            <Link to="/brief" className="site-footer__project">
+              Start a Project <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+            <ul className="site-footer__contact-links" aria-label="Contact Zaynco">
+              <li>
+                <a href={'mailto:' + email}>
+                  <Mail size={15} aria-hidden="true" /> {email}
+                </a>
+              </li>
+              <li>
+                <a href={'tel:' + phone.replace(/[^0-9+]/g, '')}>
+                  <Phone size={15} aria-hidden="true" /> {phone}
+                </a>
+              </li>
             </ul>
-          </div>
-
-          {/* Right Column (Company & Accreditations) */}
-          <div className="flex flex-col justify-between">
-            <div>
-              <h3
-                className="font-display font-semibold text-xs text-white mb-6 uppercase tracking-wider"
-                style={{ color: '#2776ea' }}
-              >
-                Company
-              </h3>
-              <ul className="space-y-3 text-[0.78rem]">
-                {company.map((l) => (
-                  <li key={l.label + l.href}>
-                    <Link
-                      to={l.href}
-                      className="transition-colors duration-200 hover:text-primary"
-                      style={{ color: 'var(--muted-foreground)' }}
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* BASIS & DUNS Registered Certificate Image */}
-            <img
-              src="/img/BASIS-Member-DUNS-Registered-Zaynco-llc.png"
-              alt="BASIS Member & Dun & Bradstreet D-U-N-S Registered Seal - Zaynco LLC"
-              width="240"
-              height="80"
-              loading="lazy"
-              className="zs-certificates"
-            />
           </div>
         </div>
 
-        {/* Bottom copyright & socials */}
-        <div
-          className="flex flex-col md:flex-row items-center justify-between gap-6 pt-8"
-          style={{ borderTop: '1px solid var(--border)' }}
-        >
-          <div
-            className="font-mono-z text-[0.65rem] tracking-wide [&_a]:underline [&_a]:hover:text-primary"
-            style={{ color: 'var(--muted-foreground)' }}
-            dangerouslySetInnerHTML={{ __html: formattedCredit }}
+        <div className="site-footer__directory">
+          <div className="site-footer__offices">
+            <h2 className="site-footer__heading">Global Offices</h2>
+            <ul className="site-footer__office-list">
+              {offices.map(({ label, address }, index) => (
+                <li
+                  key={index}
+                  itemScope
+                  itemType="https://schema.org/PostalAddress"
+                  itemProp="address"
+                >
+                  <span className="site-footer__pin">
+                    <MapPin size={16} aria-hidden="true" />
+                  </span>
+                  <div>
+                    {label && <h3>{label}</h3>}
+                    {address && <p itemProp="streetAddress">{address}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <FooterLinks
+            title="Services"
+            links={
+              services.length
+                ? services
+                : SERVICES.map(({ slug, title }) => ({
+                    label: title,
+                    href: '/services/' + slug,
+                  }))
+            }
           />
+          <FooterLinks title="Company" links={company.length ? company : FOOTER_COMPANY_LINKS} />
 
-          <div className="flex flex-col md:flex-row items-center gap-4 md:gap-6">
-            <div
-              className="flex items-center gap-2.5 font-mono-z text-[0.65rem]"
-              style={{ color: 'var(--muted-foreground)' }}
-            >
-              <Link to="/privacy" className="transition-colors hover:text-primary">
-                Privacy Policy
-              </Link>
-              <span className="opacity-40">·</span>
-              <Link to="/terms" className="transition-colors hover:text-primary">
-                Terms of Service
-              </Link>
-            </div>
-
-            <div className="hidden md:block w-px h-3" style={{ background: 'var(--border)' }} />
-
-            <div
-              className="flex items-center gap-4 text-xs"
-              style={{ color: 'var(--muted-foreground)' }}
-            >
-              <span className="font-mono-z text-[0.65rem] uppercase tracking-wider">
-                Follow us on:
-              </span>
-              <div className="flex gap-3">
-                {(useDbSocials
-                  ? socials
-                  : [
-                      {
-                        Icon: Facebook,
-                        href: 'https://facebook.com/zaynco',
-                        label: 'Visit our Facebook page',
-                      },
-                      {
-                        Icon: Linkedin,
-                        href: 'https://linkedin.com/company/zaynco',
-                        label: 'Visit our LinkedIn page',
-                      },
-                      {
-                        Icon: Instagram,
-                        href: 'https://instagram.com/zaynco',
-                        label: 'Visit our Instagram page',
-                      },
-                      {
-                        Icon: XIcon,
-                        href: 'https://x.com/zaynco',
-                        label: 'Visit our X feed',
-                      },
-                    ]
-                ).map((s, i) => {
-                  const Icon = s.Icon;
-                  return (
-                    <a
-                      key={i}
-                      href={s.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-7 h-7 rounded-full flex items-center justify-center transition-all duration-300 hover:bg-primary hover:text-white border"
-                      style={{ borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}
-                      aria-label={s.label}
-                    >
-                      <Icon size={13} aria-hidden="true" />
-                    </a>
-                  );
-                })}
-              </div>
+          <div className="site-footer__credentials">
+            <h2 className="site-footer__heading">Credentials</h2>
+            <div className="site-footer__seal">
+              <img
+                src="/img/basis-member-logo.png"
+                alt="BASIS member"
+                width="170"
+                height="57"
+                loading="lazy"
+                decoding="async"
+                className="zs-certificates"
+              />
+              <img
+                src="/img/duns-registered-seal.png"
+                alt="Dun & Bradstreet D-U-N-S Registered"
+                width="113"
+                height="132"
+                loading="lazy"
+                decoding="async"
+                className="zs-certificates"
+              />
             </div>
           </div>
+        </div>
+
+        <div className="site-footer__bottom">
+          <div
+            className="site-footer__credit"
+            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(credit) }}
+          />
+          <nav className="site-footer__legal" aria-label="Legal">
+            <Link to="/privacy">Privacy Policy</Link>
+            <Link to="/terms">Terms of Service</Link>
+          </nav>
+          <ul className="site-footer__socials" aria-label="Social media">
+            {socials.map(({ key, href, label, Icon }) => (
+              <li key={key}>
+                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                  <Icon size={16} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>

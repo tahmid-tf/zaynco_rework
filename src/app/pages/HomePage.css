@@ -1104,19 +1104,6 @@
   color: var(--home-muted);
 }
 
-/* Homepage footer */
-.zayn-home-layout > footer {
-  --footer-bg: var(--home-ink);
-  --foreground: var(--home-inverse);
-  --muted-foreground: var(--home-muted-on-dark);
-  --border: var(--home-line-on-dark);
-  --primary: var(--home-blue-light);
-}
-
-.zayn-home-layout > footer h3 {
-  color: var(--home-blue-light) !important;
-}
-
 .zayn-home-layout .home-chat-trigger,
 .zayn-home-layout .home-quick-quote {
   border-color: #5e93ed !important;
@@ -1244,10 +1231,6 @@
   .home-cta .home-actions {
     display: flex;
     max-width: none;
-  }
-
-  .zayn-home-layout > footer {
-    padding-bottom: 106px;
   }
 }
 
