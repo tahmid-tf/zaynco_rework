@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router';
 import heroVideo from '../../assets/zaynco-video.mp4';
-import { SEO, SERVICES, TiltCard } from '../_shared';
+import { SEO, SERVICES, TiltCard, getSoothingColor } from '../_shared';
 import { useLeadDrawer } from '../components/LeadDrawer';
 import { TestimonialsSection } from '../components/TestimonialsSection';
 import { Turnstile } from '../components/Turnstile';
@@ -91,6 +91,8 @@ interface ServicePreview {
   tagline?: string;
   shortDesc?: string;
   short_desc?: string;
+  accent?: string;
+  category?: string;
 }
 
 interface WorkPreview {
@@ -653,6 +655,15 @@ export function HomePage() {
   const [techItems, setTechItems] = useState<TechItem[]>();
   const [techCategories, setTechCategories] = useState<{ id: string; label: string }[]>([]);
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
+  const [isDark, setIsDark] = useState(true);
+
+  useEffect(() => {
+    const syncTheme = () => setIsDark(document.documentElement.classList.contains('dark'));
+    syncTheme();
+    const obs = new MutationObserver(syncTheme);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => obs.disconnect();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -863,25 +874,105 @@ export function HomePage() {
               />
             </div>
           </div>
-          <ul className="home-service-grid">
-            {currentServices.map((service) => {
-              const Icon = SERVICES.find((item) => item.slug === service.slug)?.icon ?? Globe2;
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {currentServices.map((service, index) => {
+              const staticMatch = SERVICES.find((item) => item.slug === service.slug);
+              const Icon = staticMatch?.icon ?? Globe2;
+              const rawAccent = service.accent || staticMatch?.accent || '#2776ea';
+              const accent = getSoothingColor(rawAccent, isDark);
               return (
-                <li key={service.slug}>
-                  <Link to={'/services/' + service.slug} className="home-service-card">
-                    <div className="home-service-top">
-                      <span className="home-service-icon">
-                        <Icon size={22} strokeWidth={1.7} aria-hidden="true" />
-                      </span>
-                      <ArrowUpRight size={19} aria-hidden="true" />
+                <Link
+                  key={service.slug}
+                  to={'/services/' + service.slug}
+                  className="block h-full no-underline text-inherit rounded-2xl focus-visible:outline-2"
+                >
+                  <TiltCard
+                    className="relative rounded-2xl p-6 group overflow-hidden h-full flex flex-col justify-between transition-all duration-300"
+                    style={
+                      {
+                        background: 'var(--home-card)',
+                        border: '1px solid var(--home-line)',
+                        '--service-accent': accent,
+                      } as React.CSSProperties
+                    }
+                  >
+                    {/* Top accent hairline */}
+                    <div
+                      className="absolute top-0 inset-x-0 h-[2px] opacity-60 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                      style={{
+                        background: `linear-gradient(90deg, transparent, ${rawAccent}, transparent)`,
+                      }}
+                    />
+                    {/* Ambient corner glow on hover */}
+                    <div
+                      className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                      style={{
+                        background: `radial-gradient(ellipse at 0% 0%, ${rawAccent}22 0%, transparent 68%)`,
+                      }}
+                    />
+
+                    <div className="relative z-10">
+                      <div className="flex items-start justify-between gap-3 mb-6">
+                        <span
+                          className="w-12 h-12 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+                          style={{
+                            background: `${rawAccent}18`,
+                            border: `1px solid ${rawAccent}40`,
+                            color: accent,
+                            boxShadow: `0 6px 20px ${rawAccent}1a`,
+                          }}
+                        >
+                          <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="font-mono-z text-[0.65rem] tracking-widest opacity-55"
+                            style={{ color: 'var(--home-muted)' }}
+                          >
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                          <ArrowUpRight
+                            size={17}
+                            aria-hidden="true"
+                            className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            style={{ color: 'var(--home-text)' }}
+                          />
+                        </div>
+                      </div>
+
+                      <h3 className="home-service-card-title font-display font-bold mb-2.5 transition-colors duration-200">
+                        {service.title}
+                      </h3>
+                      <p
+                        className="text-[0.875rem] leading-relaxed mb-6"
+                        style={{ color: 'var(--home-muted)', lineHeight: '1.6' }}
+                      >
+                        {service.tagline || service.shortDesc || service.short_desc}
+                      </p>
                     </div>
-                    <h3>{service.title}</h3>
-                    <p>{service.tagline || service.shortDesc || service.short_desc}</p>
-                  </Link>
-                </li>
+
+                    <div
+                      className="relative z-10 flex items-center gap-1.5 font-mono-z text-[0.65rem] uppercase tracking-widest pt-4 group-hover:gap-2.5 transition-all duration-200"
+                      style={{
+                        borderTop: '1px solid var(--home-line)',
+                        color: 'var(--home-text)',
+                      }}
+                    >
+                      Explore Service <ChevronRight size={13} aria-hidden="true" />
+                    </div>
+
+                    {/* Hover border glow */}
+                    <div
+                      className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                      style={{
+                        boxShadow: `inset 0 0 0 1.5px ${rawAccent}66`,
+                      }}
+                    />
+                  </TiltCard>
+                </Link>
               );
             })}
-          </ul>
+          </div>
         </div>
       </section>
 

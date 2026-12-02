@@ -520,6 +520,17 @@
   line-height: 1.52;
 }
 
+.zayn-home .home-service-card-title {
+  color: var(--home-text);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.group:hover .home-service-card-title {
+  color: var(--service-accent, var(--home-accent-text));
+}
+
 /* Case studies and company */
 .home-work-grid {
   display: grid;
@@ -869,73 +880,40 @@
   color: var(--home-blue-light);
 }
 
-.home-testimonials blockquote {
-  margin: 0;
+.home-testimonials .home-section-head > div > p:not(.home-kicker) {
+  color: var(--home-muted-on-dark);
 }
 
-.home-testimonials blockquote > p {
-  color: var(--home-inverse);
-  font-family: var(--home-display);
-  font-size: clamp(1.25rem, 2.2vw, 1.95rem);
-  font-weight: 500;
-  letter-spacing: -0.028em;
-  line-height: 1.28;
+.home-testimonial-card {
+  background: rgba(17, 26, 41, 0.85);
+  border: 1px solid var(--home-line-on-dark);
+  backdrop-filter: blur(12px);
 }
 
-.home-testimonial-stars {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 16px;
-  color: var(--home-blue-light);
-}
-
-.home-testimonials figcaption {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 18px;
+.home-testimonial-quote {
+  color: #e3ecfc;
   font-size: 0.92rem;
+  font-weight: 400;
+  line-height: 1.68;
 }
 
-.home-testimonials figcaption img {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  object-fit: cover;
+.home-testimonials-track {
+  will-change: transform;
+  animation-duration: 75s;
 }
 
-.home-testimonials figcaption span {
-  display: block;
-  color: var(--home-muted-on-dark);
+.home-testimonials-paused .home-testimonials-track {
+  animation-play-state: paused;
 }
 
-.home-testimonial-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 24px;
-}
+@media (prefers-reduced-motion: reduce) {
+  .home-testimonials-track {
+    animation: none;
+  }
 
-.home-testimonial-controls button {
-  display: grid;
-  width: 45px;
-  height: 45px;
-  place-items: center;
-  border: 1px solid #5e7599;
-  border-radius: 50%;
-  color: var(--home-inverse);
-  cursor: pointer;
-}
-
-.home-testimonial-controls button:hover {
-  background: #13203a;
-}
-
-.home-testimonial-controls span {
-  margin-inline: 6px;
-  color: var(--home-muted-on-dark);
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
+  .marquee-container {
+    overflow-x: auto;
+  }
 }
 
 /* Project invitation and inquiry */
