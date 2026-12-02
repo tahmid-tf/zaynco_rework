@@ -879,21 +879,56 @@ a:focus-visible .home-feature-card {
 }
 
 .home-process-list {
-  border-top: 1px solid var(--home-line);
+  --process-marker-size: clamp(34px, 4vw, 44px);
+  --process-step-gap: 12px;
+  display: grid;
+  gap: var(--process-step-gap);
 }
 
 .home-process-list li {
+  position: relative;
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  gap: 15px;
-  padding-block: 19px;
-  border-bottom: 1px solid var(--home-line);
+  grid-template-columns: var(--process-marker-size) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(9px, 2vw, 18px);
 }
 
-.home-process-list li > span {
+.home-process-list li:not(:last-child)::before {
+  position: absolute;
+  inset-block: 24px calc(-1 * (var(--process-step-gap) + 18px));
+  inset-inline-start: calc((var(--process-marker-size) - 1px) / 2);
+  width: 1px;
+  background: #becde1;
+  content: '';
+}
+
+.home-process-marker {
+  z-index: 1;
+  width: var(--process-marker-size);
+  height: var(--process-marker-size);
+  margin-top: 12px;
+  background: #eaf0f9;
+}
+
+.home-process-card {
+  padding: clamp(12px, 1.65vw, 21px);
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-card);
+}
+
+.home-process-card-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.home-process-card-heading span {
+  flex-shrink: 0;
   color: var(--home-accent-text);
-  font-size: 0.88rem;
+  font-size: 0.75rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .home-process-list p {

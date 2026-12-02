@@ -11,6 +11,7 @@ import {
   CircuitBoard,
   ClipboardList,
   CodeXml,
+  Compass,
   Globe,
   Mail,
   MapPin,
@@ -20,6 +21,7 @@ import {
   Pause,
   Phone,
   Play,
+  Rocket,
   ScanLine,
   Shapes,
   Smartphone,
@@ -122,26 +124,31 @@ interface TechItem {
 const PROCESS_STEPS = [
   {
     num: '01',
+    icon: Compass,
     title: 'Discovery & Strategy',
     desc: 'We explore your goals, users, requirements, and technical needs to define a clear product roadmap and scalable foundation.',
   },
   {
     num: '02',
+    icon: PanelsTopLeft,
     title: 'UX, UI & System Design',
     desc: 'We map user journeys, design intuitive interfaces, and plan the technical architecture needed to bring the product to life.',
   },
   {
     num: '03',
+    icon: CodeXml,
     title: 'Agile Development',
     desc: 'Our engineering team builds your product in focused development cycles, with regular reviews, testing, and visible progress.',
   },
   {
     num: '04',
+    icon: Rocket,
     title: 'Testing & Launch',
     desc: 'We thoroughly test performance, usability, security, and compatibility before deploying your product with a structured launch process.',
   },
   {
     num: '05',
+    icon: ChartNoAxesCombined,
     title: 'Optimize & Scale',
     desc: 'After launch, we monitor performance, improve the product, and evolve its infrastructure and features as your business grows.',
   },
@@ -1215,15 +1222,26 @@ export function HomePage() {
             )}
           </div>
           <ol className="home-process-list">
-            {steps.map((step, index) => (
-              <li key={step.title}>
-                <span aria-hidden="true">{step.num || String(index + 1).padStart(2, '0')}</span>
-                <div>
-                  <h3>{step.title}</h3>
-                  <p>{step.desc}</p>
-                </div>
-              </li>
-            ))}
+            {steps.map((step, index) => {
+              const Icon =
+                PROCESS_STEPS.find(({ title }) => title === step.title)?.icon ?? ClipboardList;
+              return (
+                <li key={step.title}>
+                  <span className="home-icon-tile home-process-marker" aria-hidden="true">
+                    <Icon size={19} />
+                  </span>
+                  <div className="home-process-card">
+                    <div className="home-process-card-heading">
+                      <span aria-hidden="true">
+                        {step.num || String(index + 1).padStart(2, '0')}
+                      </span>
+                      <h3>{step.title}</h3>
+                    </div>
+                    <p>{step.desc}</p>
+                  </div>
+                </li>
+              );
+            })}
           </ol>
         </div>
       </section>
