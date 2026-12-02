@@ -838,6 +838,28 @@
   margin-top: 20px;
 }
 
+@keyframes homeTechEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.home-tech-card {
+  animation: homeTechEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-tech-card {
+    animation: none;
+  }
+}
+
 .home-testimonials {
   background: var(--home-ink);
   color: var(--home-inverse);

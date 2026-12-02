@@ -28,7 +28,7 @@ const ALL_PAGES: PageSeed[] = [
     content_json: {
       hero: {
         label: 'Home',
-        title_lines: ['High-Performance'],
+        title_lines: ['We Architect'],
         subtitle:
           'Zaynco is a transnational software engineering and digital agency. We combine robust system architecture, premium interactive design, and performance growth strategy to build platforms that scale.',
         cta_primary: { label: 'View Services', url: '/services' },

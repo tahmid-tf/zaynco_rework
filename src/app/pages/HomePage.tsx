@@ -227,7 +227,7 @@ const schemaData = {
   ],
 };
 
-const DEFAULT_HERO_TITLE = ['High-Performance'];
+const DEFAULT_HERO_TITLE = ['We Architect'];
 const DEFAULT_ROTATING_LINES: Array<{ text: string; gradient?: string }> = [
   { text: 'Systems That Scale.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
   {
@@ -243,8 +243,6 @@ const DEFAULT_HERO_POSTER = '/img/home-motion-poster.webp';
 const LEGACY_WORK_IMAGES: Record<string, string> = {
   '/uploads/works/smart-agro-automation-system.jpg':
     '/uploads/works/smart-agro-automation-system-jpg.webp',
-  '/uploads/works/clariss-organic-beauty-portal.png':
-    '/uploads/works/clariss-organic-beauty-portal-png.webp',
   '/uploads/works/shoishob-marketing.png': '/uploads/works/shoishob-marketing-png.webp',
 };
 const DEFAULT_TECH_CATEGORIES = [
@@ -269,7 +267,6 @@ const DEFAULT_OFFICES = [
   },
   { h: 'European Office', a: 'Girulių g. 5, LT-12124, Vilnius, Lithuania' },
 ];
-const TECH_PREVIEW_LIMIT = 12;
 
 function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
   return fetch(url, { signal }).then((response) => {
@@ -429,7 +426,6 @@ function TechnologyStack({
   categories: { id: string; label: string }[];
 }) {
   const [active, setActive] = useState('all');
-  const [expanded, setExpanded] = useState(false);
   const technologies = items
     .map((item) => ({
       ...item,
@@ -472,47 +468,66 @@ function TechnologyStack({
               'The frameworks and tools we use to build secure, high-performance platforms.'}
           </p>
         </div>
-        <div className="home-technology-filters" role="group" aria-label="Filter technologies">
-          {filters.map((filter) => (
-            <button
-              key={filter.id}
-              type="button"
-              aria-pressed={currentFilter === filter.id}
-              onClick={() => {
-                setActive(filter.id);
-                setExpanded(false);
-              }}
+        <div
+          className="flex flex-wrap justify-center gap-2 mb-10"
+          role="group"
+          aria-label="Filter technologies"
+        >
+          {filters.map((filter) => {
+            const isActive = currentFilter === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActive(filter.id)}
+                className="px-4 py-2 rounded-full font-mono-z text-[0.62rem] uppercase tracking-wider transition-all duration-300 cursor-pointer"
+                style={{
+                  background: isActive
+                    ? 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)'
+                    : 'var(--home-card)',
+                  color: isActive ? '#ffffff' : 'var(--home-muted)',
+                  border: `1px solid ${isActive ? '#2776ea' : 'var(--home-line)'}`,
+                  boxShadow: isActive ? '0 4px 14px rgba(39,118,234,0.25)' : 'none',
+                }}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
+        </div>
+        <div
+          key={currentFilter}
+          id="home-tech-results"
+          className="flex flex-wrap justify-center gap-2.5 sm:gap-3.5"
+        >
+          {filtered.map((tech, index) => (
+            <div
+              key={tech.name}
+              className="home-tech-card w-[108px] h-[48px] sm:w-[154px] sm:h-[58px] flex items-center justify-center rounded-lg sm:rounded-xl p-2 sm:p-2.5 flex-shrink-0 bg-white border border-[var(--home-line)] dark:border-white/20 dark:shadow-sm overflow-hidden group transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.04] hover:shadow-[0_10px_24px_rgba(39,118,234,0.22)]"
+              style={{ animationDelay: `${Math.min(index, 12) * 16}ms` }}
             >
-              {filter.label}
-            </button>
+              {tech.logo ? (
+                <img
+                  src={tech.logo}
+                  alt={tech.name}
+                  title={tech.name}
+                  className="max-w-[90%] max-h-[88%] object-contain scale-[1.38] transition-transform duration-200 group-hover:scale-[1.46]"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span
+                  className="w-[90%] h-[88%] flex items-center justify-center [&>svg]:w-full [&>svg]:h-full scale-[1.25]"
+                  style={{ color: tech.color }}
+                  title={tech.name}
+                >
+                  {getTechLogo(tech.name, tech.color || '#2776ea')}
+                </span>
+              )}
+            </div>
           ))}
         </div>
-        <ul className="home-technology-grid" id="home-tech-results">
-          {(expanded ? filtered : filtered.slice(0, TECH_PREVIEW_LIMIT)).map((item) => (
-            <li key={item.name}>
-              <span className="home-technology-logo" aria-hidden="true">
-                {item.logo ? (
-                  <img src={item.logo} alt="" loading="lazy" decoding="async" />
-                ) : (
-                  getTechLogo(item.name, item.color || '#2776ea')
-                )}
-              </span>
-              <span>{item.name}</span>
-            </li>
-          ))}
-        </ul>
-        {filtered.length > TECH_PREVIEW_LIMIT && (
-          <button
-            className="home-text-link home-tech-more"
-            type="button"
-            onClick={() => setExpanded(!expanded)}
-            aria-expanded={expanded}
-            aria-controls="home-tech-results"
-          >
-            {expanded ? 'Show fewer technologies' : 'Show all ' + filtered.length + ' technologies'}
-            <ChevronDown size={16} aria-hidden="true" />
-          </button>
-        )}
       </div>
     </section>
   );
@@ -715,7 +730,8 @@ export function HomePage() {
   const heroLines = heading?.length ? heading : DEFAULT_HERO_TITLE;
   const stats = copy?.stats ?? STATS;
   const currentServices: ServicePreview[] = services.length ? services : SERVICES;
-  const selectedWorks = works.slice(0, 3);
+  const webWorks = works.filter((work) => work.category?.trim().toLowerCase() === 'web');
+  const selectedWorks = (webWorks.length > 0 ? webWorks : works).slice(0, 3);
   const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
   const steps = process?.steps ?? PROCESS_STEPS;
   const principles = process?.principles ?? DEFAULT_PRINCIPLES;
