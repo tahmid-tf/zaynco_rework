@@ -1055,6 +1055,16 @@ a:focus-visible .home-feature-card {
   line-height: 1.68;
 }
 
+.home-testimonials-row {
+  display: flex;
+  width: 100%;
+  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
+  /* Allow the moving card borders to paint beyond the track's block edges. */
+  padding-block: 2px;
+}
+
 .home-testimonials-track {
   will-change: transform;
   animation-duration: 75s;
@@ -1065,11 +1075,11 @@ a:focus-visible .home-feature-card {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-testimonials-track {
+  .home-testimonials .home-testimonials-track {
     animation: none;
   }
 
-  .marquee-container {
+  .home-testimonials-row {
     overflow-x: auto;
   }
 }

@@ -156,10 +156,8 @@ export function TestimonialsSection() {
       </div>
 
       {/* Dual-row opposing marquee */}
-      <div
-        className={`relative w-full space-y-6 overflow-hidden${paused ? ' home-testimonials-paused' : ''}`}
-      >
-        <div className="marquee-container w-full overflow-hidden flex">
+      <div className={`relative w-full space-y-5${paused ? ' home-testimonials-paused' : ''}`}>
+        <div className="marquee-container home-testimonials-row">
           <div className="marquee-track-ltr home-testimonials-track items-stretch">
             {row1Items.map((item, idx) => (
               <TestimonialCard key={`${item.id}-r1-${idx}`} item={item} />
@@ -167,7 +165,7 @@ export function TestimonialsSection() {
           </div>
         </div>
 
-        <div className="marquee-container w-full overflow-hidden flex">
+        <div className="marquee-container home-testimonials-row">
           <div className="marquee-track-rtl home-testimonials-track items-stretch">
             {row2Items.map((item, idx) => (
               <TestimonialCard key={`${item.id}-r2-${idx}`} item={item} />
