@@ -241,29 +241,6 @@
   gap: 8px;
 }
 
-.home-navigation .home-nav-desktop-menu {
-  top: var(--home-nav-height);
-}
-
-.home-navigation .home-nav-about-menu {
-  top: calc(var(--home-nav-height) - 4px);
-}
-
-.home-navigation .mega-menu-glass {
-  border-radius: var(--home-radius);
-  box-shadow: 0 8px 24px #1822301a;
-}
-
-.home-navigation .home-nav-item-icon {
-  border-radius: var(--home-radius);
-  border-color: var(--home-line) !important;
-  background: var(--home-paper-alt) !important;
-}
-
-.home-navigation .home-nav-item-icon svg {
-  color: var(--home-blue) !important;
-}
-
 .home-navigation .home-nav-mobile-menu {
   background: var(--home-paper) !important;
   border-color: var(--home-line) !important;
@@ -1312,8 +1289,7 @@ a:focus-visible .home-feature-card {
 
 @media (max-width: 959px) {
   .home-navigation .home-nav-desktop-links,
-  .home-navigation .home-nav-desktop-actions,
-  .home-navigation .home-nav-desktop-menu {
+  .home-navigation .home-nav-desktop-actions {
     display: none;
   }
 
