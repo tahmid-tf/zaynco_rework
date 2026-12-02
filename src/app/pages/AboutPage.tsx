@@ -490,9 +490,12 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="home-section home-surface-alt" aria-labelledby="about-story-title">
-        <div className="home-wrap home-process-grid about-story">
-          <div>
+      <section
+        className="home-section home-surface-alt about-story"
+        aria-labelledby="about-story-title"
+      >
+        <div className="home-wrap">
+          <div className="home-section-head">
             <AboutHeading
               id="about-story-title"
               label={story?.label || 'Our Story'}
@@ -506,18 +509,8 @@ export function AboutPage() {
                 'From a collaborative of engineering specialists to an integrated transnational agency, we continue to design, build, and scale mission-critical systems and digital product ecosystems.'
               }
             />
-            {storyMetrics.length > 0 && (
-              <dl className="about-story-metrics">
-                {storyMetrics.map(({ label, value }, index) => (
-                  <div key={index}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
           </div>
-          <ol className="home-process-list">
+          <ol className="about-story-list" role="list">
             {milestones.map((milestone, index) => {
               const Icon =
                 (typeof milestone.icon === 'string'
@@ -527,21 +520,32 @@ export function AboutPage() {
                 Award;
               const phase = milestone.phase || ('year' in milestone ? milestone.year : undefined);
               return (
-                <li key={phase || index}>
-                  <span className="home-icon-tile home-process-marker" aria-hidden="true">
-                    <Icon size={19} />
-                  </span>
-                  <div className="home-process-card">
-                    <div className="home-process-card-heading about-story-heading">
-                      {phase && <span>{phase}</span>}
-                      <h3>{milestone.title}</h3>
-                    </div>
-                    <RichCopy text={milestone.desc} />
+                <li
+                  key={phase || index}
+                  className="about-story-card home-feature-card home-rounded"
+                >
+                  <div className="about-story-phase">
+                    <span className="home-icon-tile about-card-icon" aria-hidden="true">
+                      <Icon size={20} />
+                    </span>
+                    {phase && <span>{phase}</span>}
                   </div>
+                  <h3>{milestone.title}</h3>
+                  <RichCopy text={milestone.desc} />
                 </li>
               );
             })}
           </ol>
+          {storyMetrics.length > 0 && (
+            <dl className="about-story-metrics">
+              {storyMetrics.map(({ label, value }, index) => (
+                <div key={index}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       </section>
 
