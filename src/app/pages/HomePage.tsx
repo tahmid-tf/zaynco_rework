@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import DOMPurify from 'dompurify';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDown,
   ArrowRight,
@@ -33,7 +34,8 @@ interface HomeContent {
   hero?: {
     label?: string;
     title_lines?: string[];
-    rotating_lines?: { text: string }[];
+    rotating_lines?: { text: string; gradient?: string }[];
+    rotation_interval?: number;
     subtitle?: string;
     cta_primary?: Action;
     poster?: string;
@@ -223,7 +225,18 @@ const schemaData = {
   ],
 };
 
-const DEFAULT_HERO_TITLE = ['We Engineer', 'High-Performance', 'Digital Products.'];
+const DEFAULT_HERO_TITLE = ['High-Performance'];
+const DEFAULT_ROTATING_LINES: Array<{ text: string; gradient?: string }> = [
+  { text: 'Systems That Scale.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
+  {
+    text: 'Marketing That Converts.',
+    gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)',
+  },
+  { text: 'Devices That Connect.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
+  { text: 'Brands That Stick.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
+  { text: 'Data You Can Trust.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
+  { text: 'Products That Comply.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
+];
 const DEFAULT_HERO_POSTER = '/img/home-motion-poster.webp';
 const FEATURED_WORK = ['smart-agro-automation-system', 'clariss-organic-beauty-portal'];
 const LEGACY_WORK_IMAGES: Record<string, string> = {
@@ -622,6 +635,7 @@ export function HomePage() {
   const [works, setWorks] = useState<WorkPreview[]>([]);
   const [techItems, setTechItems] = useState<TechItem[]>();
   const [techCategories, setTechCategories] = useState<{ id: string; label: string }[]>([]);
+  const [activeHeroIndex, setActiveHeroIndex] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -677,12 +691,26 @@ export function HomePage() {
     contact,
   } = copy ?? {};
   const heading = hero?.title_lines?.filter((line) => line.trim());
-  const legacyHeroLine = hero?.rotating_lines?.find(({ text }) => text?.trim())?.text;
-  const heroLines = heading?.length
-    ? heading
-    : legacyHeroLine
-      ? ['We Architect', legacyHeroLine]
-      : DEFAULT_HERO_TITLE;
+  const rotatingLines =
+    hero?.rotating_lines !== undefined
+      ? hero.rotating_lines.filter((item) => item?.text?.trim())
+      : DEFAULT_ROTATING_LINES;
+  const rotatingCount = rotatingLines.length;
+  const rotationInterval =
+    hero?.rotation_interval && hero.rotation_interval >= 1500 ? hero.rotation_interval : 5000;
+
+  useEffect(() => {
+    if (rotatingCount <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveHeroIndex((prev) => (prev + 1) % rotatingCount);
+    }, rotationInterval);
+    return () => window.clearInterval(timer);
+  }, [rotatingCount, rotationInterval]);
+
+  const staticHeroLine = heading?.[0] || DEFAULT_HERO_TITLE[0];
+  const activeRotatingLine =
+    rotatingCount > 0 ? rotatingLines[activeHeroIndex % rotatingCount] : undefined;
+  const heroLines = heading?.length ? heading : DEFAULT_HERO_TITLE;
   const stats = copy?.stats ?? STATS;
   const currentServices: ServicePreview[] = services.length ? services : SERVICES;
   const featured = works
@@ -716,15 +744,43 @@ export function HomePage() {
         <div className="home-hero-stage">
           <div className="home-wrap home-hero-content">
             <div className="home-hero-copy">
-              <SectionLabel>
+              {/* <SectionLabel>
                 {hero?.label && hero.label !== 'Home'
                   ? hero.label
                   : 'Software Engineering & Digital Strategy'}
-              </SectionLabel>
+              </SectionLabel> */}
               <h1 id="home-title">
-                {heroLines.map((line, index) => (
-                  <span key={index}>{line} </span>
-                ))}
+                {activeRotatingLine ? (
+                  <>
+                    <span className="home-hero-static-line">{staticHeroLine}</span>
+                    <span className="home-hero-rotating-wrap" aria-live="off">
+                      <AnimatePresence mode="wait">
+                        <motion.span
+                          key={activeRotatingLine.text}
+                          initial={{ y: 20, opacity: 0, filter: 'blur(8px)' }}
+                          animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
+                          exit={{ y: -20, opacity: 0, filter: 'blur(8px)' }}
+                          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                          className="home-hero-rotating-line"
+                          style={
+                            activeRotatingLine.gradient
+                              ? {
+                                  background: activeRotatingLine.gradient,
+                                  WebkitBackgroundClip: 'text',
+                                  WebkitTextFillColor: 'transparent',
+                                  backgroundClip: 'text',
+                                }
+                              : undefined
+                          }
+                        >
+                          {activeRotatingLine.text}
+                        </motion.span>
+                      </AnimatePresence>
+                    </span>
+                  </>
+                ) : (
+                  heroLines.map((line, index) => <span key={index}>{line} </span>)
+                )}
               </h1>
               <p className="home-hero-description">
                 {hero?.subtitle ||

@@ -994,9 +994,7 @@ export function Navbar() {
 
   useEffect(() => {
     const update = () => {
-      const hero = isHome ? document.getElementById('hero') : null;
-      const navHeight = navRef.current?.firstElementChild?.clientHeight ?? 0;
-      setScrolled(hero ? hero.getBoundingClientRect().bottom <= navHeight : window.scrollY > 40);
+      setScrolled(window.scrollY > 8);
     };
     update();
     window.addEventListener('scroll', update, { passive: true });
@@ -1078,16 +1076,26 @@ export function Navbar() {
   const activeLinks = dbNavLinks.length > 0 ? dbNavLinks : navLinks;
   const isDarkHeader = resolvedTheme === 'dark' || isHome;
   const logoSrc = isDarkHeader ? logoWhite : logoDark;
-  const hasBackground = scrolled || (isHome && open);
+  const hasBackground = scrolled || (isHome && (open || activeDropdown !== null));
 
   return (
     <nav
       ref={navRef}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500${isHome ? ' home-navigation' : ''}`}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-150${isHome ? ' home-navigation' : ''}`}
       style={{
-        background: hasBackground ? (isHome ? 'var(--home-ink)' : 'var(--navbar-bg)') : 'transparent',
-        backdropFilter: scrolled && !isHome ? 'blur(22px)' : 'none',
-        borderBottom: hasBackground ? `1px solid var(${isHome ? '--home-line-on-dark' : '--border'})` : 'none',
+        background: hasBackground
+          ? isHome
+            ? 'var(--home-ink)'
+            : 'var(--navbar-bg)'
+          : isHome
+            ? 'linear-gradient(180deg, rgba(6, 8, 15, 0.72) 0%, rgba(6, 8, 15, 0) 100%)'
+            : 'transparent',
+        backdropFilter: hasBackground && !isHome ? 'blur(22px)' : 'none',
+        WebkitBackdropFilter: hasBackground && !isHome ? 'blur(22px)' : 'none',
+        borderBottom: hasBackground
+          ? `1px solid var(${isHome ? '--home-line-on-dark' : '--border'})`
+          : '1px solid transparent',
+        boxShadow: hasBackground && isHome ? '0 10px 30px rgba(3, 6, 14, 0.55)' : 'none',
       }}
       aria-label="Primary Navigation"
     >
