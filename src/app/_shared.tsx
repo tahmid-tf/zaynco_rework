@@ -1077,7 +1077,7 @@ export function Navbar() {
   ];
 
   const activeLinks = dbNavLinks.length > 0 ? dbNavLinks : navLinks;
-  const isDarkHeader = resolvedTheme === 'dark' || isHome;
+  const isDarkHeader = !isHome && resolvedTheme === 'dark';
   const logoSrc = isDarkHeader ? logoWhite : logoDark;
   const hasBackground = scrolled || (isHome && (open || activeDropdown !== null));
 
@@ -1088,17 +1088,14 @@ export function Navbar() {
       style={{
         background: hasBackground
           ? isHome
-            ? 'var(--home-ink)'
+            ? 'var(--home-paper)'
             : 'var(--navbar-bg)'
-          : isHome
-            ? 'linear-gradient(180deg, rgba(6, 8, 15, 0.72) 0%, rgba(6, 8, 15, 0) 100%)'
-            : 'transparent',
+          : 'transparent',
         backdropFilter: hasBackground && !isHome ? 'blur(22px)' : 'none',
         WebkitBackdropFilter: hasBackground && !isHome ? 'blur(22px)' : 'none',
         borderBottom: hasBackground
-          ? `1px solid var(${isHome ? '--home-line-on-dark' : '--border'})`
+          ? '1px solid var(--border)'
           : '1px solid transparent',
-        boxShadow: hasBackground && isHome ? '0 10px 30px rgba(3, 6, 14, 0.55)' : 'none',
       }}
       aria-label="Primary Navigation"
     >
@@ -1197,7 +1194,7 @@ export function Navbar() {
                               onClick={() => setActiveDropdown(null)}
                             >
                               <div
-                                className="w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300 group-hover:scale-110 flex-shrink-0"
+                                className="home-nav-item-icon w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300 group-hover:scale-110 flex-shrink-0"
                                 style={{
                                   background: `${item.accent}15`,
                                   border: `1px solid ${item.accent}30`,
@@ -1259,15 +1256,13 @@ export function Navbar() {
         </div>
 
         <div className="home-nav-desktop-actions hidden md:flex items-center gap-5">
-          <ThemeToggle style={{ color: isDarkHeader ? '#ffffff' : 'var(--foreground)' }} />
           <Link
             to="/brief"
             className="home-nav-cta inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-display text-sm font-semibold transition-all duration-300 hover:gap-2.5 hover:shadow-lg"
             onMouseEnter={handleMouseLeave}
             style={{
-              background: 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)',
+              background: '#2056ad',
               color: '#fff',
-              boxShadow: '0 0 24px rgba(39,118,234,0.3)',
             }}
           >
             Get Started <ArrowRight size={13} aria-hidden="true" />
@@ -1275,7 +1270,6 @@ export function Navbar() {
         </div>
 
         <div className="home-nav-mobile-actions flex md:hidden items-center gap-4">
-          <ThemeToggle style={{ color: isDarkHeader ? '#ffffff' : 'var(--foreground)' }} />
           <button
             ref={menuToggleRef}
             className="md:hidden"
@@ -1316,7 +1310,7 @@ export function Navbar() {
                     onClick={() => setActiveDropdown(null)}
                   >
                     <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110"
+                      className="home-nav-item-icon w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110"
                       style={{ background: `${s.accent}12`, border: `1px solid ${s.accent}25` }}
                     >
                       <s.icon size={18} style={{ color: s.accent }} aria-hidden="true" />
@@ -1346,39 +1340,34 @@ export function Navbar() {
                   href="https://hosttonic.com/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-xl p-4 relative overflow-hidden flex flex-col justify-between group transition-all duration-300 hover:border-[#00E8FF]/40 cursor-pointer"
+                  className="rounded-xl p-4 relative overflow-hidden flex flex-col justify-between group transition-all duration-300 hover:border-primary cursor-pointer"
                   style={{
-                    background: 'linear-gradient(135deg, #0A192F 0%, #06080F 100%)',
-                    border: '1px solid rgba(0, 232, 255, 0.2)',
+                    background: 'var(--card)',
+                    border: '1px solid var(--border)',
                   }}
                   onClick={() => setActiveDropdown(null)}
                 >
-                  {/* Background glow light */}
-                  <div
-                    className="absolute -top-10 -right-10 w-28 h-28 rounded-full opacity-30 blur-2xl group-hover:opacity-50 transition-opacity"
-                    style={{ background: '#00E8FF' }}
-                  />
 
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="font-mono-z text-[0.55rem] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#00E8FF]/15 text-[#00E8FF] border border-[#00E8FF]/30 flex items-center gap-1.5 font-bold">
+                      <span className="font-mono-z text-[0.55rem] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-muted text-primary border border-border flex items-center gap-1.5 font-bold">
                         <Server size={10} /> Domain & Server Solution
                       </span>
                       <ExternalLink
                         size={12}
-                        className="text-[#00E8FF] opacity-70 group-hover:opacity-100 transition-opacity"
+                        className="text-primary opacity-70 group-hover:opacity-100 transition-opacity"
                       />
                     </div>
-                    <h3 className="font-display text-sm font-bold mt-2.5 leading-snug text-white group-hover:text-[#00E8FF] transition-colors">
+                    <h3 className="font-display text-sm font-bold mt-2.5 leading-snug text-[var(--foreground)] group-hover:text-primary transition-colors">
                       Enterprise Hosting & Cloud VPS
                     </h3>
-                    <p className="text-[0.7rem] mt-1 leading-relaxed text-white/65">
+                    <p className="text-[0.7rem] mt-1 leading-relaxed text-[var(--muted-foreground)]">
                       Domain registration, high-performance cloud servers, and server management
                       powered by HostTonic.
                     </p>
                   </div>
 
-                  <div className="mt-3 flex items-center gap-1.5 font-display font-semibold text-xs text-[#00E8FF] group-hover:gap-2.5 transition-all">
+                  <div className="mt-3 flex items-center gap-1.5 font-display font-semibold text-xs text-primary group-hover:gap-2.5 transition-all">
                     <span>Visit HostTonic</span>
                     <ArrowRight size={12} aria-hidden="true" />
                   </div>
@@ -1388,24 +1377,19 @@ export function Navbar() {
                 <div
                   className="rounded-xl p-4 relative overflow-hidden flex flex-col justify-between flex-1"
                   style={{
-                    background: 'linear-gradient(135deg, #00317a 0%, #06080F 100%)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    background: 'var(--card)',
+                    border: '1px solid var(--border)',
                   }}
                 >
-                  {/* Background gradient light */}
-                  <div
-                    className="absolute -top-12 -right-12 w-32 h-32 rounded-full opacity-40 blur-2xl"
-                    style={{ background: '#2776ea' }}
-                  />
 
                   <div>
-                    <span className="font-mono-z text-[0.55rem] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-white/10 text-white border border-white/15">
+                    <span className="font-mono-z text-[0.55rem] uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-muted text-primary border border-border">
                       Start Your Project
                     </span>
-                    <h3 className="font-display text-sm font-bold mt-2.5 leading-snug text-white">
+                    <h3 className="font-display text-sm font-bold mt-2.5 leading-snug text-[var(--foreground)]">
                       Have a vision in mind? Let's design it.
                     </h3>
-                    <p className="text-[0.7rem] mt-1 leading-relaxed text-white/65">
+                    <p className="text-[0.7rem] mt-1 leading-relaxed text-[var(--muted-foreground)]">
                       Build a dynamic project brief online. Share your tech, timeline, and
                       parameters.
                     </p>
@@ -1415,9 +1399,8 @@ export function Navbar() {
                     to="/brief"
                     className="mt-3 flex items-center justify-center gap-2 py-2 rounded-full font-display font-semibold text-xs transition-all duration-300 hover:gap-3"
                     style={{
-                      background: 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)',
+                      background: '#2056ad',
                       color: '#fff',
-                      boxShadow: '0 4px 18px rgba(39,118,234,0.3)',
                     }}
                     onClick={() => setActiveDropdown(null)}
                   >
@@ -1537,7 +1520,7 @@ export function Navbar() {
           <Link
             to="/brief"
             className="home-nav-mobile-cta mt-5 flex items-center justify-center gap-2 py-3 rounded-full font-display font-semibold text-sm"
-            style={{ background: 'linear-gradient(135deg,#2776ea,#00317a)', color: '#fff' }}
+            style={{ background: '#2056ad', color: '#fff' }}
             onClick={() => setOpen(false)}
           >
             Get Started <ArrowRight size={14} />
@@ -1614,8 +1597,6 @@ const FOOTER_SOCIALS = [
 ];
 
 export function Footer() {
-  const { pathname } = useLocation();
-  const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('dark');
   const [footerNav, setFooterNav] = useState<FooterNavigationItem[]>([]);
   const [settings, setSettings] = useState<Record<string, string>>({});
 
@@ -1643,18 +1624,6 @@ export function Footer() {
       .catch((err) => console.error(err));
   }, []);
 
-  useEffect(() => {
-    const update = () => {
-      setResolvedTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-    };
-    update();
-    const observer = new MutationObserver(update);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
-
-  const isHomeRoute = pathname === '/' || pathname === '/home';
-  const logoSrc = resolvedTheme === 'dark' || isHomeRoute ? logoWhite : logoDark;
   const services = footerNav
     .filter((link) => link.footer_section === 'services')
     .map(({ label, url }) => ({ label, href: url }));
@@ -1696,7 +1665,7 @@ export function Footer() {
         <div className="site-footer__intro">
           <div className="site-footer__brand">
             <Link to="/" className="site-footer__logo">
-              <img src={logoSrc} alt="Zaynco home" width="128" height="32" loading="lazy" />
+              <img src={logoDark} alt="Zaynco home" width="128" height="32" loading="lazy" />
             </Link>
             <p className="site-footer__tagline">{tagline}</p>
           </div>
@@ -1934,7 +1903,7 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
               onClick={() => setIsOpen(false)}
               className="group relative w-[36px] h-[36px] md:w-[40px] md:h-[40px] rounded-full flex items-center justify-center text-white shadow-lg transition-all duration-300 hover:scale-110"
               style={{
-                background: 'linear-gradient(135deg, #25D366 0%, #128C7E 100%)',
+                background: '#137949',
                 boxShadow: '0 6px 18px rgba(37, 211, 102, 0.35)',
               }}
             >
@@ -1963,7 +1932,7 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
               onClick={() => setIsOpen(false)}
               className="group relative w-[36px] h-[36px] md:w-[40px] md:h-[40px] rounded-full flex items-center justify-center text-white shadow-lg transition-all duration-300 hover:scale-110"
               style={{
-                background: 'linear-gradient(135deg, #0084FF 0%, #0056B3 100%)',
+                background: '#1760bb',
                 boxShadow: '0 6px 18px rgba(0, 132, 255, 0.35)',
               }}
             >
@@ -1994,7 +1963,7 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
         aria-expanded={isOpen}
         className="home-chat-trigger w-[38px] h-[38px] md:w-[45px] md:h-[45px] rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none"
         style={{
-          background: 'linear-gradient(135deg, #1b65e0 0%, #0d46a8 100%)',
+          background: '#2056ad',
           boxShadow: '0 6px 20px rgba(27, 101, 224, 0.45)',
           border: '1px solid rgba(147, 197, 253, 0.4)',
         }}

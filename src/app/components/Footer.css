@@ -1,34 +1,20 @@
 .site-footer {
-  --footer-surface: #f4f7fd;
-  --footer-text: #0f1829;
-  --footer-muted: #46556d;
-  --footer-line: #d4dfef;
-  --footer-accent: #174eaa;
-  --footer-tint: #e8effb;
-  --footer-glow: #dce9ff;
-  --footer-button: var(--home-blue, #205bc8);
-  --footer-button-hover: var(--home-blue-hover, #2565d4);
+  --footer-surface: var(--home-paper, #fff);
+  --footer-text: var(--home-text, #182230);
+  --footer-muted: var(--home-muted, #495569);
+  --footer-line: var(--home-line, #dce1e8);
+  --footer-accent: var(--home-accent-text, #2056ad);
+  --footer-tint: var(--home-paper-alt, #f6f7f9);
+  --footer-button: var(--home-blue, #2056ad);
+  --footer-button-hover: var(--home-blue-hover, #194589);
   --footer-display: var(--home-display, 'Bricolage Grotesque', 'DM Sans', sans-serif);
   --footer-gutter: var(--home-gutter, clamp(20px, 5vw, 76px));
 
   padding-block: clamp(34px, 5vw, 68px) 22px;
   border-top: 1px solid var(--footer-line);
-  background:
-    radial-gradient(ellipse at 91% 0%, var(--footer-glow) 0%, transparent 58%),
-    var(--footer-surface);
+  background: var(--footer-surface);
   color: var(--footer-text);
   font-family: 'DM Sans', sans-serif;
-}
-
-.dark .site-footer,
-.zayn-home-layout > .site-footer {
-  --footer-surface: var(--home-ink, #06080f);
-  --footer-text: var(--home-inverse, #f3f7ff);
-  --footer-muted: var(--home-muted-on-dark, #aabbd7);
-  --footer-line: var(--home-line-on-dark, #263653);
-  --footer-accent: var(--home-blue-light, #78b5ff);
-  --footer-tint: #0f1a2d;
-  --footer-glow: #122343;
 }
 
 .site-footer__wrap {
@@ -87,7 +73,7 @@
   align-items: center;
   gap: 12px;
   padding: 9px 16px;
-  border-radius: 6px;
+  border-radius: var(--home-radius, 8px);
   background: var(--footer-button);
   color: #fff;
   font-size: 0.9rem;
@@ -160,7 +146,7 @@
   height: 34px;
   place-items: center;
   border: 1px solid var(--footer-line);
-  border-radius: 6px;
+  border-radius: var(--home-radius, 8px);
   background: var(--footer-tint);
   color: var(--footer-accent);
 }
@@ -207,7 +193,7 @@
   min-height: 116px;
   padding: 12px;
   border: 1px solid var(--footer-line);
-  border-radius: 8px;
+  border-radius: var(--home-radius, 8px);
   background: #f5f8fe;
 }
 
@@ -258,7 +244,7 @@
   height: 44px;
   place-items: center;
   border: 1px solid var(--footer-line);
-  border-radius: 6px;
+  border-radius: var(--home-radius, 8px);
   color: var(--footer-muted);
 }
 

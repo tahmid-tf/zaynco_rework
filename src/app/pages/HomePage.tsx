@@ -1,3 +1,4 @@
+import * as Accordion from '@radix-ui/react-accordion';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import DOMPurify from 'dompurify';
@@ -8,7 +9,6 @@ import {
   ArrowUpRight,
   Check,
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
   FileText,
   Globe2,
@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router';
 import heroVideo from '../../assets/zaynco-video.mp4';
-import { SEO, SERVICES, TiltCard, getSoothingColor } from '../_shared';
+import { SEO, SERVICES } from '../_shared';
 import { useLeadDrawer } from '../components/LeadDrawer';
 import { TestimonialsSection } from '../components/TestimonialsSection';
 import { Turnstile } from '../components/Turnstile';
@@ -35,7 +35,7 @@ interface HomeContent {
   hero?: {
     label?: string;
     title_lines?: string[];
-    rotating_lines?: { text: string; gradient?: string }[];
+    rotating_lines?: { text: string }[];
     rotation_interval?: number;
     subtitle?: string;
     cta_primary?: Action;
@@ -230,16 +230,15 @@ const schemaData = {
 };
 
 const DEFAULT_HERO_TITLE = ['We Architect'];
-const DEFAULT_ROTATING_LINES: Array<{ text: string; gradient?: string }> = [
-  { text: 'Systems That Scale.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
+const DEFAULT_ROTATING_LINES: Array<{ text: string }> = [
+  { text: 'Systems That Scale.' },
   {
     text: 'Marketing That Converts.',
-    gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)',
   },
-  { text: 'Devices That Connect.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
-  { text: 'Brands That Stick.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
-  { text: 'Data You Can Trust.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
-  { text: 'Products That Comply.', gradient: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)' },
+  { text: 'Devices That Connect.' },
+  { text: 'Brands That Stick.' },
+  { text: 'Data You Can Trust.' },
+  { text: 'Products That Comply.' },
 ];
 const DEFAULT_HERO_POSTER = '/img/home-motion-poster.webp';
 const LEGACY_WORK_IMAGES: Record<string, string> = {
@@ -483,14 +482,11 @@ function TechnologyStack({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setActive(filter.id)}
-                className="px-4 py-2 rounded-full font-mono-z text-[0.62rem] uppercase tracking-wider transition-all duration-300 cursor-pointer"
+                className="px-4 py-2 home-rounded font-mono-z text-[0.62rem] uppercase tracking-wider transition-all duration-300 cursor-pointer"
                 style={{
-                  background: isActive
-                    ? 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)'
-                    : 'var(--home-card)',
+                  background: isActive ? 'var(--home-blue)' : 'var(--home-card)',
                   color: isActive ? '#ffffff' : 'var(--home-muted)',
                   border: `1px solid ${isActive ? '#2776ea' : 'var(--home-line)'}`,
-                  boxShadow: isActive ? '0 4px 14px rgba(39,118,234,0.25)' : 'none',
                 }}
               >
                 {filter.label}
@@ -506,7 +502,7 @@ function TechnologyStack({
           {filtered.map((tech, index) => (
             <div
               key={tech.name}
-              className="home-tech-card w-[108px] h-[48px] sm:w-[154px] sm:h-[58px] flex items-center justify-center rounded-lg sm:rounded-xl p-2 sm:p-2.5 flex-shrink-0 bg-white border border-[var(--home-line)] dark:border-white/20 dark:shadow-sm overflow-hidden group transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.04] hover:shadow-[0_10px_24px_rgba(39,118,234,0.22)]"
+              className="home-tech-card w-[108px] h-[48px] sm:w-[154px] sm:h-[58px] flex items-center justify-center home-rounded p-2 sm:p-2.5 flex-shrink-0 bg-white border border-[var(--home-line)] overflow-hidden group transition-all duration-200 hover:border-[var(--home-blue)]"
               style={{ animationDelay: `${Math.min(index, 12) * 16}ms` }}
             >
               {tech.logo ? (
@@ -574,32 +570,22 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
 
   return (
     <div
-      className="home-contact-card rounded-2xl p-6 sm:p-8 lg:p-10 relative overflow-hidden h-full"
+      className="home-contact-card home-rounded p-6 sm:p-8 lg:p-10 relative overflow-hidden h-full"
       style={{
         background: 'var(--home-card)',
         border: '1px solid var(--home-line)',
       }}
     >
-      {/* Top accent hairline */}
       <div
-        className="absolute top-0 inset-x-0 h-[2px] opacity-80 pointer-events-none"
-        style={{
-          background: 'linear-gradient(90deg, transparent, #2776ea, #00E8FF, transparent)',
-        }}
-      />
-      {/* Subtle ambient glow */}
-      <div
-        className="absolute -top-24 -right-24 w-64 h-64 rounded-full pointer-events-none opacity-40 blur-3xl"
-        style={{ background: 'radial-gradient(circle, rgba(39,118,234,0.22) 0%, transparent 70%)' }}
-        aria-hidden="true"
-      />
-
-      <div className="relative z-10 mb-6 pb-5" style={{ borderBottom: '1px solid var(--home-line)' }}>
+        className="relative z-10 mb-6 pb-5"
+        style={{ borderBottom: '1px solid var(--home-line)' }}
+      >
         <h3 className="font-display text-xl font-bold" style={{ color: 'var(--home-text)' }}>
           Send a Message
         </h3>
         <p className="text-sm mt-1" style={{ color: 'var(--home-muted)' }}>
-          Share a few details and our engineering or strategy lead will reply within one business day.
+          Share a few details and our engineering or strategy lead will reply within one business
+          day.
         </p>
       </div>
 
@@ -703,7 +689,7 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
           <div className="pt-1">
             <button
               type="submit"
-              className="home-button home-button-accent w-full sm:w-auto shadow-[0_8px_24px_rgba(32,91,200,0.28)]"
+              className="home-button home-button-accent w-full sm:w-auto"
               disabled={state === 'submitting' || (!!turnstileSiteKey && !token)}
             >
               {state === 'submitting' ? 'Sending…' : 'Send message'}{' '}
@@ -724,16 +710,6 @@ export function HomePage() {
   const [techItems, setTechItems] = useState<TechItem[]>();
   const [techCategories, setTechCategories] = useState<{ id: string; label: string }[]>([]);
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
-  const [isDark, setIsDark] = useState(true);
-
-  useEffect(() => {
-    const syncTheme = () => setIsDark(document.documentElement.classList.contains('dark'));
-    syncTheme();
-    const obs = new MutationObserver(syncTheme);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -857,16 +833,6 @@ export function HomePage() {
                           exit={{ y: -20, opacity: 0, filter: 'blur(8px)' }}
                           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                           className="home-hero-rotating-line"
-                          style={
-                            activeRotatingLine.gradient
-                              ? {
-                                  background: activeRotatingLine.gradient,
-                                  WebkitBackgroundClip: 'text',
-                                  WebkitTextFillColor: 'transparent',
-                                  backgroundClip: 'text',
-                                }
-                              : undefined
-                          }
                         >
                           {activeRotatingLine.text}
                         </motion.span>
@@ -944,69 +910,41 @@ export function HomePage() {
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {currentServices.map((service, index) => {
+            {currentServices.map((service) => {
               const staticMatch = SERVICES.find((item) => item.slug === service.slug);
               const Icon = staticMatch?.icon ?? Globe2;
-              const rawAccent = service.accent || staticMatch?.accent || '#2776ea';
-              const accent = getSoothingColor(rawAccent, isDark);
               return (
                 <Link
                   key={service.slug}
                   to={'/services/' + service.slug}
-                  className="block h-full no-underline text-inherit rounded-2xl focus-visible:outline-2"
+                  className="block h-full no-underline text-inherit home-rounded focus-visible:outline-2"
                 >
-                  <TiltCard
-                    className="relative rounded-2xl p-6 group overflow-hidden h-full flex flex-col justify-between transition-all duration-300"
+                  <div
+                    className="home-feature-card relative home-rounded p-6 group overflow-hidden h-full flex flex-col justify-between transition-all duration-300"
                     style={
                       {
-                        background: 'var(--home-card)',
-                        border: '1px solid var(--home-line)',
-                        '--service-accent': accent,
+                        '--service-accent': 'var(--home-accent-text)',
                       } as React.CSSProperties
                     }
                   >
-                    {/* Top accent hairline */}
-                    <div
-                      className="absolute top-0 inset-x-0 h-[2px] opacity-60 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                      style={{
-                        background: `linear-gradient(90deg, transparent, ${rawAccent}, transparent)`,
-                      }}
-                    />
-                    {/* Ambient corner glow on hover */}
-                    <div
-                      className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                      style={{
-                        background: `radial-gradient(ellipse at 0% 0%, ${rawAccent}22 0%, transparent 68%)`,
-                      }}
-                    />
-
                     <div className="relative z-10">
                       <div className="flex items-start justify-between gap-3 mb-6">
                         <span
-                          className="w-12 h-12 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+                          className="w-12 h-12 home-rounded flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
                           style={{
-                            background: `${rawAccent}18`,
-                            border: `1px solid ${rawAccent}40`,
-                            color: accent,
-                            boxShadow: `0 6px 20px ${rawAccent}1a`,
+                            background: 'var(--home-paper-alt)',
+                            border: '1px solid var(--home-line)',
+                            color: 'var(--home-accent-text)',
                           }}
                         >
                           <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
                         </span>
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="font-mono-z text-[0.65rem] tracking-widest opacity-55"
-                            style={{ color: 'var(--home-muted)' }}
-                          >
-                            {String(index + 1).padStart(2, '0')}
-                          </span>
-                          <ArrowUpRight
-                            size={17}
-                            aria-hidden="true"
-                            className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                            style={{ color: 'var(--home-text)' }}
-                          />
-                        </div>
+                        <ArrowUpRight
+                          size={17}
+                          aria-hidden="true"
+                          className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          style={{ color: 'var(--home-text)' }}
+                        />
                       </div>
 
                       <h3 className="home-service-card-title font-display font-bold mb-2.5 transition-colors duration-200">
@@ -1029,15 +967,7 @@ export function HomePage() {
                     >
                       Explore Service <ChevronRight size={13} aria-hidden="true" />
                     </div>
-
-                    {/* Hover border glow */}
-                    <div
-                      className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                      style={{
-                        boxShadow: `inset 0 0 0 1.5px ${rawAccent}66`,
-                      }}
-                    />
-                  </TiltCard>
+                  </div>
                 </Link>
               );
             })}
@@ -1070,16 +1000,9 @@ export function HomePage() {
                   <Link
                     key={work.slug}
                     to={`/works/${work.slug}`}
-                    className="block h-full no-underline text-inherit rounded-2xl focus-visible:outline-2"
+                    className="block h-full no-underline text-inherit home-rounded focus-visible:outline-2"
                   >
-                    <TiltCard
-                      className="relative rounded-2xl group overflow-hidden h-full flex flex-col transition-all duration-300"
-                      style={{
-                        background: 'var(--home-card)',
-                        border: '1px solid var(--home-line)',
-                        backdropFilter: 'blur(14px)',
-                      }}
-                    >
+                    <div className="home-feature-card relative home-rounded group overflow-hidden h-full flex flex-col transition-all duration-300">
                       {/* Visual Frame */}
                       <div
                         className="relative aspect-[16/10] overflow-hidden w-full"
@@ -1099,13 +1022,11 @@ export function HomePage() {
                               'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format';
                           }}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-60 transition-opacity group-hover:opacity-30" />
                         {work.category && (
                           <div
-                            className="absolute top-3.5 left-3.5 font-mono-z text-[0.62rem] font-bold uppercase tracking-widest px-3 py-1 rounded-full text-white shadow-md z-10"
+                            className="absolute top-3.5 left-3.5 font-mono-z text-[0.62rem] font-bold uppercase tracking-widest px-3 py-1 home-rounded text-white z-10"
                             style={{
-                              background: '#2776ea',
-                              boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
+                              background: 'var(--home-blue)',
                               border: '1px solid rgba(255,255,255,0.25)',
                             }}
                           >
@@ -1148,16 +1069,7 @@ export function HomePage() {
                           View Case Study <ChevronRight size={13} aria-hidden="true" />
                         </div>
                       </div>
-
-                      {/* Unified brand-blue hover border glow */}
-                      <div
-                        className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                        style={{
-                          boxShadow: 'inset 0 0 0 1.5px rgba(39,118,234,0.5)',
-                          background: 'rgba(39,118,234,0.015)',
-                        }}
-                      />
-                    </TiltCard>
+                    </div>
                   </Link>
                 );
               })}
@@ -1271,17 +1183,23 @@ export function HomePage() {
                 'From the first conversation to launch and beyond, you know what we’re building and what comes next.'}
             </p>
             {principles.length > 0 && (
-              <div className="home-principles">
-                {principles.map((principle) => (
-                  <details key={principle.title}>
-                    <summary>
-                      {principle.title}
-                      <ChevronDown size={16} aria-hidden="true" />
-                    </summary>
-                    <p>{principle.desc}</p>
-                  </details>
+              <Accordion.Root type="multiple" className="home-principles">
+                {principles.map((principle, index) => (
+                  <Accordion.Item key={index} value={String(index)} className="home-principle">
+                    <Accordion.Header asChild>
+                      <h3>
+                        <Accordion.Trigger className="home-principle-trigger">
+                          <span>{principle.title}</span>
+                          <span className="home-principle-icon" aria-hidden="true" />
+                        </Accordion.Trigger>
+                      </h3>
+                    </Accordion.Header>
+                    <Accordion.Content className="home-principle-content">
+                      <p>{principle.desc}</p>
+                    </Accordion.Content>
+                  </Accordion.Item>
                 ))}
-              </div>
+              </Accordion.Root>
             )}
           </div>
           <ol className="home-process-list">
@@ -1363,7 +1281,7 @@ export function HomePage() {
             <div className="lg:col-span-5 flex flex-col gap-5">
               {/* Direct Contact Channels */}
               <div
-                className="rounded-2xl p-6 space-y-3"
+                className="home-rounded p-6 space-y-3"
                 style={{
                   background: 'var(--home-card)',
                   border: '1px solid var(--home-line)',
@@ -1377,7 +1295,7 @@ export function HomePage() {
                 </span>
                 <a
                   href={'mailto:' + email}
-                  className="group flex items-center justify-between gap-3 p-3.5 rounded-xl border transition-all duration-200 hover:border-[#2776ea]/50"
+                  className="group flex items-center justify-between gap-3 p-3.5 home-rounded border transition-all duration-200 hover:border-[#2776ea]/50"
                   style={{
                     background: 'var(--home-paper)',
                     borderColor: 'var(--home-line)',
@@ -1385,7 +1303,7 @@ export function HomePage() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                      className="w-10 h-10 home-rounded flex items-center justify-center flex-shrink-0"
                       style={{
                         background: 'rgba(39, 118, 234, 0.12)',
                         border: '1px solid rgba(39, 118, 234, 0.25)',
@@ -1419,7 +1337,7 @@ export function HomePage() {
 
                 <a
                   href={'tel:' + phone.replace(/[^\d+]/g, '')}
-                  className="group flex items-center justify-between gap-3 p-3.5 rounded-xl border transition-all duration-200 hover:border-[#2776ea]/50"
+                  className="group flex items-center justify-between gap-3 p-3.5 home-rounded border transition-all duration-200 hover:border-[#2776ea]/50"
                   style={{
                     background: 'var(--home-paper)',
                     borderColor: 'var(--home-line)',
@@ -1427,7 +1345,7 @@ export function HomePage() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                      className="w-10 h-10 home-rounded flex items-center justify-center flex-shrink-0"
                       style={{
                         background: 'rgba(39, 118, 234, 0.12)',
                         border: '1px solid rgba(39, 118, 234, 0.25)',
@@ -1462,7 +1380,7 @@ export function HomePage() {
 
               {/* Engineering Hubs */}
               <div
-                className="rounded-2xl p-6 space-y-4"
+                className="home-rounded p-6 space-y-4"
                 style={{
                   background: 'var(--home-card)',
                   border: '1px solid var(--home-line)',
@@ -1477,7 +1395,7 @@ export function HomePage() {
                 {(contact?.offices ?? DEFAULT_OFFICES).map(({ h, a }) => (
                   <div key={h} className="flex items-start gap-3">
                     <span
-                      className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
+                      className="w-9 h-9 home-rounded flex items-center justify-center flex-shrink-0 mt-0.5"
                       style={{
                         background: 'rgba(39, 118, 234, 0.1)',
                         border: '1px solid rgba(39, 118, 234, 0.22)',
@@ -1490,7 +1408,10 @@ export function HomePage() {
                       <h3 className="text-sm font-bold" style={{ color: 'var(--home-text)' }}>
                         {h}
                       </h3>
-                      <p className="text-xs leading-relaxed mt-1" style={{ color: 'var(--home-muted)' }}>
+                      <p
+                        className="text-xs leading-relaxed mt-1"
+                        style={{ color: 'var(--home-muted)' }}
+                      >
                         {a}
                       </p>
                     </div>
@@ -1500,10 +1421,10 @@ export function HomePage() {
 
               {/* Global Presence Banner */}
               <div
-                className="relative rounded-2xl overflow-hidden flex-1 min-h-[168px] flex items-center justify-center p-6"
+                className="relative home-rounded overflow-hidden flex-1 min-h-[168px] flex items-center justify-center p-6"
                 style={{
                   border: '1px solid var(--home-line)',
-                  background: 'var(--home-ink)',
+                  background: 'var(--home-paper)',
                 }}
               >
                 <img
@@ -1511,21 +1432,18 @@ export function HomePage() {
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover opacity-35"
-                />
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      'linear-gradient(145deg, rgba(6, 8, 15, 0.72) 0%, rgba(17, 26, 41, 0.88) 100%)',
-                  }}
+                  className="absolute inset-0 w-full h-full object-cover opacity-15"
                 />
                 <div className="relative z-10 text-center">
-                  <Globe2 size={30} className="mx-auto mb-2.5 text-[#78b5ff]" aria-hidden="true" />
-                  <div className="font-mono-z text-[0.68rem] uppercase tracking-[0.2em] text-[#f3f7ff]">
+                  <Globe2
+                    size={30}
+                    className="mx-auto mb-2.5 text-[var(--home-accent-text)]"
+                    aria-hidden="true"
+                  />
+                  <div className="font-mono-z text-[0.68rem] uppercase tracking-[0.2em] text-[var(--home-text)]">
                     Asia · Europe · Worldwide
                   </div>
-                  <p className="text-xs text-[#aabbd7] mt-1">
+                  <p className="text-xs text-[var(--home-muted)] mt-1">
                     Cross-border engineering hubs serving clients globally
                   </p>
                 </div>
