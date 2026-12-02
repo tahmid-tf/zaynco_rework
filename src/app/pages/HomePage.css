@@ -1013,9 +1013,8 @@
 }
 
 .home-contact-card {
-  padding: clamp(16px, 3.3vw, 43px);
   border: 1px solid var(--home-line);
-  border-radius: 7px;
+  border-radius: 1rem;
   background: var(--home-card);
 }
 
@@ -1047,14 +1046,23 @@
   display: block;
   width: 100%;
   min-height: 46px;
-  margin-top: 5px;
-  padding: 9px 10px;
+  margin-top: 6px;
+  padding: 10px 13px;
   border: 1px solid var(--home-line);
-  border-radius: 4px;
+  border-radius: 10px;
   background: var(--home-paper);
   color: var(--home-text);
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 400;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.home-contact-form :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--home-blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--home-blue) 18%, transparent);
 }
 
 .home-contact-form textarea {

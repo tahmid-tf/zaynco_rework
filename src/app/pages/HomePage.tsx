@@ -573,15 +573,57 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
   }
 
   return (
-    <div className="home-contact-card">
+    <div
+      className="home-contact-card rounded-2xl p-6 sm:p-8 lg:p-10 relative overflow-hidden h-full"
+      style={{
+        background: 'var(--home-card)',
+        border: '1px solid var(--home-line)',
+      }}
+    >
+      {/* Top accent hairline */}
+      <div
+        className="absolute top-0 inset-x-0 h-[2px] opacity-80 pointer-events-none"
+        style={{
+          background: 'linear-gradient(90deg, transparent, #2776ea, #00E8FF, transparent)',
+        }}
+      />
+      {/* Subtle ambient glow */}
+      <div
+        className="absolute -top-24 -right-24 w-64 h-64 rounded-full pointer-events-none opacity-40 blur-3xl"
+        style={{ background: 'radial-gradient(circle, rgba(39,118,234,0.22) 0%, transparent 70%)' }}
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 mb-6 pb-5" style={{ borderBottom: '1px solid var(--home-line)' }}>
+        <h3 className="font-display text-xl font-bold" style={{ color: 'var(--home-text)' }}>
+          Send a Message
+        </h3>
+        <p className="text-sm mt-1" style={{ color: 'var(--home-muted)' }}>
+          Share a few details and our engineering or strategy lead will reply within one business day.
+        </p>
+      </div>
+
       {state === 'success' ? (
-        <div className="home-contact-success" role="status">
-          <CheckCircle2 size={34} aria-hidden="true" />
-          <h3>Thank you for reaching out.</h3>
-          <p>We’ve received your message. Our team will be in touch shortly.</p>
+        <div className="home-contact-success relative z-10 text-center py-12" role="status">
+          <div
+            className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-2"
+            style={{
+              background: 'rgba(39, 118, 234, 0.12)',
+              border: '1px solid rgba(39, 118, 234, 0.35)',
+              color: 'var(--home-accent-text)',
+            }}
+          >
+            <CheckCircle2 size={28} aria-hidden="true" />
+          </div>
+          <h3 className="font-display text-xl font-bold" style={{ color: 'var(--home-text)' }}>
+            Thank you for reaching out.
+          </h3>
+          <p className="text-sm max-w-sm mx-auto" style={{ color: 'var(--home-muted)' }}>
+            We’ve received your message. Our team will be in touch shortly.
+          </p>
         </div>
       ) : (
-        <form className="home-contact-form" onSubmit={handleSubmit}>
+        <form className="home-contact-form relative z-10" onSubmit={handleSubmit}>
           <div className="home-honeypot" aria-hidden="true">
             <label htmlFor="hf-website">Website</label>
             <input id="hf-website" name="website" tabIndex={-1} autoComplete="off" />
@@ -589,21 +631,46 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
           <div className="home-form-row">
             <label htmlFor="hf-firstName">
               First name
-              <input id="hf-firstName" name="firstName" autoComplete="given-name" required />
+              <input
+                id="hf-firstName"
+                name="firstName"
+                autoComplete="given-name"
+                placeholder="John"
+                required
+              />
             </label>
             <label htmlFor="hf-lastName">
               Last name
-              <input id="hf-lastName" name="lastName" autoComplete="family-name" required />
+              <input
+                id="hf-lastName"
+                name="lastName"
+                autoComplete="family-name"
+                placeholder="Doe"
+                required
+              />
             </label>
           </div>
           <div className="home-form-row">
             <label htmlFor="hf-email">
               Email
-              <input id="hf-email" name="email" type="email" autoComplete="email" required />
+              <input
+                id="hf-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@company.com"
+                required
+              />
             </label>
             <label htmlFor="hf-phone">
               Phone <span>(optional)</span>
-              <input id="hf-phone" name="phone" type="tel" autoComplete="tel" />
+              <input
+                id="hf-phone"
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+                placeholder="+1 (555) 000-0000"
+              />
             </label>
           </div>
           <label htmlFor="hf-service">
@@ -621,7 +688,7 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
               id="hf-message"
               name="message"
               rows={5}
-              placeholder="Tell us about your project"
+              placeholder="Tell us about your project, goals, and timeline..."
               required
             />
           </label>
@@ -633,14 +700,16 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
               {Object.values(errors).join(' ')}
             </p>
           )}
-          <button
-            type="submit"
-            className="home-button home-button-accent"
-            disabled={state === 'submitting' || (!!turnstileSiteKey && !token)}
-          >
-            {state === 'submitting' ? 'Sending…' : 'Send message'}{' '}
-            <ArrowUpRight size={17} aria-hidden="true" />
-          </button>
+          <div className="pt-1">
+            <button
+              type="submit"
+              className="home-button home-button-accent w-full sm:w-auto shadow-[0_8px_24px_rgba(32,91,200,0.28)]"
+              disabled={state === 'submitting' || (!!turnstileSiteKey && !token)}
+            >
+              {state === 'submitting' ? 'Sending…' : 'Send message'}{' '}
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </button>
+          </div>
         </form>
       )}
     </div>
@@ -1268,48 +1337,205 @@ export function HomePage() {
       </section>
 
       <section id="contact" className="home-section" aria-labelledby="home-contact-title">
-        <div className="home-wrap home-split home-contact-grid">
-          <div className="home-contact-copy">
-            <SectionLabel>{contact?.label || 'Get In Touch'}</SectionLabel>
-            <h2 id="home-contact-title">{contact?.h2 || 'Let’s Talk'}</h2>
-            <div className="home-contact-links">
-              <a href={'mailto:' + email}>
-                <Mail size={18} aria-hidden="true" />
-                {email}
-              </a>
-              <a href={'tel:' + phone.replace(/[^\d+]/g, '')}>
-                <Phone size={18} aria-hidden="true" />
-                {phone}
-              </a>
+        <div className="home-wrap">
+          <div className="home-section-head">
+            <div>
+              <SectionLabel>{contact?.label || 'Get In Touch'}</SectionLabel>
+              <h2 id="home-contact-title">{contact?.h2 || 'Let’s Talk'}</h2>
             </div>
-            <div className="home-offices">
-              {(contact?.offices ?? DEFAULT_OFFICES).map(({ h, a }) => (
-                <div key={h}>
-                  <MapPin size={18} aria-hidden="true" />
-                  <div>
-                    <h3>{h}</h3>
-                    <p>{a}</p>
-                  </div>
-                </div>
-              ))}
+            <div>
+              <p>
+                Have a project in mind or need a dedicated engineering team? Reach out directly or
+                build a custom brief.
+              </p>
+              <ActionLink
+                action={{
+                  label: contact?.brief_link?.label || 'Use Project Brief Builder',
+                  url: contact?.brief_link?.url || '/brief',
+                }}
+                className="home-text-link"
+                icon={<FileText size={16} aria-hidden="true" />}
+              />
             </div>
-            <ActionLink
-              action={{
-                label: contact?.brief_link?.label || 'Use the project brief builder',
-                url: contact?.brief_link?.url || '/brief',
-              }}
-              className="home-text-link"
-              icon={<FileText size={16} aria-hidden="true" />}
-            />
-            <img
-              className="home-contact-image"
-              src={contact?.image || '/img/home-contact.webp'}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
           </div>
-          <ContactForm services={currentServices} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+            <div className="lg:col-span-5 flex flex-col gap-5">
+              {/* Direct Contact Channels */}
+              <div
+                className="rounded-2xl p-6 space-y-3"
+                style={{
+                  background: 'var(--home-card)',
+                  border: '1px solid var(--home-line)',
+                }}
+              >
+                <span
+                  className="font-mono-z text-[0.65rem] uppercase tracking-[0.18em] block mb-2"
+                  style={{ color: 'var(--home-accent-text)' }}
+                >
+                  Direct Channels
+                </span>
+                <a
+                  href={'mailto:' + email}
+                  className="group flex items-center justify-between gap-3 p-3.5 rounded-xl border transition-all duration-200 hover:border-[#2776ea]/50"
+                  style={{
+                    background: 'var(--home-paper)',
+                    borderColor: 'var(--home-line)',
+                  }}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                      style={{
+                        background: 'rgba(39, 118, 234, 0.12)',
+                        border: '1px solid rgba(39, 118, 234, 0.25)',
+                        color: 'var(--home-accent-text)',
+                      }}
+                    >
+                      <Mail size={18} aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <span
+                        className="block text-[0.7rem] font-mono-z uppercase tracking-wider"
+                        style={{ color: 'var(--home-muted)' }}
+                      >
+                        Email Us
+                      </span>
+                      <strong
+                        className="block text-sm font-semibold truncate"
+                        style={{ color: 'var(--home-text)' }}
+                      >
+                        {email}
+                      </strong>
+                    </div>
+                  </div>
+                  <ArrowUpRight
+                    size={16}
+                    aria-hidden="true"
+                    className="flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    style={{ color: 'var(--home-accent-text)' }}
+                  />
+                </a>
+
+                <a
+                  href={'tel:' + phone.replace(/[^\d+]/g, '')}
+                  className="group flex items-center justify-between gap-3 p-3.5 rounded-xl border transition-all duration-200 hover:border-[#2776ea]/50"
+                  style={{
+                    background: 'var(--home-paper)',
+                    borderColor: 'var(--home-line)',
+                  }}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                      style={{
+                        background: 'rgba(39, 118, 234, 0.12)',
+                        border: '1px solid rgba(39, 118, 234, 0.25)',
+                        color: 'var(--home-accent-text)',
+                      }}
+                    >
+                      <Phone size={18} aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <span
+                        className="block text-[0.7rem] font-mono-z uppercase tracking-wider"
+                        style={{ color: 'var(--home-muted)' }}
+                      >
+                        Call Direct
+                      </span>
+                      <strong
+                        className="block text-sm font-semibold truncate"
+                        style={{ color: 'var(--home-text)' }}
+                      >
+                        {phone}
+                      </strong>
+                    </div>
+                  </div>
+                  <ArrowUpRight
+                    size={16}
+                    aria-hidden="true"
+                    className="flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    style={{ color: 'var(--home-accent-text)' }}
+                  />
+                </a>
+              </div>
+
+              {/* Engineering Hubs */}
+              <div
+                className="rounded-2xl p-6 space-y-4"
+                style={{
+                  background: 'var(--home-card)',
+                  border: '1px solid var(--home-line)',
+                }}
+              >
+                <span
+                  className="font-mono-z text-[0.65rem] uppercase tracking-[0.18em] block"
+                  style={{ color: 'var(--home-accent-text)' }}
+                >
+                  Engineering Hubs
+                </span>
+                {(contact?.offices ?? DEFAULT_OFFICES).map(({ h, a }) => (
+                  <div key={h} className="flex items-start gap-3">
+                    <span
+                      className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
+                      style={{
+                        background: 'rgba(39, 118, 234, 0.1)',
+                        border: '1px solid rgba(39, 118, 234, 0.22)',
+                        color: 'var(--home-accent-text)',
+                      }}
+                    >
+                      <MapPin size={16} aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="text-sm font-bold" style={{ color: 'var(--home-text)' }}>
+                        {h}
+                      </h3>
+                      <p className="text-xs leading-relaxed mt-1" style={{ color: 'var(--home-muted)' }}>
+                        {a}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Global Presence Banner */}
+              <div
+                className="relative rounded-2xl overflow-hidden flex-1 min-h-[168px] flex items-center justify-center p-6"
+                style={{
+                  border: '1px solid var(--home-line)',
+                  background: 'var(--home-ink)',
+                }}
+              >
+                <img
+                  src={contact?.image || '/img/home-contact.webp'}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover opacity-35"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(145deg, rgba(6, 8, 15, 0.72) 0%, rgba(17, 26, 41, 0.88) 100%)',
+                  }}
+                />
+                <div className="relative z-10 text-center">
+                  <Globe2 size={30} className="mx-auto mb-2.5 text-[#78b5ff]" aria-hidden="true" />
+                  <div className="font-mono-z text-[0.68rem] uppercase tracking-[0.2em] text-[#f3f7ff]">
+                    Asia · Europe · Worldwide
+                  </div>
+                  <p className="text-xs text-[#aabbd7] mt-1">
+                    Cross-border engineering hubs serving clients globally
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <ContactForm services={currentServices} />
+            </div>
+          </div>
         </div>
       </section>
     </div>
