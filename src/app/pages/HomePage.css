@@ -127,6 +127,29 @@
   flex-shrink: 0;
 }
 
+.zayn-home .lucide,
+.zayn-home-layout :is(.home-navigation, .site-footer, .home-quick-actions-panel) .lucide {
+  stroke-width: 1.65;
+}
+
+.home-action-arrow {
+  transition: transform 180ms ease;
+}
+
+:is(a, button):is(:hover, :focus-visible) > .home-action-arrow {
+  transform: translateX(3px);
+}
+
+.home-icon-tile {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: #f1f5fb;
+  color: var(--home-accent-text);
+}
+
 .home-button-accent {
   background: var(--home-blue);
   color: #fff;

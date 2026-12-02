@@ -4,20 +4,28 @@ import type { FormEvent } from 'react';
 import DOMPurify from 'dompurify';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  ArrowDown,
-  ArrowRight,
   ArrowUpRight,
+  ChartNoAxesCombined,
   Check,
   CheckCircle2,
-  ChevronRight,
-  FileText,
-  Globe2,
+  CircuitBoard,
+  ClipboardList,
+  CodeXml,
+  Globe,
   Mail,
   MapPin,
+  MoveDown,
+  MoveRight,
+  PanelsTopLeft,
   Pause,
   Phone,
   Play,
+  ScanLine,
+  Shapes,
+  Smartphone,
+  UsersRound,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import heroVideo from '../../assets/zaynco-video.mp4';
 import { SEO, SERVICES } from '../_shared';
@@ -229,6 +237,18 @@ const schemaData = {
   ],
 };
 
+const HOME_SERVICE_ICONS = new Map<string, LucideIcon>([
+  ['web-development', CodeXml],
+  ['mobile-apps', Smartphone],
+  ['digital-marketing', ChartNoAxesCombined],
+  ['ux-design', PanelsTopLeft],
+  ['iot-solutions', CircuitBoard],
+  ['branding', Shapes],
+  ['dpp', ScanLine],
+  ['offshore-staff-augmentation', UsersRound],
+  ['staff-augmentation', UsersRound],
+]);
+
 const DEFAULT_HERO_TITLE = ['We Architect'];
 const DEFAULT_ROTATING_LINES: Array<{ text: string }> = [
   { text: 'Systems That Scale.' },
@@ -381,7 +401,7 @@ function HeroMotion({ poster }: { poster: string }) {
           className="home-hero-control home-hero-scroll"
           aria-label="Skip to services"
         >
-          <ArrowDown size={20} aria-hidden="true" />
+          <MoveDown size={18} aria-hidden="true" />
         </a>
       </div>
     </>
@@ -391,7 +411,7 @@ function HeroMotion({ poster }: { poster: string }) {
 function ActionLink({
   action,
   className,
-  icon = <ArrowUpRight size={17} aria-hidden="true" />,
+  icon = <MoveRight className="home-action-arrow" size={18} aria-hidden="true" />,
 }: {
   action: Action;
   className: string;
@@ -693,7 +713,7 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
               disabled={state === 'submitting' || (!!turnstileSiteKey && !token)}
             >
               {state === 'submitting' ? 'Sending…' : 'Send message'}{' '}
-              <ArrowUpRight size={17} aria-hidden="true" />
+              <MoveRight className="home-action-arrow" size={18} aria-hidden="true" />
             </button>
           </div>
         </form>
@@ -853,7 +873,8 @@ export function HomePage() {
                   type="button"
                   onClick={() => openLeadDrawer('Web Development')}
                 >
-                  Start your project <ArrowUpRight size={18} aria-hidden="true" />
+                  Start your project{' '}
+                  <MoveRight className="home-action-arrow" size={19} aria-hidden="true" />
                 </button>
                 <ActionLink
                   action={{
@@ -861,7 +882,6 @@ export function HomePage() {
                     url: hero?.cta_primary?.url || '/services',
                   }}
                   className="home-button home-button-outline"
-                  icon={<ArrowRight size={17} aria-hidden="true" />}
                 />
               </div>
             </div>
@@ -911,8 +931,7 @@ export function HomePage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {currentServices.map((service) => {
-              const staticMatch = SERVICES.find((item) => item.slug === service.slug);
-              const Icon = staticMatch?.icon ?? Globe2;
+              const Icon = HOME_SERVICE_ICONS.get(service.slug) ?? Globe;
               return (
                 <Link
                   key={service.slug}
@@ -929,15 +948,8 @@ export function HomePage() {
                   >
                     <div className="relative z-10">
                       <div className="flex items-start justify-between gap-3 mb-6">
-                        <span
-                          className="w-12 h-12 home-rounded flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
-                          style={{
-                            background: 'var(--home-paper-alt)',
-                            border: '1px solid var(--home-line)',
-                            color: 'var(--home-accent-text)',
-                          }}
-                        >
-                          <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+                        <span className="home-icon-tile w-12 h-12">
+                          <Icon size={22} aria-hidden="true" />
                         </span>
                         <ArrowUpRight
                           size={17}
@@ -965,7 +977,7 @@ export function HomePage() {
                         color: 'var(--home-text)',
                       }}
                     >
-                      Explore Service <ChevronRight size={13} aria-hidden="true" />
+                      Explore Service <MoveRight size={16} aria-hidden="true" />
                     </div>
                   </div>
                 </Link>
@@ -1066,7 +1078,7 @@ export function HomePage() {
                             color: 'var(--home-accent-text)',
                           }}
                         >
-                          View Case Study <ChevronRight size={13} aria-hidden="true" />
+                          View Case Study <MoveRight size={16} aria-hidden="true" />
                         </div>
                       </div>
                     </div>
@@ -1088,7 +1100,7 @@ export function HomePage() {
               decoding="async"
             />
             <figcaption>
-              <Globe2 size={22} aria-hidden="true" />
+              <Globe size={22} aria-hidden="true" />
               <div>
                 <strong>{about?.card?.title || 'Global-First Operations'}</strong>
                 <span>{about?.card?.sub || 'Distributed teams serving clients worldwide'}</span>
@@ -1272,7 +1284,7 @@ export function HomePage() {
                   url: contact?.brief_link?.url || '/brief',
                 }}
                 className="home-text-link"
-                icon={<FileText size={16} aria-hidden="true" />}
+                icon={<ClipboardList size={17} aria-hidden="true" />}
               />
             </div>
           </div>
@@ -1302,14 +1314,7 @@ export function HomePage() {
                   }}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className="w-10 h-10 home-rounded flex items-center justify-center flex-shrink-0"
-                      style={{
-                        background: 'rgba(39, 118, 234, 0.12)',
-                        border: '1px solid rgba(39, 118, 234, 0.25)',
-                        color: 'var(--home-accent-text)',
-                      }}
-                    >
+                    <span className="home-icon-tile w-10 h-10">
                       <Mail size={18} aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -1344,14 +1349,7 @@ export function HomePage() {
                   }}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className="w-10 h-10 home-rounded flex items-center justify-center flex-shrink-0"
-                      style={{
-                        background: 'rgba(39, 118, 234, 0.12)',
-                        border: '1px solid rgba(39, 118, 234, 0.25)',
-                        color: 'var(--home-accent-text)',
-                      }}
-                    >
+                    <span className="home-icon-tile w-10 h-10">
                       <Phone size={18} aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
@@ -1394,14 +1392,7 @@ export function HomePage() {
                 </span>
                 {(contact?.offices ?? DEFAULT_OFFICES).map(({ h, a }) => (
                   <div key={h} className="flex items-start gap-3">
-                    <span
-                      className="w-9 h-9 home-rounded flex items-center justify-center flex-shrink-0 mt-0.5"
-                      style={{
-                        background: 'rgba(39, 118, 234, 0.1)',
-                        border: '1px solid rgba(39, 118, 234, 0.22)',
-                        color: 'var(--home-accent-text)',
-                      }}
-                    >
+                    <span className="home-icon-tile w-9 h-9 mt-0.5">
                       <MapPin size={16} aria-hidden="true" />
                     </span>
                     <div>
@@ -1435,7 +1426,7 @@ export function HomePage() {
                   className="absolute inset-0 w-full h-full object-cover opacity-15"
                 />
                 <div className="relative z-10 text-center">
-                  <Globe2
+                  <Globe
                     size={30}
                     className="mx-auto mb-2.5 text-[var(--home-accent-text)]"
                     aria-hidden="true"
