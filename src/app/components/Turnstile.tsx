@@ -68,10 +68,12 @@ export function Turnstile({
   siteKey,
   onToken,
   theme = 'auto',
+  size,
 }: {
   siteKey: string;
   onToken: (token: string) => void;
   theme?: 'light' | 'dark' | 'auto';
+  size?: 'normal' | 'compact';
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -95,6 +97,7 @@ export function Turnstile({
           const id = window.turnstile.render(containerRef.current, {
             sitekey: siteKey,
             theme,
+            size,
             callback: (t: string) => {
               if (isMounted) onToken(t);
             },
@@ -117,7 +120,7 @@ export function Turnstile({
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey]);
+  }, [siteKey, size]);
 
   if (!siteKey) return null;
 

@@ -81,6 +81,7 @@ function injectScripts(html: string, target: 'head' | 'body') {
 
 export function Root() {
   const location = useLocation();
+  const isHome = location.pathname === '/' || location.pathname === '/home';
   const [settings, setSettings] = useState<Record<string, string>>({});
 
   // 1. Theme: saved preference (or system) on mount — runs synchronously to avoid flash.
@@ -230,7 +231,7 @@ export function Root() {
   return (
     <LeadDrawerProvider>
       <div
-        className="relative min-h-screen w-full overflow-x-clip"
+        className={`relative min-h-screen w-full overflow-x-clip${isHome ? ' zayn-home-layout' : ''}`}
         style={{
           background: 'var(--background)',
           color: 'var(--foreground)',
@@ -240,9 +241,9 @@ export function Root() {
         <Helmet>
           <style>{KEYFRAMES}</style>
         </Helmet>
-        <a href="#main-content" className="skip-link">
+        {/* <a href="#main-content" className="skip-link">
           Skip to Content
-        </a>
+        </a> */}
         <ScrollRestoration />
         <Navbar />
         <main id="main-content" tabIndex={-1} className="outline-none">

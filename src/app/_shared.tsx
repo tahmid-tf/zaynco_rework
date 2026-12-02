@@ -974,7 +974,10 @@ export function Navbar() {
   const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const location = useLocation();
+  const isHome = location.pathname === '/' || location.pathname === '/home';
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
 
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('dark');
 
@@ -1014,13 +1017,21 @@ export function Navbar() {
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && activeDropdown) {
+      if (e.key !== 'Escape') return;
+      if (isHome && open) {
+        setOpen(false);
+        menuToggleRef.current?.focus();
+      }
+      if (activeDropdown) {
+        if (isHome && navRef.current?.contains(document.activeElement)) {
+          navRef.current.querySelector<HTMLAnchorElement>(`[data-home-menu-trigger="${activeDropdown}"]`)?.focus();
+        }
         setActiveDropdown(null);
       }
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [activeDropdown]);
+  }, [activeDropdown, isHome, open]);
 
   const [dbNavLinks, setDbNavLinks] = useState<any[]>([]);
 
@@ -1056,22 +1067,21 @@ export function Navbar() {
   ];
 
   const activeLinks = dbNavLinks.length > 0 ? dbNavLinks : navLinks;
-  const isHome = location.pathname === '/' || location.pathname === '/home';
-  const isHomeTop = isHome && !scrolled;
-  const isDarkHeader = resolvedTheme === 'dark' || (isHome && !scrolled);
+  const isDarkHeader = resolvedTheme === 'dark' || isHome;
   const logoSrc = isDarkHeader ? logoWhite : logoDark;
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
+      ref={navRef}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500${isHome ? ' home-navigation' : ''}`}
       style={{
-        background: scrolled ? 'var(--navbar-bg)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(22px)' : 'none',
-        borderBottom: scrolled ? '1px solid var(--border)' : 'none',
+        background: isHome ? 'var(--home-ink)' : scrolled ? 'var(--navbar-bg)' : 'transparent',
+        backdropFilter: scrolled && !isHome ? 'blur(22px)' : 'none',
+        borderBottom: isHome ? '1px solid #373a32' : scrolled ? '1px solid var(--border)' : 'none',
       }}
       aria-label="Primary Navigation"
     >
-      <div className="max-w-7xl mx-auto px-5 lg:px-8 h-16 flex items-center justify-between">
+      <div className="home-nav-inner max-w-7xl mx-auto px-5 lg:px-8 h-16 flex items-center justify-between">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2" onMouseEnter={handleMouseLeave}>
           <img
@@ -1084,7 +1094,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-7 h-full">
+        <div className="home-nav-links home-nav-desktop-links hidden md:flex items-center gap-7 h-full">
           {activeLinks.map((l) =>
             l.isDropdown ? (
               // eslint-disable-next-line jsx-a11y/no-static-element-interactions
@@ -1096,6 +1106,16 @@ export function Navbar() {
                 onFocus={() => handleMouseEnter(l.dropdownType as 'services' | 'about')}
                 onBlur={handleMouseLeave}
                 onKeyDown={(e) => {
+                  if (isHome) {
+                    if (e.key === 'ArrowDown' && e.target === e.currentTarget.firstElementChild) {
+                      e.preventDefault();
+                      handleMouseEnter(l.dropdownType as 'services' | 'about');
+                      requestAnimationFrame(() => {
+                        navRef.current?.querySelector<HTMLAnchorElement>(`[data-home-menu="${l.dropdownType}"] a`)?.focus();
+                      });
+                    }
+                    return;
+                  }
                   if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
                     e.preventDefault();
                     setActiveDropdown(l.dropdownType as 'services' | 'about');
@@ -1104,6 +1124,7 @@ export function Navbar() {
               >
                 <Link
                   to={l.href}
+                  data-home-menu-trigger={isHome ? l.dropdownType : undefined}
                   className="font-mono-z text-[0.68rem] uppercase tracking-[0.15em] transition-colors duration-200 hover:text-primary flex items-center gap-1 py-2"
                   style={{
                     color: isDarkHeader
@@ -1140,7 +1161,8 @@ export function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.96 }}
                         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute top-14 left-1/2 -translate-x-1/2 z-40 pointer-events-auto border rounded-2xl p-2.5 shadow-2xl mega-menu-glass w-72"
+                        className="home-nav-about-menu absolute top-14 left-1/2 -translate-x-1/2 z-40 pointer-events-auto border rounded-2xl p-2.5 shadow-2xl mega-menu-glass w-72"
+                        data-home-menu="about"
                         style={{ borderColor: 'var(--border)' }}
                         onMouseEnter={() => handleMouseEnter('about')}
                         onMouseLeave={handleMouseLeave}
@@ -1182,6 +1204,7 @@ export function Navbar() {
               <Link
                 key={l.label}
                 to={l.href}
+                aria-current={isHome && l.href === '/' ? 'page' : undefined}
                 className="font-mono-z text-[0.68rem] uppercase tracking-[0.15em] transition-colors duration-200 hover:text-primary"
                 onMouseEnter={handleMouseLeave}
                 style={{
@@ -1214,11 +1237,11 @@ export function Navbar() {
           )}
         </div>
 
-        <div className="hidden md:flex items-center gap-5">
+        <div className="home-nav-desktop-actions hidden md:flex items-center gap-5">
           <ThemeToggle style={{ color: isDarkHeader ? '#ffffff' : 'var(--foreground)' }} />
           <Link
             to="/brief"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-display text-sm font-semibold transition-all duration-300 hover:gap-2.5 hover:shadow-lg"
+            className="home-nav-cta inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-display text-sm font-semibold transition-all duration-300 hover:gap-2.5 hover:shadow-lg"
             onMouseEnter={handleMouseLeave}
             style={{
               background: 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)',
@@ -1230,9 +1253,10 @@ export function Navbar() {
           </Link>
         </div>
 
-        <div className="flex md:hidden items-center gap-4">
+        <div className="home-nav-mobile-actions flex md:hidden items-center gap-4">
           <ThemeToggle style={{ color: isDarkHeader ? '#ffffff' : 'var(--foreground)' }} />
           <button
+            ref={menuToggleRef}
             className="md:hidden"
             style={{ color: isDarkHeader ? '#ffffff' : 'var(--foreground)' }}
             onClick={() => setOpen((o) => !o)}
@@ -1252,10 +1276,13 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute top-16 left-0 right-0 w-full z-40 pointer-events-auto border-t animate-none"
+            className="home-nav-desktop-menu absolute top-16 left-0 right-0 w-full z-40 pointer-events-auto border-t animate-none"
+            data-home-menu="services"
             style={{ borderColor: 'var(--border)' }}
             onMouseEnter={() => handleMouseEnter('services')}
             onMouseLeave={handleMouseLeave}
+            onFocus={isHome ? () => handleMouseEnter('services') : undefined}
+            onBlur={isHome ? handleMouseLeave : undefined}
           >
             <div className="mega-menu-glass mx-auto max-w-6xl rounded-2xl p-8 mt-2 grid grid-cols-12 gap-8">
               {/* Left Column - Core Services Grid (2 Columns) */}
@@ -1385,7 +1412,7 @@ export function Navbar() {
       {/* Mobile Drawer */}
       {open && (
         <div
-          className="md:hidden px-6 pb-6 pt-1 max-h-[85vh] overflow-y-auto"
+          className="home-nav-mobile-menu md:hidden px-6 pb-6 pt-1 max-h-[85vh] overflow-y-auto"
           style={{ background: 'var(--navbar-bg)', borderBottom: '1px solid var(--border)' }}
         >
           {activeLinks.map((l) =>
@@ -1488,7 +1515,7 @@ export function Navbar() {
           )}
           <Link
             to="/brief"
-            className="mt-5 flex items-center justify-center gap-2 py-3 rounded-full font-display font-semibold text-sm"
+            className="home-nav-mobile-cta mt-5 flex items-center justify-center gap-2 py-3 rounded-full font-display font-semibold text-sm"
             style={{ background: 'linear-gradient(135deg,#2776ea,#00317a)', color: '#fff' }}
             onClick={() => setOpen(false)}
           >
@@ -1503,6 +1530,7 @@ export function Navbar() {
 // ── Component: Footer ─────────────────────────────────────────────────────────
 
 export function Footer() {
+  const { pathname } = useLocation();
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('dark');
   const [footerNav, setFooterNav] = useState<any[]>([]);
   const [settings, setSettings] = useState<Record<string, string>>({});
@@ -1543,7 +1571,7 @@ export function Footer() {
     return () => obs.disconnect();
   }, []);
 
-  const logoSrc = resolvedTheme === 'dark' ? logoWhite : logoDark;
+  const logoSrc = resolvedTheme === 'dark' || pathname === '/' || pathname === '/home' ? logoWhite : logoDark;
 
   const fallbackCompany = [
     { label: 'About Us', href: '/about' },
@@ -2018,7 +2046,7 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? 'Close chat options' : 'Open chat options'}
         aria-expanded={isOpen}
-        className="w-[38px] h-[38px] md:w-[45px] md:h-[45px] rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none"
+        className="home-chat-trigger w-[38px] h-[38px] md:w-[45px] md:h-[45px] rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none"
         style={{
           background: 'linear-gradient(135deg, #1b65e0 0%, #0d46a8 100%)',
           boxShadow: '0 6px 20px rgba(27, 101, 224, 0.45)',

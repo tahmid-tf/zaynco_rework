@@ -40,7 +40,7 @@ export function MobileQuickActionBar() {
   return (
     <div className="md:hidden fixed bottom-3 left-2.5 right-2.5 z-40 pointer-events-none pb-[env(safe-area-inset-bottom,0px)]">
       <div
-        className="pointer-events-auto max-w-md mx-auto flex items-center justify-between p-1.5 rounded-[2rem] border shadow-2xl backdrop-blur-2xl transition-all duration-300"
+        className="home-quick-actions-panel pointer-events-auto max-w-md mx-auto flex items-center justify-between p-1.5 rounded-[2rem] border shadow-2xl backdrop-blur-2xl transition-all duration-300"
         style={{
           background: 'rgba(6, 8, 15, 0.92)',
           borderColor: 'rgba(255, 255, 255, 0.12)',
@@ -106,7 +106,7 @@ export function MobileQuickActionBar() {
         {/* Primary CTA - Get Quote */}
         <button
           onClick={() => openLeadDrawer('Mobile Quick Bar')}
-          className="flex items-center gap-1 px-3 py-2 rounded-full font-display text-[0.7rem] font-bold text-white transition-all duration-300 hover:scale-105 active:scale-95 shadow-md ml-0.5"
+          className="home-quick-quote flex items-center gap-1 px-3 py-2 rounded-full font-display text-[0.7rem] font-bold text-white transition-all duration-300 hover:scale-105 active:scale-95 shadow-md ml-0.5"
           style={{
             background: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)',
             boxShadow: '0 4px 16px rgba(39, 118, 234, 0.45)',
