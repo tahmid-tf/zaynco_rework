@@ -1,10 +1,38 @@
-import { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, Mail } from 'lucide-react';
-import { PageHero, SectionLabel, SEO, TiltCard } from '../_shared';
+import { ExternalLink, FileText, ImageIcon, Mail, MoveRight } from 'lucide-react';
+import { SEO } from '../components/seo/SEO';
+import './CompanyProfilePage.css';
 
-// ── Portfolio Data ────────────────────────────────────────────────────────────
+type Project = { name: string; img: string };
+type Logo = { name: string; logo: string };
+type ProfileSection<T> = { label?: string; h2?: string; intro?: string; items?: T[] };
+type Presentation = { url?: string; canva_url?: string; credit_label?: string };
+type ProfileContent = {
+  hero?: { label?: string; title_lines?: string[]; subtitle?: string };
+  embed?: Presentation;
+  portfolio?: ProfileSection<Project>;
+  clients?: ProfileSection<Logo>;
+  partners?: ProfileSection<Logo>;
+  cta?: {
+    label?: string;
+    h2_lines?: string[];
+    desc?: string;
+    buttons?: { label?: string; url?: string }[];
+  };
+};
+type ProfileData = {
+  content_json?: ProfileContent | string;
+  embed?: Presentation;
+  seo_title?: string;
+  seo_desc?: string;
+  canonical_url?: string;
+  og_title?: string;
+  og_desc?: string;
+  og_image?: string;
+  og_image_alt?: string;
+  robots?: string;
+};
 
 const PORTFOLIO_ITEMS = [
   {
@@ -162,90 +190,136 @@ const PARTNERS = [
   { name: 'ZM Studio', logo: '/uploads/zm-studio-928c16.webp' },
 ];
 
+const PROFILE_CANVA_URL = 'https://www.canva.com/design/DAHOpBHSfm0/-qe4NIY_-lI9k4hdpu2ErA/view';
+const profileSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'Zaynco Solution Company Profile',
+  description:
+    'Explore our digital engineering capabilities, core operations infrastructure, client success portfolios, and ESG framework compliance.',
+  mainEntity: { '@type': 'Organization', name: 'Zaynco Solution', url: 'https://zaynco.com' },
+};
+
+function ProfileHeading({
+  id,
+  label,
+  title,
+  intro,
+}: {
+  id: string;
+  label: string;
+  title: string;
+  intro: string;
+}) {
+  return (
+    <header className="home-section-head">
+      <div>
+        <p className="home-kicker">{label}</p>
+        <h2 id={id}>{title}</h2>
+      </div>
+      <p className="profile-copy">{intro}</p>
+    </header>
+  );
+}
+
+function ProfileImage({ src, name }: { src: string; name?: string }) {
+  const [failed, setFailed] = useState(false);
+
+  return src && !failed ? (
+    <img
+      src={src}
+      alt={name || ''}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
+  ) : name ? (
+    <span>{name}</span>
+  ) : (
+    <ImageIcon size={30} aria-hidden="true" />
+  );
+}
+
+function LogoGrid({ items }: { items: Logo[] }) {
+  return (
+    <ul className="profile-logos" role="list">
+      {items.map(({ name, logo }, index) => (
+        <li key={name + index} className="home-feature-card home-rounded">
+          <ProfileImage key={logo} src={logo} name={name} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function CompanyProfilePage() {
-  const [pageData, setPageData] = useState<any>(null);
+  const [pageData, setPageData] = useState<ProfileData>();
 
   useEffect(() => {
-    fetch('/api/pages/profile')
-      .then((res) => res.json())
+    const controller = new AbortController();
+    fetch('/api/pages/profile', { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Profile page returned ' + response.status);
+        return response.json() as Promise<ProfileData>;
+      })
       .then((data) => {
-        if (data && typeof data.content_json === 'string') {
+        if (typeof data?.content_json === 'string') {
           try {
-            data.content_json = JSON.parse(data.content_json);
-          } catch {}
+            data.content_json = JSON.parse(data.content_json) as ProfileContent;
+          } catch {
+            data.content_json = undefined;
+          }
         }
         setPageData(data);
       })
-      .catch(console.error);
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) console.error('Failed to load the company profile:', error);
+      });
+    return () => controller.abort();
   }, []);
 
-  const rawPartners = (() => {
-    const items = pageData?.content_json?.partners?.items;
-    if (
-      Array.isArray(items) &&
-      items.length > 0 &&
-      !items.some((i: any) => typeof i.logo === 'string' && i.logo.includes('/uploads/clients/'))
-    ) {
-      return items;
-    }
-    return PARTNERS;
-  })();
+  const content = typeof pageData?.content_json === 'object' ? pageData.content_json : undefined;
+  const { hero, portfolio, clients, partners, cta } = content ?? {};
+  const embed = content?.embed ?? pageData?.embed;
+  const credit = embed?.credit_label || 'Zaynco Company Profile';
+  const titleLines = hero?.title_lines?.filter((line) => line.trim());
+  const heroLines = titleLines?.length
+    ? titleLines
+    : ['Discover Our Journey, Vision &', 'Technical Credentials'];
+  const ctaLines = cta?.h2_lines?.filter((line) => line.trim());
+  const ctaTitle = ctaLines?.length
+    ? ctaLines
+    : ['Ready to Engineer Your', 'Next Digital Breakthrough?'];
 
-  const rawPortfolio = (() => {
-    const items = pageData?.content_json?.portfolio?.items;
-    if (
-      Array.isArray(items) &&
-      items.length > 0 &&
-      !items.some(
-        (i: any) =>
-          typeof i.img === 'string' &&
-          (i.img.includes('/uploads/11-') ||
-            i.img.includes('/uploads/8-') ||
-            i.img.includes('strategic-finance-limited-sfil-47ff10.webp')),
-      )
-    ) {
-      return items;
-    }
-    return PORTFOLIO_ITEMS;
-  })();
-
-  const rawClients = (() => {
-    const items = pageData?.content_json?.clients?.items;
-    if (
-      Array.isArray(items) &&
-      items.length >= 10 &&
-      !items.some((i: any) => typeof i.logo === 'string' && i.logo.includes('wp-content'))
-    ) {
-      return items;
-    }
-    return CLIENTS;
-  })();
-
-  const duplicatedPartners = (() => {
-    if (!rawPartners || rawPartners.length === 0) return [];
-    const repeats = Math.max(4, Math.ceil(24 / rawPartners.length));
-    const list: any[] = [];
-    for (let i = 0; i < repeats; i++) {
-      list.push(...rawPartners);
-    }
-    return list;
-  })();
-
-  const profileSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'AboutPage',
-    name: 'Zaynco Solution Company Profile',
-    description:
-      'Explore our digital engineering capabilities, core operations infrastructure, client success portfolios, and ESG framework compliance.',
-    mainEntity: {
-      '@type': 'Organization',
-      name: 'Zaynco Solution',
-      url: 'https://zaynco.com',
-    },
-  };
+  const portfolioItems =
+    Array.isArray(portfolio?.items) &&
+    portfolio.items.length > 0 &&
+    !portfolio.items.some(
+      ({ img }) =>
+        typeof img === 'string' &&
+        (img.includes('/uploads/11-') ||
+          img.includes('/uploads/8-') ||
+          img.includes('strategic-finance-limited-sfil-47ff10.webp')),
+    )
+      ? portfolio.items
+      : PORTFOLIO_ITEMS;
+  const clientItems =
+    Array.isArray(clients?.items) &&
+    clients.items.length >= 10 &&
+    !clients.items.some(({ logo }) => typeof logo === 'string' && logo.includes('wp-content'))
+      ? clients.items
+      : CLIENTS;
+  const partnerItems =
+    Array.isArray(partners?.items) &&
+    partners.items.length > 0 &&
+    !partners.items.some(
+      ({ logo }) => typeof logo === 'string' && logo.includes('/uploads/clients/'),
+    )
+      ? partners.items
+      : PARTNERS;
 
   return (
-    <>
+    <div className="zayn-profile">
       <SEO
         title={pageData?.seo_title || 'Company Profile & Credentials'}
         description={
@@ -254,6 +328,7 @@ export function CompanyProfilePage() {
         }
         schema={profileSchema}
         canonicalUrl={pageData?.canonical_url}
+        canonicalPath="/profile"
         ogTitle={pageData?.og_title}
         ogDescription={pageData?.og_desc}
         ogImage={pageData?.og_image}
@@ -261,314 +336,143 @@ export function CompanyProfilePage() {
         robots={pageData?.robots}
       />
 
-      {/* Background glow spots */}
-      <div className="absolute top-[10%] left-[-15%] w-[60vw] h-[60vw] ambient-glow-1 pointer-events-none z-0" />
-      <div className="absolute top-[45%] right-[-15%] w-[50vw] h-[50vw] ambient-glow-2 pointer-events-none z-0" />
+      <header className="home-wrap profile-hero">
+        <p className="home-kicker">{hero?.label || 'Company Profile'}</p>
+        <h1>
+          {heroLines.map((line, index) => (
+            <span key={index}>{line} </span>
+          ))}
+        </h1>
+        <p className="profile-copy profile-lead">
+          {hero?.subtitle ||
+            'Explore our digital engineering capabilities, core operations infrastructure, client success portfolios, and ESG framework compliance via the interactive profile below.'}
+        </p>
+      </header>
 
-      {/* ── Page Hero */}
-      <PageHero
-        label={pageData?.content_json?.hero?.label || 'Company Profile'}
-        accent={pageData?.content_json?.hero?.accent || '#00E8FF'}
-        title={
-          <>
-            Discover Our Journey, Vision &
-            <br />
-            <span
-              style={{
-                background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-              }}
+      <section className="home-wrap profile-deck" aria-labelledby="profile-deck-title">
+        <div className="home-feature-card home-rounded profile-deck-frame">
+          <div className="profile-deck-toolbar">
+            <h2 id="profile-deck-title">
+              <span className="home-icon-tile" aria-hidden="true">
+                <FileText size={20} />
+              </span>
+              {credit}
+            </h2>
+            <a
+              href={embed?.canva_url || PROFILE_CANVA_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="home-button home-button-outline"
             >
-              Technical Credentials
-            </span>
-          </>
-        }
-        subtitle={
-          pageData?.content_json?.hero?.subtitle ||
-          'Explore our digital engineering capabilities, core operations infrastructure, client success portfolios, and ESG framework compliance via the interactive profile below.'
-        }
-      />
-
-      {/* ── Canva Presentation Embed */}
-      <section className="max-w-7xl mx-auto px-5 lg:px-8 py-12">
-        <div className="rounded-2xl overflow-hidden border border-border shadow-2xl bg-card">
-          <div
-            className="relative w-full overflow-hidden"
-            style={{
-              paddingTop: '56.25%' /* 16:9 aspect ratio */,
-            }}
-          >
+              Open in Canva <ExternalLink size={16} aria-hidden="true" />
+            </a>
+          </div>
+          <div className="profile-deck-content">
             <iframe
-              className="absolute inset-0 w-full h-full border-0"
-              src={
-                pageData?.embed?.url ||
-                'https://www.canva.com/design/DAHOpBHSfm0/-qe4NIY_-lI9k4hdpu2ErA/view?embed'
-              }
-              allowFullScreen={true}
+              src={embed?.url || PROFILE_CANVA_URL + '?embed'}
+              allowFullScreen
               allow="fullscreen"
-              title={pageData?.embed?.credit_label || 'Zaynco Company Profile'}
+              title={credit}
             />
           </div>
         </div>
+      </section>
 
-        {/* Credits */}
-        <div
-          className="mt-4 flex items-center justify-between text-xs font-mono-z"
-          style={{ color: 'var(--muted-foreground)' }}
-        >
-          <span>{pageData?.embed?.credit_label || 'Zaynco Company Profile'}</span>
-          <a
-            href={
-              pageData?.embed?.canva_url ||
-              'https://www.canva.com/design/DAHOpBHSfm0/-qe4NIY_-lI9k4hdpu2ErA/view'
+      <section
+        className="home-section home-surface-alt profile-section"
+        aria-labelledby="profile-portfolio-title"
+      >
+        <div className="home-wrap">
+          <ProfileHeading
+            id="profile-portfolio-title"
+            label={portfolio?.label || 'Client Success'}
+            title={portfolio?.h2 || 'Our Project Works'}
+            intro={
+              portfolio?.intro ||
+              'A selection of software platforms, corporate web portals, and custom system solutions designed and executed by our distributed team.'
             }
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-primary underline transition-colors"
-          >
-            Open in Canva
-          </a>
+          />
+          <ul className="profile-projects" role="list">
+            {portfolioItems.map(({ name, img }, index) => (
+              <li key={name + index} className="home-feature-card home-rounded profile-project">
+                <div className="profile-project-image">
+                  <ProfileImage key={img} src={img} />
+                </div>
+                <h3>{name}</h3>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* ── Scraped Portfolio Section */}
       <section
-        className="py-20 md:py-28 relative border-t"
-        style={{ borderColor: 'var(--border)' }}
+        className="home-section profile-section profile-clients"
+        aria-labelledby="profile-clients-title"
       >
-        <div className="max-w-7xl mx-auto px-5 lg:px-8">
-          <div className="mb-16 text-center max-w-xl mx-auto">
-            <SectionLabel>
-              {pageData?.content_json?.portfolio?.label || 'Client Success'}
-            </SectionLabel>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mb-4 text-[var(--foreground)]">
-              {pageData?.content_json?.portfolio?.h2 || 'Our Project Works'}
+        <div className="home-wrap">
+          <ProfileHeading
+            id="profile-clients-title"
+            label={clients?.label || 'Collaborations'}
+            title={clients?.h2 || 'Our Valued Clients'}
+            intro={
+              clients?.intro ||
+              'We engineer solutions for forward-thinking enterprises, NGOs, retail networks, and financial institutions globally.'
+            }
+          />
+          <LogoGrid items={clientItems} />
+        </div>
+      </section>
+
+      <section
+        className="home-section home-surface-alt profile-section profile-partners"
+        aria-labelledby="profile-partners-title"
+      >
+        <div className="home-wrap">
+          <ProfileHeading
+            id="profile-partners-title"
+            label={partners?.label || 'Strategic Ecosystem'}
+            title={partners?.h2 || 'Our Partners'}
+            intro={
+              partners?.intro ||
+              'We collaborate with global technology providers, cloud platforms, and innovation alliances to deliver end-to-end excellence.'
+            }
+          />
+          <LogoGrid items={partnerItems} />
+        </div>
+      </section>
+
+      <section className="home-section profile-section" aria-labelledby="profile-cta-title">
+        <div className="home-wrap profile-cta">
+          <div>
+            <p className="home-kicker">{cta?.label || 'Partner with Us'}</p>
+            <h2 id="profile-cta-title">
+              {ctaTitle.map((line, index) => (
+                <span key={index}>{line} </span>
+              ))}
             </h2>
-            <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-              {pageData?.content_json?.portfolio?.intro ||
-                'A selection of software platforms, corporate web portals, and custom system solutions designed and executed by our distributed team.'}
+            <p className="profile-copy">
+              {cta?.desc ||
+                'Whether you want to modernize a legacy enterprise system, roll out an IoT smart automation network, or scale a product global web application — our team is ready to execute.'}
             </p>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {rawPortfolio.map((item: any, i: number) => (
-              <motion.div
-                key={item.name}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ delay: i * 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <TiltCard
-                  className="rounded-2xl overflow-hidden group border transition-all duration-300 hover:shadow-2xl"
-                  style={{
-                    background: 'var(--card)',
-                    borderColor: 'var(--border)',
-                    backdropFilter: 'blur(12px)',
-                  }}
-                >
-                  <div
-                    className="aspect-square overflow-hidden relative"
-                    style={{ borderBottom: '1px solid var(--border)' }}
-                  >
-                    <img
-                      src={item.img}
-                      alt={item.name}
-                      width="400"
-                      height="400"
-                      loading="lazy"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format';
-                      }}
-                      className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#06080F]/50 via-transparent to-transparent opacity-60" />
-                  </div>
-                  <div className="p-5">
-                    <h3 className="font-display text-sm font-bold text-[var(--foreground)] group-hover:text-primary transition-colors duration-200">
-                      {item.name}
-                    </h3>
-                  </div>
-                </TiltCard>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Client Logos Section */}
-      <section
-        className="py-20 md:py-28 relative border-t"
-        style={{ borderColor: 'var(--border)' }}
-      >
-        <div className="max-w-7xl mx-auto px-5 lg:px-8">
-          <div className="mb-16 text-center max-w-xl mx-auto">
-            <SectionLabel>
-              {pageData?.content_json?.clients?.label || 'Collaborations'}
-            </SectionLabel>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mb-4 text-[var(--foreground)]">
-              {pageData?.content_json?.clients?.h2 || 'Our Valued Clients'}
-            </h2>
-            <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-              {pageData?.content_json?.clients?.intro ||
-                'We engineer solutions for forward-thinking enterprises, NGOs, retail networks, and financial institutions globally.'}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 xl:grid-cols-8 gap-1 sm:gap-1.5 md:gap-2">
-            {rawClients.map((client: any, i: number) => (
-              <motion.div
-                key={`${client.name}-${i}`}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: (i % 8) * 0.03, duration: 0.4 }}
-                className="flex items-center justify-center p-0 rounded-xl overflow-hidden transition-all duration-300 group relative"
-              >
-                <img
-                  src={client.logo}
-                  alt={client.name}
-                  title={client.name}
-                  width="160"
-                  height="96"
-                  loading="lazy"
-                  className="w-full h-auto max-h-32 sm:max-h-36 md:max-h-40 object-contain rounded-xl scale-105 group-hover:scale-110 transition-transform duration-300"
-                />
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Partner Logos Section (Award-winning Auto-Scrolling Marquee) */}
-      <section
-        className="py-20 md:py-28 relative border-t overflow-hidden"
-        style={{ borderColor: 'var(--border)' }}
-      >
-        {/* Subtle ambient radial background lighting */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(ellipse at 50% 50%, rgba(39,118,234,0.03) 0%, transparent 70%)',
-          }}
-        />
-
-        <div className="max-w-7xl mx-auto px-5 lg:px-8 mb-14 text-center">
-          <SectionLabel>
-            {pageData?.content_json?.partners?.label || 'Strategic Ecosystem'}
-          </SectionLabel>
-          <h2 className="font-display text-3xl md:text-4xl font-bold mb-4 text-[var(--foreground)]">
-            {pageData?.content_json?.partners?.h2 || 'Our Partners'}
-          </h2>
-          <p className="text-xs leading-relaxed text-[var(--muted-foreground)] max-w-xl mx-auto">
-            {pageData?.content_json?.partners?.intro ||
-              'We collaborate with global technology providers, cloud platforms, and innovation alliances to deliver end-to-end excellence.'}
-          </p>
-        </div>
-
-        {/* Marquee Wrapper with soft edge gradient masks & pause-on-hover */}
-        <div className="relative w-full overflow-hidden marquee-container py-2">
-          {/* Left & Right edge gradient fade masks */}
-          <div
-            className="absolute inset-y-0 left-0 w-16 sm:w-36 pointer-events-none z-10"
-            style={{
-              background:
-                'linear-gradient(to right, var(--background) 0%, transparent 100%)',
-            }}
-          />
-          <div
-            className="absolute inset-y-0 right-0 w-16 sm:w-36 pointer-events-none z-10"
-            style={{
-              background:
-                'linear-gradient(to left, var(--background) 0%, transparent 100%)',
-            }}
-          />
-
-          {/* Continuous looping marquee track */}
-          <div className="marquee-track-partners">
-            {duplicatedPartners.map((partner: any, idx: number) => (
-              <div
-                key={`${partner.name || 'partner'}-${idx}`}
-                className="w-40 sm:w-48 h-20 sm:h-24 px-5 py-3 rounded-2xl flex items-center justify-center flex-shrink-0 transition-all duration-300 group/card relative select-none bg-white border border-slate-200/80 shadow-sm"
-              >
-                {/* Subtle hover accent glow & border */}
-                <div
-                  className="absolute inset-0 rounded-2xl opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 pointer-events-none"
-                  style={{
-                    background:
-                      'radial-gradient(circle at 50% 50%, rgba(39,118,234,0.1) 0%, transparent 80%)',
-                    border: '1px solid rgba(39,118,234,0.35)',
-                    boxShadow: '0 8px 24px rgba(39,118,234,0.12)',
-                  }}
-                />
-
-                <img
-                  src={partner.logo}
-                  alt={partner.name || 'Partner Logo'}
-                  width="160"
-                  height="64"
-                  loading="lazy"
-                  className="w-full h-full object-contain filter contrast-[1.05] group-hover/card:scale-105 transition-transform duration-300"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── CTA / Connect Hook */}
-      <section
-        className="py-20 md:py-28 relative overflow-hidden bg-opacity-[0.015]"
-        style={{ background: 'rgba(39,118,234,0.01)', borderTop: '1px solid var(--border)' }}
-      >
-        <div className="max-w-4xl mx-auto px-5 lg:px-8 text-center relative z-10">
-          <SectionLabel>{pageData?.content_json?.cta?.label || 'Partner with Us'}</SectionLabel>
-          <h2 className="font-display font-bold text-3xl md:text-5xl mb-6 text-[var(--foreground)] leading-tight">
-            {pageData?.content_json?.cta?.h2_lines?.[0] || 'Ready to Engineer Your'}
-            <br />
-            <span
-              style={{
-                background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-              }}
-            >
-              {pageData?.content_json?.cta?.h2_lines?.[1] || 'Next Digital Breakthrough?'}
-            </span>
-          </h2>
-          <p className="text-sm md:text-base leading-relaxed max-w-xl mx-auto mb-10 text-[var(--muted-foreground)]">
-            {pageData?.content_json?.cta?.desc ||
-              'Whether you want to modernize a legacy enterprise system, roll out an IoT smart automation network, or scale a product global web application — our team is ready to execute.'}
-          </p>
-          <div className="flex flex-wrap gap-4 justify-center">
+          <div className="home-actions">
             <Link
-              to={pageData?.content_json?.cta?.buttons?.[0]?.url || '/brief'}
-              className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full font-display font-bold text-sm transition-all duration-300 hover:gap-3.5 hover:shadow-2xl"
-              style={{
-                background: 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)',
-                color: '#fff',
-                boxShadow: '0 10px 40px rgba(39,118,234,0.35)',
-              }}
+              to={cta?.buttons?.[0]?.url || '/brief'}
+              className="home-button home-button-accent"
             >
-              {pageData?.content_json?.cta?.buttons?.[0]?.label || 'Plan Your Project Brief'}{' '}
-              <ArrowRight size={15} aria-hidden="true" />
+              {cta?.buttons?.[0]?.label || 'Plan Your Project Brief'}
+              <MoveRight size={17} className="home-action-arrow" aria-hidden="true" />
             </Link>
             <a
-              href={pageData?.content_json?.cta?.buttons?.[1]?.url || 'mailto:hello@zaynco.com'}
-              className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full font-display font-bold text-sm transition-all duration-300 hover:bg-muted border"
-              style={{ borderColor: 'rgba(39,118,234,0.3)', color: 'var(--foreground)' }}
+              href={cta?.buttons?.[1]?.url || 'mailto:hello@zaynco.com'}
+              className="home-button home-button-outline"
             >
-              <Mail size={15} aria-hidden="true" />{' '}
-              {pageData?.content_json?.cta?.buttons?.[1]?.label || 'hello@zaynco.com'}
+              <Mail size={16} aria-hidden="true" />
+              {cta?.buttons?.[1]?.label || 'hello@zaynco.com'}
             </a>
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
