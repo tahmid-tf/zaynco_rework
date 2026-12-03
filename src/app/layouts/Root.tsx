@@ -87,7 +87,7 @@ export function Root() {
     isHome ||
     path === '/about' ||
     path === '/profile' ||
-    path === '/services' ||
+    /^\/services(?:\/|$)/.test(path) ||
     /^\/works(?:\/|$)/.test(path);
   const defaultTheme = useRef(isHome ? 'dark' : 'system');
   const [settings, setSettings] = useState<Record<string, string>>({});
