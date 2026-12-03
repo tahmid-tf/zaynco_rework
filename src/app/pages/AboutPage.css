@@ -224,38 +224,20 @@
 }
 
 .about-story-metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
-  gap: 16px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(25%, 1fr));
   margin-top: clamp(24px, 3.6vw, 48px);
-  padding-block: clamp(16px, 2vw, 24px);
-  border-block: 1px solid var(--home-line);
-}
-
-.about-story-metrics > div {
-  display: flex;
-  min-width: 0;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 4px;
+  background: var(--home-card);
   overflow-wrap: anywhere;
 }
 
-.about-story-metrics dt,
 .about-office-details dd {
   color: var(--home-muted);
 }
 
-.about-story-metrics dt {
-  font-size: 0.875rem;
-}
-
-.about-story-metrics dd {
-  font-family: var(--home-display);
-  font-size: clamp(1.5rem, 2.8vw, 2.25rem);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+@media (max-width: 420px) {
+  .about-story-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(50%, 1fr));
+  }
 }
 
 .about-team-card {

@@ -537,7 +537,7 @@ export function AboutPage() {
             })}
           </ol>
           {storyMetrics.length > 0 && (
-            <dl className="about-story-metrics">
+            <dl className="home-stats about-stats about-story-metrics">
               {storyMetrics.map(({ label, value }, index) => (
                 <div key={index}>
                   <dt>{label}</dt>

@@ -1047,8 +1047,7 @@ export function Navbar() {
   const location = useLocation();
   const path = location.pathname.replace(/\/+$/, '') || '/';
   const isHome = path === '/' || path === '/home';
-  const isAbout = path === '/about';
-  const usesLightDesign = isHome || isAbout;
+  const usesLightDesign = isHome || path === '/about' || /^\/works(?:\/|$)/.test(path);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -1161,7 +1160,8 @@ export function Navbar() {
   const activeLinks = dbNavLinks.length > 0 ? dbNavLinks : navLinks;
   const isDarkHeader = !usesLightDesign && resolvedTheme === 'dark';
   const logoSrc = isDarkHeader ? logoWhite : logoDark;
-  const hasBackground = isAbout || scrolled || (isHome && (open || activeDropdown !== null));
+  const hasBackground =
+    (usesLightDesign && !isHome) || scrolled || (isHome && (open || activeDropdown !== null));
 
   return (
     <nav

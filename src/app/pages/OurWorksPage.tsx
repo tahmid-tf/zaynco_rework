@@ -1,27 +1,65 @@
-import { useState, useEffect } from 'react';
-import { Link, useParams, useNavigate } from 'react-router';
-import { motion } from 'motion/react';
-import { ArrowRight, ChevronRight, Layers, Target, Trophy, Check, ArrowLeft, ExternalLink } from 'lucide-react';
-import { PageHero, TiltCard, SEO } from '../_shared';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import DOMPurify from 'dompurify';
+import {
+  ArrowDown,
+  Check,
+  ExternalLink,
+  ImageIcon,
+  Layers,
+  MoveLeft,
+  MoveRight,
+  Target,
+  Trophy,
+} from 'lucide-react';
+import { SEO } from '../components/seo/SEO';
+import './OurWorksPage.css';
 
-// ── Case Studies Data ─────────────────────────────────────────────────────────
+type SeoFields = {
+  seo_title?: string;
+  seo_desc?: string;
+  canonical_url?: string;
+  og_title?: string;
+  og_desc?: string;
+  og_image?: string;
+  og_image_alt?: string;
+  robots?: string;
+  focus_keyword?: string;
+};
 
-interface CaseStudy {
+type CaseStudy = {
   id: string;
-  category: 'Web' | 'Mobile' | 'IoT' | 'UI/UX' | 'Marketing' | 'Branding';
+  category: string;
   title: string;
   client: string;
   tagline: string;
   image: string;
-  accent: string;
+  accent?: string;
   metrics: string[];
   challenge: string;
   solution: string;
   outcomes: string[];
   techUsed: string[];
-  focus_keyword?: string;
   canonicalUrl?: string;
-}
+} & SeoFields;
+
+type WorkRecord = Omit<CaseStudy, 'metrics' | 'outcomes' | 'techUsed'> & {
+  slug?: string;
+  metrics_json?: string[] | string | null;
+  outcomes_json?: string[] | string | null;
+  tech_used_json?: string[] | string | null;
+};
+
+type WorksContent = {
+  hero?: { label?: string; title_lines?: string[]; subtitle?: string };
+  case_studies?: CaseStudy[];
+};
+
+type PageData = SeoFields & { content_json?: WorksContent | string };
+type WorkCategory = { name: string; slug: string };
+
+const CATEGORY_ORDER = ['web', 'marketing', 'iot', 'mobile', 'branding', 'ui/ux'];
+const DEFAULT_HERO_TITLE = ['Digital Solutions Crafted to', 'Perform and Scale'];
 
 const DEFAULT_WORKS: CaseStudy[] = [
   {
@@ -89,599 +127,473 @@ const DEFAULT_WORKS: CaseStudy[] = [
   },
 ];
 
+async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(path, { signal });
+  if (!response.ok) throw new Error(path + ' returned ' + response.status);
+  return response.json() as Promise<T>;
+}
+
+function readJson<T>(value: T | string | null | undefined): T | undefined {
+  if (typeof value !== 'string') return value ?? undefined;
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return undefined;
+  }
+}
+
+function readStrings(value: string[] | string | null | undefined): string[] {
+  const items = readJson<string[]>(value);
+  return Array.isArray(items)
+    ? items.filter((item) => typeof item === 'string' && item.trim())
+    : [];
+}
+
+function categoryOrder(category: string) {
+  const index = CATEGORY_ORDER.indexOf(category.toLowerCase());
+  return index === -1 ? CATEGORY_ORDER.length : index;
+}
+
+function WorkImage({
+  src,
+  title,
+  detail = false,
+}: {
+  src: string;
+  title: string;
+  detail?: boolean;
+}) {
+  const [imageSrc, setImageSrc] = useState(src);
+
+  const handleImageError = () => {
+    const optimized = src.replace(
+      /^(\/uploads\/works\/[^?#]+)\.(png|jpe?g)(?=[?#]|$)/i,
+      (_, base: string, extension: string) => base + '-' + extension.toLowerCase() + '.webp',
+    );
+    setImageSrc(optimized === imageSrc ? '' : optimized);
+  };
+
+  return (
+    <div className="works-image">
+      {imageSrc ? (
+        <img
+          src={imageSrc}
+          alt={detail ? title : ''}
+          loading={detail ? 'eager' : 'lazy'}
+          fetchPriority={detail ? 'high' : undefined}
+          decoding="async"
+          onError={handleImageError}
+        />
+      ) : (
+        <ImageIcon size={36} aria-hidden="true" />
+      )}
+    </div>
+  );
+}
+
+function WorkCopy({ text }: { text: string }) {
+  if (!text) return null;
+  if (text.trimStart().startsWith('<')) {
+    return (
+      <div className="works-prose" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(text) }} />
+    );
+  }
+
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const bulletMarker = /^[-•*]\s*/;
+  const paragraphs = lines.filter((line) => !bulletMarker.test(line));
+  const bullets = lines.filter((line) => bulletMarker.test(line));
+
+  return (
+    <div className="works-prose">
+      {paragraphs.map((paragraph, index) => (
+        <p key={index}>{paragraph}</p>
+      ))}
+      {bullets.length > 0 && (
+        <ul>
+          {bullets.map((bullet, index) => (
+            <li key={index}>{bullet.replace(bulletMarker, '')}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function CaseStudyDetail({ study, category }: { study: CaseStudy; category: string }) {
+  return (
+    <article className="home-wrap works-detail">
+      <Link to="/works" className="home-text-link works-back">
+        <MoveLeft size={17} aria-hidden="true" /> Back to Case Studies
+      </Link>
+
+      <header className="works-detail-hero">
+        <div>
+          <p className="home-kicker">{category ? category + ' Case Study' : 'Case Study'}</p>
+          <h1>{study.title}</h1>
+          {study.client && <p className="works-meta">Client: {study.client}</p>}
+          {study.tagline && <p className="works-lead">{study.tagline}</p>}
+        </div>
+        <div className="works-detail-media home-feature-card home-rounded">
+          <WorkImage key={study.image} src={study.image} title={study.title} detail />
+        </div>
+      </header>
+
+      {study.metrics.length > 0 && (
+        <ul className="works-impact" aria-label="Project impact" role="list">
+          {study.metrics.map((metric, index) => (
+            <li className="home-feature-card home-rounded" key={index}>
+              <span className="home-icon-tile" aria-hidden="true">
+                <Trophy size={18} />
+              </span>
+              <span>{metric}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="works-detail-grid">
+        <div className="works-detail-narrative">
+          {study.challenge && (
+            <section aria-labelledby="works-challenge">
+              <h2 id="works-challenge">
+                <span className="home-icon-tile" aria-hidden="true">
+                  <Target size={20} />
+                </span>
+                The Challenge
+              </h2>
+              <WorkCopy text={study.challenge} />
+            </section>
+          )}
+          {study.solution && (
+            <section aria-labelledby="works-solution">
+              <h2 id="works-solution">
+                <span className="home-icon-tile" aria-hidden="true">
+                  <Layers size={20} />
+                </span>
+                The Solution
+              </h2>
+              <WorkCopy text={study.solution} />
+            </section>
+          )}
+        </div>
+
+        {(study.outcomes.length > 0 || study.techUsed.length > 0) && (
+          <div className="works-detail-support">
+            {study.outcomes.length > 0 && (
+              <section className="home-feature-card home-rounded" aria-labelledby="works-outcomes">
+                <h2 id="works-outcomes">Key Outcomes</h2>
+                <ul className="works-outcomes" role="list">
+                  {study.outcomes.map((outcome, index) => (
+                    <li key={index}>
+                      <Check size={17} aria-hidden="true" />
+                      <span>{outcome}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {study.techUsed.length > 0 && (
+              <section
+                className="home-feature-card home-rounded"
+                aria-labelledby="works-technologies"
+              >
+                <h2 id="works-technologies">Technologies Deployed</h2>
+                <ul className="works-tags" role="list">
+                  {study.techUsed.map((tech, index) => (
+                    <li key={index}>{tech}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        )}
+      </div>
+
+      <section className="works-cta home-rounded" aria-labelledby="works-cta-title">
+        <div>
+          <h2 id="works-cta-title">Interested in building a similar project?</h2>
+          <p className="works-prose">
+            Let's collaborate to architect a secure, high-performance solution tailored to your
+            operational scale and objectives.
+          </p>
+        </div>
+        <div className="home-actions">
+          <Link to="/contact" className="home-button home-button-accent">
+            Start Your Project{' '}
+            <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
+          </Link>
+          <a
+            href={study.canonicalUrl || 'https://zaynco.com'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="home-button home-button-outline"
+          >
+            Visit Live Platform <ExternalLink size={15} aria-hidden="true" />
+          </a>
+        </div>
+      </section>
+    </article>
+  );
+}
+
+function StudyCard({ study, category }: { study: CaseStudy; category: string }) {
+  const titleId = 'work-' + study.id;
+  return (
+    <li>
+      <Link
+        to={'/works/' + study.id}
+        className="works-card home-feature-card home-rounded"
+        aria-labelledby={titleId}
+      >
+        <WorkImage key={study.image} src={study.image} title={study.title} />
+        <div className="works-card-content">
+          {(category || study.client) && (
+            <div className="works-card-meta works-meta">
+              {category && <span>{category}</span>}
+              {study.client && <span>{study.client}</span>}
+            </div>
+          )}
+          <h2 id={titleId}>{study.title}</h2>
+          {study.tagline && <p className="works-summary">{study.tagline}</p>}
+          {study.metrics.length > 0 && (
+            <ul className="works-tags" role="list">
+              {study.metrics.map((metric, index) => (
+                <li key={index}>{metric}</li>
+              ))}
+            </ul>
+          )}
+          <span className="works-card-action">
+            View Case Study <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
+          </span>
+        </div>
+      </Link>
+    </li>
+  );
+}
+
 export function OurWorksPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { hash } = useLocation();
   const navigate = useNavigate();
-
-  const [activeTab, setActiveTab] = useState<string>('All');
-  const [selectedStudy, setSelectedStudy] = useState<CaseStudy | null>(null);
-  const [dbWorks, setDbWorks] = useState<CaseStudy[]>([]);
-  const [pageData, setPageData] = useState<any>(null);
-  const [backendCats, setBackendCats] = useState<any[]>([]);
-  const [isLoadingWorks, setIsLoadingWorks] = useState(true);
-
-  // Sync route slug with active selected study
-  useEffect(() => {
-    if (slug) {
-      const found = dbWorks.find((w) => w.id === slug);
-      setSelectedStudy(found ?? null);
-    } else {
-      setSelectedStudy(null);
-    }
-  }, [slug, dbWorks]);
+  const [activeCategory, setActiveCategory] = useState('All');
+  const [dbWorks, setDbWorks] = useState<CaseStudy[]>();
+  const [pageData, setPageData] = useState<PageData | null>();
+  const [backendCats, setBackendCats] = useState<WorkCategory[]>([]);
 
   useEffect(() => {
-    fetch('/api/categories/public/works')
-      .then((res) => res.json())
+    const controller = new AbortController();
+    const { signal } = controller;
+    const reportError = (error: unknown) => {
+      if (!signal.aborted) console.error('Failed to load Works content:', error);
+    };
+
+    fetchJson<WorkCategory[]>('/api/categories/public/works', signal)
       .then((data) => {
         if (Array.isArray(data)) setBackendCats(data);
       })
-      .catch(console.error);
+      .catch(reportError);
+
+    fetchJson<PageData>('/api/pages/works', signal)
+      .then(setPageData)
+      .catch((error: unknown) => {
+        reportError(error);
+        if (!signal.aborted) setPageData(null);
+      });
+
+    fetchJson<WorkRecord[]>('/api/works', signal)
+      .then((data) => {
+        setDbWorks(
+          Array.isArray(data)
+            ? data.map((work) => ({
+                ...work,
+                id: work.slug || work.id,
+                metrics: readStrings(work.metrics_json),
+                outcomes: readStrings(work.outcomes_json),
+                techUsed: readStrings(work.tech_used_json),
+              }))
+            : [],
+        );
+      })
+      .catch((error: unknown) => {
+        reportError(error);
+        if (!signal.aborted) setDbWorks([]);
+      });
+
+    return () => controller.abort();
   }, []);
+
+  const content = readJson<WorksContent>(pageData?.content_json);
+  const isLoading = dbWorks === undefined || (dbWorks.length === 0 && pageData === undefined);
+  const fallback = content?.case_studies;
+  const studies = dbWorks?.length ? dbWorks : fallback?.length ? fallback : DEFAULT_WORKS;
+  const selectedStudy = slug && !isLoading ? studies.find((study) => study.id === slug) : undefined;
 
   useEffect(() => {
-    fetch('/api/pages/works')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data.content_json === 'string') {
-          try {
-            data.content_json = JSON.parse(data.content_json);
-          } catch { }
-        }
-        setPageData(data);
-      })
-      .catch((err) => console.error('Failed to fetch works page data:', err));
-  }, []);
-
-  useEffect(() => {
-    setIsLoadingWorks(true);
-    fetch('/api/works')
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data) && data.length) {
-          setDbWorks(
-            data.map((w: any) => ({
-              id: w.slug || w.id,
-              category: w.category,
-              title: w.title,
-              client: w.client,
-              tagline: w.tagline,
-              image: w.image,
-              accent: w.accent,
-              metrics: Array.isArray(w.metrics_json) ? w.metrics_json : [],
-              challenge: w.challenge,
-              solution: w.solution,
-              outcomes: Array.isArray(w.outcomes_json) ? w.outcomes_json : [],
-              techUsed: Array.isArray(w.tech_used_json) ? w.tech_used_json : [],
-              focus_keyword: w.focus_keyword,
-            })),
-          );
-        }
-      })
-      .catch((err) => console.error('Failed to fetch works:', err))
-      .finally(() => setIsLoadingWorks(false));
-  }, []);
-
-  const fallbackStudies =
-    Array.isArray(pageData?.content_json?.case_studies) &&
-      pageData.content_json.case_studies.length > 0
-      ? pageData.content_json.case_studies
-      : DEFAULT_WORKS;
-
-  const studies = dbWorks.length > 0 ? dbWorks : fallbackStudies;
-
-  const worksSchema = {
-    '@context': 'https://schema.org',
-    '@graph': studies.map((cs: any) => ({
-      '@type': 'CreativeWork',
-      name: cs.title,
-      creator: {
-        '@type': 'Organization',
-        name: 'Zaynco Solution',
-        url: 'https://zaynco.com',
-      },
-      description: cs.tagline,
-      ...(cs.focus_keyword ? { keywords: cs.focus_keyword } : {}),
-    })),
-  };
+    if (!slug && !isLoading && hash === '#case-studies') {
+      document.getElementById('case-studies')?.scrollIntoView({ behavior: 'instant' });
+    }
+  }, [hash, isLoading, slug]);
 
   useEffect(() => {
     if (!selectedStudy) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        navigate('/works');
-      }
+    const goBack = (event: KeyboardEvent) => {
+      if (!event.defaultPrevented && event.key === 'Escape') navigate('/works');
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', goBack);
+    return () => window.removeEventListener('keydown', goBack);
   }, [selectedStudy, navigate]);
 
-  // Parse text into paragraph and bullet point blocks
-  const renderParagraphAndBullets = (text: string) => {
-    if (!text) return null;
-    const parts = text.split('\n');
-    const paragraphLines: string[] = [];
-    const bulletLines: string[] = [];
-
-    parts.forEach((line) => {
-      const trimmed = line.trim();
-      if (trimmed.startsWith('-') || trimmed.startsWith('•') || trimmed.startsWith('*')) {
-        bulletLines.push(trimmed.replace(/^[-•*]\s*/, ''));
-      } else if (trimmed) {
-        paragraphLines.push(trimmed);
-      }
-    });
-
-    return (
-      <div className="space-y-4">
-        {paragraphLines.map((para, idx) => (
-          <p key={idx} className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            {para}
-          </p>
-        ))}
-        {bulletLines.length > 0 && (
-          <ul className="list-disc pl-5 space-y-2">
-            {bulletLines.map((bullet, idx) => (
-              <li key={idx} className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                {bullet}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    );
+  const namesBySlug = new Map(backendCats.map(({ name, slug: key }) => [key.toLowerCase(), name]));
+  const categoryName = (name: string | null | undefined) => {
+    const category = name?.trim() ?? '';
+    return namesBySlug.get(category.toLowerCase()) ?? category;
   };
-
-  const customCatOrder = ['All', 'Web', 'Marketing', 'IoT', 'Mobile', 'Branding', 'UI/UX'];
-
-  const rawCats =
-    backendCats.length > 0
-      ? [
-        'All',
-        ...backendCats
-          .filter((bc: any) =>
-            studies.some((item: any) => item.category === bc.name || item.category === bc.slug),
-          )
-          .map((bc: any) => bc.name),
-      ]
-      : ['All', ...Array.from(new Set(studies.map((item: any) => item.category))).filter(Boolean)];
-
-  const displayedCats = Array.from(new Set(rawCats)).sort((a, b) => {
-    const indexA = customCatOrder.findIndex((c) => c.toLowerCase() === a.toLowerCase());
-    const indexB = customCatOrder.findIndex((c) => c.toLowerCase() === b.toLowerCase());
-    const posA = indexA !== -1 ? indexA : 999;
-    const posB = indexB !== -1 ? indexB : 999;
-    return posA - posB;
-  });
-
+  const categories = Array.from(new Set(studies.map((study) => categoryName(study.category))))
+    .filter(Boolean)
+    .sort((a, b) => categoryOrder(a) - categoryOrder(b));
+  const currentCategory = categories.includes(activeCategory) ? activeCategory : 'All';
   const filtered =
-    activeTab === 'All' ? studies : studies.filter((study: any) => study.category === activeTab);
+    currentCategory === 'All'
+      ? studies
+      : studies.filter((study) => categoryName(study.category) === currentCategory);
+
+  const website = 'https://zaynco.com';
+  const studySchema = (study: CaseStudy) => ({
+    '@type': 'CreativeWork',
+    name: study.title,
+    creator: { '@type': 'Organization', name: 'Zaynco Solution', url: website },
+    description: study.tagline,
+    ...(study.focus_keyword ? { keywords: study.focus_keyword } : {}),
+  });
+  const schema = {
+    '@context': 'https://schema.org',
+    ...(selectedStudy ? studySchema(selectedStudy) : { '@graph': studies.map(studySchema) }),
+  };
+  const titleLines = content?.hero?.title_lines?.filter((line) => line.trim());
+  const heroLines = titleLines?.length ? titleLines : DEFAULT_HERO_TITLE;
+  const metadata = selectedStudy ?? pageData;
 
   return (
-    <>
+    <div className="zayn-works">
       <SEO
         title={
-          selectedStudy
-            ? `${selectedStudy.title} | Zaynco Case Study`
-            : pageData?.seo_title || 'Our Works & Case Studies'
+          metadata?.seo_title ||
+          (selectedStudy
+            ? selectedStudy.title + ' | Zaynco Case Study'
+            : 'Our Works & Case Studies')
         }
         description={
-          selectedStudy
-            ? selectedStudy.tagline
-            : pageData?.seo_desc ||
-            'Explore our portfolio of scalable web applications, native mobile developments, custom IoT integrations, and premium UI/UX case studies.'
+          metadata?.seo_desc ||
+          selectedStudy?.tagline ||
+          'Explore our portfolio of scalable web applications, native mobile developments, custom IoT integrations, and premium UI/UX case studies.'
         }
-        schema={
-          selectedStudy
-            ? {
-              '@context': 'https://schema.org',
-              '@type': 'CreativeWork',
-              name: selectedStudy.title,
-              description: selectedStudy.tagline,
-              creator: {
-                '@type': 'Organization',
-                name: 'Zaynco Solution',
-                url: 'https://zaynco.com',
-              },
-            }
-            : worksSchema
-        }
+        schema={schema}
         canonicalUrl={
-          selectedStudy ? `https://zaynco.com/works/${selectedStudy.id}` : pageData?.canonical_url
+          metadata?.canonical_url ||
+          (selectedStudy ? website + '/works/' + selectedStudy.id : undefined)
         }
-        ogTitle={selectedStudy ? selectedStudy.title : pageData?.og_title}
-        ogDescription={selectedStudy ? selectedStudy.tagline : pageData?.og_desc}
-        ogImage={selectedStudy ? selectedStudy.image : pageData?.og_image}
-        ogImageAlt={selectedStudy ? selectedStudy.title : pageData?.og_image_alt}
-        robots={pageData?.robots}
+        ogTitle={metadata?.og_title || selectedStudy?.title}
+        ogDescription={metadata?.og_desc || selectedStudy?.tagline}
+        ogImage={metadata?.og_image || selectedStudy?.image}
+        ogImageAlt={metadata?.og_image_alt || selectedStudy?.title}
+        robots={metadata?.robots ?? pageData?.robots}
+        canonicalPath="/works"
       />
 
       {slug ? (
         selectedStudy ? (
-          <div className="max-w-7xl mx-auto px-5 lg:px-8 pt-28 pb-20">
-            {/* Navigation back */}
-            <motion.div
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4 }}
-              className="mb-8"
-            >
-              <button
-                onClick={() => navigate('/works')}
-                className="inline-flex items-center gap-2 font-mono-z text-xs sm:text-sm uppercase tracking-[0.18em] text-muted-foreground hover:text-primary transition-colors duration-200 cursor-pointer"
-              >
-                <ArrowLeft size={14} /> Back to Case Studies
-              </button>
-            </motion.div>
-
-            {/* Split Hero Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-10">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                className="lg:col-span-7 flex flex-col gap-5 sm:gap-6 items-start"
-              >
-                <span className="inline-block font-mono-z text-xs font-semibold uppercase tracking-[0.25em] text-[#2776ea] px-3.5 py-1 rounded-full bg-[#2776ea]/10 border border-[#2776ea]/20">
-                  {selectedStudy.category} Case Study
-                </span>
-                <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground leading-tight tracking-tight">
-                  {selectedStudy.title}
-                </h1>
-                <p className="font-mono-z text-xs uppercase tracking-widest text-muted-foreground">
-                  Client: {selectedStudy.client}
-                </p>
-                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                  {selectedStudy.tagline}
-                </p>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                className="lg:col-span-5 relative group"
-              >
-                {/* Accent glow behind image */}
-                <div
-                  className="absolute -inset-2 rounded-3xl opacity-20 blur-2xl transition duration-1000 group-hover:opacity-30"
-                  style={{
-                    background: `radial-gradient(circle, ${selectedStudy.accent || '#2776ea'} 0%, transparent 70%)`,
-                  }}
-                />
-                <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-2xl aspect-[16/10]">
-                  <img
-                    src={selectedStudy.image}
-                    alt={selectedStudy.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src =
-                        'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format';
-                    }}
-                  />
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Metrics Band */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-10">
-              {selectedStudy.metrics.map((metric, i) => (
-                <motion.div
-                  key={metric}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.08, duration: 0.4 }}
-                  className="p-4 rounded-xl border border-border bg-card/45 backdrop-blur-md flex items-center gap-3.5 hover:border-primary/30 transition-all duration-300 group"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary flex-shrink-0">
-                    <Trophy size={14} />
-                  </div>
-                  <div className="space-y-0.5">
-                    <span className="text-[0.6rem] font-semibold font-mono-z uppercase tracking-widest text-[#2776ea] block">
-                      Impact #{i + 1}
-                    </span>
-                    <div className="font-display text-sm sm:text-base font-bold text-foreground leading-tight group-hover:text-primary transition-colors duration-300">
-                      {metric}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-
-            {/* Core Details (Challenge, Solution, Outcomes, Tech) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
-              {/* Left Column: Challenge & Solution */}
-              <div className="lg:col-span-7 space-y-8">
-                {/* Challenge */}
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center flex-shrink-0">
-                      <Target size={16} />
-                    </div>
-                    <h2 className="font-display text-lg font-bold text-foreground">
-                      The Challenge
-                    </h2>
-                  </div>
-                  <div className="pl-10">{renderParagraphAndBullets(selectedStudy.challenge)}</div>
-                </div>
-
-                <hr className="border-border pl-10" />
-
-                {/* Solution */}
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center flex-shrink-0">
-                      <Layers size={16} />
-                    </div>
-                    <h2 className="font-display text-lg font-bold text-foreground">The Solution</h2>
-                  </div>
-                  <div className="pl-10">{renderParagraphAndBullets(selectedStudy.solution)}</div>
-                </div>
-              </div>
-
-              {/* Right Column: Outcomes & Technologies */}
-              <div className="lg:col-span-5 space-y-8">
-                {/* Outcomes Card */}
-                <div className="p-6 rounded-2xl border border-border bg-card/30 backdrop-blur-sm space-y-6">
-                  <h3 className="font-mono-z text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#2776ea]">
-                    Key Outcomes
-                  </h3>
-                  <div className="space-y-4">
-                    {selectedStudy.outcomes.map((outcome, idx) => (
-                      <div key={idx} className="flex gap-4 items-start text-sm">
-                        <div className="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mt-0.5 flex-shrink-0">
-                          <Check size={10} />
-                        </div>
-                        <span className="text-muted-foreground leading-relaxed">{outcome}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Technologies Card */}
-                <div className="p-6 rounded-2xl border border-border bg-card/30 backdrop-blur-sm space-y-4">
-                  <h3 className="font-mono-z text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#2776ea]">
-                    Technologies Deployed
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedStudy.techUsed.map((tech) => (
-                      <span
-                        key={tech}
-                        className="font-mono-z text-xs font-medium px-4 py-2 bg-border/40 text-muted-foreground border border-border/60 rounded-full hover:border-primary/45 hover:text-foreground transition-all duration-200"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Bottom Action CTA */}
-            <div className="relative rounded-3xl overflow-hidden border border-border bg-card p-6 sm:p-8 lg:p-10 text-center group">
-              <div
-                className="absolute -inset-10 rounded-full opacity-10 blur-3xl pointer-events-none transition duration-1000 group-hover:opacity-15"
-                style={{
-                  background: `radial-gradient(circle, ${selectedStudy.accent || '#2776ea'} 0%, transparent 70%)`,
-                }}
-              />
-              <div className="max-w-2xl mx-auto space-y-6 relative">
-                <h2 className="font-display text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
-                  Interested in building a similar project?
-                </h2>
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                  Let's collaborate to architect a secure, high-performance solution tailored to
-                  your operational scale and objectives.
-                </p>
-                <div className="pt-4 flex flex-wrap gap-4 justify-center">
-                  <a
-                    href={selectedStudy.canonicalUrl || 'https://zaynco.com'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 border border-primary/40 text-primary hover:bg-primary/10"
-                  >
-                    Visit Live Platform <ExternalLink size={14} />
-                  </a>
-                  <Link
-                    to="/contact"
-                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full font-display font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-lg shadow-primary/20 hover:shadow-primary/45 hover:-translate-y-0.5 cursor-pointer"
-                    style={{ background: 'linear-gradient(135deg,#2776ea,#00317a)', color: '#fff' }}
-                  >
-                    Start Your Project <ArrowRight size={14} />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : /* Loading or Not Found States */
-          isLoadingWorks ? (
-            <div className="max-w-7xl mx-auto px-5 lg:px-8 pt-36 pb-32 animate-pulse space-y-12">
-              <div className="h-6 w-32 bg-border rounded-full" />
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-                <div className="lg:col-span-7 space-y-6">
-                  <div className="h-10 w-3/4 bg-border rounded-lg" />
-                  <div className="h-4 w-1/4 bg-border rounded-full" />
-                  <div className="h-24 w-full bg-border rounded-2xl" />
-                </div>
-                <div className="lg:col-span-5 h-64 bg-border rounded-2xl" />
-              </div>
-            </div>
-          ) : (
-            <div className="max-w-md mx-auto text-center pt-48 pb-32 space-y-6">
-              <h2 className="font-display text-2xl font-bold text-foreground">
-                Case Study Not Found
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                The case study you are looking for does not exist or has been moved.
+          <CaseStudyDetail study={selectedStudy} category={categoryName(selectedStudy.category)} />
+        ) : (
+          <div className="home-wrap works-detail works-state">
+            {isLoading ? (
+              <p className="works-prose" role="status">
+                Loading case study…
               </p>
-              <button
-                onClick={() => navigate('/works')}
-                className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full font-display font-bold text-xs bg-primary text-white cursor-pointer"
-              >
-                <ArrowLeft size={13} /> Back to Works
-              </button>
-            </div>
-          )
-      ) : (
-        /* Works Grid (All case studies) */
-        <>
-          <PageHero
-            label="Case Studies"
-            accent="#00E8FF"
-            title={
+            ) : (
               <>
-                {'Digital Solutions Crafted to'} <br />
-                <span
-                  style={{
-                    background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text',
-                  }}
-                >
-                  Perform and Scale
-                </span>
+                <h1>Case Study Not Found</h1>
+                <p className="works-prose">
+                  The case study you are looking for does not exist or has been moved.
+                </p>
+                <Link to="/works" className="home-button home-button-accent">
+                  <MoveLeft size={17} aria-hidden="true" /> Back to Works
+                </Link>
               </>
-            }
-            subtitle="We build tools that solve genuine business problems. Explore our technical portfolios spanning enterprise web systems, native mobile platforms, and IoT hardware installations."
-          />
-
-          {/* ── Tabs */}
-          <div className="max-w-7xl mx-auto px-5 lg:px-8 mb-12">
-            <div className="flex flex-wrap gap-2">
-              {displayedCats.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setActiveTab(cat)}
-                  className="px-5 py-2 rounded-full font-mono-z text-[0.65rem] uppercase tracking-[0.15em] transition-all duration-200 cursor-pointer"
-                  style={{
-                    background: activeTab === cat ? '#2776ea' : 'var(--card)',
-                    color: activeTab === cat ? '#fff' : 'var(--muted-foreground)',
-                    border: `1px solid ${activeTab === cat ? '#2776ea' : 'var(--border)'}`,
-                    boxShadow: activeTab === cat ? '0 0 20px rgba(39,118,234,0.35)' : 'none',
-                  }}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+            )}
           </div>
+        )
+      ) : (
+        <>
+          <header className="home-wrap works-hero">
+            <p className="home-kicker">{content?.hero?.label || 'Case Studies'}</p>
+            <h1>
+              {heroLines.map((line, index) => (
+                <span key={index}>{line} </span>
+              ))}
+            </h1>
+            <p className="works-lead">
+              {content?.hero?.subtitle ||
+                'We build tools that solve genuine business problems. Explore our technical portfolios spanning enterprise web systems, native mobile platforms, and IoT hardware installations.'}
+            </p>
+            <a href="#case-studies" className="home-button home-button-outline works-hero-link">
+              Browse case studies <ArrowDown size={16} aria-hidden="true" />
+            </a>
+          </header>
 
-          {/* ── Case Studies Grid */}
-          <div className="max-w-7xl mx-auto px-5 lg:px-8 pb-32">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filtered.map((study: any, i: number) => (
-                <motion.div
-                  key={study.id}
-                  initial={{ opacity: 0, y: 28 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.08, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <TiltCard
-                    onClick={() => {
-                      navigate(`/works/${study.id}`);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="cursor-pointer relative rounded-2xl group overflow-hidden h-full flex flex-col transition-all duration-300"
-                    style={{
-                      background: 'var(--card)',
-                      border: '1px solid var(--border)',
-                      backdropFilter: 'blur(14px)',
-                    }}
-                  >
-                    {/* Visual Frame */}
+          <section
+            id="case-studies"
+            className="home-section works-gallery"
+            aria-label="Case studies"
+            tabIndex={-1}
+          >
+            <div className="home-wrap">
+              {isLoading ? (
+                <p className="works-prose" role="status">
+                  Loading case studies…
+                </p>
+              ) : (
+                <>
+                  <div className="works-gallery-bar">
                     <div
-                      className="relative aspect-[16/10] overflow-hidden w-full"
-                      style={{ borderBottom: '1px solid var(--border)' }}
+                      className="works-filters"
+                      role="group"
+                      aria-label="Filter case studies by category"
                     >
-                      <img
-                        src={study.image}
-                        alt={study.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src =
-                            'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format';
-                        }}
+                      {['All', ...categories].map((category) => (
+                        <button
+                          key={category}
+                          type="button"
+                          aria-pressed={currentCategory === category}
+                          onClick={() => setActiveCategory(category)}
+                        >
+                          {category}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="works-count" role="status">
+                      {filtered.length} {filtered.length === 1 ? 'project' : 'projects'}
+                    </p>
+                  </div>
+
+                  <ul className="works-grid" role="list">
+                    {filtered.map((study) => (
+                      <StudyCard
+                        key={study.id}
+                        study={study}
+                        category={categoryName(study.category)}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-60 transition-opacity group-hover:opacity-30" />
-                      {/* Category badge — high-contrast brand blue badge */}
-                      <div
-                        className="absolute top-3.5 left-3.5 font-mono-z text-[0.62rem] font-bold uppercase tracking-widest px-3 py-1 rounded-full text-white shadow-md z-10"
-                        style={{
-                          background: '#2776ea',
-                          boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
-                          border: '1px solid rgba(255,255,255,0.25)',
-                        }}
-                      >
-                        {study.category}
-                      </div>
-                    </div>
-
-                    {/* Body */}
-                    <div className="p-6 flex-1 flex flex-col justify-between">
-                      <div>
-                        <span
-                          className="font-mono-z text-[0.6rem] uppercase tracking-widest block mb-1.5"
-                          style={{ color: 'var(--muted-foreground)' }}
-                        >
-                          {study.client}
-                        </span>
-                        <h2
-                          className="font-display text-xl font-bold mb-3 group-hover:text-primary transition-colors duration-200"
-                          style={{ color: 'var(--foreground)' }}
-                        >
-                          {study.title}
-                        </h2>
-                        <p
-                          className="text-xs leading-relaxed mb-6"
-                          style={{ color: 'var(--muted-foreground)', lineHeight: '1.7' }}
-                        >
-                          {study.tagline.substring(0, 100)}...
-                        </p>
-                      </div>
-
-                      <div>
-                        {/* Metrics — unified blue palette */}
-                        <div className="flex flex-wrap gap-1.5 mb-5">
-                          {study.metrics.map((m: string) => (
-                            <span
-                              key={m}
-                              className="font-mono-z text-[0.55rem] tracking-wide px-2.5 py-1 rounded-full"
-                              style={{
-                                background: 'rgba(39,118,234,0.08)',
-                                color: '#2776ea',
-                                border: '1px solid rgba(39,118,234,0.2)',
-                              }}
-                            >
-                              {m}
-                            </span>
-                          ))}
-                        </div>
-
-                        {/* CTA row — unified brand blue */}
-                        <div
-                          className="flex items-center gap-1.5 font-mono-z text-[0.65rem] uppercase tracking-widest pt-4 text-primary group-hover:gap-2.5 transition-all duration-200"
-                          style={{ borderTop: '1px solid var(--border)' }}
-                        >
-                          View Case Study <ChevronRight size={13} />
-                        </div>
-                      </div>
-                    </div>
-                    {/* Unified brand-blue hover border glow */}
-                    <div
-                      className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                      style={{
-                        boxShadow: 'inset 0 0 0 1.5px rgba(39,118,234,0.5)',
-                        background: 'rgba(39,118,234,0.015)',
-                      }}
-                    />
-                  </TiltCard>
-                </motion.div>
-              ))}
+                    ))}
+                  </ul>
+                </>
+              )}
             </div>
-          </div>
+          </section>
         </>
       )}
-    </>
+    </div>
   );
 }
