@@ -1,6 +1,6 @@
 import * as Accordion from '@radix-ui/react-accordion';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FormEvent, KeyboardEvent, RefCallback } from 'react';
+import type { FormEvent, KeyboardEvent, PointerEvent as ReactPointerEvent, RefCallback } from 'react';
 import DOMPurify from 'dompurify';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -776,14 +776,30 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
 
 const WORK_IMAGE_FALLBACK =
   'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format';
+const WORK_MARQUEE_DURATION_MS = 46000;
+const WORK_STEP_EASE_MS = 340;
+const WORK_INTERACTION_RESUME_MS = 1800;
 
-function getWorkScrollStops(track: HTMLUListElement) {
+function normalizeMarqueeTime(ms: number, duration: number) {
+  return ((ms % duration) + duration) % duration;
+}
+
+function getWorkScrollStops(track: HTMLUListElement, count: number) {
   const start =
     track.firstElementChild instanceof HTMLElement ? track.firstElementChild.offsetLeft : 0;
   const end = track.scrollWidth - track.clientWidth;
-  return Array.from(track.children, (slide) =>
-    slide instanceof HTMLElement ? Math.min(slide.offsetLeft - start, end) : 0,
-  );
+  return Array.from(track.children)
+    .slice(0, count)
+    .map((slide) => (slide instanceof HTMLElement ? Math.min(slide.offsetLeft - start, end) : 0));
+}
+
+function getWorkLoopWidth(track: HTMLUListElement, count: number) {
+  const first = track.children[0];
+  const cloneStart = track.children[count];
+  if (first instanceof HTMLElement && cloneStart instanceof HTMLElement) {
+    return cloneStart.offsetLeft - first.offsetLeft;
+  }
+  return track.scrollWidth / 2;
 }
 
 function HomeWorkCarousel({
@@ -793,34 +809,136 @@ function HomeWorkCarousel({
   works: WorkPreview[];
   entranceRef: RefCallback<HTMLElement>;
 }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [focusPaused, setFocusPaused] = useState(false);
+  const [interactionPaused, setInteractionPaused] = useState(false);
   const activeSlide = useRef(0);
-  const trackWidth = useRef(0);
+  const marqueeAnim = useRef<Animation | null>(null);
+  const stepRaf = useRef<number | undefined>(undefined);
+  const resumeTimer = useRef<number | undefined>(undefined);
+  const dragState = useRef<{
+    pointerId: number;
+    startX: number;
+    startTime: number;
+    loopWidth: number;
+    dragged: boolean;
+  } | null>(null);
+  const suppressNextClick = useRef(false);
   const hasSlides = works.length > 1;
+  const useGpuMarquee = hasSlides && !prefersReducedMotion;
+  const renderedWorks = useGpuMarquee ? [...works, ...works] : works;
+  const shouldPlay =
+    useGpuMarquee &&
+    inView &&
+    !userPaused &&
+    !hoverPaused &&
+    !focusPaused &&
+    !interactionPaused;
+
+  function pauseBrieflyForInteraction() {
+    if (resumeTimer.current !== undefined) {
+      window.clearTimeout(resumeTimer.current);
+    }
+    setInteractionPaused(true);
+    resumeTimer.current = window.setTimeout(() => {
+      setInteractionPaused(false);
+      resumeTimer.current = undefined;
+    }, WORK_INTERACTION_RESUME_MS);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (resumeTimer.current !== undefined) window.clearTimeout(resumeTimer.current);
+      if (stepRaf.current !== undefined) window.cancelAnimationFrame(stepRaf.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !('IntersectionObserver' in window)) {
+      setInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      threshold: 0.15,
+    });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const element = track.current;
-    if (!element || !hasSlides || !('ResizeObserver' in window)) return;
-    trackWidth.current = element.clientWidth;
+    if (!element || !useGpuMarquee || typeof element.animate !== 'function') return;
 
-    const observer = new ResizeObserver(() => {
-      if (element.clientWidth === trackWidth.current) return;
-      trackWidth.current = element.clientWidth;
-      element.scrollTo({
-        left: getWorkScrollStops(element)[activeSlide.current],
-        behavior: 'instant',
-      });
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [hasSlides]);
+    const anim = element.animate(
+      [
+        { transform: 'translate3d(0, 0, 0)' },
+        { transform: 'translate3d(-50%, 0, 0)' },
+      ],
+      {
+        duration: WORK_MARQUEE_DURATION_MS,
+        iterations: Infinity,
+        easing: 'linear',
+      },
+    );
+    anim.pause();
+    marqueeAnim.current = anim;
 
-  function syncActiveSlide() {
-    if (!track.current) return;
-    if (trackWidth.current && track.current.clientWidth !== trackWidth.current) return;
-    const offset = track.current.scrollLeft;
-    const stops = getWorkScrollStops(track.current);
+    return () => {
+      anim.cancel();
+      if (marqueeAnim.current === anim) marqueeAnim.current = null;
+    };
+  }, [useGpuMarquee, works.length]);
+
+  useEffect(() => {
+    const anim = marqueeAnim.current;
+    if (!anim) return;
+
+    function syncVisibility() {
+      if (!marqueeAnim.current) return;
+      if (shouldPlay && !document.hidden) {
+        marqueeAnim.current.play();
+      } else {
+        marqueeAnim.current.pause();
+      }
+    }
+
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => document.removeEventListener('visibilitychange', syncVisibility);
+  }, [shouldPlay]);
+
+  useEffect(() => {
+    if (!useGpuMarquee) return;
+    const syncCounter = window.setInterval(() => {
+      const anim = marqueeAnim.current;
+      if (!anim) return;
+      const progress =
+        normalizeMarqueeTime(Number(anim.currentTime ?? 0), WORK_MARQUEE_DURATION_MS) /
+        WORK_MARQUEE_DURATION_MS;
+      const nextActive = Math.floor(progress * works.length) % works.length;
+      if (nextActive !== activeSlide.current) {
+        activeSlide.current = nextActive;
+        setActive(nextActive);
+      }
+    }, 220);
+    return () => window.clearInterval(syncCounter);
+  }, [useGpuMarquee, works.length]);
+
+  function syncReducedMotionSlide() {
+    const viewport = viewportRef.current;
+    const element = track.current;
+    if (!viewport || !element || useGpuMarquee) return;
+    const offset = viewport.scrollLeft;
+    const stops = getWorkScrollStops(element, works.length);
     const closest = stops.reduce(
       (best, stop, index) =>
         Math.abs(stop - offset) < Math.abs(stops[best] - offset) ? index : best,
@@ -830,16 +948,72 @@ function HomeWorkCarousel({
     setActive(closest);
   }
 
-  function moveTo(index: number) {
-    if (!track.current || index < 0 || index >= works.length) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    track.current.scrollTo({
-      left: getWorkScrollStops(track.current)[index],
-      behavior: reducedMotion ? 'instant' : 'smooth',
-    });
+  function animateMarqueeToTime(targetMs: number) {
+    const activeAnim = marqueeAnim.current;
+    if (!activeAnim) return;
+    if (stepRaf.current !== undefined) window.cancelAnimationFrame(stepRaf.current);
+
+    activeAnim.pause();
+    const startTime = Number(activeAnim.currentTime ?? 0);
+    const delta = targetMs - startTime;
+    const startStamp = performance.now();
+
+    function frame(now: number) {
+      if (!activeAnim) return;
+      const elapsed = now - startStamp;
+      const t = Math.min(elapsed / WORK_STEP_EASE_MS, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const next = normalizeMarqueeTime(startTime + delta * eased, WORK_MARQUEE_DURATION_MS);
+      activeAnim.currentTime = next;
+
+      const idx = Math.floor((next / WORK_MARQUEE_DURATION_MS) * works.length) % works.length;
+      if (idx !== activeSlide.current) {
+        activeSlide.current = idx;
+        setActive(idx);
+      }
+
+      if (t < 1) {
+        stepRaf.current = window.requestAnimationFrame(frame);
+      } else {
+        stepRaf.current = undefined;
+      }
+    }
+
+    stepRaf.current = window.requestAnimationFrame(frame);
   }
 
-  function handleTrackKey(event: KeyboardEvent<HTMLUListElement>) {
+  function moveTo(index: number) {
+    if (!hasSlides) return;
+    const targetIndex = ((index % works.length) + works.length) % works.length;
+
+    if (!useGpuMarquee) {
+      const viewport = viewportRef.current;
+      const element = track.current;
+      if (!viewport || !element) return;
+      viewport.scrollTo({
+        left: getWorkScrollStops(element, works.length)[targetIndex],
+        behavior: 'instant',
+      });
+      activeSlide.current = targetIndex;
+      setActive(targetIndex);
+      return;
+    }
+
+    pauseBrieflyForInteraction();
+    const anim = marqueeAnim.current;
+    if (!anim) return;
+    const stepMs = WORK_MARQUEE_DURATION_MS / works.length;
+    const currentMs = normalizeMarqueeTime(Number(anim.currentTime ?? 0), WORK_MARQUEE_DURATION_MS);
+    const currentSlot = Math.round(currentMs / stepMs);
+    const deltaSlots = index - active;
+    const targetMs =
+      Math.abs(deltaSlots) === 1
+        ? (currentSlot + deltaSlots) * stepMs
+        : targetIndex * stepMs;
+    animateMarqueeToTime(targetMs);
+  }
+
+  function handleTrackKey(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || !hasSlides) return;
 
     const destinations: Record<string, number> = {
@@ -854,11 +1028,72 @@ function HomeWorkCarousel({
     moveTo(index);
   }
 
+  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!useGpuMarquee || !marqueeAnim.current || !track.current || event.button !== 0) return;
+    if (stepRaf.current !== undefined) {
+      window.cancelAnimationFrame(stepRaf.current);
+      stepRaf.current = undefined;
+    }
+    const loopWidth = getWorkLoopWidth(track.current, works.length);
+    if (!loopWidth) return;
+    dragState.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startTime: normalizeMarqueeTime(
+        Number(marqueeAnim.current.currentTime ?? 0),
+        WORK_MARQUEE_DURATION_MS,
+      ),
+      loopWidth,
+      dragged: false,
+    };
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const drag = dragState.current;
+    const anim = marqueeAnim.current;
+    if (!drag || !anim || drag.pointerId !== event.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    if (!drag.dragged && Math.abs(dx) > 6) {
+      drag.dragged = true;
+      suppressNextClick.current = true;
+      pauseBrieflyForInteraction();
+      anim.pause();
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    if (!drag.dragged) return;
+    const deltaMs = (-dx / drag.loopWidth) * WORK_MARQUEE_DURATION_MS;
+    const next = normalizeMarqueeTime(drag.startTime + deltaMs, WORK_MARQUEE_DURATION_MS);
+    anim.currentTime = next;
+    const idx = Math.floor((next / WORK_MARQUEE_DURATION_MS) * works.length) % works.length;
+    if (idx !== activeSlide.current) {
+      activeSlide.current = idx;
+      setActive(idx);
+    }
+  }
+
+  function handlePointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
+    const drag = dragState.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (drag.dragged && event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    dragState.current = null;
+  }
+
   return (
     <section
+      ref={sectionRef}
       className="home-section home-surface-alt home-work-carousel"
       aria-labelledby="home-work-title"
       aria-roledescription={hasSlides ? 'carousel' : undefined}
+      onFocusCapture={(event) => {
+        if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
+          setFocusPaused(true);
+        }
+      }}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocusPaused(false);
+      }}
     >
       <div className="home-wrap">
         <div className="home-work-heading" ref={entranceRef}>
@@ -867,7 +1102,11 @@ function HomeWorkCarousel({
             <h2 id="home-work-title">From brief to real-world results.</h2>
           </div>
           {hasSlides && (
-            <div className="home-work-controls">
+            <div
+              className="home-work-controls"
+              onMouseEnter={() => setHoverPaused(true)}
+              onMouseLeave={() => setHoverPaused(false)}
+            >
               <span className="home-work-position" role="status">
                 <span aria-hidden="true">
                   {String(active + 1).padStart(2, '0')} / {String(works.length).padStart(2, '0')}
@@ -876,12 +1115,26 @@ function HomeWorkCarousel({
                   Project {active + 1} of {works.length}
                 </span>
               </span>
+              {!prefersReducedMotion && (
+                <button
+                  className="home-work-control"
+                  type="button"
+                  aria-pressed={userPaused}
+                  aria-label={userPaused ? 'Play project carousel' : 'Pause project carousel'}
+                  onClick={() => setUserPaused((paused) => !paused)}
+                >
+                  {userPaused ? (
+                    <Play size={17} aria-hidden="true" />
+                  ) : (
+                    <Pause size={17} aria-hidden="true" />
+                  )}
+                </button>
+              )}
               <button
                 className="home-work-control"
                 type="button"
                 aria-label="Previous project"
                 aria-controls="home-work-track"
-                aria-disabled={active === 0}
                 onClick={() => moveTo(active - 1)}
               >
                 <MoveLeft size={19} aria-hidden="true" />
@@ -891,7 +1144,6 @@ function HomeWorkCarousel({
                 type="button"
                 aria-label="Next project"
                 aria-controls="home-work-track"
-                aria-disabled={active === works.length - 1}
                 onClick={() => moveTo(active + 1)}
               >
                 <MoveRight size={19} aria-hidden="true" />
@@ -900,18 +1152,34 @@ function HomeWorkCarousel({
           )}
         </div>
 
-        <div ref={entranceRef}>
+        <div
+          ref={(node) => {
+            viewportRef.current = node;
+            entranceRef(node);
+          }}
+          className="home-work-viewport"
+          data-reduced-motion={!useGpuMarquee && hasSlides ? 'true' : undefined}
+          tabIndex={hasSlides ? 0 : undefined}
+          onKeyDown={handleTrackKey}
+          onScroll={syncReducedMotionSlide}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+          onClickCapture={(event) => {
+            if (!suppressNextClick.current) return;
+            suppressNextClick.current = false;
+            event.preventDefault();
+          }}
+        >
           <ul
             id="home-work-track"
             ref={track}
             className="home-work-slides"
-            data-peek={hasSlides ? (active === works.length - 1 ? 'left' : 'right') : undefined}
             aria-label="Selected case studies"
-            tabIndex={hasSlides ? 0 : undefined}
-            onKeyDown={handleTrackKey}
-            onScroll={syncActiveSlide}
           >
-            {works.map((work, index) => {
+            {renderedWorks.map((work, index) => {
+              const isClone = index >= works.length;
               const titleId = 'home-project-title-' + index;
               const imageSrc = work.image
                 ? (LEGACY_WORK_IMAGES[work.image] ?? work.image)
@@ -921,11 +1189,21 @@ function HomeWorkCarousel({
                 (work.tagline.length > 100 ? work.tagline.slice(0, 100) + '...' : work.tagline);
 
               return (
-                <li className="home-work-slide" key={work.slug}>
+                <li
+                  className="home-work-slide"
+                  key={isClone ? `${work.slug}-clone` : work.slug}
+                  aria-hidden={isClone ? true : undefined}
+                >
                   <Link
                     to={`/works/${work.slug}`}
                     className="home-work-project home-rounded"
-                    aria-labelledby={titleId}
+                    aria-labelledby={isClone ? undefined : titleId}
+                    tabIndex={isClone ? -1 : undefined}
+                    onMouseEnter={() => {
+                      marqueeAnim.current?.pause();
+                      setHoverPaused(true);
+                    }}
+                    onMouseLeave={() => setHoverPaused(false)}
                   >
                     <div className="home-work-project-image">
                       <img
@@ -948,9 +1226,13 @@ function HomeWorkCarousel({
                     <div className="home-work-project-info">
                       <div>
                         {work.client && <p className="home-work-project-client">{work.client}</p>}
-                        <h3 id={titleId} className="home-work-card-title">
-                          {work.title}
-                        </h3>
+                        {isClone ? (
+                          <p className="home-work-card-title font-display font-bold">{work.title}</p>
+                        ) : (
+                          <h3 id={titleId} className="home-work-card-title">
+                            {work.title}
+                          </h3>
+                        )}
                         {tagline && <p className="home-work-project-summary">{tagline}</p>}
                       </div>
                       <span className="home-work-project-link">
@@ -1060,7 +1342,7 @@ export function HomePage() {
   const stats = copy?.stats ?? STATS;
   const currentServices: ServicePreview[] = services.length ? services : SERVICES;
   const webWorks = works.filter((work) => work.category?.trim().toLowerCase() === 'web');
-  const selectedWorks = (webWorks.length > 0 ? webWorks : works).slice(0, 3);
+  const selectedWorks = (webWorks.length >= 7 ? webWorks : works).slice(0, 7);
   const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
   const steps = process?.steps ?? PROCESS_STEPS;
   const principles = process?.principles ?? DEFAULT_PRINCIPLES;
