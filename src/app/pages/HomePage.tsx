@@ -1,6 +1,6 @@
 import * as Accordion from '@radix-ui/react-accordion';
-import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FormEvent, RefCallback } from 'react';
 import DOMPurify from 'dompurify';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -312,6 +312,44 @@ function SectionLabel({ children }: { children: string }) {
   return <p className="home-kicker">{children}</p>;
 }
 
+function useHomeEntrances(): RefCallback<HTMLElement> {
+  const targets = useRef(new Set<HTMLElement>());
+  const observer = useRef<IntersectionObserver | null>(null);
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const entranceObserver = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting || !(target instanceof HTMLElement)) continue;
+          target.dataset.homeEntered = '';
+          entranceObserver.unobserve(target);
+        }
+      },
+      { rootMargin: '0px 0px 16px 0px' },
+    );
+    observer.current = entranceObserver;
+    for (const target of targets.current) {
+      if (!target.hasAttribute('data-home-entered')) entranceObserver.observe(target);
+    }
+
+    return () => {
+      entranceObserver.disconnect();
+      observer.current = null;
+    };
+  }, []);
+
+  return useCallback((node) => {
+    if (!node) return;
+    targets.current.add(node);
+    if (!node.hasAttribute('data-home-entered')) observer.current?.observe(node);
+    return () => {
+      targets.current.delete(node);
+      observer.current?.unobserve(node);
+    };
+  }, []);
+}
+
 function HeroMotion({ poster }: { poster: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const pausedByUser = useRef(false);
@@ -451,10 +489,12 @@ function TechnologyStack({
   copy,
   items,
   categories,
+  entranceRef,
 }: {
   copy?: HomeContent['tech_stack'];
   items: TechItem[];
   categories: { id: string; label: string }[];
+  entranceRef: RefCallback<HTMLElement>;
 }) {
   const [active, setActive] = useState('all');
   const technologies = items
@@ -487,7 +527,7 @@ function TechnologyStack({
       aria-labelledby="home-tech-title"
     >
       <div className="home-wrap">
-        <div className="home-section-head">
+        <div ref={entranceRef} className="home-section-head">
           <div>
             <SectionLabel>{copy?.label || 'Technology Stack'}</SectionLabel>
             <h2 id="home-tech-title">
@@ -527,6 +567,7 @@ function TechnologyStack({
         <div
           key={currentFilter}
           id="home-tech-results"
+          ref={entranceRef}
           className="flex flex-wrap justify-center gap-2.5 sm:gap-3.5"
         >
           {filtered.map((tech, index) => (
@@ -735,6 +776,7 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
 export function HomePage() {
   const { openLeadDrawer } = useLeadDrawer();
   const prefersReducedMotion = useReducedMotion();
+  const entranceRef = useHomeEntrances();
   const [pageData, setPageData] = useState<PageData>();
   const [services, setServices] = useState<ServicePreview[]>([]);
   const [works, setWorks] = useState<WorkPreview[]>([]);
@@ -856,7 +898,7 @@ export function HomePage() {
                   <>
                     <span className="home-hero-static-line">{staticHeroLine}</span>
                     <span className="home-hero-rotating-wrap" aria-live="off">
-                      <AnimatePresence mode="wait">
+                      <AnimatePresence mode="wait" initial={false}>
                         <motion.span
                           key={activeRotatingLine.text}
                           initial={
@@ -916,7 +958,7 @@ export function HomePage() {
         </div>
         {stats.length > 0 && (
           <div className="home-wrap">
-            <dl className="home-stats">
+            <dl ref={entranceRef} className="home-stats">
               {stats.map(({ end, suffix, label }) => (
                 <div key={label}>
                   <dt>{label}</dt>
@@ -933,7 +975,7 @@ export function HomePage() {
 
       <section id="services" className="home-section" aria-labelledby="home-services-title">
         <div className="home-wrap">
-          <div className="home-section-head">
+          <div ref={entranceRef} className="home-section-head">
             <div>
               <SectionLabel>{serviceCopy?.label || 'What We Do'}</SectionLabel>
               <h2 id="home-services-title">
@@ -951,12 +993,13 @@ export function HomePage() {
               />
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="home-service-entrances grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {currentServices.map((service) => {
               const Icon = HOME_SERVICE_ICONS.get(service.slug) ?? Globe;
               return (
                 <Link
                   key={service.slug}
+                  ref={entranceRef}
                   to={'/services/' + service.slug}
                   className="block h-full no-underline text-inherit home-rounded focus-visible:outline-2"
                 >
@@ -1012,7 +1055,7 @@ export function HomePage() {
       {selectedWorks.length > 0 && (
         <section className="home-section home-surface-alt" aria-labelledby="home-work-title">
           <div className="home-wrap">
-            <div className="home-section-head">
+            <div ref={entranceRef} className="home-section-head">
               <div>
                 <SectionLabel>Selected Work</SectionLabel>
                 <h2 id="home-work-title">From brief to real-world results.</h2>
@@ -1022,7 +1065,7 @@ export function HomePage() {
                 className="home-text-link"
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="home-work-entrances grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {selectedWorks.map((work) => {
                 const imageSrc = work.image ? (LEGACY_WORK_IMAGES[work.image] ?? work.image) : '';
                 const taglineText = work.tagline
@@ -1033,6 +1076,7 @@ export function HomePage() {
                 return (
                   <Link
                     key={work.slug}
+                    ref={entranceRef}
                     to={`/works/${work.slug}`}
                     className="block h-full no-underline text-inherit home-rounded focus-visible:outline-2"
                   >
@@ -1114,7 +1158,7 @@ export function HomePage() {
 
       <section id="about" className="home-section home-about" aria-labelledby="home-about-title">
         <div className="home-wrap home-split">
-          <figure className="home-about-image">
+          <figure ref={entranceRef} className="home-about-image">
             <img
               src={about?.image || '/img/home-about.webp'}
               alt=""
@@ -1129,7 +1173,7 @@ export function HomePage() {
               </div>
             </figcaption>
           </figure>
-          <div className="home-about-copy">
+          <div ref={entranceRef} className="home-about-copy">
             <SectionLabel>{about?.label || 'About Zaynco'}</SectionLabel>
             <h2 id="home-about-title">
               {getSectionTitle(about?.h2_lines, 'Transparency, Trust, and Results.')}
@@ -1170,7 +1214,7 @@ export function HomePage() {
         </div>
         {countryItems.length > 0 && (
           <div className="home-wrap">
-            <div className="home-countries">
+            <div ref={entranceRef} className="home-countries">
               <div>
                 <SectionLabel>{countries?.label || 'Global Footprint'}</SectionLabel>
                 <h3>{countries?.h2 || 'Countries We Worked In'}</h3>
@@ -1207,7 +1251,7 @@ export function HomePage() {
         aria-labelledby="home-process-title"
       >
         <div className="home-wrap home-process-grid">
-          <div className="home-process-intro">
+          <div ref={entranceRef} className="home-process-intro">
             <SectionLabel>{process?.label || 'How We Work'}</SectionLabel>
             <h2 id="home-process-title">
               {getSectionTitle(process?.h2_lines, 'A Process Built for Results')}
@@ -1245,7 +1289,7 @@ export function HomePage() {
                   <span className="home-icon-tile home-process-marker" aria-hidden="true">
                     <Icon size={19} />
                   </span>
-                  <div className="home-process-card">
+                  <div ref={entranceRef} className="home-process-card">
                     <div className="home-process-card-heading">
                       <span aria-hidden="true">
                         {step.num || String(index + 1).padStart(2, '0')}
@@ -1262,6 +1306,7 @@ export function HomePage() {
       </section>
 
       <TechnologyStack
+        entranceRef={entranceRef}
         copy={tech}
         items={techItems ?? tech?.items ?? []}
         categories={
@@ -1269,10 +1314,10 @@ export function HomePage() {
         }
       />
 
-      <TestimonialsSection />
+      <TestimonialsSection entranceRef={entranceRef} />
 
       <section className="home-cta" aria-labelledby="home-cta-title">
-        <div className="home-wrap home-cta-inner">
+        <div ref={entranceRef} className="home-wrap home-cta-inner">
           <div>
             <SectionLabel>{cta?.label || 'Ready to Start?'}</SectionLabel>
             <h2 id="home-cta-title">
@@ -1301,7 +1346,7 @@ export function HomePage() {
 
       <section id="contact" className="home-section" aria-labelledby="home-contact-title">
         <div className="home-wrap">
-          <div className="home-section-head">
+          <div ref={entranceRef} className="home-section-head">
             <div>
               <SectionLabel>{contact?.label || 'Get In Touch'}</SectionLabel>
               <h2 id="home-contact-title">{contact?.h2 || 'Let’s Talk'}</h2>

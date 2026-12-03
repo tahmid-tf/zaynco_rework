@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefCallback } from 'react';
 import { Pause, Play, Star } from 'lucide-react';
 
 interface Testimonial {
@@ -85,7 +85,7 @@ function TestimonialCard({ item }: { item: Testimonial }) {
   );
 }
 
-export function TestimonialsSection() {
+export function TestimonialsSection({ entranceRef }: { entranceRef?: RefCallback<HTMLElement> }) {
   const [items, setItems] = useState<Testimonial[]>([]);
   const [paused, setPaused] = useState(false);
 
@@ -121,7 +121,7 @@ export function TestimonialsSection() {
       {/* Subtle ambient glow */}
 
       <div className="home-wrap relative z-10">
-        <div className="home-section-head items-end">
+        <div ref={entranceRef} className="home-section-head items-end">
           <div>
             <p className="home-kicker">Client Feedback</p>
             <h2 id="home-testimonials-title">In our clients’ words.</h2>
