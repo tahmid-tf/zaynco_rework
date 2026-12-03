@@ -126,7 +126,7 @@ export function Root() {
           if (!localStorage.getItem(THEME_KEY)) applyThemeClass(defaultTheme.current);
         }
 
-        // Theme colors & typography → CSS custom properties.
+        // Theme colors & typography → CSS c ustom properties.
         const root = document.documentElement;
         if (data.themePrimaryColor) root.style.setProperty('--primary', data.themePrimaryColor);
         if (data.themeAccentColor) root.style.setProperty('--accent', data.themeAccentColor);

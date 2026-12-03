@@ -268,6 +268,7 @@ const DEFAULT_ROTATING_LINES: Array<{ text: string }> = [
   { text: 'Products That Comply.' },
 ];
 const DEFAULT_HERO_POSTER = '/img/home-motion-poster.webp';
+const HERO_PLAYBACK_RATE = 0.72;
 const LEGACY_WORK_IMAGES: Record<string, string> = {
   '/uploads/works/smart-agro-automation-system.jpg':
     '/uploads/works/smart-agro-automation-system-jpg.webp',
@@ -338,6 +339,8 @@ function HeroMotion({ poster }: { poster: string }) {
   useEffect(() => {
     const video = videoRef.current;
     if (!showVideo || !video) return;
+    video.defaultPlaybackRate = HERO_PLAYBACK_RATE;
+    video.playbackRate = HERO_PLAYBACK_RATE;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !pausedByUser.current) {
