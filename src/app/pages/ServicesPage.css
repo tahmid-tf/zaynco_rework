@@ -1,0 +1,244 @@
+.services-hero {
+  padding-block: calc(var(--home-nav-height) + clamp(38px, 5.2vw, 76px)) clamp(38px, 4.8vw, 70px);
+  text-align: center;
+}
+
+.services-hero .home-kicker,
+.services-cta .home-kicker {
+  justify-content: center;
+}
+
+.services-hero h1 {
+  max-width: 1080px;
+  margin-inline: auto;
+  font-size: clamp(2.35rem, 5.6vw, 4.8rem);
+  line-height: 1.04;
+  letter-spacing: -0.047em;
+  overflow-wrap: anywhere;
+}
+
+.services-hero h1 span {
+  display: block;
+  text-wrap: balance;
+}
+
+.services-hero h1 span:nth-child(2) {
+  color: var(--home-accent-text);
+}
+
+.services-description {
+  color: var(--home-muted);
+  font-size: 0.96rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.services-hero .services-description,
+.services-cta .services-description {
+  max-width: 64ch;
+  margin: clamp(16px, 2vw, 24px) auto 0;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  text-wrap: pretty;
+}
+
+.services-catalog.home-section {
+  padding-top: clamp(28px, 4vw, 56px);
+  border-block: 1px solid var(--home-line);
+}
+
+.services-catalog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: clamp(26px, 4vw, 52px);
+}
+
+.services-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.services-filters .home-button {
+  min-height: 44px;
+  padding: 8px 15px;
+}
+
+.services-filters .home-button:focus-visible {
+  outline-color: var(--home-accent-text);
+  outline-offset: 2px;
+}
+
+.services-count,
+.services-technology-names {
+  color: var(--home-muted);
+  font-size: 0.875rem;
+}
+
+.services-group + .services-group {
+  margin-top: clamp(40px, 6vw, 80px);
+}
+
+.services-group-heading {
+  margin-bottom: clamp(18px, 2vw, 26px);
+  padding-bottom: clamp(14px, 1.6vw, 22px);
+  border-bottom: 1px solid var(--home-line);
+}
+
+.zayn-services .services-group-heading h2 {
+  margin-bottom: 8px;
+  font-size: clamp(1.6rem, 3.1vw, 2.65rem);
+  line-height: 1.13;
+  text-wrap: pretty;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 26px);
+}
+
+.services-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(18px, 2.4vw, 34px);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: border-color 180ms ease;
+}
+
+.services-card:is(:hover, :focus-visible) {
+  border-color: var(--home-blue);
+}
+
+.services-card-top {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: clamp(14px, 2vw, 22px);
+}
+
+.services-card .home-icon-tile {
+  width: 46px;
+  height: 46px;
+}
+
+.services-category {
+  color: var(--home-accent-text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.zayn-services .services-card :is(h2, h3) {
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  line-height: 1.17;
+  letter-spacing: -0.028em;
+  text-wrap: pretty;
+}
+
+.services-tagline {
+  margin-top: 9px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.services-card .services-description {
+  margin-top: 9px;
+}
+
+.services-features,
+.services-tech {
+  margin-top: 16px;
+}
+
+.services-features {
+  display: grid;
+  gap: 5px;
+  padding-inline-start: 1.15em;
+  color: var(--home-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  list-style: disc;
+}
+
+.services-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.services-tech-logo {
+  display: grid;
+  min-width: 60px;
+  height: 50px;
+  padding-inline: 4px;
+  place-items: center;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-paper);
+  color: var(--home-muted);
+  font-size: 0.85rem;
+}
+
+.services-tech-logo img {
+  width: 50px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.services-tech-logo svg {
+  width: 28px;
+  height: 28px;
+}
+
+.services-card-end {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.services-technology-names {
+  margin-bottom: 12px;
+}
+
+.services-card-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--home-line);
+  color: var(--home-accent-text);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.services-card-action svg {
+  flex-shrink: 0;
+}
+
+.services-card:is(:hover, :focus-visible) .home-action-arrow {
+  transform: translateX(3px);
+}
+
+.services-cta {
+  text-align: center;
+}
+
+.services-cta .home-actions {
+  justify-content: center;
+  margin-top: clamp(20px, 2.5vw, 32px);
+}
+
+@media (max-width: 767px) {
+  .services-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

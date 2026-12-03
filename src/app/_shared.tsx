@@ -1047,7 +1047,7 @@ export function Navbar() {
   const location = useLocation();
   const path = location.pathname.replace(/\/+$/, '') || '/';
   const isHome = path === '/' || path === '/home';
-  const usesLightDesign = isHome || path === '/about' || path === '/profile' || /^\/works(?:\/|$)/.test(path);
+  const usesLightDesign = isHome || path === '/about' || path === '/profile' || path === '/services' || /^\/works(?:\/|$)/.test(path);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);

@@ -84,7 +84,11 @@ export function Root() {
   const path = location.pathname.replace(/\/+$/, '') || '/';
   const isHome = path === '/' || path === '/home';
   const usesLightDesign =
-    isHome || path === '/about' || path === '/profile' || /^\/works(?:\/|$)/.test(path);
+    isHome ||
+    path === '/about' ||
+    path === '/profile' ||
+    path === '/services' ||
+    /^\/works(?:\/|$)/.test(path);
   const defaultTheme = useRef(isHome ? 'dark' : 'system');
   const [settings, setSettings] = useState<Record<string, string>>({});
 
