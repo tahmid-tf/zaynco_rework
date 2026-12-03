@@ -101,7 +101,7 @@ const DEFAULT_ASSET: (typeof PRODUCT_ASSETS)[string] = {
 };
 
 const CUSTOM_PRICE = 'Custom Price';
-const FEATURE_PREVIEW_COUNT = 4;
+const FEATURE_PREVIEW_COUNT = 3;
 const CONTACT_PACKAGES = new Set([
   'smartconnect',
   'offshore-staff-augmentation',

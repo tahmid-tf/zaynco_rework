@@ -64,46 +64,64 @@
 .products-catalog.home-section {
   padding-block: clamp(28px, 4.5vw, 68px);
   border-block: 1px solid var(--home-line);
-  background: #f1f5fa;
+  background: var(--home-paper-alt);
 }
 
 .products-card {
-  --package-color: #455972;
-  --package-blue: #2355b8;
-  --package-ink: #202a3b;
-  --package-tint: color-mix(in srgb, var(--package-color) 7%, white);
-  --package-action-fill: var(--package-ink);
+  --package-color: var(--home-blue);
+  --package-panel-bg: color-mix(in srgb, var(--home-blue) 52%, var(--home-muted));
+  --package-panel-border: transparent;
+  --package-panel-text: #fff;
+  --package-panel-muted: #dbe7fc;
+  --package-badge-bg: rgba(255, 255, 255, 0.14);
+  --package-badge-border: rgba(255, 255, 255, 0.34);
+  --package-badge-text: #fff;
+  --package-tint: color-mix(in srgb, var(--home-blue) 7%, var(--home-paper));
+  --package-tint-border: color-mix(in srgb, var(--home-blue) 18%, var(--home-line));
+  --package-action-bg: var(--home-blue);
+  --package-action-fill: var(--home-blue-hover);
   --package-action-text: #fff;
   display: flex;
   min-width: 0;
   flex-direction: column;
-  padding: clamp(9px, 1vw, 14px);
+  padding: clamp(8px, 0.9vw, 12px);
   border: 1px solid var(--home-line);
-  border-radius: 26px;
-  background: var(--home-paper);
+  border-radius: var(--home-radius);
+  background: var(--home-card);
   overflow-wrap: anywhere;
   transition: border-color 180ms ease;
 }
 
-.products-card:nth-child(3n + 2),
 .products-card.products-card-highlight {
-  --package-color: var(--package-blue);
-  --package-action-fill: #fff;
-  --package-action-text: var(--package-blue);
-}
-
-.products-card:nth-child(3n),
-.products-card.products-card-quote {
-  --package-color: var(--package-ink);
-  --package-action-fill: var(--package-blue);
+  --package-color: var(--home-blue);
+  --package-panel-bg: var(--home-blue);
+  --package-panel-border: transparent;
+  --package-panel-text: #fff;
+  --package-panel-muted: #dce7fc;
+  --package-badge-bg: rgba(255, 255, 255, 0.14);
+  --package-badge-border: rgba(255, 255, 255, 0.35);
+  --package-badge-text: #fff;
+  --package-tint: color-mix(in srgb, var(--home-blue) 9%, var(--home-paper));
+  --package-tint-border: color-mix(in srgb, var(--home-blue) 24%, var(--home-line));
+  --package-action-bg: var(--home-blue);
+  --package-action-fill: var(--home-blue-hover);
   --package-action-text: #fff;
 }
 
-.products-card.products-card-highlight:not(.products-card-quote) {
-  --package-color: var(--package-blue);
-  --package-action-fill: #fff;
-  --package-action-text: var(--package-blue);
-  border-color: #b5c8ec;
+.products-card.products-card-quote {
+  --package-color: var(--home-text);
+  --package-panel-bg: var(--home-text);
+  --package-panel-border: transparent;
+  --package-panel-text: #fff;
+  --package-panel-muted: #cbd5e1;
+  --package-badge-bg: rgba(255, 255, 255, 0.12);
+  --package-badge-border: rgba(255, 255, 255, 0.32);
+  --package-badge-text: #fff;
+  --package-tint: color-mix(in srgb, var(--home-blue) 6%, var(--home-paper));
+  --package-tint-border: color-mix(in srgb, var(--home-blue) 14%, var(--home-line));
+  --package-action-bg: var(--home-text);
+  --package-action-fill: var(--home-blue);
+  --package-action-text: #fff;
 }
 
 .products-card:has(:focus-visible) {
@@ -112,15 +130,15 @@
 
 .products-price-panel {
   display: flex;
-  min-height: clamp(190px, 17vw, 246px);
+  min-height: clamp(114px, 10vw, 138px);
   flex-direction: column;
   justify-content: space-between;
-  gap: 26px;
-  padding: clamp(17px, 2.35vw, 32px);
-  border: 1px solid #ffffff26;
-  border-radius: 18px;
-  background: var(--package-color);
-  color: #fff;
+  gap: 12px;
+  padding: clamp(14px, 1.5vw, 20px);
+  border: 1px solid var(--package-panel-border);
+  border-radius: calc(var(--home-radius) - 2px);
+  background: var(--package-panel-bg);
+  color: var(--package-panel-text);
 }
 
 .products-price-heading {
@@ -132,23 +150,26 @@
 }
 
 .zayn-products .products-price-heading h2 {
-  font-size: clamp(1.3rem, 2vw, 1.75rem);
+  font-size: clamp(1.2rem, 1.75vw, 1.5rem);
   line-height: 1.15;
   letter-spacing: -0.028em;
   text-wrap: pretty;
 }
 
 .products-price-badge {
-  padding: 4px 8px;
-  border: 1px solid #ffffff70;
+  padding: 3px 8px;
+  border: 1px solid var(--package-badge-border);
   border-radius: var(--home-radius);
+  background: var(--package-badge-bg);
+  color: var(--package-badge-text);
   font-size: 0.72rem;
   font-weight: 650;
 }
 
 .products-price-label {
-  margin-bottom: 5px;
-  font-size: 0.88rem;
+  margin-bottom: 3px;
+  color: var(--package-panel-muted);
+  font-size: 0.82rem;
   font-weight: 650;
 }
 
@@ -156,23 +177,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 10px;
+  gap: 4px 8px;
   font-family: var(--home-display);
-  font-size: clamp(2.45rem, 4.25vw, 4.1rem);
+  font-size: clamp(1.85rem, 2.8vw, 2.55rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  letter-spacing: -0.044em;
+  letter-spacing: -0.04em;
 }
 
 .products-price-custom {
-  font-size: clamp(1.85rem, 3vw, 2.9rem);
+  font-size: clamp(1.45rem, 2vw, 2rem);
   line-height: 1.08;
 }
 
 .products-price span {
   font-family: 'DM Sans', sans-serif;
-  font-size: 1rem;
+  font-size: 0.92rem;
   letter-spacing: 0;
 }
 
@@ -181,21 +202,27 @@
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  gap: 13px;
-  padding: clamp(16px, 2.1vw, 28px) clamp(10px, 1.2vw, 18px) clamp(12px, 1.5vw, 22px);
+  gap: 9px;
+  padding: clamp(12px, 1.35vw, 18px) clamp(8px, 1vw, 14px) clamp(8px, 1vw, 12px);
 }
 
 .products-tagline {
+  font-size: 0.96rem;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3;
+}
+
+.products-card-body .products-copy {
+  font-size: 0.88rem;
+  line-height: 1.48;
 }
 
 .products-checklist {
   display: grid;
-  gap: 9px;
-  margin-top: 7px;
-  font-size: 0.92rem;
-  line-height: 1.45;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 0.88rem;
+  line-height: 1.4;
 }
 
 .products-checklist li {
@@ -227,8 +254,8 @@
 
 .products-package-meta {
   color: var(--home-muted);
-  font-size: 0.82rem;
-  line-height: 1.5;
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
 .products-package-meta p {
@@ -245,38 +272,40 @@
 .products-package-meta ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
-  margin-top: 5px;
+  gap: 4px 6px;
+  margin-top: 4px;
 }
 
 .products-package-meta li {
-  padding: 3px 8px;
+  padding: 2px 7px;
+  border: 1px solid var(--package-tint-border, var(--home-line));
   border-radius: var(--home-radius);
   background: var(--package-tint);
+  color: var(--home-text);
 }
 
 .products-card-footer {
   width: 100%;
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 .products-card-action {
-  --action-disc: 38px;
-  --action-inset: 8px;
+  --action-disc: 34px;
+  --action-inset: 6px;
   --action-ease: cubic-bezier(0.2, 1, 0.25, 1);
   position: relative;
   display: flex;
-  min-height: calc(var(--action-disc) + 10px);
+  min-height: calc(var(--action-disc) + 8px);
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding-block: 4px;
-  padding-inline: 16px var(--action-inset);
-  border-radius: 999px;
-  background: var(--package-color);
+  padding-inline: 14px var(--action-inset);
+  border-radius: var(--home-radius);
+  background: var(--package-action-bg);
   color: #fff;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   font-weight: 700;
 }
 
@@ -286,14 +315,14 @@
 
 .products-action-fill {
   position: absolute;
-  inset: 5px var(--action-inset) 5px 5px;
+  inset: 4px var(--action-inset) 4px 4px;
   display: flex;
   align-items: center;
-  padding-inline: 11px calc(var(--action-disc) + 8px);
+  padding-inline: 10px calc(var(--action-disc) + 8px);
   border-radius: inherit;
   background: var(--package-action-fill);
   color: var(--package-action-text);
-  clip-path: inset(0 0 0 calc(100% - var(--action-disc)) round 999px);
+  clip-path: inset(0 0 0 calc(100% - var(--action-disc)) round var(--home-radius));
   pointer-events: none;
   transition: clip-path 420ms var(--action-ease);
 }
@@ -312,16 +341,16 @@
 
 @media (hover: hover) and (pointer: fine) {
   .products-card:hover {
-    border-color: color-mix(in srgb, var(--package-color) 45%, white);
+    border-color: color-mix(in srgb, var(--package-color) 45%, var(--home-line));
   }
 
   .products-card-action:hover .products-action-fill {
-    clip-path: inset(0 round 999px);
+    clip-path: inset(0 round var(--home-radius));
   }
 }
 
 .products-card-action:is(:focus-visible, :active) .products-action-fill {
-  clip-path: inset(0 round 999px);
+  clip-path: inset(0 round var(--home-radius));
   transition-duration: 200ms;
 }
 
