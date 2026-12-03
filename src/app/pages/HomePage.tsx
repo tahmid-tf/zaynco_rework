@@ -776,7 +776,7 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
 
 const WORK_IMAGE_FALLBACK =
   'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format';
-const WORK_MARQUEE_DURATION_MS = 46000;
+const WORK_MS_PER_CARD = 6500;
 const WORK_STEP_EASE_MS = 340;
 const WORK_INTERACTION_RESUME_MS = 1800;
 
@@ -833,6 +833,7 @@ function HomeWorkCarousel({
   const suppressNextClick = useRef(false);
   const hasSlides = works.length > 1;
   const useGpuMarquee = hasSlides && !prefersReducedMotion;
+  const marqueeDurationMs = Math.max(18000, works.length * WORK_MS_PER_CARD);
   const renderedWorks = useGpuMarquee ? [...works, ...works] : works;
   const shouldPlay =
     useGpuMarquee &&
@@ -884,7 +885,7 @@ function HomeWorkCarousel({
         { transform: 'translate3d(-50%, 0, 0)' },
       ],
       {
-        duration: WORK_MARQUEE_DURATION_MS,
+        duration: marqueeDurationMs,
         iterations: Infinity,
         easing: 'linear',
       },
@@ -896,7 +897,7 @@ function HomeWorkCarousel({
       anim.cancel();
       if (marqueeAnim.current === anim) marqueeAnim.current = null;
     };
-  }, [useGpuMarquee, works.length]);
+  }, [useGpuMarquee, marqueeDurationMs]);
 
   useEffect(() => {
     const anim = marqueeAnim.current;
@@ -922,8 +923,8 @@ function HomeWorkCarousel({
       const anim = marqueeAnim.current;
       if (!anim) return;
       const progress =
-        normalizeMarqueeTime(Number(anim.currentTime ?? 0), WORK_MARQUEE_DURATION_MS) /
-        WORK_MARQUEE_DURATION_MS;
+        normalizeMarqueeTime(Number(anim.currentTime ?? 0), marqueeDurationMs) /
+        marqueeDurationMs;
       const nextActive = Math.floor(progress * works.length) % works.length;
       if (nextActive !== activeSlide.current) {
         activeSlide.current = nextActive;
@@ -931,7 +932,7 @@ function HomeWorkCarousel({
       }
     }, 220);
     return () => window.clearInterval(syncCounter);
-  }, [useGpuMarquee, works.length]);
+  }, [useGpuMarquee, works.length, marqueeDurationMs]);
 
   function syncReducedMotionSlide() {
     const viewport = viewportRef.current;
@@ -963,10 +964,10 @@ function HomeWorkCarousel({
       const elapsed = now - startStamp;
       const t = Math.min(elapsed / WORK_STEP_EASE_MS, 1);
       const eased = 1 - Math.pow(1 - t, 3);
-      const next = normalizeMarqueeTime(startTime + delta * eased, WORK_MARQUEE_DURATION_MS);
+      const next = normalizeMarqueeTime(startTime + delta * eased, marqueeDurationMs);
       activeAnim.currentTime = next;
 
-      const idx = Math.floor((next / WORK_MARQUEE_DURATION_MS) * works.length) % works.length;
+      const idx = Math.floor((next / marqueeDurationMs) * works.length) % works.length;
       if (idx !== activeSlide.current) {
         activeSlide.current = idx;
         setActive(idx);
@@ -1002,8 +1003,8 @@ function HomeWorkCarousel({
     pauseBrieflyForInteraction();
     const anim = marqueeAnim.current;
     if (!anim) return;
-    const stepMs = WORK_MARQUEE_DURATION_MS / works.length;
-    const currentMs = normalizeMarqueeTime(Number(anim.currentTime ?? 0), WORK_MARQUEE_DURATION_MS);
+    const stepMs = marqueeDurationMs / works.length;
+    const currentMs = normalizeMarqueeTime(Number(anim.currentTime ?? 0), marqueeDurationMs);
     const currentSlot = Math.round(currentMs / stepMs);
     const deltaSlots = index - active;
     const targetMs =
@@ -1041,7 +1042,7 @@ function HomeWorkCarousel({
       startX: event.clientX,
       startTime: normalizeMarqueeTime(
         Number(marqueeAnim.current.currentTime ?? 0),
-        WORK_MARQUEE_DURATION_MS,
+        marqueeDurationMs,
       ),
       loopWidth,
       dragged: false,
@@ -1061,10 +1062,10 @@ function HomeWorkCarousel({
       event.currentTarget.setPointerCapture(event.pointerId);
     }
     if (!drag.dragged) return;
-    const deltaMs = (-dx / drag.loopWidth) * WORK_MARQUEE_DURATION_MS;
-    const next = normalizeMarqueeTime(drag.startTime + deltaMs, WORK_MARQUEE_DURATION_MS);
+    const deltaMs = (-dx / drag.loopWidth) * marqueeDurationMs;
+    const next = normalizeMarqueeTime(drag.startTime + deltaMs, marqueeDurationMs);
     anim.currentTime = next;
-    const idx = Math.floor((next / WORK_MARQUEE_DURATION_MS) * works.length) % works.length;
+    const idx = Math.floor((next / marqueeDurationMs) * works.length) % works.length;
     if (idx !== activeSlide.current) {
       activeSlide.current = idx;
       setActive(idx);
@@ -1107,14 +1108,6 @@ function HomeWorkCarousel({
               onMouseEnter={() => setHoverPaused(true)}
               onMouseLeave={() => setHoverPaused(false)}
             >
-              <span className="home-work-position" role="status">
-                <span aria-hidden="true">
-                  {String(active + 1).padStart(2, '0')} / {String(works.length).padStart(2, '0')}
-                </span>
-                <span className="sr-only">
-                  Project {active + 1} of {works.length}
-                </span>
-              </span>
               {!prefersReducedMotion && (
                 <button
                   className="home-work-control"
@@ -1217,11 +1210,6 @@ function HomeWorkCarousel({
                             image.src = WORK_IMAGE_FALLBACK;
                         }}
                       />
-                      {work.category && (
-                        <span className="home-work-project-category home-rounded">
-                          {work.category}
-                        </span>
-                      )}
                     </div>
                     <div className="home-work-project-info">
                       <div>
@@ -1341,8 +1329,8 @@ export function HomePage() {
   const heroLines = heading?.length ? heading : DEFAULT_HERO_TITLE;
   const stats = copy?.stats ?? STATS;
   const currentServices: ServicePreview[] = services.length ? services : SERVICES;
-  const webWorks = works.filter((work) => work.category?.trim().toLowerCase() === 'web');
-  const selectedWorks = (webWorks.length >= 7 ? webWorks : works).slice(0, 7);
+  const iotWorks = works.filter((work) => work.category?.trim().toLowerCase() === 'iot');
+  const selectedWorks = iotWorks.slice(0, 7);
   const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
   const steps = process?.steps ?? PROCESS_STEPS;
   const principles = process?.principles ?? DEFAULT_PRINCIPLES;
