@@ -1,6 +1,6 @@
 import * as Accordion from '@radix-ui/react-accordion';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FormEvent, RefCallback } from 'react';
+import type { FormEvent, KeyboardEvent, RefCallback } from 'react';
 import DOMPurify from 'dompurify';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -16,6 +16,7 @@ import {
   Mail,
   MapPin,
   MoveDown,
+  MoveLeft,
   MoveRight,
   PanelsTopLeft,
   Pause,
@@ -773,6 +774,205 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
   );
 }
 
+const WORK_IMAGE_FALLBACK =
+  'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format';
+
+function getWorkScrollStops(track: HTMLUListElement) {
+  const start =
+    track.firstElementChild instanceof HTMLElement ? track.firstElementChild.offsetLeft : 0;
+  const end = track.scrollWidth - track.clientWidth;
+  return Array.from(track.children, (slide) =>
+    slide instanceof HTMLElement ? Math.min(slide.offsetLeft - start, end) : 0,
+  );
+}
+
+function HomeWorkCarousel({
+  works,
+  entranceRef,
+}: {
+  works: WorkPreview[];
+  entranceRef: RefCallback<HTMLElement>;
+}) {
+  const track = useRef<HTMLUListElement>(null);
+  const [active, setActive] = useState(0);
+  const activeSlide = useRef(0);
+  const trackWidth = useRef(0);
+  const hasSlides = works.length > 1;
+
+  useEffect(() => {
+    const element = track.current;
+    if (!element || !hasSlides || !('ResizeObserver' in window)) return;
+    trackWidth.current = element.clientWidth;
+
+    const observer = new ResizeObserver(() => {
+      if (element.clientWidth === trackWidth.current) return;
+      trackWidth.current = element.clientWidth;
+      element.scrollTo({
+        left: getWorkScrollStops(element)[activeSlide.current],
+        behavior: 'instant',
+      });
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [hasSlides]);
+
+  function syncActiveSlide() {
+    if (!track.current) return;
+    if (trackWidth.current && track.current.clientWidth !== trackWidth.current) return;
+    const offset = track.current.scrollLeft;
+    const stops = getWorkScrollStops(track.current);
+    const closest = stops.reduce(
+      (best, stop, index) =>
+        Math.abs(stop - offset) < Math.abs(stops[best] - offset) ? index : best,
+      0,
+    );
+    activeSlide.current = closest;
+    setActive(closest);
+  }
+
+  function moveTo(index: number) {
+    if (!track.current || index < 0 || index >= works.length) return;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.current.scrollTo({
+      left: getWorkScrollStops(track.current)[index],
+      behavior: reducedMotion ? 'instant' : 'smooth',
+    });
+  }
+
+  function handleTrackKey(event: KeyboardEvent<HTMLUListElement>) {
+    if (event.target !== event.currentTarget || !hasSlides) return;
+
+    const destinations: Record<string, number> = {
+      ArrowLeft: active - 1,
+      ArrowRight: active + 1,
+      Home: 0,
+      End: works.length - 1,
+    };
+    const index = destinations[event.key];
+    if (index === undefined) return;
+    event.preventDefault();
+    moveTo(index);
+  }
+
+  return (
+    <section
+      className="home-section home-surface-alt home-work-carousel"
+      aria-labelledby="home-work-title"
+      aria-roledescription={hasSlides ? 'carousel' : undefined}
+    >
+      <div className="home-wrap">
+        <div className="home-work-heading" ref={entranceRef}>
+          <div>
+            <SectionLabel>Selected Work</SectionLabel>
+            <h2 id="home-work-title">From brief to real-world results.</h2>
+          </div>
+          {hasSlides && (
+            <div className="home-work-controls">
+              <span className="home-work-position" role="status">
+                <span aria-hidden="true">
+                  {String(active + 1).padStart(2, '0')} / {String(works.length).padStart(2, '0')}
+                </span>
+                <span className="sr-only">
+                  Project {active + 1} of {works.length}
+                </span>
+              </span>
+              <button
+                className="home-work-control"
+                type="button"
+                aria-label="Previous project"
+                aria-controls="home-work-track"
+                aria-disabled={active === 0}
+                onClick={() => moveTo(active - 1)}
+              >
+                <MoveLeft size={19} aria-hidden="true" />
+              </button>
+              <button
+                className="home-work-control"
+                type="button"
+                aria-label="Next project"
+                aria-controls="home-work-track"
+                aria-disabled={active === works.length - 1}
+                onClick={() => moveTo(active + 1)}
+              >
+                <MoveRight size={19} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div ref={entranceRef}>
+          <ul
+            id="home-work-track"
+            ref={track}
+            className="home-work-slides"
+            data-peek={hasSlides ? (active === works.length - 1 ? 'left' : 'right') : undefined}
+            aria-label="Selected case studies"
+            tabIndex={hasSlides ? 0 : undefined}
+            onKeyDown={handleTrackKey}
+            onScroll={syncActiveSlide}
+          >
+            {works.map((work, index) => {
+              const titleId = 'home-project-title-' + index;
+              const imageSrc = work.image
+                ? (LEGACY_WORK_IMAGES[work.image] ?? work.image)
+                : WORK_IMAGE_FALLBACK;
+              const tagline =
+                work.tagline &&
+                (work.tagline.length > 100 ? work.tagline.slice(0, 100) + '...' : work.tagline);
+
+              return (
+                <li className="home-work-slide" key={work.slug}>
+                  <Link
+                    to={`/works/${work.slug}`}
+                    className="home-work-project home-rounded"
+                    aria-labelledby={titleId}
+                  >
+                    <div className="home-work-project-image">
+                      <img
+                        src={imageSrc}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        onError={(event) => {
+                          const image = event.currentTarget;
+                          if (image.getAttribute('src') !== WORK_IMAGE_FALLBACK)
+                            image.src = WORK_IMAGE_FALLBACK;
+                        }}
+                      />
+                      {work.category && (
+                        <span className="home-work-project-category home-rounded">
+                          {work.category}
+                        </span>
+                      )}
+                    </div>
+                    <div className="home-work-project-info">
+                      <div>
+                        {work.client && <p className="home-work-project-client">{work.client}</p>}
+                        <h3 id={titleId} className="home-work-card-title">
+                          {work.title}
+                        </h3>
+                        {tagline && <p className="home-work-project-summary">{tagline}</p>}
+                      </div>
+                      <span className="home-work-project-link">
+                        View Case Study{' '}
+                        <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
+                      </span>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <ActionLink
+          action={{ label: 'Explore all case studies', url: '/works' }}
+          className="home-text-link home-work-browse"
+        />
+      </div>
+    </section>
+  );
+}
+
 export function HomePage() {
   const { openLeadDrawer } = useLeadDrawer();
   const prefersReducedMotion = useReducedMotion();
@@ -1053,107 +1253,7 @@ export function HomePage() {
       </section>
 
       {selectedWorks.length > 0 && (
-        <section className="home-section home-surface-alt" aria-labelledby="home-work-title">
-          <div className="home-wrap">
-            <div ref={entranceRef} className="home-section-head">
-              <div>
-                <SectionLabel>Selected Work</SectionLabel>
-                <h2 id="home-work-title">From brief to real-world results.</h2>
-              </div>
-              <ActionLink
-                action={{ label: 'Explore all case studies', url: '/works' }}
-                className="home-text-link"
-              />
-            </div>
-            <div className="home-work-entrances grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {selectedWorks.map((work) => {
-                const imageSrc = work.image ? (LEGACY_WORK_IMAGES[work.image] ?? work.image) : '';
-                const taglineText = work.tagline
-                  ? work.tagline.length > 100
-                    ? `${work.tagline.substring(0, 100)}...`
-                    : work.tagline
-                  : '';
-                return (
-                  <Link
-                    key={work.slug}
-                    ref={entranceRef}
-                    to={`/works/${work.slug}`}
-                    className="block h-full no-underline text-inherit home-rounded focus-visible:outline-2"
-                  >
-                    <div className="home-feature-card relative home-rounded group overflow-hidden h-full flex flex-col transition-all duration-300">
-                      {/* Visual Frame */}
-                      <div
-                        className="relative aspect-[16/10] overflow-hidden w-full"
-                        style={{ borderBottom: '1px solid var(--home-rule, var(--home-line))' }}
-                      >
-                        <img
-                          src={
-                            imageSrc ||
-                            'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format'
-                          }
-                          alt={work.title}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).src =
-                              'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format';
-                          }}
-                        />
-                        {work.category && (
-                          <div
-                            className="absolute top-3.5 left-3.5 font-mono-z text-[0.62rem] font-bold uppercase tracking-widest px-3 py-1 home-rounded text-white z-10"
-                            style={{
-                              background: 'var(--home-blue)',
-                              border: '1px solid rgba(255,255,255,0.25)',
-                            }}
-                          >
-                            {work.category}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Body */}
-                      <div className="p-6 flex-1 flex flex-col justify-between">
-                        <div>
-                          {work.client && (
-                            <span
-                              className="font-mono-z text-[0.6rem] uppercase tracking-widest block mb-1.5"
-                              style={{ color: 'var(--home-muted)' }}
-                            >
-                              {work.client}
-                            </span>
-                          )}
-                          <h3 className="home-work-card-title font-display text-xl font-bold mb-3 transition-colors duration-200">
-                            {work.title}
-                          </h3>
-                          {taglineText && (
-                            <p
-                              className="text-xs leading-relaxed mb-6"
-                              style={{ color: 'var(--home-muted)', lineHeight: '1.7' }}
-                            >
-                              {taglineText}
-                            </p>
-                          )}
-                        </div>
-
-                        <div
-                          className="flex items-center gap-1.5 font-mono-z text-[0.65rem] uppercase tracking-widest pt-4 group-hover:gap-2.5 transition-all duration-200"
-                          style={{
-                            borderTop: '1px solid var(--home-rule, var(--home-line))',
-                            color: 'var(--home-accent-text)',
-                          }}
-                        >
-                          View Case Study <MoveRight size={16} aria-hidden="true" />
-                        </div>
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        <HomeWorkCarousel works={selectedWorks} entranceRef={entranceRef} />
       )}
 
       <section id="about" className="home-section home-about" aria-labelledby="home-about-title">
