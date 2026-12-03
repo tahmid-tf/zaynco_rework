@@ -90,6 +90,7 @@ export function Root() {
     path === '/products' ||
     path === '/brief' ||
     path === '/contact' ||
+    /^\/articles(?:\/|$)/.test(path) ||
     /^\/services(?:\/|$)/.test(path) ||
     /^\/works(?:\/|$)/.test(path);
   const defaultTheme = useRef(isHome ? 'dark' : 'system');

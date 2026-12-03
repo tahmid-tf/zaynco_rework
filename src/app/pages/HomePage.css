@@ -32,7 +32,8 @@
   .zayn-services,
   .zayn-products,
   .zayn-brief,
-  .zayn-contact
+  .zayn-contact,
+  .zayn-articles
 ) {
   background: var(--home-paper);
   color: var(--home-text);
@@ -56,7 +57,8 @@
     .zayn-services,
     .zayn-products,
     .zayn-brief,
-    .zayn-contact
+    .zayn-contact,
+    .zayn-articles
   )
   :focus-visible,
 .zayn-light-layout .home-navigation :focus-visible {
@@ -81,7 +83,8 @@
     .zayn-services,
     .zayn-products,
     .zayn-brief,
-    .zayn-contact
+    .zayn-contact,
+    .zayn-articles
   )
   :is(h1, h2, h3) {
   color: inherit;
@@ -97,7 +100,8 @@
     .zayn-services,
     .zayn-products,
     .zayn-brief,
-    .zayn-contact
+    .zayn-contact,
+    .zayn-articles
   )
   h2 {
   font-size: clamp(2.25rem, 4.8vw, 4.375rem);
@@ -114,7 +118,8 @@
     .zayn-services,
     .zayn-products,
     .zayn-brief,
-    .zayn-contact
+    .zayn-contact,
+    .zayn-articles
   )
   h3 {
   font-size: clamp(1.125rem, 1.75vw, 1.5rem);
@@ -184,7 +189,8 @@
     .zayn-services,
     .zayn-products,
     .zayn-brief,
-    .zayn-contact
+    .zayn-contact,
+    .zayn-articles
   )
   .lucide,
 .zayn-light-layout :is(.home-navigation, .site-footer, .home-quick-actions-panel) .lucide {
@@ -1474,7 +1480,8 @@ a:focus-visible .home-feature-card {
       .zayn-services,
       .zayn-products,
       .zayn-brief,
-      .zayn-contact
+      .zayn-contact,
+      .zayn-articles
     )
     *,
   :is(
@@ -1485,7 +1492,8 @@ a:focus-visible .home-feature-card {
       .zayn-services,
       .zayn-products,
       .zayn-brief,
-      .zayn-contact
+      .zayn-contact,
+      .zayn-articles
     )
     *::before,
   :is(
@@ -1496,7 +1504,8 @@ a:focus-visible .home-feature-card {
       .zayn-services,
       .zayn-products,
       .zayn-brief,
-      .zayn-contact
+      .zayn-contact,
+      .zayn-articles
     )
     *::after {
     transition-duration: 0s !important;
