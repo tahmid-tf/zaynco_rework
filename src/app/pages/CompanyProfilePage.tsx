@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { ExternalLink, FileText, ImageIcon, Mail, MoveRight } from 'lucide-react';
+import { ImageIcon, Mail, MoveRight } from 'lucide-react';
 import { SEO } from '../components/seo/SEO';
 import './CompanyProfilePage.css';
 
 type Project = { name: string; img: string };
 type Logo = { name: string; logo: string };
 type ProfileSection<T> = { label?: string; h2?: string; intro?: string; items?: T[] };
-type Presentation = { url?: string; canva_url?: string; credit_label?: string };
+type Presentation = { url?: string; credit_label?: string };
 type ProfileContent = {
   hero?: { label?: string; title_lines?: string[]; subtitle?: string };
   embed?: Presentation;
@@ -349,24 +349,8 @@ export function CompanyProfilePage() {
         </p>
       </header>
 
-      <section className="home-wrap profile-deck" aria-labelledby="profile-deck-title">
+      <section className="home-wrap profile-deck" aria-label={credit}>
         <div className="home-feature-card home-rounded profile-deck-frame">
-          <div className="profile-deck-toolbar">
-            <h2 id="profile-deck-title">
-              <span className="home-icon-tile" aria-hidden="true">
-                <FileText size={20} />
-              </span>
-              {credit}
-            </h2>
-            <a
-              href={embed?.canva_url || PROFILE_CANVA_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="home-button home-button-outline"
-            >
-              Open in Canva <ExternalLink size={16} aria-hidden="true" />
-            </a>
-          </div>
           <div className="profile-deck-content">
             <iframe
               src={embed?.url || PROFILE_CANVA_URL + '?embed'}

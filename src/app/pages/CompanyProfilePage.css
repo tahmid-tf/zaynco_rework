@@ -43,37 +43,8 @@
   overflow: hidden;
 }
 
-.profile-deck-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 20px;
-  padding: clamp(12px, 1.6vw, 22px);
-}
-
-.zayn-profile .profile-deck-toolbar h2 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: clamp(1.125rem, 2vw, 1.5rem);
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
-}
-
-.profile-deck-toolbar .home-icon-tile {
-  width: 42px;
-  height: 42px;
-}
-
-.profile-deck-toolbar .home-button {
-  min-height: 44px;
-}
-
 .profile-deck-content {
   aspect-ratio: 16 / 9;
-  border-top: 1px solid var(--home-line);
   background: var(--home-paper-alt);
 }
 
