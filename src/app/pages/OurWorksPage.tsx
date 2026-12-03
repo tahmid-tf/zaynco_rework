@@ -528,18 +528,21 @@ export function OurWorksPage() {
         )
       ) : (
         <>
-          <header className="home-wrap works-hero">
+          <header className="home-wrap home-centered-hero">
             <p className="home-kicker">{content?.hero?.label || 'Case Studies'}</p>
             <h1>
               {heroLines.map((line, index) => (
                 <span key={index}>{line} </span>
               ))}
             </h1>
-            <p className="works-lead">
+            <p className="home-centered-hero-copy">
               {content?.hero?.subtitle ||
                 'We build tools that solve genuine business problems. Explore our technical portfolios spanning enterprise web systems, native mobile platforms, and IoT hardware installations.'}
             </p>
-            <a href="#case-studies" className="home-button home-button-outline works-hero-link">
+            <a
+              href="#case-studies"
+              className="home-button home-button-outline home-centered-hero-link"
+            >
               Browse case studies <ArrowDown size={16} aria-hidden="true" />
             </a>
           </header>

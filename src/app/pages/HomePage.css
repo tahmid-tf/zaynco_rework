@@ -33,7 +33,9 @@
   .zayn-products,
   .zayn-brief,
   .zayn-contact,
-  .zayn-articles
+  .zayn-articles,
+  .zayn-career,
+  .zayn-legal
 ) {
   background: var(--home-paper);
   color: var(--home-text);
@@ -58,7 +60,9 @@
     .zayn-products,
     .zayn-brief,
     .zayn-contact,
-    .zayn-articles
+    .zayn-articles,
+    .zayn-career,
+    .zayn-legal
   )
   :focus-visible,
 .zayn-light-layout .home-navigation :focus-visible {
@@ -84,7 +88,9 @@
     .zayn-products,
     .zayn-brief,
     .zayn-contact,
-    .zayn-articles
+    .zayn-articles,
+    .zayn-career,
+    .zayn-legal
   )
   :is(h1, h2, h3) {
   color: inherit;
@@ -101,7 +107,9 @@
     .zayn-products,
     .zayn-brief,
     .zayn-contact,
-    .zayn-articles
+    .zayn-articles,
+    .zayn-career,
+    .zayn-legal
   )
   h2 {
   font-size: clamp(2.25rem, 4.8vw, 4.375rem);
@@ -119,7 +127,9 @@
     .zayn-products,
     .zayn-brief,
     .zayn-contact,
-    .zayn-articles
+    .zayn-articles,
+    .zayn-career,
+    .zayn-legal
   )
   h3 {
   font-size: clamp(1.125rem, 1.75vw, 1.5rem);
@@ -190,7 +200,9 @@
     .zayn-products,
     .zayn-brief,
     .zayn-contact,
-    .zayn-articles
+    .zayn-articles,
+    .zayn-career,
+    .zayn-legal
   )
   .lucide,
 .zayn-light-layout :is(.home-navigation, .site-footer, .home-quick-actions-panel) .lucide {
@@ -257,6 +269,53 @@
 }
 
 .home-text-link:hover {
+  color: var(--home-accent-text);
+}
+
+.home-centered-hero {
+  display: grid;
+  justify-items: center;
+  padding-block: calc(var(--home-nav-height) + clamp(36px, 5.2vw, 76px)) clamp(42px, 4.8vw, 72px);
+  text-align: center;
+}
+
+.home-centered-hero .home-kicker {
+  justify-content: center;
+  margin-bottom: clamp(14px, 1.5vw, 20px);
+}
+
+.home-centered-hero h1 {
+  max-width: min(100%, 1080px);
+  font-size: clamp(2.35rem, 5.6vw, 4.8rem);
+  line-height: 1.04;
+  letter-spacing: -0.047em;
+  overflow-wrap: anywhere;
+}
+
+.home-centered-hero h1 span {
+  display: block;
+  text-wrap: balance;
+}
+
+.home-centered-hero h1 span:nth-child(2) {
+  color: var(--home-accent-text);
+}
+
+.home-centered-hero-copy {
+  max-width: 64ch;
+  margin-top: clamp(16px, 2vw, 26px);
+  color: var(--home-muted);
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.home-centered-hero-link {
+  margin-top: clamp(20px, 2.15vw, 30px);
+}
+
+.home-centered-hero-link svg {
   color: var(--home-accent-text);
 }
 
@@ -1481,7 +1540,9 @@ a:focus-visible .home-feature-card {
       .zayn-products,
       .zayn-brief,
       .zayn-contact,
-      .zayn-articles
+      .zayn-articles,
+      .zayn-career,
+      .zayn-legal
     )
     *,
   :is(
@@ -1493,7 +1554,9 @@ a:focus-visible .home-feature-card {
       .zayn-products,
       .zayn-brief,
       .zayn-contact,
-      .zayn-articles
+      .zayn-articles,
+      .zayn-career,
+      .zayn-legal
     )
     *::before,
   :is(
@@ -1505,7 +1568,9 @@ a:focus-visible .home-feature-card {
       .zayn-products,
       .zayn-brief,
       .zayn-contact,
-      .zayn-articles
+      .zayn-articles,
+      .zayn-career,
+      .zayn-legal
     )
     *::after {
     transition-duration: 0s !important;

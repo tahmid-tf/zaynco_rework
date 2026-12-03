@@ -90,6 +90,9 @@ export function Root() {
     path === '/products' ||
     path === '/brief' ||
     path === '/contact' ||
+    path === '/career' ||
+    path === '/privacy' ||
+    path === '/terms' ||
     /^\/articles(?:\/|$)/.test(path) ||
     /^\/services(?:\/|$)/.test(path) ||
     /^\/works(?:\/|$)/.test(path);

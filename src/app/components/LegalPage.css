@@ -1,0 +1,199 @@
+.legal-hero {
+  display: grid;
+  justify-items: center;
+  padding-block: calc(var(--home-nav-height) + clamp(30px, 4.4vw, 64px)) clamp(32px, 4.4vw, 64px);
+  text-align: center;
+}
+
+.legal-hero .home-kicker {
+  justify-content: center;
+}
+
+.legal-hero h1 {
+  max-width: 22ch;
+  font-size: clamp(2.3rem, 5vw, 4rem);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.legal-hero h1 span {
+  color: var(--home-accent-text);
+}
+
+.legal-hero > p:last-child {
+  max-width: 55ch;
+  margin-top: clamp(14px, 2vw, 22px);
+  color: var(--home-muted);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.legal-content {
+  padding-block: clamp(24px, 4vw, 56px) clamp(52px, 7vw, 96px);
+  border-top: 1px solid var(--home-line);
+  background: var(--home-paper-alt);
+}
+
+.legal-layout {
+  display: grid;
+  max-width: 1120px;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 4vw, 58px);
+}
+
+.zayn-legal {
+  overflow-wrap: anywhere;
+}
+
+.legal-contents {
+  position: sticky;
+  top: calc(var(--home-nav-height) + 20px);
+  max-height: calc(100dvh - var(--home-nav-height) - 40px);
+  border: 1px solid var(--home-line);
+  background: var(--home-card);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.legal-contents summary {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  border-radius: var(--home-radius);
+  background: var(--home-paper-alt);
+  color: var(--home-text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.legal-contents summary::-webkit-details-marker {
+  display: none;
+}
+
+.legal-contents summary svg {
+  flex: none;
+  color: var(--home-blue);
+  transition: transform 180ms ease;
+}
+
+.legal-contents[open] summary {
+  border-bottom: 1px solid var(--home-line);
+  border-radius: var(--home-radius) var(--home-radius) 0 0;
+}
+
+.legal-contents[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.legal-contents nav {
+  max-height: calc(100dvh - var(--home-nav-height) - 90px);
+  padding: 4px 14px;
+  overflow: auto;
+}
+
+.legal-contents li + li {
+  border-top: 1px solid var(--home-line);
+}
+
+.legal-contents a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 8px 0;
+  color: var(--home-muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.legal-contents a:is(:hover, :focus-visible),
+.legal-section a {
+  color: var(--home-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-contents :is(summary, a):focus-visible {
+  outline-offset: 2px;
+}
+
+.legal-document {
+  min-width: 0;
+  padding: 0 clamp(18px, 3.6vw, 52px);
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-card);
+}
+
+.legal-section {
+  padding-block: clamp(22px, 3vw, 40px);
+  color: var(--home-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.legal-section + .legal-section {
+  border-top: 1px solid var(--home-line);
+}
+
+.zayn-legal .legal-section h2 {
+  margin-bottom: 12px;
+  color: var(--home-text);
+  font-size: clamp(1.34rem, 2.4vw, 1.9rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+  scroll-margin-top: calc(var(--home-nav-height) + 20px);
+}
+
+.legal-section p + p,
+.legal-section ul {
+  margin-top: 12px;
+}
+
+.legal-section ul {
+  padding-inline-start: 1.3em;
+  list-style: disc;
+}
+
+.legal-section li + li {
+  margin-top: 7px;
+}
+
+.legal-section li::marker {
+  color: var(--home-accent-text);
+}
+
+.legal-section strong {
+  color: var(--home-text);
+}
+
+@media (max-width: 899px) {
+  .legal-layout {
+    max-width: 740px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .legal-contents {
+    position: static;
+    max-height: none;
+  }
+
+  .legal-contents nav {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 480px) {
+  .legal-hero h1 span {
+    display: block;
+  }
+}

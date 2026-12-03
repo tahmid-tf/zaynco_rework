@@ -205,6 +205,7 @@ function PackageCard({
         (custom ? ' products-card-quote' : '') +
         (product.id === 'growthsuite' ? ' products-card-highlight' : '')
       }
+      data-package={product.id}
       aria-labelledby={titleId}
     >
       <div className="products-price-panel">
