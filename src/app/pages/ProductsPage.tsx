@@ -189,11 +189,11 @@ function PackageCard({
   const actionContent = (
     <>
       {actionLabel}
-      <span className="products-action-reveal" aria-hidden="true">
+      <span className="products-action-fill" aria-hidden="true">
         {actionLabel}
       </span>
       <span className="products-action-icon" aria-hidden="true">
-        <MoveRight size={17} aria-hidden="true" />
+        <MoveRight size={17} />
       </span>
     </>
   );

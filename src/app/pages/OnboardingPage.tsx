@@ -29,9 +29,10 @@ import {
   DollarSign,
   HelpCircle,
 } from 'lucide-react';
-import { PageHero, SectionLabel, TiltCard, SERVICES, SEO } from '../_shared';
+import { SEO } from '../_shared';
 import { Turnstile } from '../components/Turnstile';
 import { useLeadSubmit } from '../lib/useLeadSubmit';
+import './OnboardingPage.css';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -148,56 +149,48 @@ const PROJECT_TYPES = [
     title: 'Web Development',
     desc: 'Corporate sites, CMS platforms, Laravel & WordPress, B2B/B2C eCommerce.',
     icon: Globe2,
-    color: '#8B5CF6',
   },
   {
     id: 'mobile-apps',
     title: 'Mobile Apps',
     desc: 'Native iOS & Android apps, React Native and Flutter cross-platform builds.',
     icon: Smartphone,
-    color: '#00E8FF',
   },
   {
     id: 'digital-marketing',
     title: 'Digital Marketing',
     desc: 'Technical SEO, search engine optimization, Google Ads, content marketing.',
     icon: TrendingUp,
-    color: '#10B981',
   },
   {
     id: 'ux-design',
     title: 'UX Design',
     desc: 'User research, Figma wireframing, interactive prototypes, usability testing.',
     icon: Palette,
-    color: '#F43F5E',
   },
   {
     id: 'iot-solutions',
     title: 'IoT Solutions',
     desc: 'Smart agricultural sensors, industrial automation, and Building Management Systems.',
     icon: Cpu,
-    color: '#F97316',
   },
   {
     id: 'branding',
     title: 'Branding',
     desc: 'Logo design, full visual identity, brand voice, and packaging systems.',
     icon: Layers,
-    color: '#A855F7',
   },
   {
     id: 'dpp',
     title: 'Digital Product Passport (DPP)',
     desc: 'ESPR regulatory compliance, GS1 QR codes, material traceability databases.',
     icon: Zap,
-    color: '#0D9488',
   },
   {
     id: 'offshore-staff-augmentation',
     title: 'Offshore Staff Augmentation',
     desc: 'Scale your team with vetted senior offshore software developers, QA, and DevOps engineers.',
     icon: Users,
-    color: '#EC4899',
   },
 ];
 
@@ -370,7 +363,12 @@ function loadSavedDraft(): { formData: OnboardingState; stepIndex: number } | nu
     const saved = typeof window !== 'undefined' ? localStorage.getItem(LOCAL_STORAGE_KEY) : null;
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (parsed && typeof parsed.formData === 'object' && typeof parsed.stepIndex === 'number') {
+      if (
+        parsed?.formData &&
+        typeof parsed.formData === 'object' &&
+        Number.isInteger(parsed.stepIndex) &&
+        parsed.stepIndex >= 0
+      ) {
         return parsed;
       }
     }
@@ -392,7 +390,9 @@ export function OnboardingPage() {
   });
   const [isCopied, setIsCopied] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { state, submit } = useLeadSubmit();
+  const stepHeadingRef = useRef<HTMLParagraphElement>(null);
+  const confirmationRef = useRef<HTMLHeadingElement>(null);
+  const { state, errors, submit } = useLeadSubmit();
   const [token, setToken] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [turnstileSiteKey, setTurnstileSiteKey] = useState('');
@@ -414,17 +414,9 @@ export function OnboardingPage() {
         localStorage.removeItem(LOCAL_STORAGE_KEY);
       } catch {}
       setHasRestoredDraft(false);
+      confirmationRef.current?.focus();
     }
   }, [state]);
-
-  const handleClearDraft = () => {
-    try {
-      localStorage.removeItem(LOCAL_STORAGE_KEY);
-    } catch {}
-    setFormData(INITIAL_STATE);
-    setStepIndex(0);
-    setHasRestoredDraft(false);
-  };
 
   // Fetch settings for Cloudflare Turnstile
   useEffect(() => {
@@ -488,8 +480,9 @@ export function OnboardingPage() {
     { id: 'contact', title: 'Final & Contact' },
   );
 
-  const currentStep = steps[stepIndex];
-  const progressPercent = Math.round((stepIndex / (steps.length - 1)) * 100);
+  const activeStepIndex = Math.min(stepIndex, steps.length - 1);
+  const currentStep = steps[activeStepIndex];
+  const progressPercent = Math.round((activeStepIndex / (steps.length - 1)) * 100);
 
   // Handle value setters
   const setField = (field: keyof OnboardingState, value: any) => {
@@ -675,16 +668,13 @@ ${filesStr}
     });
   };
 
-  const nextStep = () => {
-    if (stepIndex < steps.length - 1) {
-      setStepIndex(stepIndex + 1);
-    }
-  };
-
-  const prevStep = () => {
-    if (stepIndex > 0) {
-      setStepIndex(stepIndex - 1);
-    }
+  const moveToStep = (index: number) => {
+    if (index < 0 || index >= steps.length) return;
+    setStepIndex(index);
+    requestAnimationFrame(() => {
+      stepHeadingRef.current?.focus({ preventScroll: true });
+      stepHeadingRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
   };
 
   // Determine validation requirements for each step
@@ -703,8 +693,12 @@ ${filesStr}
     return false;
   };
 
+  const hero = pageData?.content_json?.hero;
+  const titleLines = hero?.title_lines?.filter((line: string) => line.trim());
+  const heroTitle = titleLines?.length ? titleLines : ['Solve Your Business', 'Core Challenges'];
+
   return (
-    <>
+    <div className="zayn-brief">
       <SEO
         title={pageData?.seo_title || 'Zaynco Project Planner'}
         description={
@@ -724,94 +718,45 @@ ${filesStr}
         ogImageAlt={pageData?.og_image_alt}
       />
 
-      <PageHero
-        label={pageData?.content_json?.hero?.label || 'Onboarding Discovery'}
-        accent="#2776ea"
-        title={
-          pageData?.content_json?.hero?.title_lines ? (
-            <>
-              {pageData.content_json.hero.title_lines.map((line: string, i: number) => (
-                <span key={i}>
-                  {i > 0 && <br />}
-                  {i === 1 ? (
-                    <span
-                      style={{
-                        background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
-                      }}
-                    >
-                      {line}
-                    </span>
-                  ) : (
-                    line
-                  )}
-                </span>
-              ))}
-            </>
-          ) : (
-            <>
-              {'Solve Your Business'}
-              <br />
-              <span
-                style={{
-                  background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}
-              >
-                Core Challenges
-              </span>
-            </>
-          )
-        }
-        subtitle={
-          pageData?.content_json?.hero?.subtitle ||
-          'Rather than asking for technical specifications, our interactive onboarding helps us understand your unique business problems, goals, and opportunities.'
-        }
-      />
+      <header className="home-wrap brief-hero">
+        <p className="home-kicker">{hero?.label || 'Onboarding Discovery'}</p>
+        <h1>
+          {heroTitle.map((line: string, index: number) => (
+            <span key={index}>{line} </span>
+          ))}
+        </h1>
+        <p className="brief-lead">
+          {hero?.subtitle ||
+            'Rather than asking for technical specifications, our interactive onboarding helps us understand your unique business problems, goals, and opportunities.'}
+        </p>
+      </header>
 
-      <section className="max-w-4xl mx-auto px-5 lg:px-8 pb-32 relative z-10">
+      <section className="brief-section" aria-label="Project brief">
         {state !== 'success' ? (
-          <div
-            className="rounded-3xl border p-6 md:p-12 overflow-hidden flex flex-col relative"
-            style={{
-              background: 'var(--card)',
-              borderColor: 'var(--border)',
-              backdropFilter: 'blur(16px)',
-              boxShadow: '0 24px 64px rgba(0,0,0,0.6)',
-            }}
-          >
+          <div className="home-feature-card home-rounded brief-card">
             {/* Stepper Header */}
-            <div className="mb-10">
-              <div className="flex justify-between items-center mb-3">
-                <span
-                  className="font-mono-z text-[0.62rem] uppercase tracking-[0.25em]"
-                  style={{ color: 'var(--muted-foreground)' }}
-                >
-                  Step {stepIndex + 1} of {steps.length} — {currentStep.title}
-                </span>
-                <span
-                  className="font-mono-z text-[0.62rem] uppercase tracking-wider font-bold"
-                  style={{ color: '#00E8FF' }}
-                >
-                  {progressPercent}% Completed
-                </span>
+            <div className="brief-stepper">
+              <div className="brief-stepper-top">
+                <div>
+                  <p className="brief-step-count">
+                    Step {activeStepIndex + 1} of {steps.length}
+                  </p>
+                  <p ref={stepHeadingRef} tabIndex={-1} className="brief-step-title">
+                    {currentStep.title}
+                  </p>
+                </div>
+                {hasRestoredDraft && <p className="brief-draft-status">Draft restored</p>}
               </div>
-              <div className="w-full h-1 bg-muted rounded-full overflow-hidden">
-                <motion.div
-                  className="h-full bg-gradient-to-r from-[#2776ea] to-[#00E8FF]"
-                  initial={{ width: '0%' }}
-                  animate={{ width: `${progressPercent}%` }}
-                  transition={{ duration: 0.35 }}
-                />
-              </div>
+              <progress
+                className="brief-progress"
+                value={progressPercent}
+                max={100}
+                aria-label="Brief progress"
+              />
             </div>
 
             {/* Viewports */}
-            <div className="min-h-[360px] flex flex-col justify-between">
+            <div className="brief-step-content">
               <AnimatePresence mode="wait">
                 {/* Step 1: Service */}
                 {currentStep.id === 'service' && (
@@ -837,10 +782,9 @@ ${filesStr}
                         const Icon = type.icon;
                         const isSelected = formData.projectType === type.id;
                         return (
-                          <div
+                          <button
                             key={type.id}
-                            role="button"
-                            tabIndex={0}
+                            type="button"
                             aria-pressed={isSelected}
                             onClick={() => {
                               setFormData((prev) => ({
@@ -849,43 +793,23 @@ ${filesStr}
                                 problemOption: '', // Reset sub-option
                               }));
                             }}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                setFormData((prev) => ({
-                                  ...prev,
-                                  projectType: type.id,
-                                  problemOption: '', // Reset sub-option
-                                }));
-                              }
-                            }}
-                            className="cursor-pointer rounded-xl p-5 border transition-all duration-300 relative group flex gap-4 items-center"
-                            style={{
-                              background: isSelected ? 'rgba(39,118,234,0.12)' : 'var(--card)',
-                              borderColor: isSelected ? '#2776ea' : 'var(--border)',
-                            }}
+                            className="home-rounded brief-service-option"
                           >
-                            <div
-                              className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                              style={{
-                                background: isSelected ? `${type.color}25` : 'var(--border)',
-                                color: isSelected ? type.color : 'var(--muted-foreground)',
-                              }}
-                            >
-                              <Icon size={20} />
-                            </div>
-                            <div>
-                              <h4 className="font-display font-bold text-sm text-[var(--foreground)] mb-1">
-                                {type.title}
-                              </h4>
-                              <p
-                                className="text-[0.7rem]"
-                                style={{ color: 'var(--muted-foreground)' }}
-                              >
-                                {type.desc}
-                              </p>
-                            </div>
-                          </div>
+                            <span className="home-icon-tile" aria-hidden="true">
+                              <Icon size={21} />
+                            </span>
+                            <span className="brief-service-copy">
+                              <strong>{type.title}</strong>
+                              <span>{type.desc}</span>
+                            </span>
+                            {isSelected && (
+                              <CheckCircle2
+                                className="brief-service-check"
+                                size={17}
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
                         );
                       })}
                     </div>
@@ -921,10 +845,11 @@ ${filesStr}
                             key={opt}
                             type="button"
                             onClick={() => setField('problemOption', opt)}
-                            className="w-full text-left p-4 rounded-xl border font-display text-sm transition-all duration-200"
+                            className="w-full text-left p-4 rounded-lg border font-display text-sm transition-all duration-200"
+                            aria-pressed={isSelected}
                             style={{
-                              background: isSelected ? 'rgba(39,118,234,0.12)' : 'var(--card)',
-                              borderColor: isSelected ? '#2776ea' : 'var(--border)',
+                              background: isSelected ? '#edf3fc' : 'var(--card)',
+                              borderColor: isSelected ? 'var(--home-blue)' : 'var(--border)',
                               color: isSelected ? 'var(--foreground)' : 'var(--muted-foreground)',
                             }}
                           >
@@ -932,11 +857,11 @@ ${filesStr}
                               <span
                                 className="w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0"
                                 style={{
-                                  borderColor: isSelected ? '#2776ea' : 'var(--border)',
+                                  borderColor: isSelected ? 'var(--home-blue)' : 'var(--border)',
                                 }}
                               >
                                 {isSelected && (
-                                  <span className="w-2 h-2 rounded-full bg-[#00E8FF]" />
+                                  <span className="w-2 h-2 rounded-full bg-[var(--home-blue)]" />
                                 )}
                               </span>
                               {opt}
@@ -1006,11 +931,10 @@ ${filesStr}
                                           setField(q.key as keyof OnboardingState, ans)
                                         }
                                         className="px-5 py-2.5 rounded-lg border text-xs font-display flex-1 transition-all"
+                                        aria-pressed={isSel}
                                         style={{
-                                          background: isSel
-                                            ? 'rgba(39,118,234,0.15)'
-                                            : 'var(--card)',
-                                          borderColor: isSel ? '#2776ea' : 'var(--border)',
+                                          background: isSel ? '#edf3fc' : 'var(--card)',
+                                          borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
                                           color: isSel
                                             ? 'var(--foreground)'
                                             : 'var(--muted-foreground)',
@@ -1049,7 +973,7 @@ ${filesStr}
                               value={formData.webUrl}
                               onChange={handleInputChange}
                               placeholder="https://example.com"
-                              className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors"
+                              className="brief-input"
                               style={{
                                 border: '1px solid var(--border)',
                                 color: 'var(--foreground)',
@@ -1072,7 +996,7 @@ ${filesStr}
                                 onChange={handleInputChange}
                                 rows={3}
                                 placeholder="Design, loading speed, navigation problems..."
-                                className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors resize-none"
+                                className="brief-input"
                                 style={{
                                   border: '1px solid var(--border)',
                                   color: 'var(--foreground)',
@@ -1094,7 +1018,7 @@ ${filesStr}
                                 onChange={handleInputChange}
                                 rows={3}
                                 placeholder="Good copy, product catalog layout, search tools..."
-                                className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors resize-none"
+                                className="brief-input"
                                 style={{
                                   border: '1px solid var(--border)',
                                   color: 'var(--foreground)',
@@ -1116,7 +1040,7 @@ ${filesStr}
                                 onChange={handleInputChange}
                                 rows={3}
                                 placeholder="Links or names, and what details you like..."
-                                className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors resize-none"
+                                className="brief-input"
                                 style={{
                                   border: '1px solid var(--border)',
                                   color: 'var(--foreground)',
@@ -1158,10 +1082,11 @@ ${filesStr}
                                     key={type}
                                     type="button"
                                     onClick={() => setField('iotFacilityType', type)}
-                                    className="px-4 py-2 rounded-full border text-xs font-display transition-all"
+                                    className="px-4 py-2 rounded-lg border text-xs font-display transition-all"
+                                    aria-pressed={isSel}
                                     style={{
-                                      background: isSel ? 'rgba(39,118,234,0.15)' : 'var(--card)',
-                                      borderColor: isSel ? '#2776ea' : 'var(--border)',
+                                      background: isSel ? '#edf3fc' : 'var(--card)',
+                                      borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
                                       color: isSel
                                         ? 'var(--foreground)'
                                         : 'var(--muted-foreground)',
@@ -1189,7 +1114,7 @@ ${filesStr}
                                 value={formData.iotElectricityCost}
                                 onChange={handleInputChange}
                                 placeholder="e.g. $4,500 / month"
-                                className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors"
+                                className="brief-input"
                                 style={{
                                   border: '1px solid var(--border)',
                                   color: 'var(--foreground)',
@@ -1217,9 +1142,10 @@ ${filesStr}
                                       type="button"
                                       onClick={() => setField('iotSmartMeters', ans)}
                                       className="px-4 py-2.5 rounded-lg border text-xs font-display flex-1 transition-all"
+                                      aria-pressed={isSel}
                                       style={{
-                                        background: isSel ? 'rgba(39,118,234,0.15)' : 'var(--card)',
-                                        borderColor: isSel ? '#2776ea' : 'var(--border)',
+                                        background: isSel ? '#edf3fc' : 'var(--card)',
+                                        borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
                                         color: isSel
                                           ? 'var(--foreground)'
                                           : 'var(--muted-foreground)',
@@ -1253,7 +1179,7 @@ ${filesStr}
                               value={formData.dppCategory}
                               onChange={handleInputChange}
                               placeholder="e.g. Apparel / Electronics / Batteries"
-                              className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors"
+                              className="brief-input"
                               style={{
                                 border: '1px solid var(--border)',
                                 color: 'var(--foreground)',
@@ -1275,7 +1201,7 @@ ${filesStr}
                               value={formData.dppLabeling}
                               onChange={handleInputChange}
                               placeholder="e.g. Printed tags, QR codes, Barcode, None"
-                              className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors"
+                              className="brief-input"
                               style={{
                                 border: '1px solid var(--border)',
                                 color: 'var(--foreground)',
@@ -1297,7 +1223,7 @@ ${filesStr}
                               value={formData.dppGs1Prefix}
                               onChange={handleInputChange}
                               placeholder="e.g. 1234567"
-                              className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors"
+                              className="brief-input"
                               style={{
                                 border: '1px solid var(--border)',
                                 color: 'var(--foreground)',
@@ -1319,7 +1245,7 @@ ${filesStr}
                               value={formData.dppDeadline}
                               onChange={handleInputChange}
                               placeholder="e.g. End of 2026"
-                              className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors"
+                              className="brief-input"
                               style={{
                                 border: '1px solid var(--border)',
                                 color: 'var(--foreground)',
@@ -1365,8 +1291,11 @@ ${filesStr}
                           value={formData.companyName}
                           onChange={handleInputChange}
                           placeholder="e.g. Acme Corp"
-                          className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors"
-                          style={{ border: '1px solid var(--border)', color: 'var(--foreground)' }}
+                          className="brief-input"
+                          style={{
+                            border: '1px solid var(--border)',
+                            color: 'var(--foreground)',
+                          }}
                         />
                       </div>
 
@@ -1384,8 +1313,11 @@ ${filesStr}
                           value={formData.industry}
                           onChange={handleInputChange}
                           placeholder="e.g. Manufacturing, Retail, Healthcare"
-                          className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors"
-                          style={{ border: '1px solid var(--border)', color: 'var(--foreground)' }}
+                          className="brief-input"
+                          style={{
+                            border: '1px solid var(--border)',
+                            color: 'var(--foreground)',
+                          }}
                         />
                       </div>
 
@@ -1403,8 +1335,11 @@ ${filesStr}
                           value={formData.businessWebsite}
                           onChange={handleInputChange}
                           placeholder="https://example.com"
-                          className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors"
-                          style={{ border: '1px solid var(--border)', color: 'var(--foreground)' }}
+                          className="brief-input"
+                          style={{
+                            border: '1px solid var(--border)',
+                            color: 'var(--foreground)',
+                          }}
                         />
                       </div>
 
@@ -1422,8 +1357,11 @@ ${filesStr}
                           value={formData.country}
                           onChange={handleInputChange}
                           placeholder="e.g. United States, Germany"
-                          className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors"
-                          style={{ border: '1px solid var(--border)', color: 'var(--foreground)' }}
+                          className="brief-input"
+                          style={{
+                            border: '1px solid var(--border)',
+                            color: 'var(--foreground)',
+                          }}
                         />
                       </div>
 
@@ -1446,10 +1384,11 @@ ${filesStr}
                                 key={sz}
                                 type="button"
                                 onClick={() => setField('companySize', sz)}
-                                className="px-4 py-2 rounded-full border text-xs font-display transition-all"
+                                className="px-4 py-2 rounded-lg border text-xs font-display transition-all"
+                                aria-pressed={isSel}
                                 style={{
-                                  background: isSel ? 'rgba(39,118,234,0.15)' : 'var(--card)',
-                                  borderColor: isSel ? '#2776ea' : 'var(--border)',
+                                  background: isSel ? '#edf3fc' : 'var(--card)',
+                                  borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
                                   color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
                                 }}
                               >
@@ -1493,10 +1432,11 @@ ${filesStr}
                             type="button"
                             disabled={isLimitReached}
                             onClick={() => handleToggleGoal(goal)}
-                            className="w-full text-left p-4 rounded-xl border text-sm font-display transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                            className="w-full text-left p-4 rounded-lg border text-sm font-display transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                            aria-pressed={isSelected}
                             style={{
-                              background: isSelected ? 'rgba(39,118,234,0.12)' : 'var(--card)',
-                              borderColor: isSelected ? '#2776ea' : 'var(--border)',
+                              background: isSelected ? '#edf3fc' : 'var(--card)',
+                              borderColor: isSelected ? 'var(--home-blue)' : 'var(--border)',
                               color: isSelected ? 'var(--foreground)' : 'var(--muted-foreground)',
                             }}
                           >
@@ -1504,11 +1444,11 @@ ${filesStr}
                               <span
                                 className="w-4 h-4 rounded border flex items-center justify-center flex-shrink-0"
                                 style={{
-                                  borderColor: isSelected ? '#2776ea' : 'var(--border)',
+                                  borderColor: isSelected ? 'var(--home-blue)' : 'var(--border)',
                                 }}
                               >
                                 {isSelected && (
-                                  <span className="w-2.5 h-2.5 rounded bg-[#00E8FF]" />
+                                  <span className="w-2.5 h-2.5 rounded bg-[var(--home-blue)]" />
                                 )}
                               </span>
                               {goal}
@@ -1559,10 +1499,11 @@ ${filesStr}
                                 key={lvl}
                                 type="button"
                                 onClick={() => setField('progressLevel', lvl)}
-                                className="px-4 py-2 rounded-full border text-xs font-display transition-all"
+                                className="px-4 py-2 rounded-lg border text-xs font-display transition-all"
+                                aria-pressed={isSel}
                                 style={{
-                                  background: isSel ? 'rgba(39,118,234,0.15)' : 'var(--card)',
-                                  borderColor: isSel ? '#2776ea' : 'var(--border)',
+                                  background: isSel ? '#edf3fc' : 'var(--card)',
+                                  borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
                                   color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
                                 }}
                               >
@@ -1592,10 +1533,11 @@ ${filesStr}
                                 key={asset}
                                 type="button"
                                 onClick={() => handleToggleAsset(asset)}
-                                className="px-4 py-2 rounded-full border text-xs font-display transition-all"
+                                className="px-4 py-2 rounded-lg border text-xs font-display transition-all"
+                                aria-pressed={isSel}
                                 style={{
-                                  background: isSel ? 'rgba(16,185,129,0.15)' : 'var(--card)',
-                                  borderColor: isSel ? '#10B981' : 'var(--border)',
+                                  background: isSel ? '#edf3fc' : 'var(--card)',
+                                  borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
                                   color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
                                 }}
                               >
@@ -1648,10 +1590,11 @@ ${filesStr}
                                 key={b}
                                 type="button"
                                 onClick={() => setField('budget', b)}
-                                className="px-4 py-2.5 rounded-full border text-xs font-display transition-all"
+                                className="px-4 py-2.5 rounded-lg border text-xs font-display transition-all"
+                                aria-pressed={isSel}
                                 style={{
-                                  background: isSel ? 'rgba(39,118,234,0.15)' : 'var(--card)',
-                                  borderColor: isSel ? '#2776ea' : 'var(--border)',
+                                  background: isSel ? '#edf3fc' : 'var(--card)',
+                                  borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
                                   color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
                                 }}
                               >
@@ -1681,10 +1624,11 @@ ${filesStr}
                                 key={t}
                                 type="button"
                                 onClick={() => setField('timeline', t)}
-                                className="px-4 py-2.5 rounded-full border text-xs font-display transition-all"
+                                className="px-4 py-2.5 rounded-lg border text-xs font-display transition-all"
+                                aria-pressed={isSel}
                                 style={{
-                                  background: isSel ? 'rgba(39,118,234,0.15)' : 'var(--card)',
-                                  borderColor: isSel ? '#2776ea' : 'var(--border)',
+                                  background: isSel ? '#edf3fc' : 'var(--card)',
+                                  borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
                                   color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
                                 }}
                               >
@@ -1720,7 +1664,7 @@ ${filesStr}
 
                     <div className="space-y-4 pt-2">
                       <div
-                        className="rounded-xl p-3 text-[0.68rem] border"
+                        className="rounded-lg p-3 text-[0.68rem] border"
                         style={{
                           background: 'rgba(245,158,11,0.08)',
                           borderColor: 'rgba(245,158,11,0.3)',
@@ -1732,7 +1676,7 @@ ${filesStr}
                         <a
                           href="mailto:hello@zaynco.com"
                           className="font-semibold underline"
-                          style={{ color: '#2776ea' }}
+                          style={{ color: 'var(--home-blue)' }}
                         >
                           hello@zaynco.com
                         </a>{' '}
@@ -1750,9 +1694,9 @@ ${filesStr}
                             fileInputRef.current?.click();
                           }
                         }}
-                        className="cursor-pointer border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-2 transition-all hover:bg-white/5"
+                        className="cursor-pointer border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center gap-2 transition-all hover:bg-white/5"
                         style={{
-                          borderColor: 'rgba(255,255,255,0.15)',
+                          borderColor: 'var(--home-line)',
                           background: 'var(--muted)',
                         }}
                       >
@@ -1764,7 +1708,7 @@ ${filesStr}
                           className="hidden"
                           accept=".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg,.zip,.cad,.dwg"
                         />
-                        <UploadCloud size={32} style={{ color: '#2776ea' }} />
+                        <UploadCloud size={32} style={{ color: 'var(--home-blue)' }} />
                         <span className="text-sm font-semibold text-[var(--foreground)]">
                           Click to list filenames (not uploaded)
                         </span>
@@ -1781,11 +1725,11 @@ ${filesStr}
                           {formData.files.map((file, i) => (
                             <div
                               key={i}
-                              className="flex items-center justify-between p-3 rounded-xl border text-xs"
+                              className="flex items-center justify-between p-3 rounded-lg border text-xs"
                               style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
                             >
                               <span className="flex items-center gap-2 truncate">
-                                <FileCode size={14} style={{ color: '#00E8FF' }} />
+                                <FileCode size={14} style={{ color: 'var(--home-blue)' }} />
                                 <span className="font-medium text-[var(--foreground)] truncate">
                                   {file.name}
                                 </span>
@@ -1844,7 +1788,7 @@ ${filesStr}
                           aria-required="true"
                           value={formData.primaryProblem}
                           onChange={handleInputChange}
-                          className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors resize-none"
+                          className="brief-input"
                           style={{
                             border: '1px solid var(--border)',
                             color: 'var(--foreground)',
@@ -1870,7 +1814,7 @@ ${filesStr}
                             aria-required="true"
                             value={formData.name}
                             onChange={handleInputChange}
-                            className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors"
+                            className="brief-input"
                             style={{
                               border: '1px solid var(--border)',
                               color: 'var(--foreground)',
@@ -1894,7 +1838,7 @@ ${filesStr}
                             aria-required="true"
                             value={formData.email}
                             onChange={handleInputChange}
-                            className="w-full bg-white/40 dark:bg-card/60 border rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-[#2776ea] transition-colors"
+                            className="brief-input"
                             style={{
                               border: '1px solid var(--border)',
                               color: 'var(--foreground)',
@@ -1909,14 +1853,11 @@ ${filesStr}
               </AnimatePresence>
 
               {/* Navigation Actions bar */}
-              <div
-                className="flex justify-between items-center pt-8 mt-10 border-t"
-                style={{ borderColor: 'var(--border)' }}
-              >
-                {stepIndex > 0 ? (
+              <div className="brief-navigation">
+                {activeStepIndex > 0 ? (
                   <button
-                    onClick={prevStep}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full font-display text-xs text-[var(--muted-foreground)] hover:text-primary hover:bg-muted transition-all"
+                    onClick={() => moveToStep(activeStepIndex - 1)}
+                    className="home-button home-button-outline"
                   >
                     <ArrowLeft size={13} /> Back
                   </button>
@@ -1924,21 +1865,16 @@ ${filesStr}
                   <div />
                 )}
 
-                {stepIndex < steps.length - 1 ? (
+                {activeStepIndex < steps.length - 1 ? (
                   <button
                     disabled={isNextDisabled()}
-                    onClick={nextStep}
-                    className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full font-display font-bold text-xs transition-all duration-300 disabled:opacity-25 disabled:cursor-not-allowed hover:gap-2.5"
-                    style={{
-                      background: 'linear-gradient(135deg,#2776ea,#00317a)',
-                      color: '#fff',
-                      boxShadow: isNextDisabled() ? 'none' : '0 8px 24px rgba(39,118,234,0.25)',
-                    }}
+                    onClick={() => moveToStep(activeStepIndex + 1)}
+                    className="home-button home-button-accent"
                   >
                     Next Step <ArrowRight size={13} />
                   </button>
                 ) : (
-                  <div className="flex items-center gap-4">
+                  <div className="brief-submit-actions">
                     <input
                       type="text"
                       name="website"
@@ -1950,7 +1886,12 @@ ${filesStr}
                       onChange={(e) => setHoneypot(e.target.value)}
                     />
                     {turnstileSiteKey && (
-                      <Turnstile siteKey={turnstileSiteKey} onToken={setToken} />
+                      <Turnstile
+                        siteKey={turnstileSiteKey}
+                        onToken={setToken}
+                        theme="light"
+                        size="compact"
+                      />
                     )}
                     <button
                       disabled={
@@ -1961,15 +1902,7 @@ ${filesStr}
                         (turnstileSiteKey !== '' && !token)
                       }
                       onClick={triggerEmailDispatch}
-                      className="inline-flex items-center gap-1.5 px-7 py-3 rounded-full font-display font-bold text-xs transition-all duration-300 disabled:opacity-25 disabled:cursor-not-allowed hover:gap-2.5"
-                      style={{
-                        background: 'linear-gradient(135deg,#2776ea,#00E8FF)',
-                        color: '#fff',
-                        boxShadow:
-                          !formData.name || !formData.email || !formData.primaryProblem
-                            ? 'none'
-                            : '0 8px 30px rgba(39,118,234,0.25)',
-                      }}
+                      className="home-button home-button-accent"
                     >
                       {state === 'submitting' ? (
                         'Submitting...'
@@ -1982,30 +1915,31 @@ ${filesStr}
                   </div>
                 )}
               </div>
+              {state === 'error' && currentStep.id === 'contact' && (
+                <div className="brief-error" role="alert">
+                  {errors
+                    ? Object.entries(errors).map(([field, message]) => <p key={field}>{message}</p>)
+                    : 'Submission failed. Please try again.'}
+                </div>
+              )}
             </div>
           </div>
         ) : (
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="rounded-3xl border p-8 md:p-12 text-center space-y-8 flex flex-col items-center"
-            style={{
-              background: 'var(--card)',
-              borderColor: 'rgba(16,185,129,0.3)',
-              backdropFilter: 'blur(16px)',
-              boxShadow: '0 24px 64px rgba(0,0,0,0.15)',
-            }}
+            className="home-feature-card home-rounded brief-card brief-success"
           >
-            <div className="w-16 h-16 rounded-full bg-[#10B981]/10 border border-[#10B981]/40 flex items-center justify-center text-[#10B981]">
-              <CheckCircle2 size={36} className="animate-bounce" />
+            <div className="home-icon-tile brief-success-icon" aria-hidden="true">
+              <CheckCircle2 size={30} />
             </div>
 
             <div className="space-y-3">
-              <h3 className="font-display font-bold text-2xl md:text-3xl text-[var(--foreground)]">
+              <h2 ref={confirmationRef} tabIndex={-1}>
                 Project Brief Compiled!
-              </h3>
+              </h2>
               <p
-                className="text-xs max-w-md mx-auto animate-pulse"
+                className="brief-confirmation-copy"
                 style={{ color: 'var(--muted-foreground)', lineHeight: '1.7' }}
               >
                 Thank you,{' '}
@@ -2018,32 +1952,20 @@ ${filesStr}
 
             {/* Display formatted brief */}
             <div
-              className="w-full text-left p-6 rounded-xl border relative group"
+              className="w-full text-left home-rounded brief-summary border"
               style={{ background: 'var(--muted)', borderColor: 'var(--border)' }}
             >
-              <div className="absolute right-3 top-3 opacity-60 group-hover:opacity-100 transition-opacity">
-                <span className="text-[0.62rem] font-mono bg-white/5 border border-white/10 px-2 py-1 rounded">
-                  AI-Ready Executive Summary
-                </span>
-              </div>
-              <pre
-                className="font-mono-z text-[0.65rem] leading-relaxed max-h-[300px] overflow-y-auto whitespace-pre-wrap select-all pt-4"
-                style={{ color: 'var(--foreground)' }}
-              >
+              <p className="brief-step-count">AI-Ready Executive Summary</p>
+              <pre className="brief-summary-text" style={{ color: 'var(--foreground)' }}>
                 {generateSummaryText()}
               </pre>
             </div>
 
-            <div className="flex flex-wrap gap-4 justify-center pt-2">
+            <div className="home-actions brief-completion-actions">
               <button
                 type="button"
                 onClick={handleCopyBrief}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-mono-z text-[0.62rem] uppercase tracking-widest border transition-all duration-300 cursor-pointer"
-                style={{
-                  borderColor: isCopied ? '#10B981' : 'var(--border)',
-                  background: isCopied ? 'rgba(16,185,129,0.08)' : 'transparent',
-                  color: isCopied ? '#10B981' : 'var(--muted-foreground)',
-                }}
+                className="home-button home-button-outline"
               >
                 <Copy size={12} /> {isCopied ? 'Brief Copied!' : 'Copy Summary'}
               </button>
@@ -2054,8 +1976,7 @@ ${filesStr}
                   setFormData(INITIAL_STATE);
                   setToken('');
                 }}
-                className="inline-flex items-center gap-1.5 px-7 py-3 rounded-full font-display font-bold text-xs"
-                style={{ background: 'linear-gradient(135deg,#2776ea,#00317a)', color: '#fff' }}
+                className="home-button home-button-accent"
               >
                 Return to Homepage
               </Link>
@@ -2063,6 +1984,6 @@ ${filesStr}
           </motion.div>
         )}
       </section>
-    </>
+    </div>
   );
 }
