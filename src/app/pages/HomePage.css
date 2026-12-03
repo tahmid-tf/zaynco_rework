@@ -51,6 +51,21 @@
   color-scheme: light;
 }
 
+.zayn-home-layout {
+  --home-control-line: #c5cfdb;
+  --home-line: #edf0f4;
+  --home-rule: #eef1f4;
+  --home-radius-small: 4px;
+}
+
+.zayn-home hr {
+  height: 1px;
+  margin-block: 1.25em;
+  border: 0;
+  border-radius: 1px;
+  background: var(--home-rule);
+}
+
 :is(
     .zayn-home,
     .zayn-about,
@@ -237,7 +252,7 @@
 }
 
 .home-button-outline {
-  border-color: #b3bcc9;
+  border-color: var(--home-control-line, #b3bcc9);
   background: var(--home-paper);
   color: var(--home-text);
 }
@@ -513,7 +528,7 @@
   width: 46px;
   height: 46px;
   place-items: center;
-  border: 1px solid #b3bcc9;
+  border: 1px solid var(--home-control-line);
   border-radius: 50%;
   background: var(--home-paper);
   color: var(--home-text);
@@ -842,7 +857,7 @@ a:focus-visible .home-feature-card {
   gap: 20px 8vw;
   margin-top: clamp(40px, 6vw, 75px);
   padding-top: clamp(28px, 4vw, 52px);
-  border-top: 1px solid var(--home-line);
+  border-block-start: 1px solid var(--home-rule);
 }
 
 .home-countries h3 {
@@ -852,7 +867,7 @@ a:focus-visible .home-feature-card {
 .home-countries img {
   width: 22px;
   height: 15px;
-  border-radius: 2px;
+  border-radius: var(--home-radius-small);
   object-fit: cover;
 }
 
@@ -870,16 +885,16 @@ a:focus-visible .home-feature-card {
 
 #process + .home-technology .home-wrap {
   padding-top: clamp(34px, 5vw, 64px);
-  border-top: 1px solid var(--home-line);
+  border-block-start: 1px solid var(--home-rule);
 }
 
 .home-principles {
   margin-top: 28px;
-  border-top: 1px solid var(--home-line);
+  border-block-start: 1px solid var(--home-rule);
 }
 
 .home-principle {
-  border-bottom: 1px solid var(--home-line);
+  border-block-end: 1px solid var(--home-rule);
 }
 
 .home-principle-trigger {
@@ -1018,7 +1033,8 @@ a:focus-visible .home-feature-card {
   inset-block: 24px calc(-1 * (var(--process-step-gap) + 18px));
   inset-inline-start: calc((var(--process-marker-size) - 1px) / 2);
   width: 1px;
-  background: #becde1;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--home-rule) 92%, var(--home-blue));
   content: '';
 }
 
@@ -1207,7 +1223,7 @@ a:focus-visible .home-feature-card {
 /* Project invitation and inquiry */
 .home-cta {
   padding-block: clamp(42px, 6.6vw, 96px);
-  border-block: 1px solid var(--home-line);
+  border-block: 1px solid var(--home-rule);
   background: var(--home-paper-alt);
   color: var(--home-text);
 }
@@ -1336,7 +1352,7 @@ a:focus-visible .home-feature-card {
   min-height: 46px;
   margin-top: 6px;
   padding: 10px 13px;
-  border: 1px solid var(--home-line);
+  border: 1px solid var(--home-control-line, var(--home-line));
   border-radius: var(--home-radius);
   background: var(--home-paper);
   color: var(--home-text);

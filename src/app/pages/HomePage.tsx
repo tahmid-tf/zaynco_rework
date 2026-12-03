@@ -608,7 +608,7 @@ function ContactForm({ services }: { services: ServicePreview[] }) {
     >
       <div
         className="relative z-10 mb-6 pb-5"
-        style={{ borderBottom: '1px solid var(--home-line)' }}
+        style={{ borderBottom: '1px solid var(--home-rule, var(--home-line))' }}
       >
         <h3 className="font-display text-xl font-bold" style={{ color: 'var(--home-text)' }}>
           Send a Message
@@ -995,7 +995,7 @@ export function HomePage() {
                     <div
                       className="relative z-10 flex items-center gap-1.5 font-mono-z text-[0.65rem] uppercase tracking-widest pt-4 group-hover:gap-2.5 transition-all duration-200"
                       style={{
-                        borderTop: '1px solid var(--home-line)',
+                        borderTop: '1px solid var(--home-rule, var(--home-line))',
                         color: 'var(--home-text)',
                       }}
                     >
@@ -1040,7 +1040,7 @@ export function HomePage() {
                       {/* Visual Frame */}
                       <div
                         className="relative aspect-[16/10] overflow-hidden w-full"
-                        style={{ borderBottom: '1px solid var(--home-line)' }}
+                        style={{ borderBottom: '1px solid var(--home-rule, var(--home-line))' }}
                       >
                         <img
                           src={
@@ -1096,7 +1096,7 @@ export function HomePage() {
                         <div
                           className="flex items-center gap-1.5 font-mono-z text-[0.65rem] uppercase tracking-widest pt-4 group-hover:gap-2.5 transition-all duration-200"
                           style={{
-                            borderTop: '1px solid var(--home-line)',
+                            borderTop: '1px solid var(--home-rule, var(--home-line))',
                             color: 'var(--home-accent-text)',
                           }}
                         >

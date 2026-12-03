@@ -248,7 +248,7 @@ export function Root() {
   return (
     <LeadDrawerProvider>
       <div
-        className={`relative min-h-screen w-full overflow-x-clip${usesLightDesign ? ' zayn-light-layout' : ''}`}
+        className={`relative min-h-screen w-full overflow-x-clip${usesLightDesign ? ' zayn-light-layout' : ''}${isHome ? ' zayn-home-layout' : ''}`}
         style={{
           background: 'var(--background)',
           color: 'var(--foreground)',

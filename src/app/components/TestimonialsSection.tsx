@@ -43,7 +43,7 @@ function TestimonialCard({ item }: { item: Testimonial }) {
 
       <div
         className="relative z-10 flex items-center gap-3 mt-6 pt-4"
-        style={{ borderTop: '1px solid var(--home-line)' }}
+        style={{ borderTop: '1px solid var(--home-rule, var(--home-line))' }}
       >
         {item.avatar ? (
           <img
