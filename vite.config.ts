@@ -56,18 +56,18 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) {
-            if (id.includes('react') || id.includes('react-dom') || id.includes('react-router')) {
+            // Match package folders exactly: a plain "react" substring test also catches
+            // lucide-react and @tiptap/react, which drags admin-only code into every page.
+            if (/[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/.test(id)) {
               return 'vendor-core';
             }
-            if (id.includes('lucide-react')) {
-              return 'vendor-icons';
-            }
-            if (id.includes('motion')) {
-              return 'vendor-motion';
-            }
-            if (id.includes('@tiptap') || id.includes('prosemirror')) {
+            if (/[\\/]node_modules[\\/](@tiptap|prosemirror-[^\\/]+)[\\/]/.test(id)) {
               return 'vendor-editor';
             }
+            if (/[\\/]node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/.test(id)) {
+              return 'vendor-motion';
+            }
+            // Icons are left to Rollup so each page only ships the icons it imports.
           }
         },
       },

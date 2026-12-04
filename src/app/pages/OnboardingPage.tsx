@@ -33,6 +33,7 @@ import { SEO } from '../_shared';
 import { Turnstile } from '../components/Turnstile';
 import { useLeadSubmit } from '../lib/useLeadSubmit';
 import './OnboardingPage.css';
+import { fetchPublicJson } from '../lib/publicData';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -420,8 +421,7 @@ export function OnboardingPage() {
 
   // Fetch settings for Cloudflare Turnstile
   useEffect(() => {
-    fetch('/api/settings')
-      .then((res) => res.json())
+    fetchPublicJson<any>('/api/settings')
       .then((data: any) => {
         if (data.turnstileEnabled === '1' || data.turnstileEnabled === 'true') {
           setTurnstileSiteKey(

@@ -14,7 +14,21 @@
     <link rel="apple-touch-icon" href="/uploads/zaynco-square-logo-f1553f.webp" />
     <script>
       (function() {
-        fetch('/api/settings').then(function(r){ return r.json(); }).then(function(s){
+        // Start shared public requests while the app bundle downloads; the app reuses them
+        // through fetchPublicJson (src/app/lib/publicData.ts).
+        var prefetch = (window.__zayncoPrefetch = {});
+        function get(url) {
+          return (prefetch[url] = fetch(url).then(function(r){
+            if (!r.ok) throw new Error(url + ' returned ' + r.status);
+            return r.json();
+          }));
+        }
+        var path = window.location.pathname;
+        if (path.indexOf('/admin') !== 0) {
+          get('/api/navigation').catch(function(){});
+          if (path === '/' || path === '/home') get('/api/pages/home').catch(function(){});
+        }
+        get('/api/settings').then(function(s){
           var fav = (s && (s.brandFaviconUrl || s.siteFavicon)) ? (s.brandFaviconUrl || s.siteFavicon) : '';
           if (fav) {
             var links = document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]');

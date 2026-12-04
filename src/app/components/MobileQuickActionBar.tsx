@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Phone, FileText, Sparkles } from 'lucide-react';
 import { useLeadDrawer } from './LeadDrawer';
+import { fetchPublicJson } from '../lib/publicData';
 
 export function MobileQuickActionBar() {
   const { openLeadDrawer } = useLeadDrawer();
@@ -9,8 +10,7 @@ export function MobileQuickActionBar() {
   const [settings, setSettings] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    fetch('/api/settings')
-      .then((res) => res.json())
+    fetchPublicJson<any>('/api/settings')
       .then((data) => {
         if (data && typeof data === 'object') setSettings(data as Record<string, string>);
       })

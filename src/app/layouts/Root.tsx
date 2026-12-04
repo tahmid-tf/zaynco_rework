@@ -5,6 +5,7 @@ import { KEYFRAMES, Navbar, Footer, ChatWidget } from '../_shared';
 import { LeadDrawerProvider } from '../components/LeadDrawer';
 import { MobileQuickActionBar } from '../components/MobileQuickActionBar';
 import { applyFavicon } from '../lib/favicon';
+import { fetchPublicJson } from '../lib/publicData';
 
 const THEME_KEY = 'zaynco-theme';
 const SID_KEY = 'zaynco_sid';
@@ -115,8 +116,7 @@ export function Root() {
   // 2. Settings: scripts, custom CSS, theme colors + default mode.
   useEffect(() => {
     let applied = false;
-    fetch('/api/settings')
-      .then((res) => res.json())
+    fetchPublicJson<any>('/api/settings')
       .then((data: any) => {
         setSettings(data);
 

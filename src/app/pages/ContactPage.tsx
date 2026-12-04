@@ -7,6 +7,7 @@ import { SEO } from '../_shared';
 import { Turnstile } from '../components/Turnstile';
 import { useLeadSubmit } from '../lib/useLeadSubmit';
 import type { LeadPayload } from '../lib/leads';
+import { fetchPublicJson } from '../lib/publicData';
 
 type Office = {
   name?: string;
@@ -73,8 +74,7 @@ export function ContactPage() {
   const [token, setToken] = useState('');
   const [turnstileSiteKey, setTurnstileSiteKey] = useState('');
   useEffect(() => {
-    fetch('/api/settings')
-      .then((res) => res.json())
+    fetchPublicJson<any>('/api/settings')
       .then((data: any) => {
         if (data.turnstileEnabled === '1' || data.turnstileEnabled === 'true') {
           setTurnstileSiteKey(

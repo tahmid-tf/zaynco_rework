@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 declare global {
   interface Window {
@@ -77,9 +77,29 @@ export function Turnstile({
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
+  const [nearViewport, setNearViewport] = useState(
+    () => typeof window !== 'undefined' && !('IntersectionObserver' in window),
+  );
+
+  // Cloudflare's script and challenge are heavy third-party work, so wait until the form is
+  // about a screen away instead of running them on every page load.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!siteKey || nearViewport || !container) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        setNearViewport(true);
+      },
+      { rootMargin: '100% 0px' },
+    );
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [siteKey, nearViewport]);
 
   useEffect(() => {
-    if (!siteKey) return;
+    if (!siteKey || !nearViewport) return;
     let isMounted = true;
 
     loadScript()
@@ -120,7 +140,7 @@ export function Turnstile({
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey, size]);
+  }, [siteKey, size, nearViewport]);
 
   if (!siteKey) return null;
 

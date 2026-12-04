@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, CheckCircle2, Sparkles, Shield, ArrowRight } from 'lucide-react';
 import { Turnstile } from './Turnstile';
 import { useLeadSubmit } from '../lib/useLeadSubmit';
+import { fetchPublicJson } from '../lib/publicData';
 
 interface LeadDrawerContextType {
   isOpen: boolean;
@@ -75,8 +76,7 @@ function LeadDrawerModal({
   }, [defaultService]);
 
   useEffect(() => {
-    fetch('/api/settings')
-      .then((res) => res.json())
+    fetchPublicJson<any>('/api/settings')
       .then((data: any) => {
         if (data.turnstileEnabled === '1' || data.turnstileEnabled === 'true') {
           setTurnstileSiteKey(data.turnstileSiteKey || import.meta.env.VITE_TURNSTILE_SITE_KEY || '');

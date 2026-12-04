@@ -2,8 +2,8 @@ import DOMPurify from 'dompurify';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, useInView, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Link, useLocation } from 'react-router';
-import logoWhite from '../assets/zaynco-llc-logo-white.png';
-import logoDark from '../assets/zaynco-llc-logo.png';
+import logoWhite from '../assets/zaynco-llc-logo-white-nav.webp';
+import logoDark from '../assets/zaynco-llc-logo-nav.webp';
 import {
   Globe2,
   Smartphone,
@@ -42,6 +42,7 @@ import {
 
 import './components/Footer.css';
 import './components/NavigationDropdown.css';
+import { fetchPublicJson } from './lib/publicData';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -1120,8 +1121,7 @@ export function Navbar() {
   const [dbNavLinks, setDbNavLinks] = useState<any[]>([]);
 
   useEffect(() => {
-    fetch('/api/navigation')
-      .then((res) => res.json())
+    fetchPublicJson<any>('/api/navigation')
       .then((data) => {
         if (Array.isArray(data)) {
           setDbNavLinks(
@@ -1537,8 +1537,7 @@ export function Footer() {
   const [settings, setSettings] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    fetch('/api/navigation')
-      .then((res) => res.json())
+    fetchPublicJson<any>('/api/navigation')
       .then((data) => {
         if (Array.isArray(data)) {
           setFooterNav(
@@ -1552,8 +1551,7 @@ export function Footer() {
   }, []);
 
   useEffect(() => {
-    fetch('/api/settings')
-      .then((res) => res.json())
+    fetchPublicJson<any>('/api/settings')
       .then((data) => {
         if (data && typeof data === 'object') setSettings(data as Record<string, string>);
       })
