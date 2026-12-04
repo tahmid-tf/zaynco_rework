@@ -33,7 +33,7 @@
 .articles-library {
   min-height: 255px;
   padding-block: clamp(24px, 3.3vw, 48px) clamp(56px, 7vw, 104px);
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
   background: var(--home-paper-alt);
 }
 
@@ -54,7 +54,7 @@
 .articles-filters button {
   min-height: 44px;
   padding: 8px 15px;
-  border: 1px solid #b9c4d3;
+  border: 1px solid var(--home-control-line);
   border-radius: var(--home-radius);
   background: var(--home-paper);
   color: var(--home-text);
@@ -106,7 +106,7 @@
 }
 
 .articles-card:hover {
-  border-color: var(--home-blue);
+  border-color: var(--home-hover-line);
 }
 
 .articles-card:focus-visible,
@@ -120,7 +120,7 @@
   display: grid;
   aspect-ratio: 16 / 9;
   place-items: center;
-  border-bottom: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--home-rule);
   background: #edf2f8;
   color: var(--home-accent-text);
 }
@@ -201,7 +201,7 @@
   justify-content: space-between;
   margin-top: auto;
   padding-top: 15px;
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
 }
 
 .articles-author img {
@@ -252,7 +252,7 @@
   .articles-lead-card .articles-cover {
     min-height: 300px;
     aspect-ratio: auto;
-    border-right: 1px solid var(--home-line);
+    border-right: 1px solid var(--home-rule);
     border-bottom: 0;
   }
 

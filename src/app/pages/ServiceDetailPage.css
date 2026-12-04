@@ -80,7 +80,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px clamp(14px, 2vw, 26px);
-  border-bottom: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--home-rule);
   background: var(--home-paper-alt);
   font-family: var(--home-display);
   font-size: 1.3rem;
@@ -123,7 +123,7 @@
 }
 
 .detail-body {
-  border-block: 1px solid var(--home-line);
+  border-block: 1px solid var(--home-rule);
 }
 
 .detail-body-grid {
@@ -270,7 +270,7 @@
   justify-content: space-between;
   gap: 8px 14px;
   padding-block: 9px;
-  border-bottom: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--home-rule);
   font-size: 0.85rem;
 }
 
@@ -303,7 +303,7 @@
 }
 
 .detail-related-card:is(:hover, :focus-visible) {
-  border-color: var(--home-blue);
+  border-color: var(--home-hover-line);
 }
 
 .detail-related-action {
@@ -316,7 +316,7 @@
 }
 
 .detail-cta {
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
   text-align: center;
   overflow-wrap: anywhere;
 }

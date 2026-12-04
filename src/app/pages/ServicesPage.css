@@ -43,7 +43,7 @@
 
 .services-catalog.home-section {
   padding-top: clamp(28px, 4vw, 56px);
-  border-block: 1px solid var(--home-line);
+  border-block: 1px solid var(--home-rule);
 }
 
 .services-catalog-bar {
@@ -84,7 +84,7 @@
 .services-group-heading {
   margin-bottom: clamp(18px, 2vw, 26px);
   padding-bottom: clamp(14px, 1.6vw, 22px);
-  border-bottom: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--home-rule);
 }
 
 .zayn-services .services-group-heading h2 {
@@ -112,7 +112,7 @@
 }
 
 .services-card:is(:hover, :focus-visible) {
-  border-color: var(--home-blue);
+  border-color: var(--home-hover-line);
 }
 
 .services-card-top {
@@ -214,7 +214,7 @@
   justify-content: space-between;
   gap: 10px;
   padding-top: 14px;
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
   color: var(--home-accent-text);
   font-size: 0.92rem;
   font-weight: 700;

@@ -6,7 +6,10 @@
   --home-card: #fff;
   --home-text: #182230;
   --home-muted: #495569;
-  --home-line: #dce1e8;
+  --home-line: #edf0f4;
+  --home-rule: #eef1f4;
+  --home-control-line: #c5cfdb;
+  --home-hover-line: #a4b8d4;
   --home-accent-text: #2056ad;
   --home-display: 'Bricolage Grotesque', 'DM Sans', sans-serif;
   --home-max: 1280px;
@@ -52,9 +55,6 @@
 }
 
 .zayn-home-layout {
-  --home-control-line: #c5cfdb;
-  --home-line: #edf0f4;
-  --home-rule: #eef1f4;
   --home-radius-small: 4px;
 }
 
@@ -252,7 +252,7 @@
 }
 
 .home-button-outline {
-  border-color: var(--home-control-line, #b3bcc9);
+  border-color: var(--home-control-line);
   background: var(--home-paper);
   color: var(--home-text);
 }
@@ -756,7 +756,7 @@
 
 a:hover .home-feature-card,
 a:focus-visible .home-feature-card {
-  border-color: #a4b8d4;
+  border-color: var(--home-hover-line);
 }
 
 .home-section-head {

@@ -234,12 +234,6 @@
   color: var(--home-muted);
 }
 
-@media (max-width: 420px) {
-  .about-story-metrics {
-    grid-template-columns: repeat(auto-fit, minmax(50%, 1fr));
-  }
-}
-
 .about-team-card {
   overflow: hidden;
 }
@@ -275,7 +269,7 @@
 }
 
 .about-team-copy {
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
 }
 
 .about-meta {
@@ -321,7 +315,7 @@
   display: grid;
   gap: 12px;
   padding-block: 14px;
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
   font-size: 0.9rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -406,5 +400,19 @@
 
   .about-country-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .about-credentials {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-credentials .home-button {
+    grid-column: auto;
+  }
+
+  .about-story-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(50%, 1fr));
   }
 }

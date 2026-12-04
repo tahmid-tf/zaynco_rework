@@ -975,7 +975,6 @@ ${filesStr}
                               placeholder="https://example.com"
                               className="brief-input"
                               style={{
-                                border: '1px solid var(--border)',
                                 color: 'var(--foreground)',
                               }}
                             />
@@ -998,7 +997,6 @@ ${filesStr}
                                 placeholder="Design, loading speed, navigation problems..."
                                 className="brief-input"
                                 style={{
-                                  border: '1px solid var(--border)',
                                   color: 'var(--foreground)',
                                   lineHeight: '1.6',
                                 }}
@@ -1020,7 +1018,6 @@ ${filesStr}
                                 placeholder="Good copy, product catalog layout, search tools..."
                                 className="brief-input"
                                 style={{
-                                  border: '1px solid var(--border)',
                                   color: 'var(--foreground)',
                                   lineHeight: '1.6',
                                 }}
@@ -1042,7 +1039,6 @@ ${filesStr}
                                 placeholder="Links or names, and what details you like..."
                                 className="brief-input"
                                 style={{
-                                  border: '1px solid var(--border)',
                                   color: 'var(--foreground)',
                                   lineHeight: '1.6',
                                 }}
@@ -1116,7 +1112,6 @@ ${filesStr}
                                 placeholder="e.g. $4,500 / month"
                                 className="brief-input"
                                 style={{
-                                  border: '1px solid var(--border)',
                                   color: 'var(--foreground)',
                                 }}
                               />
@@ -1181,7 +1176,6 @@ ${filesStr}
                               placeholder="e.g. Apparel / Electronics / Batteries"
                               className="brief-input"
                               style={{
-                                border: '1px solid var(--border)',
                                 color: 'var(--foreground)',
                               }}
                             />
@@ -1203,7 +1197,6 @@ ${filesStr}
                               placeholder="e.g. Printed tags, QR codes, Barcode, None"
                               className="brief-input"
                               style={{
-                                border: '1px solid var(--border)',
                                 color: 'var(--foreground)',
                               }}
                             />
@@ -1225,7 +1218,6 @@ ${filesStr}
                               placeholder="e.g. 1234567"
                               className="brief-input"
                               style={{
-                                border: '1px solid var(--border)',
                                 color: 'var(--foreground)',
                               }}
                             />
@@ -1247,7 +1239,6 @@ ${filesStr}
                               placeholder="e.g. End of 2026"
                               className="brief-input"
                               style={{
-                                border: '1px solid var(--border)',
                                 color: 'var(--foreground)',
                               }}
                             />
@@ -1293,7 +1284,6 @@ ${filesStr}
                           placeholder="e.g. Acme Corp"
                           className="brief-input"
                           style={{
-                            border: '1px solid var(--border)',
                             color: 'var(--foreground)',
                           }}
                         />
@@ -1315,7 +1305,6 @@ ${filesStr}
                           placeholder="e.g. Manufacturing, Retail, Healthcare"
                           className="brief-input"
                           style={{
-                            border: '1px solid var(--border)',
                             color: 'var(--foreground)',
                           }}
                         />
@@ -1337,7 +1326,6 @@ ${filesStr}
                           placeholder="https://example.com"
                           className="brief-input"
                           style={{
-                            border: '1px solid var(--border)',
                             color: 'var(--foreground)',
                           }}
                         />
@@ -1359,7 +1347,6 @@ ${filesStr}
                           placeholder="e.g. United States, Germany"
                           className="brief-input"
                           style={{
-                            border: '1px solid var(--border)',
                             color: 'var(--foreground)',
                           }}
                         />
@@ -1790,7 +1777,6 @@ ${filesStr}
                           onChange={handleInputChange}
                           className="brief-input"
                           style={{
-                            border: '1px solid var(--border)',
                             color: 'var(--foreground)',
                             lineHeight: '1.6',
                           }}
@@ -1816,7 +1802,6 @@ ${filesStr}
                             onChange={handleInputChange}
                             className="brief-input"
                             style={{
-                              border: '1px solid var(--border)',
                               color: 'var(--foreground)',
                             }}
                             placeholder="John Doe"
@@ -1840,7 +1825,6 @@ ${filesStr}
                             onChange={handleInputChange}
                             className="brief-input"
                             style={{
-                              border: '1px solid var(--border)',
                               color: 'var(--foreground)',
                             }}
                             placeholder="john@example.com"

@@ -9,7 +9,7 @@
 }
 
 .not-found-header {
-  border-bottom: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--home-rule);
 }
 
 .not-found-header .home-wrap {
@@ -119,7 +119,7 @@
 }
 
 .not-found-link:is(:hover, :focus-visible) {
-  border-color: var(--home-blue);
+  border-color: var(--home-hover-line);
   background: var(--home-paper-alt);
 }
 
@@ -131,7 +131,7 @@
 
 .not-found-footer {
   padding-block: 15px;
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
   background: var(--home-paper-alt);
   text-align: center;
 }

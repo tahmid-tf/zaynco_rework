@@ -1,5 +1,5 @@
 .career-positions {
-  border-block: 1px solid var(--home-line);
+  border-block: 1px solid var(--home-rule);
   background: var(--home-paper-alt);
   scroll-margin-top: var(--home-nav-height);
 }
@@ -165,7 +165,7 @@
   height: 40px;
   flex: none;
   place-items: center;
-  border: 1px solid #c5cfdd;
+  border: 1px solid var(--home-control-line);
   border-radius: 50%;
   background: var(--home-card);
   color: var(--home-blue);
@@ -179,7 +179,7 @@
 
 .career-role-details {
   padding: clamp(14px, 2vw, 24px);
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
 }
 
 .career-role-details > * + * {
@@ -235,7 +235,7 @@ html:has(.career-dialog[open]) {
   align-items: start;
   gap: 12px;
   padding: 16px clamp(16px, 4vw, 30px);
-  border-bottom: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--home-rule);
   background: var(--home-paper-alt);
 }
 
@@ -290,7 +290,7 @@ html:has(.career-dialog[open]) {
   min-height: 44px;
   margin-top: 6px;
   padding: 9px 12px;
-  border: 1px solid #b9c4d3;
+  border: 1px solid var(--home-control-line);
   border-radius: var(--home-radius);
   font-size: 1rem;
   font-weight: 400;

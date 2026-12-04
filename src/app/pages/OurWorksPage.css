@@ -29,7 +29,7 @@
 .works-gallery.home-section {
   scroll-margin-block-start: var(--home-nav-height);
   padding-top: clamp(25px, 4vw, 56px);
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
   background: var(--home-paper-alt);
 }
 
@@ -52,7 +52,7 @@
 .works-filters button {
   min-height: 44px;
   padding: 8px 17px;
-  border: 1px solid var(--home-line);
+  border: 1px solid var(--home-control-line);
   border-radius: var(--home-radius);
   background: var(--home-paper);
   color: var(--home-text);
@@ -104,7 +104,7 @@
 }
 
 .works-card:is(:hover, :focus-visible) {
-  border-color: var(--home-blue);
+  border-color: var(--home-hover-line);
 }
 
 .works-image {
@@ -131,7 +131,7 @@
   flex-direction: column;
   align-items: flex-start;
   padding: clamp(16px, 1.9vw, 26px);
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
   overflow-wrap: anywhere;
 }
 
@@ -198,7 +198,7 @@
   gap: 10px;
   margin-top: auto;
   padding-top: 16px;
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
   color: var(--home-accent-text);
   font-size: 0.88rem;
   font-weight: 700;
@@ -280,7 +280,7 @@
 
 .works-detail-narrative section {
   padding-block: 18px 22px;
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
 }
 
 .works-detail-grid h2 {

@@ -32,7 +32,7 @@
 
 .legal-content {
   padding-block: clamp(24px, 4vw, 56px) clamp(52px, 7vw, 96px);
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
   background: var(--home-paper-alt);
 }
 
@@ -85,7 +85,7 @@
 }
 
 .legal-contents[open] summary {
-  border-bottom: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--home-rule);
   border-radius: var(--home-radius) var(--home-radius) 0 0;
 }
 
@@ -100,7 +100,7 @@
 }
 
 .legal-contents li + li {
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
 }
 
 .legal-contents a {
@@ -140,7 +140,7 @@
 }
 
 .legal-section + .legal-section {
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
 }
 
 .zayn-legal .legal-section h2 {

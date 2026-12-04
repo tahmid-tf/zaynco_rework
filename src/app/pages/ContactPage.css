@@ -33,7 +33,7 @@
 }
 
 .contact-direct {
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
   margin-top: 20px;
   padding-top: 14px;
 }
@@ -73,7 +73,7 @@
 
 .contact-body {
   padding-block: clamp(28px, 4.5vw, 68px) clamp(52px, 7vw, 100px);
-  border-top: 1px solid var(--home-line);
+  border-top: 1px solid var(--home-rule);
   background: var(--home-paper-alt);
 }
 
@@ -134,7 +134,7 @@
   width: 100%;
   margin-top: 7px;
   padding: 12px 14px;
-  border: 1px solid #bcc5d0;
+  border: 1px solid var(--home-control-line);
   border-radius: var(--home-radius);
   background: var(--home-paper);
   font: inherit;
@@ -177,7 +177,7 @@
   gap: 7px;
   min-height: 42px;
   padding: 8px 12px;
-  border: 1px solid #c5ceda;
+  border: 1px solid var(--home-control-line);
   border-radius: var(--home-radius);
   color: var(--home-muted);
   font-size: 0.875rem;
@@ -263,7 +263,7 @@
   margin-bottom: 20px;
 }
 .contact-office {
-  border-top: 1px solid #cbd3df;
+  border-top: 1px solid var(--home-rule);
   padding-block: 24px;
 }
 .contact-office-heading {
