@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import DOMPurify from 'dompurify';
 import {
   Award,
@@ -15,8 +16,11 @@ import {
   UserRound,
   Users,
 } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { SEO } from '../_shared';
+import { useCmsPage } from '../lib/cmsPage';
+import { responsiveSrcSet } from '../lib/imageSources';
+import { CountUpStats, parseCountUpValue, useEntrances } from '../lib/pageMotion';
 import './AboutPage.css';
 
 type SectionCopy = { label?: string; h2?: string; intro?: string };
@@ -270,12 +274,22 @@ function RichCopy({ text, className = '' }: { text?: string; className?: string 
 
 function AboutHeading({ id, label, title }: { id: string; label: string; title: string }) {
   return (
-    <div>
+    <div className="about-heading">
       <p className="home-kicker">{label}</p>
       <h2 id={id}>{title}</h2>
     </div>
   );
 }
+
+// flagcdn serves fixed widths; the flags are shown at 24px, so 40px and 80px cover 1x and 2x.
+function flagSources(flag: string) {
+  const match = /^(https:\/\/flagcdn\.com\/)w\d+(\/.+)$/.exec(flag);
+  if (!match) return { src: flag };
+  const [, origin, file] = match;
+  return { src: `${origin}w40${file}`, srcSet: `${origin}w80${file} 2x` };
+}
+
+const TEAM_PHOTO_SIZES = '(max-width: 530px) calc(100vw - 40px), (max-width: 959px) 46vw, 300px';
 
 function TeamPhoto({ src, name }: { src?: string; name: string }) {
   const [failed, setFailed] = useState(false);
@@ -285,6 +299,8 @@ function TeamPhoto({ src, name }: { src?: string; name: string }) {
       {src && !failed ? (
         <img
           src={src}
+          srcSet={responsiveSrcSet(src)}
+          sizes={TEAM_PHOTO_SIZES}
           alt={name}
           width="400"
           height="400"
@@ -300,30 +316,11 @@ function TeamPhoto({ src, name }: { src?: string; name: string }) {
 }
 
 export function AboutPage() {
-  const [pageData, setPageData] = useState<AboutPageData>();
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/pages/about', { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error('About page returned ' + response.status);
-        return response.json() as Promise<AboutPageData>;
-      })
-      .then((data) => {
-        if (typeof data?.content_json === 'string') {
-          try {
-            data.content_json = JSON.parse(data.content_json) as AboutContent;
-          } catch {
-            data.content_json = undefined;
-          }
-        }
-        setPageData(data);
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) console.error('Failed to fetch about page data:', error);
-      });
-    return () => controller.abort();
-  }, []);
+  const { page: pageData, heroReady } = useCmsPage<AboutPageData>('about');
+  const entranceRef = useEntrances();
+  const { hash } = useLocation();
+  // Off-screen sections skip rendering until needed, unless the visit targets a section.
+  const [lazySections] = useState(() => !hash);
 
   const copy = typeof pageData?.content_json === 'object' ? pageData.content_json : undefined;
   const { hero, credentials, countries, values, story, team, offices, cta } = copy ?? {};
@@ -334,14 +331,16 @@ export function AboutPage() {
   const stats = copy?.stats ?? DEFAULT_STATS;
   const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
   const milestones = story?.timeline ?? story?.items ?? TIMELINE;
-  const storyMetrics = story?.metric_chips ?? [
-    { value: '100%', label: 'IP Ownership' },
-    { value: '99.8%', label: 'SLA Delivery' },
-  ];
+  const storyMetrics = (
+    story?.metric_chips ?? [
+      { value: '100%', label: 'IP Ownership' },
+      { value: '99.8%', label: 'SLA Delivery' },
+    ]
+  ).map(({ value, label }) => parseCountUpValue(value, label));
   const teamMembers: TeamMember[] = team?.members?.length ? team.members : TEAM;
 
   return (
-    <div className="zayn-about">
+    <div className={'zayn-about' + (lazySections ? ' about-lazy-sections' : '')}>
       <SEO
         title={pageData?.seo_title || 'About Our Agency'}
         description={
@@ -359,7 +358,7 @@ export function AboutPage() {
 
       <section className="about-hero" aria-labelledby="about-title">
         <div className="home-wrap about-hero-grid">
-          <div className="about-hero-copy">
+          <div className="about-hero-copy" data-hero-ready={heroReady ? '' : undefined}>
             <p className="home-kicker">{hero?.label || 'About Zaynco'}</p>
             <h1 id="about-title">
               {heroLines.map((line, index) => (
@@ -379,6 +378,7 @@ export function AboutPage() {
 
       <div className="home-wrap about-overview">
         <section
+          ref={entranceRef}
           className="about-credentials home-feature-card home-rounded"
           aria-labelledby="about-credentials-title"
         >
@@ -404,23 +404,18 @@ export function AboutPage() {
         </section>
 
         {stats.length > 0 && (
-          <dl className="home-stats about-stats">
-            {stats.map(({ end, suffix, label }, index) => (
-              <div key={index}>
-                <dt>{label}</dt>
-                <dd>
-                  {end}
-                  {suffix}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <CountUpStats
+            stats={stats}
+            entranceRef={entranceRef}
+            start={heroReady}
+            className="home-stats about-stats"
+          />
         )}
       </div>
 
       <section className="home-section home-surface-alt" aria-labelledby="about-countries-title">
         <div className="home-wrap about-footprint">
-          <div>
+          <div ref={entranceRef}>
             <AboutHeading
               id="about-countries-title"
               label={countries?.label || 'Global Footprint'}
@@ -434,14 +429,14 @@ export function AboutPage() {
             />
           </div>
           {countryItems.length > 0 && (
-            <ul className="about-country-grid">
-              {countryItems.map((country) => {
+            <ul ref={entranceRef} className="about-country-grid">
+              {countryItems.map((country, index) => {
                 const flag = country.flag || country.img || country.image || country.logo;
                 return (
-                  <li key={country.name}>
+                  <li key={country.name} style={{ '--home-stagger': index } as CSSProperties}>
                     {flag && (
                       <img
-                        src={flag}
+                        {...flagSources(flag)}
                         alt=""
                         width="24"
                         height="16"
@@ -460,7 +455,7 @@ export function AboutPage() {
 
       <section className="home-section" aria-labelledby="about-values-title">
         <div className="home-wrap">
-          <div className="home-section-head">
+          <div ref={entranceRef} className="home-section-head">
             <AboutHeading
               id="about-values-title"
               label={values?.label || 'Our Core Values'}
@@ -477,7 +472,11 @@ export function AboutPage() {
             {(values?.items ?? VALUES).map((value, index) => {
               const Icon = VALUE_ICONS[index % VALUE_ICONS.length];
               return (
-                <li key={value.title} className="home-feature-card home-rounded about-value">
+                <li
+                  key={value.title}
+                  ref={entranceRef}
+                  className="home-feature-card home-rounded about-value"
+                >
                   <span className="home-icon-tile about-card-icon" aria-hidden="true">
                     <Icon size={22} />
                   </span>
@@ -495,7 +494,7 @@ export function AboutPage() {
         aria-labelledby="about-story-title"
       >
         <div className="home-wrap">
-          <div className="home-section-head">
+          <div ref={entranceRef} className="home-section-head">
             <AboutHeading
               id="about-story-title"
               label={story?.label || 'Our Story'}
@@ -522,6 +521,7 @@ export function AboutPage() {
               return (
                 <li
                   key={phase || index}
+                  ref={entranceRef}
                   className="about-story-card home-feature-card home-rounded"
                 >
                   <div className="about-story-phase">
@@ -537,21 +537,20 @@ export function AboutPage() {
             })}
           </ol>
           {storyMetrics.length > 0 && (
-            <dl className="home-stats about-stats about-story-metrics">
-              {storyMetrics.map(({ label, value }, index) => (
-                <div key={index}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <CountUpStats
+              stats={storyMetrics}
+              entranceRef={entranceRef}
+              start
+              delayMs={150}
+              className="home-stats about-stats about-story-metrics"
+            />
           )}
         </div>
       </section>
 
       <section className="home-section" aria-labelledby="about-team-title">
         <div className="home-wrap">
-          <div className="home-section-head">
+          <div ref={entranceRef} className="home-section-head">
             <AboutHeading
               id="about-team-title"
               label={team?.label || 'Our Leadership'}
@@ -568,7 +567,11 @@ export function AboutPage() {
             {teamMembers.map((member, index) => {
               const src = member.img || member.avatar;
               return (
-                <li key={member.name} className="home-feature-card home-rounded about-team-card">
+                <li
+                  key={member.name}
+                  ref={entranceRef}
+                  className="home-feature-card home-rounded about-team-card"
+                >
                   <TeamPhoto key={src} src={src} name={member.name} />
                   <div className="about-team-copy">
                     <h3>{member.name}</h3>
@@ -584,7 +587,7 @@ export function AboutPage() {
 
       <section className="home-section home-surface-alt" aria-labelledby="about-offices-title">
         <div className="home-wrap about-offices">
-          <div>
+          <div ref={entranceRef}>
             <AboutHeading
               id="about-offices-title"
               label={offices?.label || 'Global Operations'}
@@ -618,7 +621,11 @@ export function AboutPage() {
           </div>
           <ul className="about-office-grid">
             {(offices?.items ?? OFFICES).map((office) => (
-              <li key={office.city} className="home-feature-card home-rounded about-office-card">
+              <li
+                key={office.city}
+                ref={entranceRef}
+                className="home-feature-card home-rounded about-office-card"
+              >
                 <span className="home-icon-tile about-card-icon" aria-hidden="true">
                   <MapPin size={22} />
                 </span>
@@ -735,7 +742,7 @@ export function AboutPage() {
       */}
 
       <section className="home-section about-cta" aria-labelledby="about-cta-title">
-        <div className="home-wrap about-cta-inner">
+        <div ref={entranceRef} className="home-wrap about-cta-inner">
           <div>
             <AboutHeading
               id="about-cta-title"

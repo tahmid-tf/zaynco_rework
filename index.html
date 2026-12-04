@@ -27,6 +27,12 @@
         if (path.indexOf('/admin') !== 0) {
           get('/api/navigation').catch(function(){});
           if (path === '/' || path === '/home') get('/api/pages/home').catch(function(){});
+          if (path === '/about' || path === '/about/') get('/api/pages/about').catch(function(){});
+          if (path === '/works' || path.indexOf('/works/') === 0) {
+            get('/api/pages/works').catch(function(){});
+            get('/api/works').catch(function(){});
+            get('/api/categories/public/works').catch(function(){});
+          }
         }
         get('/api/settings').then(function(s){
           var fav = (s && (s.brandFaviconUrl || s.siteFavicon)) ? (s.brandFaviconUrl || s.siteFavicon) : '';

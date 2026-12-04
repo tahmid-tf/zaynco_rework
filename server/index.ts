@@ -31,6 +31,7 @@ import testimonialsRoutes from './routes/testimonials';
 import partnersClientsRoutes, { ensurePartnersClientsCountriesSeeded } from './routes/partners-clients';
 
 import { rateLimit } from 'express-rate-limit';
+import { uploadVariants } from './lib/uploadVariants';
 
 dotenv.config({ path: '.dev.vars' });
 dotenv.config();
@@ -223,6 +224,15 @@ const attachCacheAndExpiresHeaders = (
     res.setHeader('Cache-Control', `public, max-age=${Math.floor(maxAgeMs / 1000)}, immutable`);
   }
 };
+
+// Resized WebP variants of uploads (e.g. /uploads/team/photo.webp?w=640) for responsive images
+app.use(
+  '/uploads',
+  uploadVariants(
+    path.join(process.cwd(), 'uploads'),
+    path.join(process.cwd(), '.cache', 'upload-variants'),
+  ),
+);
 
 // Serve uploaded media statically with Expires & Cache-Control headers for fast mobile loading
 app.use(

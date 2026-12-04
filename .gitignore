@@ -31,8 +31,9 @@ dist-server
 .dev.vars
 .wrangler/
 
-# User uploads (local media)
+# User uploads (local media) and their generated resized variants
 uploads/
+.cache/
 
 # Test output
 test-results/

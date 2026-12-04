@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties, RefCallback } from 'react';
+import { motion } from 'motion/react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import DOMPurify from 'dompurify';
 import {
   ArrowDown,
+  ArrowUpRight,
   Check,
   ExternalLink,
   ImageIcon,
@@ -13,6 +16,10 @@ import {
   Trophy,
 } from 'lucide-react';
 import { SEO } from '../components/seo/SEO';
+import { useCmsPage } from '../lib/cmsPage';
+import { responsiveSrcSet } from '../lib/imageSources';
+import { useEntrances } from '../lib/pageMotion';
+import { fetchPublicJson } from '../lib/publicData';
 import './OurWorksPage.css';
 
 type SeoFields = {
@@ -127,12 +134,6 @@ const DEFAULT_WORKS: CaseStudy[] = [
   },
 ];
 
-async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch(path, { signal });
-  if (!response.ok) throw new Error(path + ' returned ' + response.status);
-  return response.json() as Promise<T>;
-}
-
 function readJson<T>(value: T | string | null | undefined): T | undefined {
   if (typeof value !== 'string') return value ?? undefined;
   try {
@@ -153,6 +154,9 @@ function categoryOrder(category: string) {
   const index = CATEGORY_ORDER.indexOf(category.toLowerCase());
   return index === -1 ? CATEGORY_ORDER.length : index;
 }
+
+const CARD_IMAGE_SIZES = '(max-width: 559px) calc(100vw - 40px), (max-width: 1023px) 46vw, 410px';
+const DETAIL_IMAGE_SIZES = '(max-width: 767px) calc(100vw - 40px), 46vw';
 
 function WorkImage({
   src,
@@ -178,6 +182,8 @@ function WorkImage({
       {imageSrc ? (
         <img
           src={imageSrc}
+          srcSet={responsiveSrcSet(imageSrc, [320, 480, 640, 960])}
+          sizes={detail ? DETAIL_IMAGE_SIZES : CARD_IMAGE_SIZES}
           alt={detail ? title : ''}
           loading={detail ? 'eager' : 'lazy'}
           fetchPriority={detail ? 'high' : undefined}
@@ -224,6 +230,7 @@ function WorkCopy({ text }: { text: string }) {
 }
 
 function CaseStudyDetail({ study, category }: { study: CaseStudy; category: string }) {
+  const entranceRef = useEntrances();
   return (
     <article className="home-wrap works-detail">
       <Link to="/works" className="home-text-link works-back">
@@ -231,7 +238,7 @@ function CaseStudyDetail({ study, category }: { study: CaseStudy; category: stri
       </Link>
 
       <header className="works-detail-hero">
-        <div>
+        <div className="works-detail-copy">
           <p className="home-kicker">{category ? category + ' Case Study' : 'Case Study'}</p>
           <h1>{study.title}</h1>
           {study.client && <p className="works-meta">Client: {study.client}</p>}
@@ -245,7 +252,12 @@ function CaseStudyDetail({ study, category }: { study: CaseStudy; category: stri
       {study.metrics.length > 0 && (
         <ul className="works-impact" aria-label="Project impact" role="list">
           {study.metrics.map((metric, index) => (
-            <li className="home-feature-card home-rounded" key={index}>
+            <li
+              ref={entranceRef}
+              className="home-feature-card home-rounded"
+              key={index}
+              style={{ '--home-enter-delay': `${Math.min(index, 3) * 70}ms` } as CSSProperties}
+            >
               <span className="home-icon-tile" aria-hidden="true">
                 <Trophy size={18} />
               </span>
@@ -258,7 +270,7 @@ function CaseStudyDetail({ study, category }: { study: CaseStudy; category: stri
       <div className="works-detail-grid">
         <div className="works-detail-narrative">
           {study.challenge && (
-            <section aria-labelledby="works-challenge">
+            <section ref={entranceRef} aria-labelledby="works-challenge">
               <h2 id="works-challenge">
                 <span className="home-icon-tile" aria-hidden="true">
                   <Target size={20} />
@@ -269,7 +281,7 @@ function CaseStudyDetail({ study, category }: { study: CaseStudy; category: stri
             </section>
           )}
           {study.solution && (
-            <section aria-labelledby="works-solution">
+            <section ref={entranceRef} aria-labelledby="works-solution">
               <h2 id="works-solution">
                 <span className="home-icon-tile" aria-hidden="true">
                   <Layers size={20} />
@@ -284,7 +296,11 @@ function CaseStudyDetail({ study, category }: { study: CaseStudy; category: stri
         {(study.outcomes.length > 0 || study.techUsed.length > 0) && (
           <div className="works-detail-support">
             {study.outcomes.length > 0 && (
-              <section className="home-feature-card home-rounded" aria-labelledby="works-outcomes">
+              <section
+                ref={entranceRef}
+                className="home-feature-card home-rounded"
+                aria-labelledby="works-outcomes"
+              >
                 <h2 id="works-outcomes">Key Outcomes</h2>
                 <ul className="works-outcomes" role="list">
                   {study.outcomes.map((outcome, index) => (
@@ -298,6 +314,7 @@ function CaseStudyDetail({ study, category }: { study: CaseStudy; category: stri
             )}
             {study.techUsed.length > 0 && (
               <section
+                ref={entranceRef}
                 className="home-feature-card home-rounded"
                 aria-labelledby="works-technologies"
               >
@@ -313,7 +330,7 @@ function CaseStudyDetail({ study, category }: { study: CaseStudy; category: stri
         )}
       </div>
 
-      <section className="works-cta home-rounded" aria-labelledby="works-cta-title">
+      <section ref={entranceRef} className="works-cta home-rounded" aria-labelledby="works-cta-title">
         <div>
           <h2 id="works-cta-title">Interested in building a similar project?</h2>
           <p className="works-prose">
@@ -340,38 +357,69 @@ function CaseStudyDetail({ study, category }: { study: CaseStudy; category: stri
   );
 }
 
-function StudyCard({ study, category }: { study: CaseStudy; category: string }) {
+function StudyCard({
+  study,
+  category,
+  entranceRef,
+}: {
+  study: CaseStudy;
+  category: string;
+  entranceRef: RefCallback<HTMLElement>;
+}) {
   const titleId = 'work-' + study.id;
+  const tags = study.metrics.slice(0, 3);
   return (
-    <li>
-      <Link
-        to={'/works/' + study.id}
-        className="works-card home-feature-card home-rounded"
-        aria-labelledby={titleId}
-      >
-        <WorkImage key={study.image} src={study.image} title={study.title} />
+    <li ref={entranceRef} className="works-grid-item">
+      <Link to={'/works/' + study.id} className="works-card home-rounded" aria-labelledby={titleId}>
+        <div className="works-card-media">
+          <WorkImage key={study.image} src={study.image} title={study.title} />
+          {category && <span className="works-card-category">{category}</span>}
+        </div>
         <div className="works-card-content">
-          {(category || study.client) && (
-            <div className="works-card-meta works-meta">
-              {category && <span>{category}</span>}
-              {study.client && <span>{study.client}</span>}
-            </div>
-          )}
+          {study.client && <p className="works-card-client">{study.client}</p>}
           <h2 id={titleId}>{study.title}</h2>
           {study.tagline && <p className="works-summary">{study.tagline}</p>}
-          {study.metrics.length > 0 && (
-            <ul className="works-tags" role="list">
-              {study.metrics.map((metric, index) => (
-                <li key={index}>{metric}</li>
+          {tags.length > 0 && (
+            <ul className="works-card-tags" role="list">
+              {tags.map((tag, index) => (
+                <li key={index}>{tag}</li>
               ))}
             </ul>
           )}
           <span className="works-card-action">
-            View Case Study <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
+            View case study
+            <span className="works-card-arrow" aria-hidden="true">
+              <ArrowUpRight size={16} />
+            </span>
           </span>
         </div>
       </Link>
     </li>
+  );
+}
+
+function GallerySkeleton() {
+  return (
+    <>
+      <p className="sr-only" role="status">
+        Loading case studies…
+      </p>
+      <div className="works-gallery-bar" aria-hidden="true">
+        <div className="works-filters works-skeleton-bar" />
+      </div>
+      <ul className="works-grid" aria-hidden="true">
+        {Array.from({ length: 6 }, (_, index) => (
+          <li key={index} className="works-card works-card-skeleton home-rounded">
+            <div className="works-image" />
+            <div className="works-card-content">
+              <span />
+              <span />
+              <span />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -381,31 +429,25 @@ export function OurWorksPage() {
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState('All');
   const [dbWorks, setDbWorks] = useState<CaseStudy[]>();
-  const [pageData, setPageData] = useState<PageData | null>();
   const [backendCats, setBackendCats] = useState<WorkCategory[]>([]);
+  const { page: pageData, heroReady } = useCmsPage<PageData>('works');
+  const entranceRef = useEntrances();
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
+    let active = true;
     const reportError = (error: unknown) => {
-      if (!signal.aborted) console.error('Failed to load Works content:', error);
+      if (active) console.error('Failed to load Works content:', error);
     };
 
-    fetchJson<WorkCategory[]>('/api/categories/public/works', signal)
+    fetchPublicJson<WorkCategory[]>('/api/categories/public/works')
       .then((data) => {
-        if (Array.isArray(data)) setBackendCats(data);
+        if (active && Array.isArray(data)) setBackendCats(data);
       })
       .catch(reportError);
 
-    fetchJson<PageData>('/api/pages/works', signal)
-      .then(setPageData)
-      .catch((error: unknown) => {
-        reportError(error);
-        if (!signal.aborted) setPageData(null);
-      });
-
-    fetchJson<WorkRecord[]>('/api/works', signal)
+    fetchPublicJson<WorkRecord[]>('/api/works')
       .then((data) => {
+        if (!active) return;
         setDbWorks(
           Array.isArray(data)
             ? data.map((work) => ({
@@ -420,14 +462,17 @@ export function OurWorksPage() {
       })
       .catch((error: unknown) => {
         reportError(error);
-        if (!signal.aborted) setDbWorks([]);
+        if (active) setDbWorks([]);
       });
 
-    return () => controller.abort();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const content = readJson<WorksContent>(pageData?.content_json);
-  const isLoading = dbWorks === undefined || (dbWorks.length === 0 && pageData === undefined);
+  // Without database works, wait for the CMS fallback list (or its timeout) before rendering.
+  const isLoading = dbWorks === undefined || (dbWorks.length === 0 && !heroReady);
   const fallback = content?.case_studies;
   const studies = dbWorks?.length ? dbWorks : fallback?.length ? fallback : DEFAULT_WORKS;
   const selectedStudy = slug && !isLoading ? studies.find((study) => study.id === slug) : undefined;
@@ -456,6 +501,11 @@ export function OurWorksPage() {
     .filter(Boolean)
     .sort((a, b) => categoryOrder(a) - categoryOrder(b));
   const currentCategory = categories.includes(activeCategory) ? activeCategory : 'All';
+  const categoryCounts = new Map<string, number>([['All', studies.length]]);
+  for (const study of studies) {
+    const name = categoryName(study.category);
+    categoryCounts.set(name, (categoryCounts.get(name) ?? 0) + 1);
+  }
   const filtered =
     currentCategory === 'All'
       ? studies
@@ -528,7 +578,10 @@ export function OurWorksPage() {
         )
       ) : (
         <>
-          <header className="home-wrap home-centered-hero">
+          <header
+            className="home-wrap home-centered-hero works-hero"
+            data-hero-ready={heroReady ? '' : undefined}
+          >
             <p className="home-kicker">{content?.hero?.label || 'Case Studies'}</p>
             <h1>
               {heroLines.map((line, index) => (
@@ -555,39 +608,55 @@ export function OurWorksPage() {
           >
             <div className="home-wrap">
               {isLoading ? (
-                <p className="works-prose" role="status">
-                  Loading case studies…
-                </p>
+                <GallerySkeleton />
               ) : (
                 <>
-                  <div className="works-gallery-bar">
+                  <div ref={entranceRef} className="works-gallery-bar">
                     <div
                       className="works-filters"
                       role="group"
                       aria-label="Filter case studies by category"
                     >
-                      {['All', ...categories].map((category) => (
-                        <button
-                          key={category}
-                          type="button"
-                          aria-pressed={currentCategory === category}
-                          onClick={() => setActiveCategory(category)}
-                        >
-                          {category}
-                        </button>
-                      ))}
+                      {['All', ...categories].map((category) => {
+                        const isActive = currentCategory === category;
+                        const count = categoryCounts.get(category) ?? 0;
+                        return (
+                          <button
+                            key={category}
+                            type="button"
+                            aria-pressed={isActive}
+                            aria-label={`${category}, ${count} ${count === 1 ? 'project' : 'projects'}`}
+                            onClick={() => setActiveCategory(category)}
+                          >
+                            {isActive && (
+                              <motion.span
+                                layoutId="works-filter-pill"
+                                className="works-filter-pill"
+                                transition={{ type: 'spring', stiffness: 520, damping: 42, mass: 0.9 }}
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span className="works-filter-label">{category}</span>
+                            <span className="works-filter-count">{count}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                     <p className="works-count" role="status">
-                      {filtered.length} {filtered.length === 1 ? 'project' : 'projects'}
+                      {currentCategory === 'All'
+                        ? `${filtered.length} projects`
+                        : `${filtered.length} of ${studies.length} projects`}
                     </p>
                   </div>
 
-                  <ul className="works-grid" role="list">
+                  {/* Keyed by filter so the new set of cards plays its entrance. */}
+                  <ul key={currentCategory} className="works-grid" role="list">
                     {filtered.map((study) => (
                       <StudyCard
                         key={study.id}
                         study={study}
                         category={categoryName(study.category)}
+                        entranceRef={entranceRef}
                       />
                     ))}
                   </ul>

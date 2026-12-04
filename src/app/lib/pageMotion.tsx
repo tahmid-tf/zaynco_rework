@@ -1,0 +1,214 @@
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import type { RefCallback } from 'react';
+import { useReducedMotion } from 'motion/react';
+
+// Roughly when a hero's copy entrance settles; counters and media start after it.
+export const ENTRANCE_SETTLE_MS = 650;
+
+/**
+ * Returns a ref callback that marks each element with `data-home-entered` the first time it
+ * reaches the viewport. The CSS entrance keyframes key off that attribute.
+ */
+export function useEntrances(): RefCallback<HTMLElement> {
+  const targets = useRef(new Set<HTMLElement>());
+  const observer = useRef<IntersectionObserver | null>(null);
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const entranceObserver = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting || !(target instanceof HTMLElement)) continue;
+          target.dataset.homeEntered = '';
+          entranceObserver.unobserve(target);
+        }
+      },
+      { rootMargin: '0px 0px 16px 0px' },
+    );
+    observer.current = entranceObserver;
+    for (const target of targets.current) {
+      if (!target.hasAttribute('data-home-entered')) entranceObserver.observe(target);
+    }
+
+    return () => {
+      entranceObserver.disconnect();
+      observer.current = null;
+    };
+  }, []);
+
+  return useCallback((node) => {
+    if (!node) return;
+    targets.current.add(node);
+    if (!node.hasAttribute('data-home-entered')) observer.current?.observe(node);
+    return () => {
+      targets.current.delete(node);
+      observer.current?.unobserve(node);
+    };
+  }, []);
+}
+
+export type CountUpItem = {
+  label: string;
+  /** Numeric target; when missing the value is shown as-is without counting. */
+  end?: number;
+  prefix?: string;
+  suffix?: string;
+  /** Text shown when the value can't be animated. */
+  text?: string;
+};
+
+const STAT_COUNT_MS = 1700;
+const STAT_STAGGER_MS = 120;
+
+function getDecimals(end: number) {
+  return String(end).split('.')[1]?.length ?? 0;
+}
+
+function easeOutQuart(progress: number) {
+  return 1 - Math.pow(1 - progress, 4);
+}
+
+function finalText({ end, prefix = '', suffix = '', text }: CountUpItem) {
+  return end === undefined ? (text ?? '') : prefix + end + suffix;
+}
+
+/** Splits values like "100%", "50+", "$2.5M" or "2018" into a countable number and affixes. */
+export function parseCountUpValue(value: string | number, label: string): CountUpItem {
+  if (typeof value === 'number') return { label, end: value };
+  const match = /^(\D*?)(\d+(?:\.\d+)?)(\D*)$/.exec(value.trim());
+  if (!match) return { label, text: value };
+  const [, prefix, digits, suffix] = match;
+  // Years read oddly when they count up from zero, so they stay static.
+  if (!prefix && !suffix && /^(19|20)\d\d$/.test(digits)) return { label, text: value };
+  return { label, end: Number(digits), prefix, suffix };
+}
+
+/**
+ * A stat list whose numbers count up once when it scrolls into view (after `delayMs`).
+ * Screen readers get the final values; reduced motion shows them immediately.
+ */
+export function CountUpStats({
+  stats,
+  entranceRef,
+  start,
+  className = 'home-stats',
+  delayMs = ENTRANCE_SETTLE_MS,
+}: {
+  stats: CountUpItem[];
+  entranceRef?: RefCallback<HTMLElement>;
+  start: boolean;
+  className?: string;
+  delayMs?: number;
+}) {
+  const listRef = useRef<HTMLDListElement | null>(null);
+  const played = useRef(false);
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const signature = stats.map(finalText).join('|');
+
+  const setListRef = useCallback(
+    (node: HTMLDListElement | null) => {
+      listRef.current = node;
+      return entranceRef?.(node);
+    },
+    [entranceRef],
+  );
+
+  // The counters have no React children, so React never overwrites the frames written here.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const counters = [...list.querySelectorAll<HTMLElement>('[data-stat-end]')].map((node) => {
+      const end = Number(node.dataset.statEnd);
+      return {
+        node,
+        end,
+        decimals: getDecimals(end),
+        prefix: node.dataset.statPrefix ?? '',
+        suffix: node.dataset.statSuffix ?? '',
+      };
+    });
+    const write = (progress: (index: number) => number) => {
+      counters.forEach(({ node, end, decimals, prefix, suffix }, index) => {
+        node.textContent = prefix + (end * progress(index)).toFixed(decimals) + suffix;
+      });
+    };
+    const showFinal = () => write(() => 1);
+    const animatable = counters.every(({ end }) => Number.isFinite(end) && end >= 0);
+    if (
+      prefersReducedMotion ||
+      played.current ||
+      !animatable ||
+      !('IntersectionObserver' in window)
+    ) {
+      showFinal();
+      return;
+    }
+
+    write(() => 0);
+    if (!start) return;
+    let frame = 0;
+    let delay = 0;
+    let startedAt = 0;
+    const tick = (now: number) => {
+      startedAt ||= now;
+      let running = false;
+      write((index) => {
+        const elapsed = now - startedAt - index * STAT_STAGGER_MS;
+        const progress = Math.min(1, Math.max(0, elapsed / STAT_COUNT_MS));
+        if (progress < 1) running = true;
+        return easeOutQuart(progress);
+      });
+      frame = running ? window.requestAnimationFrame(tick) : 0;
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        played.current = true;
+        delay = window.setTimeout(() => {
+          frame = window.requestAnimationFrame(tick);
+        }, delayMs);
+      },
+      { threshold: 0.45 },
+    );
+    observer.observe(list);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(delay);
+      if (frame) window.cancelAnimationFrame(frame);
+      if (played.current) showFinal();
+    };
+  }, [prefersReducedMotion, signature, start, delayMs]);
+
+  return (
+    <dl ref={setListRef} className={className}>
+      {stats.map((item, index) => {
+        const value = finalText(item);
+        return (
+          <div key={item.label + index}>
+            <dt>{item.label}</dt>
+            <dd>
+              {item.end === undefined ? (
+                value
+              ) : (
+                <>
+                  <span className="home-stat-value" aria-hidden="true">
+                    <span className="home-stat-sizer">{value}</span>
+                    <span
+                      className="home-stat-count"
+                      data-stat-end={item.end}
+                      data-stat-prefix={item.prefix ?? ''}
+                      data-stat-suffix={item.suffix ?? ''}
+                    />
+                  </span>
+                  <span className="sr-only">{value}</span>
+                </>
+              )}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}

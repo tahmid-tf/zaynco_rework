@@ -17,7 +17,9 @@ import type {
   RefObject,
 } from 'react';
 import DOMPurify from 'dompurify';
+import { useCmsPage } from '../lib/cmsPage';
 import { fetchPublicJson } from '../lib/publicData';
+import { CountUpStats, ENTRANCE_SETTLE_MS, useEntrances } from '../lib/pageMotion';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
@@ -286,59 +288,6 @@ const DEFAULT_ROTATING_LINES: Array<{ text: string }> = [
 ];
 const DEFAULT_HERO_POSTER = '/img/home-motion-poster.webp';
 const HERO_PLAYBACK_RATE = 0.72;
-const HERO_CONTENT_TIMEOUT_MS = 1800;
-// Roughly when the hero copy's entrance settles; the video and counters start after it.
-const HERO_ENTRANCE_SETTLE_MS = 650;
-const HOME_PAGE_CACHE_KEY = 'zaynco:home-page';
-const HERO_FONTS = ['700 48px "Bricolage Grotesque"', '400 16px "DM Sans"'];
-
-function parseHomePage(page: PageData | undefined) {
-  if (typeof page?.content_json === 'string') {
-    try {
-      page.content_json = JSON.parse(page.content_json) as HomeContent;
-    } catch {
-      page.content_json = undefined;
-    }
-  }
-  return page;
-}
-
-// The last CMS copy is kept locally so a repeat visit can show the hero on its first frame.
-function readCachedHomePage(): { page: PageData; raw: string } | undefined {
-  try {
-    const raw = window.localStorage.getItem(HOME_PAGE_CACHE_KEY);
-    return raw ? { page: JSON.parse(raw) as PageData, raw } : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-const HERO_FONT_FAMILIES = ['Bricolage Grotesque', 'DM Sans'];
-
-// fonts.check() also returns true before the stylesheet declares a family, so look for a
-// loaded face of each family instead.
-function heroFontsLoaded() {
-  if (typeof document === 'undefined' || !document.fonts) return true;
-  const loaded = new Set<string>();
-  document.fonts.forEach((face) => {
-    if (face.status === 'loaded') loaded.add(face.family.replace(/["']/g, ''));
-  });
-  return HERO_FONT_FAMILIES.every((family) => loaded.has(family));
-}
-
-// The Google Fonts stylesheet loads asynchronously, so wait for it before asking for the
-// hero's fonts; otherwise the heading could swap fonts in the middle of its entrance.
-function waitForHeroFonts(): Promise<unknown> {
-  if (!document.fonts) return Promise.resolve();
-  const loadFonts = () => Promise.all(HERO_FONTS.map((font) => document.fonts.load(font)));
-  const sheet = document.querySelector<HTMLLinkElement>(
-    'link[rel="stylesheet"][href*="fonts.googleapis.com"]',
-  );
-  if (!sheet || sheet.media !== 'print') return loadFonts();
-  return new Promise((resolve) => sheet.addEventListener('load', resolve, { once: true })).then(
-    loadFonts,
-  );
-}
 const LEGACY_WORK_IMAGES: Record<string, string> = {
   '/uploads/works/smart-agro-automation-system.jpg':
     '/uploads/works/smart-agro-automation-system-jpg.webp',
@@ -380,168 +329,6 @@ function getSectionTitle(lines: string[] | undefined, fallback: string) {
 
 function SectionLabel({ children }: { children: string }) {
   return <p className="home-kicker">{children}</p>;
-}
-
-function useHomeEntrances(): RefCallback<HTMLElement> {
-  const targets = useRef(new Set<HTMLElement>());
-  const observer = useRef<IntersectionObserver | null>(null);
-
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) return;
-    const entranceObserver = new IntersectionObserver(
-      (entries) => {
-        for (const { isIntersecting, target } of entries) {
-          if (!isIntersecting || !(target instanceof HTMLElement)) continue;
-          target.dataset.homeEntered = '';
-          entranceObserver.unobserve(target);
-        }
-      },
-      { rootMargin: '0px 0px 16px 0px' },
-    );
-    observer.current = entranceObserver;
-    for (const target of targets.current) {
-      if (!target.hasAttribute('data-home-entered')) entranceObserver.observe(target);
-    }
-
-    return () => {
-      entranceObserver.disconnect();
-      observer.current = null;
-    };
-  }, []);
-
-  return useCallback((node) => {
-    if (!node) return;
-    targets.current.add(node);
-    if (!node.hasAttribute('data-home-entered')) observer.current?.observe(node);
-    return () => {
-      targets.current.delete(node);
-      observer.current?.unobserve(node);
-    };
-  }, []);
-}
-
-type StatItem = { end: number; suffix?: string; label: string };
-
-const STAT_COUNT_MS = 1700;
-const STAT_STAGGER_MS = 120;
-
-function getStatDecimals(end: number) {
-  return String(end).split('.')[1]?.length ?? 0;
-}
-
-function formatStat(value: number, end: number, suffix = '') {
-  return value.toFixed(getStatDecimals(end)) + suffix;
-}
-
-function easeOutQuart(progress: number) {
-  return 1 - Math.pow(1 - progress, 4);
-}
-
-function HomeStats({
-  stats,
-  entranceRef,
-  start,
-}: {
-  stats: StatItem[];
-  entranceRef: RefCallback<HTMLElement>;
-  start: boolean;
-}) {
-  const listRef = useRef<HTMLDListElement | null>(null);
-  const played = useRef(false);
-  const prefersReducedMotion = Boolean(useReducedMotion());
-  const signature = stats.map(({ end, suffix }) => `${end}${suffix ?? ''}`).join('|');
-
-  const setListRef = useCallback(
-    (node: HTMLDListElement | null) => {
-      listRef.current = node;
-      return entranceRef(node);
-    },
-    [entranceRef],
-  );
-
-  // The counters have no React children, so React never overwrites the frames written here.
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    if (!list) return;
-    const counters = [...list.querySelectorAll<HTMLElement>('[data-stat-end]')].map((node) => ({
-      node,
-      end: Number(node.dataset.statEnd),
-      suffix: node.dataset.statSuffix ?? '',
-    }));
-    const showFinal = () => {
-      for (const { node, end, suffix } of counters) node.textContent = formatStat(end, end, suffix);
-    };
-    const animatable = counters.every(({ end }) => Number.isFinite(end) && end >= 0);
-    if (
-      prefersReducedMotion ||
-      played.current ||
-      !animatable ||
-      !('IntersectionObserver' in window)
-    ) {
-      showFinal();
-      return;
-    }
-
-    for (const { node, end, suffix } of counters) node.textContent = formatStat(0, end, suffix);
-    if (!start) return;
-    let frame = 0;
-    let delay = 0;
-    let startedAt = 0;
-    const tick = (now: number) => {
-      startedAt ||= now;
-      let running = false;
-      counters.forEach(({ node, end, suffix }, index) => {
-        const elapsed = now - startedAt - index * STAT_STAGGER_MS;
-        const progress = Math.min(1, Math.max(0, elapsed / STAT_COUNT_MS));
-        if (progress < 1) running = true;
-        node.textContent = formatStat(end * easeOutQuart(progress), end, suffix);
-      });
-      frame = running ? window.requestAnimationFrame(tick) : 0;
-    };
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        observer.disconnect();
-        played.current = true;
-        delay = window.setTimeout(() => {
-          frame = window.requestAnimationFrame(tick);
-        }, HERO_ENTRANCE_SETTLE_MS);
-      },
-      { threshold: 0.45 },
-    );
-    observer.observe(list);
-
-    return () => {
-      observer.disconnect();
-      window.clearTimeout(delay);
-      if (frame) window.cancelAnimationFrame(frame);
-      if (played.current) showFinal();
-    };
-  }, [prefersReducedMotion, signature, start]);
-
-  return (
-    <dl ref={setListRef} className="home-stats">
-      {stats.map(({ end, suffix, label }) => {
-        const finalValue = `${end}${suffix ?? ''}`;
-        return (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>
-              <span className="home-stat-value" aria-hidden="true">
-                <span className="home-stat-sizer">{finalValue}</span>
-                <span
-                  className="home-stat-count"
-                  data-stat-end={end}
-                  data-stat-suffix={suffix ?? ''}
-                />
-              </span>
-              <span className="sr-only">{finalValue}</span>
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
-  );
 }
 
 // Fills the process connectors and highlights each marker as the reading line passes it.
@@ -644,7 +431,7 @@ function HeroMotion({ poster, start }: { poster: string; start: boolean }) {
   // Keep the poster up while the hero copy enters, so video decoding doesn't compete with it.
   useEffect(() => {
     if (!start || playAllowed) return;
-    const timer = window.setTimeout(() => setPlayAllowed(true), HERO_ENTRANCE_SETTLE_MS);
+    const timer = window.setTimeout(() => setPlayAllowed(true), ENTRANCE_SETTLE_MS);
     return () => window.clearTimeout(timer);
   }, [start, playAllowed]);
 
@@ -1542,58 +1329,24 @@ const NO_TECH_ITEMS: TechItem[] = [];
 export function HomePage() {
   const { openLeadDrawer } = useLeadDrawer();
   const prefersReducedMotion = useReducedMotion();
-  const entranceRef = useHomeEntrances();
+  const entranceRef = useEntrances();
   const { hash } = useLocation();
   // Off-screen sections skip rendering until needed, except when the visit targets a section
   // (e.g. /#contact), where every section must have its real height for the jump to land.
   const [lazySections] = useState(() => !hash);
   const processListRef = useRef<HTMLOListElement>(null);
-  const [cachedPage] = useState(readCachedHomePage);
-  const [pageData, setPageData] = useState<PageData | undefined>(() =>
-    parseHomePage(cachedPage?.page),
-  );
+  const { page: pageData, heroReady } = useCmsPage<PageData>('home');
   const [services, setServices] = useState<ServicePreview[]>([]);
   const [works, setWorks] = useState<WorkPreview[]>([]);
   const [techItems, setTechItems] = useState<TechItem[]>();
   const [techCategories, setTechCategories] = useState<{ id: string; label: string }[]>([]);
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
-  const [contentReady, setContentReady] = useState(() => Boolean(cachedPage));
-  const [fontsReady, setFontsReady] = useState(heroFontsLoaded);
-  const heroReady = contentReady && fontsReady;
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
     const onError = (error: unknown) => {
       if (!signal.aborted) console.error(error);
     };
-    fetchPublicJson<PageData>('/api/pages/home')
-      .then((page) => {
-        if (signal.aborted) return;
-        const raw = JSON.stringify(page);
-        // Unchanged since the cached copy: skip a full-page re-render during the entrance.
-        if (raw !== cachedPage?.raw) {
-          try {
-            window.localStorage.setItem(HOME_PAGE_CACHE_KEY, raw);
-          } catch {
-            // Storage can be full or disabled; the page still works without the cache.
-          }
-          setPageData(parseHomePage(page));
-        }
-      })
-      .catch(onError)
-      .finally(() => {
-        if (!signal.aborted) setContentReady(true);
-      });
-    waitForHeroFonts()
-      .catch(() => {})
-      .then(() => {
-        if (!signal.aborted) setFontsReady(true);
-      });
-    // Fall back to the built-in copy and fonts if the CMS or font service is slow.
-    const heroFallback = window.setTimeout(() => {
-      setContentReady(true);
-      setFontsReady(true);
-    }, HERO_CONTENT_TIMEOUT_MS);
     // Below-the-fold data renders at low priority so it can't stall the hero's entrance.
     const later = <T,>(update: () => void, data: T) => {
       if (!signal.aborted && Array.isArray(data)) startTransition(update);
@@ -1615,11 +1368,8 @@ export function HomePage() {
         ),
       )
       .catch(onError);
-    return () => {
-      controller.abort();
-      window.clearTimeout(heroFallback);
-    };
-  }, [cachedPage]);
+    return () => controller.abort();
+  }, []);
 
   const copy = typeof pageData?.content_json === 'object' ? pageData.content_json : undefined;
   const {
@@ -1758,7 +1508,7 @@ export function HomePage() {
         </div>
         {stats.length > 0 && (
           <div className="home-wrap">
-            <HomeStats stats={stats} entranceRef={entranceRef} start={heroReady} />
+            <CountUpStats stats={stats} entranceRef={entranceRef} start={heroReady} />
           </div>
         )}
       </section>
