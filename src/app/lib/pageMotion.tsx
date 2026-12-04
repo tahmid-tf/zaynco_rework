@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import type { RefCallback } from 'react';
+import type { RefCallback, RefObject } from 'react';
 import { useReducedMotion } from 'motion/react';
 
 // Roughly when a hero's copy entrance settles; counters and media start after it.
@@ -211,4 +211,75 @@ export function CountUpStats({
       })}
     </dl>
   );
+}
+
+// Fills the process connectors and highlights each marker as the reading line passes it.
+export function useProcessProgress(
+  listRef: RefObject<HTMLOListElement | null>,
+  enabled: boolean,
+  stepCount: number,
+) {
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || !enabled || stepCount === 0) return;
+    const items = [...list.children].filter(
+      (child): child is HTMLElement => child instanceof HTMLElement,
+    );
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const readingLine = window.innerHeight * 0.62;
+      const centers = items.map((item) => {
+        const rect = (item.querySelector('.home-process-marker') ?? item).getBoundingClientRect();
+        return rect.top + rect.height / 2;
+      });
+      items.forEach((item, index) => {
+        const center = centers[index];
+        const next = centers[index + 1];
+        item.toggleAttribute('data-process-reached', readingLine >= center);
+        if (next === undefined || next <= center) return;
+        const fill = Math.min(1, Math.max(0, (readingLine - center) / (next - center)));
+        item.style.setProperty('--process-fill', fill.toFixed(4));
+      });
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    let listening = false;
+    const listen = (shouldListen: boolean) => {
+      if (shouldListen === listening) return;
+      listening = shouldListen;
+      if (shouldListen) {
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+      } else {
+        window.removeEventListener('scroll', schedule);
+        window.removeEventListener('resize', schedule);
+      }
+    };
+
+    // Only measure while the timeline is near the viewport; one last update on the way out
+    // leaves the connectors fully filled or empty.
+    const visibility = new IntersectionObserver(
+      ([entry]) => {
+        listen(Boolean(entry?.isIntersecting));
+        schedule();
+      },
+      { rootMargin: '25% 0px' },
+    );
+    list.dataset.processProgress = '';
+    visibility.observe(list);
+
+    return () => {
+      visibility.disconnect();
+      listen(false);
+      if (frame) window.cancelAnimationFrame(frame);
+      delete list.dataset.processProgress;
+      for (const item of items) {
+        item.removeAttribute('data-process-reached');
+        item.style.removeProperty('--process-fill');
+      }
+    };
+  }, [listRef, enabled, stepCount]);
 }

@@ -28,6 +28,28 @@
           get('/api/navigation').catch(function(){});
           if (path === '/' || path === '/home') get('/api/pages/home').catch(function(){});
           if (path === '/about' || path === '/about/') get('/api/pages/about').catch(function(){});
+          if (path === '/profile' || path === '/profile/') get('/api/pages/profile').catch(function(){});
+          if (path === '/services' || path === '/services/') {
+            get('/api/pages/services').catch(function(){});
+            get('/api/services').catch(function(){});
+            get('/api/categories/public/services').catch(function(){});
+          } else if (path.indexOf('/services/') === 0) {
+            get('/api/services/' + path.slice(10).split('/')[0]).catch(function(){});
+          }
+          if (path === '/products' || path === '/products/') {
+            get('/api/pages/products').catch(function(){});
+            get('/api/products').catch(function(){});
+          }
+          if (path === '/contact' || path === '/contact/') get('/api/pages/contact').catch(function(){});
+          if (path === '/career' || path === '/career/') {
+            get('/api/pages/career').catch(function(){});
+            get('/api/jobs').catch(function(){});
+          }
+          if (path === '/articles' || path.indexOf('/articles/') === 0) {
+            get('/api/articles').catch(function(){});
+            get('/api/categories/public/articles').catch(function(){});
+            if (path === '/articles' || path === '/articles/') get('/api/pages/articles').catch(function(){});
+          }
           if (path === '/works' || path.indexOf('/works/') === 0) {
             get('/api/pages/works').catch(function(){});
             get('/api/works').catch(function(){});

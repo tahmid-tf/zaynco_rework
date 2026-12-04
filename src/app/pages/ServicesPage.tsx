@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties, RefCallback } from 'react';
 import { Link } from 'react-router';
 import { Globe2, MoveRight } from 'lucide-react';
 import { SERVICES } from '../_shared';
+import { SegmentedFilter } from '../components/SegmentedFilter';
 import { SEO } from '../components/seo/SEO';
+import { useCmsPage } from '../lib/cmsPage';
+import { useEntrances } from '../lib/pageMotion';
+import { fetchPublicJson } from '../lib/publicData';
 import { getTechLogo } from './techLogos';
 import './ServicesPage.css';
 
@@ -67,12 +72,6 @@ function readJson<T>(value: T | string | undefined): T | undefined {
   }
 }
 
-async function readServicesResource<T>(path: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch(path, { signal });
-  if (!response.ok) throw new Error(path + ' returned ' + response.status);
-  return response.json() as Promise<T>;
-}
-
 function formatService(
   record: ServiceRecord,
   categoryNames: Map<string, string>,
@@ -105,10 +104,14 @@ function formatService(
   };
 }
 
-function TechnologyMark({ name, logo }: Technology) {
+function TechnologyMark({ name, logo, index }: Technology & { index: number }) {
   const [failed, setFailed] = useState(false);
   return (
-    <li title={name} className="services-tech-logo">
+    <li
+      title={name}
+      className="services-tech-logo"
+      style={{ '--home-stagger': index } as CSSProperties}
+    >
       <span className="sr-only">{name}</span>
       <span aria-hidden="true">
         {logo && !failed ? (
@@ -131,16 +134,18 @@ function TechnologyMark({ name, logo }: Technology) {
 function ServiceCards({
   services,
   grouped = false,
+  entranceRef,
 }: {
   services: ReturnType<typeof formatService>[];
   grouped?: boolean;
+  entranceRef: RefCallback<HTMLElement>;
 }) {
   const Heading = grouped ? 'h3' : 'h2';
   return (
     <ul className="services-grid" role="list">
       {services.map(
         ({ slug, title, category, Icon, tagline, description, studio, technologies, features }) => (
-          <li key={slug}>
+          <li key={slug} ref={entranceRef} className="services-grid-item">
             <Link
               className="home-feature-card home-rounded services-card"
               to={'/services/' + slug}
@@ -166,12 +171,13 @@ function ServiceCards({
               {studio && technologies.length > 0 && (
                 <ul className="services-tech" aria-label="Technologies" role="list">
                   {technologies.slice(0, 5).map((tech, index) => (
-                    <TechnologyMark key={tech.name + index + tech.logo} {...tech} />
+                    <TechnologyMark key={tech.name + index + tech.logo} {...tech} index={index} />
                   ))}
                   {technologies.length > 5 && (
                     <li
                       className="services-tech-logo"
                       aria-label={technologies.length - 5 + ' more technologies'}
+                      style={{ '--home-stagger': 5 } as CSSProperties}
                     >
                       +{technologies.length - 5}
                     </li>
@@ -202,34 +208,35 @@ function ServiceCards({
 
 export function ServicesPage() {
   const [active, setActive] = useState(ALL);
-  const [pageData, setPageData] = useState<PageRecord>();
+  const { page: pageData, heroReady } = useCmsPage<PageRecord>('services');
+  const entranceRef = useEntrances();
   const [backendCats, setBackendCats] = useState<{ name: string; slug: string }[]>([]);
   const [dbServices, setDbServices] = useState<ServiceRecord[]>([]);
   const [techItems, setTechItems] = useState<Technology[]>([]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
+    let active = true;
     const report = (error: unknown) => {
-      if (!signal.aborted) console.error('Failed to load Services content:', error);
+      if (active) console.error('Failed to load Services content:', error);
     };
-    readServicesResource<typeof backendCats>('/api/categories/public/services', signal)
+    fetchPublicJson<typeof backendCats>('/api/categories/public/services')
       .then((data) => {
-        if (Array.isArray(data)) setBackendCats(data);
+        if (active && Array.isArray(data)) setBackendCats(data);
       })
       .catch(report);
-    readServicesResource<PageRecord>('/api/pages/services', signal).then(setPageData).catch(report);
-    readServicesResource<ServiceRecord[]>('/api/services', signal)
+    fetchPublicJson<ServiceRecord[]>('/api/services')
       .then((data) => {
-        if (Array.isArray(data)) setDbServices(data);
+        if (active && Array.isArray(data)) setDbServices(data);
       })
       .catch(report);
-    readServicesResource<Technology[]>('/api/tech-stack', signal)
+    fetchPublicJson<Technology[]>('/api/tech-stack')
       .then((data) => {
-        if (Array.isArray(data)) setTechItems(data);
+        if (active && Array.isArray(data)) setTechItems(data);
       })
       .catch(report);
-    return () => controller.abort();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const content = readJson<PageContent>(pageData?.content_json);
@@ -312,7 +319,7 @@ export function ServicesPage() {
         ogImageAlt={pageData?.og_image_alt}
         robots={pageData?.robots}
       />
-      <header className="home-wrap services-hero">
+      <header className="home-wrap services-hero" data-hero-ready={heroReady ? '' : undefined}>
         <p className="home-kicker">{hero?.label || 'Our Services'}</p>
         <h1>
           {heroTitle.map((line, index) => (
@@ -329,46 +336,46 @@ export function ServicesPage() {
         aria-label="Service catalog"
       >
         <div className="home-wrap">
-          <div className="services-catalog-bar">
-            <div className="services-filters" role="group" aria-label="Filter services by category">
-              {[ALL, ...categories].map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  aria-pressed={currentCategory === category}
-                  className={
-                    'home-button ' +
-                    (currentCategory === category ? 'home-button-accent' : 'home-button-outline')
-                  }
-                  onClick={() => setActive(category)}
-                >
-                  {category}
-                </button>
-              ))}
-            </div>
+          <div ref={entranceRef} className="services-catalog-bar">
+            <SegmentedFilter
+              label="Filter services by category"
+              pillId="services-filter-pill"
+              noun={['service', 'services']}
+              value={currentCategory}
+              onChange={setActive}
+              options={[ALL, ...categories].map((category) => ({
+                value: category,
+                count:
+                  category === ALL
+                    ? services.length
+                    : services.filter((service) => service.category === category).length,
+              }))}
+            />
             <p role="status" className="services-count">
               {filtered.length} {filtered.length === 1 ? 'service' : 'services'}
             </p>
           </div>
-          {currentCategory === ALL ? (
-            sections
-              .filter(({ items }) => items.length > 0)
-              .map(({ id, title, description, items }) => (
-                <section key={id} className="services-group" aria-labelledby={id}>
-                  <header className="services-group-heading">
-                    <h2 id={id}>{title}</h2>
-                    <p className="services-description">{description}</p>
-                  </header>
-                  <ServiceCards services={items} grouped />
-                </section>
-              ))
-          ) : (
-            <ServiceCards services={filtered} />
-          )}
+          <div key={currentCategory}>
+            {currentCategory === ALL ? (
+              sections
+                .filter(({ items }) => items.length > 0)
+                .map(({ id, title, description, items }) => (
+                  <section key={id} className="services-group" aria-labelledby={id}>
+                    <header ref={entranceRef} className="services-group-heading">
+                      <h2 id={id}>{title}</h2>
+                      <p className="services-description">{description}</p>
+                    </header>
+                    <ServiceCards services={items} grouped entranceRef={entranceRef} />
+                  </section>
+                ))
+            ) : (
+              <ServiceCards services={filtered} entranceRef={entranceRef} />
+            )}
+          </div>
         </div>
       </section>
       <section className="home-section services-cta" aria-labelledby="services-cta-title">
-        <div className="home-wrap">
+        <div ref={entranceRef} className="home-wrap">
           <p className="home-kicker">{cta?.label || 'Not sure where to start?'}</p>
           <h2 id="services-cta-title">{cta?.h2 || "Let's talk about your project"}</h2>
           <p className="services-description">

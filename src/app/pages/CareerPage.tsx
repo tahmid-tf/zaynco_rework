@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { useLocation } from 'react-router';
 import {
   ArrowDown,
@@ -18,6 +18,9 @@ import {
 } from 'lucide-react';
 import { SEO } from '../_shared';
 import { Turnstile } from '../components/Turnstile';
+import { useCmsPage } from '../lib/cmsPage';
+import { useEntrances } from '../lib/pageMotion';
+import { fetchPublicJson } from '../lib/publicData';
 import { useLeadSubmit } from '../lib/useLeadSubmit';
 import './CareerPage.css';
 
@@ -68,30 +71,25 @@ const openApplication =
   'mailto:hello@zaynco.com?subject=Open%20Application%20%E2%80%94%20Zaynco%20Careers';
 const fallbackTitle = ['Help Us Build the', 'Future of Software'];
 
+const stagger = (index: number) => ({ '--home-stagger': Math.min(index, 8) }) as CSSProperties;
+
 export function CareerPage() {
   const { hash } = useLocation();
   const [expandedJob, setExpandedJob] = useState<string | null>(null);
   const [applyingJob, setApplyingJob] = useState<JobRole | null>(null);
   const [roles, setRoles] = useState<JobRole[]>();
   const [jobsFailed, setJobsFailed] = useState(false);
-  const [pageData, setPageData] = useState<any>(null);
+  const { page: pageData, heroReady } = useCmsPage<any>('career');
   const [turnstileSiteKey, setTurnstileSiteKey] = useState('');
   const positions = useRef<HTMLElement>(null);
+  const entranceRef = useEntrances();
 
   useEffect(() => {
-    fetch('/api/pages/career')
-      .then((response) => response.json())
+    let active = true;
+    fetchPublicJson<any[]>('/api/jobs')
       .then((data) => {
-        if (typeof data?.content_json === 'string')
-          data.content_json = JSON.parse(data.content_json);
-        setPageData(data);
-      })
-      .catch(console.error);
-
-    fetch('/api/jobs')
-      .then(async (response) => {
-        const data = await response.json();
-        if (!response.ok || !Array.isArray(data)) throw new Error('Failed to fetch jobs.');
+        if (!active) return;
+        if (!Array.isArray(data)) throw new Error('Failed to fetch jobs.');
         setRoles(
           data.map((job) => ({
             id: job.slug || job.id,
@@ -109,20 +107,23 @@ export function CareerPage() {
         );
       })
       .catch((error) => {
+        if (!active) return;
         console.error(error);
         setJobsFailed(true);
       });
 
-    fetch('/api/settings')
-      .then((response) => response.json())
+    fetchPublicJson<Record<string, string>>('/api/settings')
       .then((data) => {
-        if (data.turnstileEnabled === '1' || data.turnstileEnabled === 'true') {
+        if (active && (data.turnstileEnabled === '1' || data.turnstileEnabled === 'true')) {
           setTurnstileSiteKey(
             data.turnstileSiteKey || import.meta.env.VITE_TURNSTILE_SITE_KEY || '',
           );
         }
       })
       .catch(console.error);
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -176,7 +177,10 @@ export function CareerPage() {
         ogImageAlt={pageData?.og_image_alt}
         robots={pageData?.robots}
       />
-      <header className="home-wrap home-centered-hero">
+      <header
+        className="home-wrap home-centered-hero career-hero"
+        data-hero-ready={heroReady ? '' : undefined}
+      >
         <p className="home-kicker">{hero?.label || 'Careers'}</p>
         <h1>
           {(title?.length ? title : fallbackTitle).map((line: string, index: number) => (
@@ -203,7 +207,7 @@ export function CareerPage() {
         tabIndex={-1}
       >
         <div className="home-wrap career-positions-wrap">
-          <div className="career-positions-heading">
+          <div ref={entranceRef} className="career-positions-heading">
             <h2 id="career-positions-title">Open Positions</h2>
             {!!roles?.length && (
               <p className="career-section-note">Expand a role to see the details and apply.</p>
@@ -216,7 +220,12 @@ export function CareerPage() {
                 const triggerId = 'career-role-' + index;
                 const panelId = triggerId + '-details';
                 return (
-                  <div className="career-role home-rounded" key={job.id}>
+                  <div
+                    ref={entranceRef}
+                    className="career-role home-rounded"
+                    key={job.id}
+                    style={stagger(index)}
+                  >
                     <h3>
                       <button
                         type="button"
@@ -280,7 +289,9 @@ export function CareerPage() {
                                 <h4>{label}</h4>
                                 <ul>
                                   {items.map((item, itemIndex) => (
-                                    <li key={itemIndex}>{item}</li>
+                                    <li key={itemIndex} style={stagger(itemIndex)}>
+                                      {item}
+                                    </li>
                                   ))}
                                 </ul>
                               </div>
@@ -300,42 +311,54 @@ export function CareerPage() {
                 );
               })}
             </div>
+          ) : roles === undefined && !jobsFailed ? (
+            <>
+              <p className="sr-only" role="status">
+                Loading open positions…
+              </p>
+              <div className="career-roles" aria-hidden="true">
+                {Array.from({ length: 3 }, (_, index) => (
+                  <div key={index} className="career-role career-role-skeleton home-rounded">
+                    <span />
+                    <span />
+                  </div>
+                ))}
+              </div>
+            </>
           ) : (
-            <div className="career-empty home-rounded">
+            <div ref={entranceRef} className="career-empty home-rounded">
               <span className="home-icon-tile">
                 <Briefcase size={22} aria-hidden="true" />
               </span>
               <div>
                 {jobsFailed ? (
                   <h3>Open positions are temporarily unavailable</h3>
-                ) : roles ? (
+                ) : (
                   <>
                     <h3>No current openings</h3>
                     <p>You can still send an open application to our team.</p>
                   </>
-                ) : (
-                  <p role="status">Loading open positions…</p>
                 )}
               </div>
-              {(jobsFailed || roles) && (
-                <a href={openApplication} className="home-button home-button-accent">
-                  <Mail size={17} aria-hidden="true" /> Send Open Application
-                </a>
-              )}
+              <a href={openApplication} className="home-button home-button-accent">
+                <Mail size={17} aria-hidden="true" /> Send Open Application
+              </a>
             </div>
           )}
         </div>
       </section>
 
       <section className="career-culture home-wrap" aria-labelledby="career-culture-title">
-        <p className="home-kicker">Why Zaynco</p>
-        <h2 id="career-culture-title">Perks &amp; Culture</h2>
+        <div ref={entranceRef} className="career-culture-heading">
+          <p className="home-kicker">Why Zaynco</p>
+          <h2 id="career-culture-title">Perks &amp; Culture</h2>
+        </div>
         <ul className="career-perks" role="list">
           {perks.map((perk, index) => {
             const Icon =
               typeof perk.icon === 'string' ? PERK_ICONS[perk.icon] || Compass : perk.icon;
             return (
-              <li className="home-rounded" key={index}>
+              <li ref={entranceRef} className="home-rounded" key={index}>
                 <span className="home-icon-tile">
                   <Icon size={22} aria-hidden="true" />
                 </span>

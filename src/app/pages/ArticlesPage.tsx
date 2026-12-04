@@ -1,7 +1,13 @@
 import { useState, useEffect, useId } from 'react';
+import type { RefCallback } from 'react';
 import { BookOpen, Calendar, Clock, ArrowRight } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { SEO } from '../_shared';
+import { SegmentedFilter } from '../components/SegmentedFilter';
+import { useCmsPage } from '../lib/cmsPage';
+import { responsiveSrcSet } from '../lib/imageSources';
+import { useEntrances } from '../lib/pageMotion';
+import { fetchPublicJson } from '../lib/publicData';
 import { ArticleReader } from './ArticleReader';
 import './ArticlesPage.css';
 
@@ -96,25 +102,11 @@ export function ArticlesPage() {
   const [activeTab, setActiveTab] = useState<string>('All');
   const [dbArticles, setDbArticles] = useState<Article[]>();
   const [backendCats, setBackendCats] = useState<{ name: string; slug: string }[]>([]);
-  const [pageData, setPageData] = useState<any>(null);
+  const { page: pageData, heroReady } = useCmsPage<any>('articles');
+  const entranceRef = useEntrances();
 
   useEffect(() => {
-    fetch('/api/pages/articles')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data.content_json === 'string') {
-          try {
-            data.content_json = JSON.parse(data.content_json);
-          } catch {}
-        }
-        setPageData(data);
-      })
-      .catch((err) => console.error('Failed to fetch articles page data:', err));
-  }, []);
-
-  useEffect(() => {
-    fetch('/api/categories/public/articles')
-      .then((res) => res.json())
+    fetchPublicJson<{ name: string; slug: string }[]>('/api/categories/public/articles')
       .then((data) => {
         if (Array.isArray(data)) setBackendCats(data);
       })
@@ -122,8 +114,7 @@ export function ArticlesPage() {
   }, []);
 
   useEffect(() => {
-    fetch('/api/articles')
-      .then((res) => res.json())
+    fetchPublicJson<any[]>('/api/articles')
       .then((data) => {
         if (Array.isArray(data) && data.length) {
           setDbArticles(
@@ -220,6 +211,7 @@ export function ArticlesPage() {
                   key={article.id}
                   article={article}
                   category={categoryName(article.category)}
+                  entranceRef={entranceRef}
                   compact
                 />
               ))}
@@ -293,7 +285,7 @@ export function ArticlesPage() {
         robots={pageData?.robots}
       />
 
-      <header className="home-wrap articles-hero">
+      <header className="home-wrap articles-hero" data-hero-ready={heroReady ? '' : undefined}>
         <div>
           <p className="home-kicker">{hero?.label || 'Blog & Insights'}</p>
           <h1>
@@ -311,39 +303,55 @@ export function ArticlesPage() {
       <section className="articles-library" aria-label="Articles">
         <div className="home-wrap">
           {dbArticles === undefined ? (
-            <p className="articles-count" role="status">
-              Loading articles…
-            </p>
+            <>
+              <p className="sr-only" role="status">
+                Loading articles…
+              </p>
+              <ul className="articles-grid" aria-hidden="true">
+                {Array.from({ length: 4 }, (_, index) => (
+                  <li key={index} className={index === 0 ? 'articles-lead-card' : undefined}>
+                    <div className="articles-card articles-card-skeleton home-rounded">
+                      <div className="articles-cover" />
+                      <div className="articles-card-content">
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
             <>
-              <div className="articles-toolbar">
-                <div
-                  className="articles-filters"
-                  role="group"
-                  aria-label="Filter articles by topic"
-                >
-                  {['All', ...displayedCats].map((category) => (
-                    <button
-                      key={category}
-                      type="button"
-                      aria-pressed={currentTab === category}
-                      onClick={() => setActiveTab(category)}
-                    >
-                      {category}
-                    </button>
-                  ))}
-                </div>
+              <div ref={entranceRef} className="articles-toolbar">
+                <SegmentedFilter
+                  label="Filter articles by topic"
+                  pillId="articles-filter-pill"
+                  noun={['article', 'articles']}
+                  value={currentTab}
+                  onChange={setActiveTab}
+                  options={['All', ...displayedCats].map((category) => ({
+                    value: category,
+                    count:
+                      category === 'All'
+                        ? list.length
+                        : list.filter((art) => categoryName(art.category) === category).length,
+                  }))}
+                />
                 <p className="articles-count" role="status">
                   {filtered.length} {filtered.length === 1 ? 'article' : 'articles'}
                 </p>
               </div>
-              <ul className="articles-grid" role="list">
+              {/* Keyed by filter so the new set of cards plays its entrance. */}
+              <ul key={currentTab} className="articles-grid" role="list">
                 {filtered.map((article, index) => (
                   <ArticleCard
                     key={article.id}
                     article={article}
                     category={categoryName(article.category)}
                     lead={currentTab === 'All' && index === 0}
+                    entranceRef={entranceRef}
                   />
                 ))}
               </ul>
@@ -355,16 +363,21 @@ export function ArticlesPage() {
   );
 }
 
+const COVER_SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 46vw, 410px';
+const LEAD_COVER_SIZES = '(max-width: 760px) calc(100vw - 40px), 620px';
+
 function ArticleCard({
   article,
   category,
   lead,
   compact,
+  entranceRef,
 }: {
   article: Article;
   category: string;
   lead?: boolean;
   compact?: boolean;
+  entranceRef: RefCallback<HTMLElement>;
 }) {
   const headingId = useId();
   const Heading = compact ? 'h3' : 'h2';
@@ -372,7 +385,7 @@ function ArticleCard({
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   return (
-    <li className={lead ? 'articles-lead-card' : undefined}>
+    <li ref={entranceRef} className={lead ? 'articles-lead-card' : undefined}>
       <Link
         className="articles-card home-rounded"
         to={`/articles/${article.id}`}
@@ -382,6 +395,8 @@ function ArticleCard({
           {article.image && !coverFailed ? (
             <img
               src={article.image}
+              srcSet={responsiveSrcSet(article.image, [320, 480, 640, 960, 1280])}
+              sizes={lead ? LEAD_COVER_SIZES : COVER_SIZES}
               alt=""
               loading={lead ? 'eager' : 'lazy'}
               decoding="async"

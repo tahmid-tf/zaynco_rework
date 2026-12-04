@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import DOMPurify from 'dompurify';
 import { SEO } from '../_shared';
+import { responsiveSrcSet } from '../lib/imageSources';
+import { useEntrances } from '../lib/pageMotion';
 import { ArticleComments } from './ArticleComments';
 import type { Article } from './ArticlesPage';
 import './ArticleReader.css';
@@ -152,6 +154,7 @@ export function ArticleReader({
   const [coverFailed, setCoverFailed] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [shareStatus, setShareStatus] = useState('');
+  const entranceRef = useEntrances();
 
   useEffect(() => {
     if (!hash) return;
@@ -265,6 +268,8 @@ export function ArticleReader({
               {article.image && !coverFailed ? (
                 <img
                   src={article.image}
+                  srcSet={responsiveSrcSet(article.image, [480, 640, 960, 1280])}
+                  sizes="(max-width: 959px) calc(100vw - 40px), 46vw"
                   alt=""
                   decoding="async"
                   onError={() => setCoverFailed(true)}
@@ -278,7 +283,11 @@ export function ArticleReader({
 
         <div className="reader-body">
           <div className="home-wrap reader-layout">
-            <aside className="reader-tools" aria-label="Article navigation and sharing">
+            <aside
+              ref={entranceRef}
+              className="reader-tools"
+              aria-label="Article navigation and sharing"
+            >
               {contents.length > 0 && (
                 <details className="reader-contents home-rounded" open={wideScreen}>
                   <summary>
@@ -307,6 +316,8 @@ export function ArticleReader({
               </p>
             </aside>
             <div className="reader-column">
+              {/* Fills across the top of the screen as the article is read. */}
+              <div className="reader-progress" aria-hidden="true" />
               <div className="reader-prose" dangerouslySetInnerHTML={{ __html: html }} />
               <ArticleComments articleId={article.id} />
             </div>
@@ -317,13 +328,19 @@ export function ArticleReader({
       {related && (
         <section className="reader-related" aria-labelledby="reader-related-title">
           <div className="home-wrap">
-            <h2 id="reader-related-title">Related Articles</h2>
+            <h2 ref={entranceRef} id="reader-related-title">
+              Related Articles
+            </h2>
             {related}
           </div>
         </section>
       )}
 
-      <section className="home-wrap reader-cta" aria-labelledby="reader-cta-title">
+      <section
+        ref={entranceRef}
+        className="home-wrap reader-cta"
+        aria-labelledby="reader-cta-title"
+      >
         <div>
           <h2 id="reader-cta-title">Have a similar project idea?</h2>
           <p>

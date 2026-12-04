@@ -349,3 +349,158 @@
     transition: none;
   }
 }
+
+/* Motion: shares the homepage's home-enter and home-chip-enter keyframes. */
+
+/* Hidden until the CMS copy and fonts are in, so the fallback text never flashes. */
+.contact-hero:not([data-hero-ready]) {
+  visibility: hidden;
+}
+
+.contact-options span,
+.contact-options svg,
+.contact-options input[type='radio'] + span::before {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    border-width 160ms ease,
+    color 160ms ease;
+}
+
+@keyframes contact-check-pop {
+  40% {
+    scale: 1.25;
+  }
+}
+
+@keyframes contact-status-ping {
+  from {
+    opacity: 0.55;
+    scale: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+@keyframes contact-success-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-hero[data-hero-ready] > div > *,
+  .contact-offices[data-home-entered] > *,
+  .contact-success > * {
+    animation: home-enter 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--home-enter-delay, 0ms)
+      backwards;
+  }
+
+  .contact-hero h1 {
+    --home-enter-delay: 70ms;
+  }
+
+  .contact-intro > p {
+    --home-enter-delay: 140ms;
+  }
+
+  .contact-intro > .contact-direct {
+    --home-enter-delay: 210ms;
+  }
+
+  /* The form panel arrives, then its rows cascade in. */
+  .contact-form[data-home-entered] {
+    animation: home-enter 620ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .contact-form[data-home-entered] > :not(.home-honeypot) {
+    animation: home-chip-enter 480ms cubic-bezier(0.22, 1, 0.36, 1)
+      calc(160ms + var(--contact-row, 0) * 55ms) backwards;
+  }
+
+  .contact-form > :nth-child(3) {
+    --contact-row: 1;
+  }
+
+  .contact-form > :nth-child(4) {
+    --contact-row: 2;
+  }
+
+  .contact-form > :nth-child(5) {
+    --contact-row: 3;
+  }
+
+  .contact-form > :nth-child(6) {
+    --contact-row: 4;
+  }
+
+  .contact-form > :nth-child(n + 7) {
+    --contact-row: 5;
+  }
+
+  .contact-offices > :nth-child(2) {
+    --home-enter-delay: 90ms;
+  }
+
+  .contact-offices > :nth-child(3) {
+    --home-enter-delay: 180ms;
+  }
+
+  .contact-success > :nth-child(2) {
+    --home-enter-delay: 120ms;
+  }
+
+  .contact-success > :nth-child(3) {
+    --home-enter-delay: 200ms;
+  }
+
+  .contact-success > :nth-child(4) {
+    --home-enter-delay: 280ms;
+  }
+
+  .contact-success > svg {
+    animation: contact-success-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+
+  .contact-options input:checked + span svg {
+    animation: contact-check-pop 260ms ease-out;
+  }
+
+  /* A soft ping on offices that are open right now. */
+  .contact-status [data-tone='open'] {
+    position: relative;
+  }
+
+  .contact-status [data-tone='open']::after {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+    border-radius: 50%;
+    background: #21805d;
+    content: '';
+    animation: contact-status-ping 1800ms cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .contact-form[data-home-entered]:focus-within,
+  .contact-form[data-home-entered]:focus-within > * {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .contact-form button[type='submit'] svg {
+    transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .contact-form button[type='submit']:not(:disabled):hover svg {
+    translate: 3px -3px;
+  }
+}

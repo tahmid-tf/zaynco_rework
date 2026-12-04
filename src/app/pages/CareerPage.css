@@ -350,3 +350,243 @@ html:has(.career-dialog[open]) {
     justify-self: stretch;
   }
 }
+
+.career-culture-heading .home-kicker {
+  margin-bottom: 0;
+}
+
+.career-role-skeleton {
+  display: grid;
+  gap: 10px;
+  padding: clamp(14px, 2vw, 24px);
+}
+
+.career-role-skeleton span {
+  display: block;
+  height: 18px;
+  width: min(340px, 70%);
+  border-radius: 4px;
+  background: var(--home-paper-alt);
+}
+
+.career-role-skeleton span + span {
+  height: 12px;
+  width: min(220px, 45%);
+}
+
+.career-role,
+.career-perks li,
+.career-perks .home-icon-tile,
+.career-role-icon,
+.career-role-trigger {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 260ms ease,
+    translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Motion: shares the homepage's home-enter and home-chip-enter keyframes. */
+
+/* Hidden until the CMS copy and fonts are in, so the fallback text never flashes. */
+.career-hero:not([data-hero-ready]) {
+  visibility: hidden;
+}
+
+@keyframes career-skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes career-icon-turn {
+  from {
+    opacity: 0;
+    rotate: -90deg;
+  }
+}
+
+@keyframes career-details-open {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes career-dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    scale: 0.97;
+  }
+}
+
+@keyframes career-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes career-confirm-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zayn-career [data-home-entered],
+  .career-hero[data-hero-ready] > *,
+  .career-confirmation > * {
+    animation: home-enter 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--home-enter-delay, 0ms)
+      backwards;
+  }
+
+  .career-hero > h1 {
+    --home-enter-delay: 70ms;
+  }
+
+  .career-hero > .home-centered-hero-copy {
+    --home-enter-delay: 140ms;
+  }
+
+  .career-hero > .home-centered-hero-link {
+    --home-enter-delay: 210ms;
+  }
+
+  /* Roles arrive one after another. */
+  .career-role[data-home-entered] {
+    --home-enter-delay: calc(var(--home-stagger, 0) * 70ms);
+  }
+
+  .career-role-skeleton {
+    animation: career-skeleton-pulse 1400ms ease-in-out infinite;
+  }
+
+  .career-role-icon svg {
+    animation: career-icon-turn 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* An opened role eases in, then its list items tick in. */
+  .career-role-details:not([hidden]) > * {
+    animation: career-details-open 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .career-role-details:not([hidden]) > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+
+  .career-role-details:not([hidden]) > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+
+  .career-role-details:not([hidden]) > :nth-child(n + 4) {
+    animation-delay: 150ms;
+  }
+
+  .career-role-details:not([hidden]) li {
+    animation: home-chip-enter 420ms cubic-bezier(0.22, 1, 0.36, 1)
+      calc(120ms + var(--home-stagger, 0) * 40ms) backwards;
+  }
+
+  /* The application dialog rises in over a fading backdrop; its fields cascade. */
+  .career-dialog[open] {
+    animation: career-dialog-in 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .career-dialog[open]::backdrop {
+    animation: career-backdrop-in 300ms ease-out;
+  }
+
+  .career-form > :not(.home-honeypot, .career-form-fields),
+  .career-form-fields > label {
+    animation: home-chip-enter 460ms cubic-bezier(0.22, 1, 0.36, 1)
+      calc(140ms + var(--career-row, 0) * 50ms) backwards;
+  }
+
+  .career-form-fields > label:nth-child(3),
+  .career-form-fields > label:nth-child(4) {
+    --career-row: 1;
+  }
+
+  .career-form-fields > label:nth-child(5) {
+    --career-row: 2;
+  }
+
+  .career-form > :nth-child(3) {
+    --career-row: 3;
+  }
+
+  .career-form > :nth-child(n + 4) {
+    --career-row: 4;
+  }
+
+  .career-confirmation > :nth-child(2) {
+    --home-enter-delay: 120ms;
+  }
+
+  .career-confirmation > :nth-child(3) {
+    --home-enter-delay: 200ms;
+  }
+
+  .career-confirmation > :nth-child(4) {
+    --home-enter-delay: 280ms;
+  }
+
+  .career-confirmation > svg {
+    animation: career-confirm-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+
+  .zayn-career [data-home-entered]:focus-within {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+}
+
+/* Perk cards in a row arrive left to right. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 481px) {
+  .career-perks > :nth-child(even) {
+    --home-enter-delay: 80ms;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
+  .career-perks > :nth-child(3) {
+    --home-enter-delay: 160ms;
+  }
+
+  .career-perks > :nth-child(4) {
+    --home-enter-delay: 240ms;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .career-perks li:hover {
+    translate: 0 -4px;
+    border-color: var(--home-control-line);
+    box-shadow: 0 14px 30px -22px rgb(24 34 48 / 45%);
+  }
+
+  .career-perks li:hover .home-icon-tile {
+    border-color: var(--home-blue);
+    background: var(--home-blue);
+    color: white;
+  }
+
+  .career-role:has(.career-role-trigger:hover) {
+    border-color: var(--home-control-line);
+  }
+
+  .career-role-trigger:hover .career-role-icon {
+    border-color: var(--home-blue);
+  }
+
+  .career-form button[type='submit'] svg {
+    transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .career-form button[type='submit']:not(:disabled):hover svg {
+    translate: 3px -3px;
+  }
+}

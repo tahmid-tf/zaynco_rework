@@ -7,6 +7,8 @@ import { SEO } from '../_shared';
 import { Turnstile } from '../components/Turnstile';
 import { useLeadSubmit } from '../lib/useLeadSubmit';
 import type { LeadPayload } from '../lib/leads';
+import { useCmsPage } from '../lib/cmsPage';
+import { useEntrances } from '../lib/pageMotion';
 import { fetchPublicJson } from '../lib/publicData';
 
 type Office = {
@@ -54,21 +56,8 @@ export function ContactPage() {
   const [budget, setBudget] = useState<string>('$10k - $30k');
   const [formData, setFormData] = useState({ name: '', email: '', company: '', message: '' });
   const [consentChecked, setConsentChecked] = useState(false);
-  const [pageData, setPageData] = useState<any>(null);
-
-  useEffect(() => {
-    fetch('/api/pages/contact')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && typeof data.content_json === 'string') {
-          try {
-            data.content_json = JSON.parse(data.content_json);
-          } catch {}
-        }
-        setPageData(data);
-      })
-      .catch((err) => console.error('Failed to fetch contact page data:', err));
-  }, []);
+  const { page: pageData, heroReady } = useCmsPage<any>('contact');
+  const entranceRef = useEntrances();
 
   const { state, errors, submit } = useLeadSubmit();
   const [token, setToken] = useState('');
@@ -190,7 +179,7 @@ export function ContactPage() {
       />
 
       <div className="zayn-contact">
-        <header className="home-wrap contact-hero">
+        <header className="home-wrap contact-hero" data-hero-ready={heroReady ? '' : undefined}>
           <div>
             <p className="home-kicker" style={{ color: hero?.accent }}>
               {hero?.label || 'Get in Touch'}
@@ -245,6 +234,7 @@ export function ContactPage() {
               </section>
             ) : (
               <form
+                ref={entranceRef}
                 className="contact-panel contact-form"
                 onSubmit={handleSubmit}
                 aria-labelledby="contact-form-title"
@@ -385,7 +375,11 @@ export function ContactPage() {
               </form>
             )}
             {offices.length > 0 && (
-              <aside className="contact-offices" aria-labelledby="contact-offices-title">
+              <aside
+                ref={entranceRef}
+                className="contact-offices"
+                aria-labelledby="contact-offices-title"
+              >
                 <h2 id="contact-offices-title">Our offices</h2>
                 {offices.map((office, index) => {
                   const status = getOfficeStatus(now, office.timezone_offset ?? 6);

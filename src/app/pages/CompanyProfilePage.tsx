@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { useState } from 'react';
+import type { CSSProperties, RefCallback } from 'react';
+import { Link, useLocation } from 'react-router';
 import { ImageIcon, Mail, MoveRight } from 'lucide-react';
 import { SEO } from '../components/seo/SEO';
+import { useCmsPage } from '../lib/cmsPage';
+import { responsiveSrcSet } from '../lib/imageSources';
+import { useEntrances } from '../lib/pageMotion';
 import './CompanyProfilePage.css';
 
 type Project = { name: string; img: string };
@@ -205,14 +209,16 @@ function ProfileHeading({
   label,
   title,
   intro,
+  entranceRef,
 }: {
   id: string;
   label: string;
   title: string;
   intro: string;
+  entranceRef: RefCallback<HTMLElement>;
 }) {
   return (
-    <header className="home-section-head">
+    <header ref={entranceRef} className="home-section-head">
       <div>
         <p className="home-kicker">{label}</p>
         <h2 id={id}>{title}</h2>
@@ -222,12 +228,27 @@ function ProfileHeading({
   );
 }
 
-function ProfileImage({ src, name }: { src: string; name?: string }) {
+const PROJECT_IMAGE_SIZES = '(max-width: 520px) calc(100vw - 40px), (max-width: 960px) 46vw, 410px';
+const LOGO_IMAGE_SIZES = '(max-width: 639px) 46vw, (max-width: 1023px) 16vw, 160px';
+
+function ProfileImage({
+  src,
+  name,
+  sizes,
+  widths,
+}: {
+  src: string;
+  name?: string;
+  sizes: string;
+  widths: number[];
+}) {
   const [failed, setFailed] = useState(false);
 
   return src && !failed ? (
     <img
       src={src}
+      srcSet={responsiveSrcSet(src, widths)}
+      sizes={sizes}
       alt={name || ''}
       loading="lazy"
       decoding="async"
@@ -240,12 +261,28 @@ function ProfileImage({ src, name }: { src: string; name?: string }) {
   );
 }
 
-function LogoGrid({ items }: { items: Logo[] }) {
+function LogoGrid({
+  items,
+  entranceRef,
+}: {
+  items: Logo[];
+  entranceRef: RefCallback<HTMLElement>;
+}) {
   return (
-    <ul className="profile-logos" role="list">
+    <ul ref={entranceRef} className="profile-logos" role="list">
       {items.map(({ name, logo }, index) => (
-        <li key={name + index} className="home-feature-card home-rounded">
-          <ProfileImage key={logo} src={logo} name={name} />
+        <li
+          key={name + index}
+          className="home-feature-card home-rounded"
+          style={{ '--home-stagger': Math.min(index, 18) } as CSSProperties}
+        >
+          <ProfileImage
+            key={logo}
+            src={logo}
+            name={name}
+            sizes={LOGO_IMAGE_SIZES}
+            widths={[160, 320]}
+          />
         </li>
       ))}
     </ul>
@@ -253,30 +290,11 @@ function LogoGrid({ items }: { items: Logo[] }) {
 }
 
 export function CompanyProfilePage() {
-  const [pageData, setPageData] = useState<ProfileData>();
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/pages/profile', { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error('Profile page returned ' + response.status);
-        return response.json() as Promise<ProfileData>;
-      })
-      .then((data) => {
-        if (typeof data?.content_json === 'string') {
-          try {
-            data.content_json = JSON.parse(data.content_json) as ProfileContent;
-          } catch {
-            data.content_json = undefined;
-          }
-        }
-        setPageData(data);
-      })
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) console.error('Failed to load the company profile:', error);
-      });
-    return () => controller.abort();
-  }, []);
+  const { page: pageData, heroReady } = useCmsPage<ProfileData>('profile');
+  const entranceRef = useEntrances();
+  const { hash } = useLocation();
+  // Off-screen sections skip rendering until needed, unless the visit targets a section.
+  const [lazySections] = useState(() => !hash);
 
   const content = typeof pageData?.content_json === 'object' ? pageData.content_json : undefined;
   const { hero, portfolio, clients, partners, cta } = content ?? {};
@@ -319,7 +337,7 @@ export function CompanyProfilePage() {
       : PARTNERS;
 
   return (
-    <div className="zayn-profile">
+    <div className={'zayn-profile' + (lazySections ? ' profile-lazy-sections' : '')}>
       <SEO
         title={pageData?.seo_title || 'Company Profile & Credentials'}
         description={
@@ -336,7 +354,7 @@ export function CompanyProfilePage() {
         robots={pageData?.robots}
       />
 
-      <header className="home-wrap profile-hero">
+      <header className="home-wrap profile-hero" data-hero-ready={heroReady ? '' : undefined}>
         <p className="home-kicker">{hero?.label || 'Company Profile'}</p>
         <h1>
           {heroLines.map((line, index) => (
@@ -350,7 +368,7 @@ export function CompanyProfilePage() {
       </header>
 
       <section className="home-wrap profile-deck" aria-label={credit}>
-        <div className="home-feature-card home-rounded profile-deck-frame">
+        <div ref={entranceRef} className="home-feature-card home-rounded profile-deck-frame">
           <div className="profile-deck-content">
             <iframe
               src={embed?.url || PROFILE_CANVA_URL + '?embed'}
@@ -369,6 +387,7 @@ export function CompanyProfilePage() {
         <div className="home-wrap">
           <ProfileHeading
             id="profile-portfolio-title"
+            entranceRef={entranceRef}
             label={portfolio?.label || 'Client Success'}
             title={portfolio?.h2 || 'Our Project Works'}
             intro={
@@ -378,9 +397,18 @@ export function CompanyProfilePage() {
           />
           <ul className="profile-projects" role="list">
             {portfolioItems.map(({ name, img }, index) => (
-              <li key={name + index} className="home-feature-card home-rounded profile-project">
+              <li
+                key={name + index}
+                ref={entranceRef}
+                className="home-feature-card home-rounded profile-project"
+              >
                 <div className="profile-project-image">
-                  <ProfileImage key={img} src={img} />
+                  <ProfileImage
+                    key={img}
+                    src={img}
+                    sizes={PROJECT_IMAGE_SIZES}
+                    widths={[320, 480, 640, 960]}
+                  />
                 </div>
                 <h3>{name}</h3>
               </li>
@@ -396,6 +424,7 @@ export function CompanyProfilePage() {
         <div className="home-wrap">
           <ProfileHeading
             id="profile-clients-title"
+            entranceRef={entranceRef}
             label={clients?.label || 'Collaborations'}
             title={clients?.h2 || 'Our Valued Clients'}
             intro={
@@ -403,7 +432,7 @@ export function CompanyProfilePage() {
               'We engineer solutions for forward-thinking enterprises, NGOs, retail networks, and financial institutions globally.'
             }
           />
-          <LogoGrid items={clientItems} />
+          <LogoGrid items={clientItems} entranceRef={entranceRef} />
         </div>
       </section>
 
@@ -414,6 +443,7 @@ export function CompanyProfilePage() {
         <div className="home-wrap">
           <ProfileHeading
             id="profile-partners-title"
+            entranceRef={entranceRef}
             label={partners?.label || 'Strategic Ecosystem'}
             title={partners?.h2 || 'Our Partners'}
             intro={
@@ -421,12 +451,12 @@ export function CompanyProfilePage() {
               'We collaborate with global technology providers, cloud platforms, and innovation alliances to deliver end-to-end excellence.'
             }
           />
-          <LogoGrid items={partnerItems} />
+          <LogoGrid items={partnerItems} entranceRef={entranceRef} />
         </div>
       </section>
 
       <section className="home-section profile-section" aria-labelledby="profile-cta-title">
-        <div className="home-wrap profile-cta">
+        <div ref={entranceRef} className="home-wrap profile-cta">
           <div>
             <p className="home-kicker">{cta?.label || 'Partner with Us'}</p>
             <h2 id="profile-cta-title">

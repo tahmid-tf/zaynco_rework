@@ -347,3 +347,106 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Motion: shares the homepage's home-enter and home-chip-enter keyframes. */
+
+/* Hidden until the service's own copy is in, so the built-in copy never flashes. */
+.detail-hero:not([data-hero-ready]) > :is(.detail-hero-copy, .detail-outcomes) {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zayn-service-detail [data-home-entered],
+  .detail-hero[data-hero-ready] > :not(.detail-hero-copy),
+  .detail-hero[data-hero-ready] .detail-hero-copy > * {
+    animation: home-enter 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--home-enter-delay, 0ms)
+      backwards;
+  }
+
+  .detail-hero-copy > h1 {
+    --home-enter-delay: 70ms;
+  }
+
+  .detail-hero-copy > :nth-child(3) {
+    --home-enter-delay: 140ms;
+  }
+
+  .detail-hero-copy > :nth-child(4) {
+    --home-enter-delay: 200ms;
+  }
+
+  .detail-hero > .detail-outcomes {
+    --home-enter-delay: 160ms;
+  }
+
+  .detail-hero[data-hero-ready] .detail-outcomes li {
+    animation: home-chip-enter 460ms cubic-bezier(0.22, 1, 0.36, 1)
+      calc(380ms + var(--home-stagger, 0) * 70ms) backwards;
+  }
+
+  .detail-tech-list[data-home-entered] > li {
+    animation: home-chip-enter 460ms cubic-bezier(0.22, 1, 0.36, 1)
+      calc(120ms + var(--home-stagger, 0) * 35ms) backwards;
+  }
+
+  .detail-process > li {
+    --home-enter-distance: 12px;
+  }
+
+  .zayn-service-detail [data-home-entered]:focus-within {
+    opacity: 1 !important;
+    translate: none !important;
+  }
+}
+
+/* Cards in a row arrive left to right. */
+@media (min-width: 521px) {
+  .detail-feature-grid > :nth-child(even) {
+    --home-enter-delay: 70ms;
+  }
+}
+
+@media (min-width: 768px) {
+  .detail-related > :nth-child(3n + 2) {
+    --home-enter-delay: 70ms;
+  }
+
+  .detail-related > :nth-child(3n) {
+    --home-enter-delay: 140ms;
+  }
+}
+
+@media (min-width: 901px) {
+  .detail-sidebar > :nth-child(2) {
+    --home-enter-delay: 80ms;
+  }
+
+  .detail-sidebar > :nth-child(3) {
+    --home-enter-delay: 160ms;
+  }
+}
+
+.detail-related-card .home-icon-tile {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease;
+}
+
+.detail-related-card:is(:hover, :focus-visible) .home-icon-tile {
+  border-color: var(--home-blue);
+  background: var(--home-blue);
+  color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .detail-related-card {
+    transition:
+      border-color 200ms ease,
+      translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .detail-related-card:hover {
+    translate: 0 -4px;
+  }
+}

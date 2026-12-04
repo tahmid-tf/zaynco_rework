@@ -1,5 +1,5 @@
 // Widths the server can resize local uploads to (see server/lib/uploadVariants.ts).
-const UPLOAD_WIDTHS = [320, 480, 640, 960, 1280];
+const UPLOAD_WIDTHS = [160, 320, 480, 640, 960, 1280];
 
 /**
  * Builds a `srcset` for images we can request at other widths: local `/uploads/` files through

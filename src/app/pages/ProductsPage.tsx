@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties, RefCallback } from 'react';
 import { Link } from 'react-router';
 import DOMPurify from 'dompurify';
 import { CalendarDays, Check, ChevronDown, Clock, MoveRight, ShieldCheck, Zap } from 'lucide-react';
 import { PRODUCTS } from '../_shared';
 import { SEO } from '../components/seo/SEO';
+import { useCmsPage } from '../lib/cmsPage';
+import { useEntrances } from '../lib/pageMotion';
+import { fetchPublicJson } from '../lib/publicData';
 import './ProductsPage.css';
 
 type Action = { label: string; url: string };
@@ -145,6 +149,8 @@ const DEFAULT_FAQ = [
   },
 ];
 
+const stagger = (index: number) => ({ '--home-stagger': Math.min(index, 12) }) as CSSProperties;
+
 function readJson<T>(value?: T | string): T | undefined {
   if (typeof value !== 'string') return value;
   try {
@@ -176,10 +182,12 @@ function PackageCard({
   product,
   open,
   onToggle,
+  entranceRef,
 }: {
   product: Omit<ReturnType<typeof normalizeProduct>, 'schemaJson'>;
   open: boolean;
   onToggle: () => void;
+  entranceRef: RefCallback<HTMLElement>;
 }) {
   const custom = product.priceFrom === CUSTOM_PRICE;
   const titleId = 'package-' + product.id;
@@ -200,6 +208,7 @@ function PackageCard({
 
   return (
     <article
+      ref={entranceRef}
       className={
         'products-card' +
         (custom ? ' products-card-quote' : '') +
@@ -228,7 +237,13 @@ function PackageCard({
         {product.features.length > 0 && (
           <ul className="products-checklist" id={titleId + '-features'} role="list">
             {preview.map((feature, index) => (
-              <li key={index}>
+              <li
+                key={index}
+                className={index >= FEATURE_PREVIEW_COUNT ? 'products-extra-feature' : undefined}
+                style={stagger(
+                  index - (index >= FEATURE_PREVIEW_COUNT ? FEATURE_PREVIEW_COUNT : 0),
+                )}
+              >
                 <span className="products-check">
                   <Check size={12} aria-hidden="true" />
                 </span>
@@ -283,26 +298,23 @@ function PackageCard({
 export function ProductsPage() {
   const [expanded, setExpanded] = useState<string>();
   const [dbProducts, setDbProducts] = useState<ProductRecord[]>();
-  const [pageData, setPageData] = useState<PageRecord>();
+  const { page: pageData, heroReady } = useCmsPage<PageRecord>('products');
+  const entranceRef = useEntrances();
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    fetch('/api/pages/products', { signal })
-      .then((response) => (response.ok ? (response.json() as Promise<PageRecord>) : undefined))
-      .then(setPageData)
-      .catch((error) => {
-        if (!signal.aborted) console.error('Failed to load Products content:', error);
-      });
-    fetch('/api/products', { signal })
-      .then((response) => (response.ok ? (response.json() as Promise<ProductRecord[]>) : []))
-      .then((records) => setDbProducts(Array.isArray(records) ? records : []))
-      .catch((error) => {
-        if (signal.aborted) return;
+    let active = true;
+    fetchPublicJson<ProductRecord[]>('/api/products')
+      .then((records) => {
+        if (active) setDbProducts(Array.isArray(records) ? records : []);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
         console.error('Failed to load products:', error);
         setDbProducts([]);
       });
-    return () => controller.abort();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const content = readJson<ProductsContent>(pageData?.content_json);
@@ -345,7 +357,7 @@ export function ProductsPage() {
         robots={pageData?.robots}
       />
 
-      <header className="home-wrap products-hero">
+      <header className="home-wrap products-hero" data-hero-ready={heroReady ? '' : undefined}>
         <p className="home-kicker">{content?.hero?.label || 'Digital Products'}</p>
         <h1>
           {title.map((line, index) => (
@@ -362,7 +374,11 @@ export function ProductsPage() {
         {(content?.value_props ?? DEFAULT_VALUES).map(({ label, desc }, index) => {
           const Icon = VALUE_ICONS[index] ?? Check;
           return (
-            <div key={index} className="home-feature-card home-rounded products-value">
+            <div
+              key={index}
+              ref={entranceRef}
+              className="home-feature-card home-rounded products-value"
+            >
               <span className="home-icon-tile" aria-hidden="true">
                 <Icon size={20} />
               </span>
@@ -381,9 +397,16 @@ export function ProductsPage() {
       >
         <div className="home-wrap">
           {dbProducts === undefined ? (
-            <p className="products-copy" role="status">
-              Loading product packages…
-            </p>
+            <>
+              <p className="sr-only" role="status">
+                Loading product packages…
+              </p>
+              <div className="products-grid" aria-hidden="true">
+                {Array.from({ length: 6 }, (_, index) => (
+                  <div key={index} className="products-card products-card-skeleton" />
+                ))}
+              </div>
+            </>
           ) : (
             <div className="products-grid">
               {products.map((product) => (
@@ -392,6 +415,7 @@ export function ProductsPage() {
                   product={product}
                   open={expanded === product.id}
                   onToggle={() => setExpanded(expanded === product.id ? undefined : product.id)}
+                  entranceRef={entranceRef}
                 />
               ))}
             </div>
@@ -400,12 +424,12 @@ export function ProductsPage() {
       </section>
 
       <div className="home-wrap home-section products-comparison">
-        <section aria-labelledby="products-includes">
+        <section ref={entranceRef} aria-labelledby="products-includes">
           <p className="home-kicker">All packages include</p>
           <h2 id="products-includes">Standard guarantees across every product</h2>
           <ul className="products-checklist" role="list">
             {(content?.includes_list ?? DEFAULT_INCLUDES).map((item, index) => (
-              <li key={index}>
+              <li key={index} style={stagger(index)}>
                 <span className="products-check">
                   <Check size={12} aria-hidden="true" />
                 </span>
@@ -414,7 +438,7 @@ export function ProductsPage() {
             ))}
           </ul>
         </section>
-        <section aria-labelledby="products-custom">
+        <section ref={entranceRef} aria-labelledby="products-custom">
           <p className="home-kicker">{content?.custom?.label || 'Need something custom?'}</p>
           <h2 id="products-custom">{content?.custom?.h2 || "We'll build it around you"}</h2>
           {content?.custom?.desc ? (
@@ -451,10 +475,12 @@ export function ProductsPage() {
         aria-labelledby="products-faq-title"
       >
         <div className="home-wrap">
-          <h2 id="products-faq-title">Common Questions</h2>
+          <h2 ref={entranceRef} id="products-faq-title">
+            Common Questions
+          </h2>
           <div className="products-faq-grid">
             {(content?.faq ?? DEFAULT_FAQ).map(({ q, a }, index) => (
-              <article className="home-rounded home-feature-card" key={index}>
+              <article ref={entranceRef} className="home-rounded home-feature-card" key={index}>
                 <h3>{q}</h3>
                 <div
                   className="products-copy"

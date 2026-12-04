@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties, RefCallback } from 'react';
-import { motion } from 'motion/react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import DOMPurify from 'dompurify';
 import {
@@ -15,6 +14,7 @@ import {
   Target,
   Trophy,
 } from 'lucide-react';
+import { SegmentedFilter } from '../components/SegmentedFilter';
 import { SEO } from '../components/seo/SEO';
 import { useCmsPage } from '../lib/cmsPage';
 import { responsiveSrcSet } from '../lib/imageSources';
@@ -330,7 +330,11 @@ function CaseStudyDetail({ study, category }: { study: CaseStudy; category: stri
         )}
       </div>
 
-      <section ref={entranceRef} className="works-cta home-rounded" aria-labelledby="works-cta-title">
+      <section
+        ref={entranceRef}
+        className="works-cta home-rounded"
+        aria-labelledby="works-cta-title"
+      >
         <div>
           <h2 id="works-cta-title">Interested in building a similar project?</h2>
           <p className="works-prose">
@@ -405,7 +409,7 @@ function GallerySkeleton() {
         Loading case studies…
       </p>
       <div className="works-gallery-bar" aria-hidden="true">
-        <div className="works-filters works-skeleton-bar" />
+        <div className="segmented-filter works-skeleton-bar" />
       </div>
       <ul className="works-grid" aria-hidden="true">
         {Array.from({ length: 6 }, (_, index) => (
@@ -612,36 +616,17 @@ export function OurWorksPage() {
               ) : (
                 <>
                   <div ref={entranceRef} className="works-gallery-bar">
-                    <div
-                      className="works-filters"
-                      role="group"
-                      aria-label="Filter case studies by category"
-                    >
-                      {['All', ...categories].map((category) => {
-                        const isActive = currentCategory === category;
-                        const count = categoryCounts.get(category) ?? 0;
-                        return (
-                          <button
-                            key={category}
-                            type="button"
-                            aria-pressed={isActive}
-                            aria-label={`${category}, ${count} ${count === 1 ? 'project' : 'projects'}`}
-                            onClick={() => setActiveCategory(category)}
-                          >
-                            {isActive && (
-                              <motion.span
-                                layoutId="works-filter-pill"
-                                className="works-filter-pill"
-                                transition={{ type: 'spring', stiffness: 520, damping: 42, mass: 0.9 }}
-                                aria-hidden="true"
-                              />
-                            )}
-                            <span className="works-filter-label">{category}</span>
-                            <span className="works-filter-count">{count}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <SegmentedFilter
+                      label="Filter case studies by category"
+                      pillId="works-filter-pill"
+                      noun={['project', 'projects']}
+                      value={currentCategory}
+                      onChange={setActiveCategory}
+                      options={['All', ...categories].map((category) => ({
+                        value: category,
+                        count: categoryCounts.get(category) ?? 0,
+                      }))}
+                    />
                     <p className="works-count" role="status">
                       {currentCategory === 'All'
                         ? `${filtered.length} projects`

@@ -19,7 +19,12 @@ import type {
 import DOMPurify from 'dompurify';
 import { useCmsPage } from '../lib/cmsPage';
 import { fetchPublicJson } from '../lib/publicData';
-import { CountUpStats, ENTRANCE_SETTLE_MS, useEntrances } from '../lib/pageMotion';
+import {
+  CountUpStats,
+  ENTRANCE_SETTLE_MS,
+  useEntrances,
+  useProcessProgress,
+} from '../lib/pageMotion';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
@@ -329,77 +334,6 @@ function getSectionTitle(lines: string[] | undefined, fallback: string) {
 
 function SectionLabel({ children }: { children: string }) {
   return <p className="home-kicker">{children}</p>;
-}
-
-// Fills the process connectors and highlights each marker as the reading line passes it.
-function useProcessProgress(
-  listRef: RefObject<HTMLOListElement | null>,
-  enabled: boolean,
-  stepCount: number,
-) {
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list || !enabled || stepCount === 0) return;
-    const items = [...list.children].filter(
-      (child): child is HTMLElement => child instanceof HTMLElement,
-    );
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const readingLine = window.innerHeight * 0.62;
-      const centers = items.map((item) => {
-        const rect = (item.querySelector('.home-process-marker') ?? item).getBoundingClientRect();
-        return rect.top + rect.height / 2;
-      });
-      items.forEach((item, index) => {
-        const center = centers[index];
-        const next = centers[index + 1];
-        item.toggleAttribute('data-process-reached', readingLine >= center);
-        if (next === undefined || next <= center) return;
-        const fill = Math.min(1, Math.max(0, (readingLine - center) / (next - center)));
-        item.style.setProperty('--process-fill', fill.toFixed(4));
-      });
-    };
-    const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    let listening = false;
-    const listen = (shouldListen: boolean) => {
-      if (shouldListen === listening) return;
-      listening = shouldListen;
-      if (shouldListen) {
-        window.addEventListener('scroll', schedule, { passive: true });
-        window.addEventListener('resize', schedule);
-      } else {
-        window.removeEventListener('scroll', schedule);
-        window.removeEventListener('resize', schedule);
-      }
-    };
-
-    // Only measure while the timeline is near the viewport; one last update on the way out
-    // leaves the connectors fully filled or empty.
-    const visibility = new IntersectionObserver(
-      ([entry]) => {
-        listen(Boolean(entry?.isIntersecting));
-        schedule();
-      },
-      { rootMargin: '25% 0px' },
-    );
-    list.dataset.processProgress = '';
-    visibility.observe(list);
-
-    return () => {
-      visibility.disconnect();
-      listen(false);
-      if (frame) window.cancelAnimationFrame(frame);
-      delete list.dataset.processProgress;
-      for (const item of items) {
-        item.removeAttribute('data-process-reached');
-        item.style.removeProperty('--process-fill');
-      }
-    };
-  }, [listRef, enabled, stepCount]);
 }
 
 // Visitors on Data Saver or a slow connection get the hero poster instead of the 1 MB video.

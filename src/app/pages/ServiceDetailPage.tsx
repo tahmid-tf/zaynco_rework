@@ -1,9 +1,13 @@
 import * as Accordion from '@radix-ui/react-accordion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties, RefCallback } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { Link, Navigate, useParams } from 'react-router';
 import { Award, Briefcase, Check, ChevronRight, Globe2, Info, MoveRight } from 'lucide-react';
 import { SERVICES } from '../_shared';
 import { SEO } from '../components/seo/SEO';
+import { useEntrances, useProcessProgress } from '../lib/pageMotion';
+import { fetchPublicJson } from '../lib/publicData';
 import { getTechLogo } from './techLogos';
 import './ServiceDetailPage.css';
 
@@ -66,25 +70,34 @@ function readList<T>(value?: StoredList<T>): T[] | undefined {
   }
 }
 
-async function fetchResource<T>(url: string, signal: AbortSignal): Promise<T> {
-  const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(url + ' returned ' + response.status);
-  return response.json() as Promise<T>;
-}
+// How long the hero waits for the service's own copy before showing the built-in copy.
+const HERO_CONTENT_TIMEOUT_MS = 1800;
 
-function DetailHeading({ id, label, title }: { id: string; label: string; title: string }) {
+const stagger = (index: number) => ({ '--home-stagger': Math.min(index, 14) }) as CSSProperties;
+
+function DetailHeading({
+  id,
+  label,
+  title,
+  entranceRef,
+}: {
+  id: string;
+  label: string;
+  title: string;
+  entranceRef: RefCallback<HTMLElement>;
+}) {
   return (
-    <header className="detail-heading">
+    <header ref={entranceRef} className="detail-heading">
       <p className="home-kicker">{label}</p>
       <h2 id={id}>{title}</h2>
     </header>
   );
 }
 
-function TechBadge({ name, logo }: Technology) {
+function TechBadge({ name, logo, index }: Technology & { index: number }) {
   const [failed, setFailed] = useState(false);
   return (
-    <li className="home-feature-card home-rounded detail-tech">
+    <li className="home-feature-card home-rounded detail-tech" style={stagger(index)}>
       <span className="detail-tech-mark" aria-hidden="true">
         {logo && !failed ? (
           <img
@@ -116,41 +129,59 @@ function SideLinkIcon({ icon, url }: SideLink) {
 
 export function ServiceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const [record, setRecord] = useState<{ slug: string; data: ServiceRecord | null }>();
+  if (!slug) return <Navigate to="/services" replace />;
+  // Keyed by service, so moving to a related service starts its page and entrances afresh.
+  return <ServiceDetail key={slug} slug={slug} />;
+}
+
+function ServiceDetail({ slug }: { slug: string }) {
+  const [record, setRecord] = useState<{ data: ServiceRecord | null }>();
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [techItems, setTechItems] = useState<Technology[]>([]);
+  const [timedOut, setTimedOut] = useState(false);
+  const entranceRef = useEntrances();
+  const processRef = useRef<HTMLOListElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const processSteps = (() => {
+    const fromDb = readList(record?.data?.process_json);
+    return (fromDb ?? SERVICES.find((service) => service.slug === slug)?.process ?? []).length;
+  })();
+  useProcessProgress(processRef, !prefersReducedMotion, processSteps);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
+    let active = true;
     const report = (error: unknown) => {
-      if (!signal.aborted) console.error('Failed to load service information:', error);
+      if (active) console.error('Failed to load service information:', error);
     };
-    fetchResource<Technology[]>('/api/tech-stack', signal)
+    fetchPublicJson<Technology[]>('/api/tech-stack')
       .then((data) => {
-        if (Array.isArray(data)) setTechItems(data);
+        if (active && Array.isArray(data)) setTechItems(data);
       })
       .catch(report);
-    fetchResource<Record<string, string>>('/api/settings', signal).then(setSettings).catch(report);
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    if (!slug) return;
-    const controller = new AbortController();
-    fetchResource<ServiceRecord>('/api/services/' + encodeURIComponent(slug), controller.signal)
-      .then((data) => setRecord({ slug, data }))
+    fetchPublicJson<Record<string, string>>('/api/settings')
+      .then((data) => {
+        if (active) setSettings(data);
+      })
+      .catch(report);
+    fetchPublicJson<ServiceRecord>('/api/services/' + encodeURIComponent(slug))
+      .then((data) => {
+        if (active) setRecord({ data });
+      })
       .catch(() => {
-        if (!controller.signal.aborted) setRecord({ slug, data: null });
+        if (active) setRecord({ data: null });
       });
-    return () => controller.abort();
+    const fallback = window.setTimeout(() => setTimedOut(true), HERO_CONTENT_TIMEOUT_MS);
+    return () => {
+      active = false;
+      window.clearTimeout(fallback);
+    };
   }, [slug]);
 
-  if (!slug) return <Navigate to="/services" replace />;
   const defaults = SERVICES.find((service) => service.slug === slug);
-  const db = record?.slug === slug ? record.data : undefined;
+  const db = record?.data ?? undefined;
+  const heroReady = record !== undefined || timedOut;
   if (!db && !defaults) {
-    return record?.slug === slug ? (
+    return record ? (
       <Navigate to="/services" replace />
     ) : (
       <div className="home-wrap zayn-services zayn-service-detail detail-loading">
@@ -243,7 +274,7 @@ export function ServiceDetailPage() {
         ogImageAlt={db?.og_image_alt}
         robots={db?.robots}
       />
-      <header className="home-wrap detail-hero">
+      <header className="home-wrap detail-hero" data-hero-ready={heroReady ? '' : undefined}>
         <nav className="detail-breadcrumb" aria-label="Breadcrumb">
           <Link to="/services">Services</Link>
           <ChevronRight size={14} aria-hidden="true" />
@@ -265,7 +296,7 @@ export function ServiceDetailPage() {
             </div>
             <ul aria-labelledby="detail-outcomes-title" role="list">
               {outcomes.map((outcome, index) => (
-                <li key={index}>
+                <li key={index} style={stagger(index)}>
                   <Check size={18} aria-hidden="true" />
                   <span>{outcome}</span>
                 </li>
@@ -282,12 +313,17 @@ export function ServiceDetailPage() {
               <section aria-labelledby="detail-capabilities">
                 <DetailHeading
                   id="detail-capabilities"
+                  entranceRef={entranceRef}
                   label="What’s Included"
                   title="Service Capabilities"
                 />
                 <ul className="detail-feature-grid" role="list">
                   {features.map((feature, index) => (
-                    <li key={index} className="home-feature-card home-rounded detail-feature">
+                    <li
+                      key={index}
+                      ref={entranceRef}
+                      className="home-feature-card home-rounded detail-feature"
+                    >
                       <Check size={18} aria-hidden="true" />
                       <span>{feature}</span>
                     </li>
@@ -299,12 +335,13 @@ export function ServiceDetailPage() {
               <section aria-labelledby="detail-process">
                 <DetailHeading
                   id="detail-process"
+                  entranceRef={entranceRef}
                   label="How It Works"
                   title={'Our ' + title + ' Process'}
                 />
-                <ol className="home-process-list detail-process" role="list">
+                <ol ref={processRef} className="home-process-list detail-process" role="list">
                   {steps.map((step, index) => (
-                    <li key={index}>
+                    <li key={index} ref={entranceRef}>
                       <span className="home-icon-tile home-process-marker" aria-hidden="true">
                         {String(index + 1).padStart(2, '0')}
                       </span>
@@ -319,19 +356,29 @@ export function ServiceDetailPage() {
             )}
             {tech.length > 0 && (
               <section aria-labelledby="detail-tools">
-                <DetailHeading id="detail-tools" label="Technology Stack" title="Tools We Use" />
-                <ul className="detail-tech-list" role="list">
+                <DetailHeading
+                  id="detail-tools"
+                  label="Technology Stack"
+                  title="Tools We Use"
+                  entranceRef={entranceRef}
+                />
+                <ul ref={entranceRef} className="detail-tech-list" role="list">
                   {tech.map((item, index) => (
-                    <TechBadge key={item.name + index + item.logo} {...item} />
+                    <TechBadge key={item.name + index + item.logo} {...item} index={index} />
                   ))}
                 </ul>
               </section>
             )}
             {faqs.length > 0 && (
               <section aria-labelledby="detail-faq">
-                <DetailHeading id="detail-faq" label="FAQ" title="Frequently Asked Questions" />
+                <DetailHeading
+                  id="detail-faq"
+                  label="FAQ"
+                  title="Frequently Asked Questions"
+                  entranceRef={entranceRef}
+                />
                 <Accordion.Root
-                  key={slug}
+                  ref={entranceRef}
                   type="single"
                   collapsible
                   className="home-principles detail-faq"
@@ -357,6 +404,7 @@ export function ServiceDetailPage() {
           </div>
           <aside className="detail-sidebar" aria-label="Service information and contact">
             <section
+              ref={entranceRef}
               className="home-feature-card home-rounded detail-side-card"
               aria-labelledby="detail-side-contact"
             >
@@ -394,6 +442,7 @@ export function ServiceDetailPage() {
             </section>
             {facts.length > 0 && (
               <section
+                ref={entranceRef}
                 className="home-feature-card home-rounded detail-side-card"
                 aria-labelledby="detail-side-facts"
               >
@@ -410,6 +459,7 @@ export function ServiceDetailPage() {
             )}
             {sideLinks.length > 0 && (
               <section
+                ref={entranceRef}
                 className="home-feature-card home-rounded detail-side-card"
                 aria-labelledby="detail-side-links"
               >
@@ -436,10 +486,15 @@ export function ServiceDetailPage() {
       {related.length > 0 && (
         <section className="home-section" aria-labelledby="detail-related">
           <div className="home-wrap">
-            <DetailHeading id="detail-related" label="Explore More" title="Related Services" />
+            <DetailHeading
+              id="detail-related"
+              label="Explore More"
+              title="Related Services"
+              entranceRef={entranceRef}
+            />
             <ul className="detail-related" role="list">
               {related.map(({ slug, title, icon: RelatedIcon }) => (
-                <li key={slug}>
+                <li key={slug} ref={entranceRef}>
                   <Link
                     className="home-feature-card home-rounded detail-related-card"
                     to={'/services/' + slug}
@@ -461,7 +516,7 @@ export function ServiceDetailPage() {
         </section>
       )}
       <section className="home-section detail-cta" aria-labelledby="detail-cta-title">
-        <div className="home-wrap">
+        <div ref={entranceRef} className="home-wrap">
           <h2 id="detail-cta-title">Ready to get started with {title}?</h2>
           <p className="detail-copy">We’ll respond within one business day.</p>
           <div className="home-actions">
