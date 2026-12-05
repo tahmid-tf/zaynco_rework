@@ -38,7 +38,7 @@
   border: 1px solid var(--border);
   border-radius: var(--submenu-radius);
   background: var(--submenu-surface);
-  box-shadow: 0 12px 28px #1822301f;
+  box-shadow: 0 12px 28px rgb(11 26 51 / 12%);
 }
 
 .nav-dropdown--about .nav-dropdown__surface {
@@ -187,12 +187,12 @@
   min-height: 36px;
   padding: 6px 10px;
   border-radius: var(--submenu-radius);
-  background: #2056ad;
+  background: var(--home-button-fill, var(--home-blue, #2056ad));
   color: #fff;
 }
 
 .nav-dropdown__feature-button:hover {
-  background: #194589;
+  background: var(--home-button-fill-hover, var(--home-blue-hover, #194589));
 }
 
 :is(.nav-dropdown, .nav-dropdown-mobile)

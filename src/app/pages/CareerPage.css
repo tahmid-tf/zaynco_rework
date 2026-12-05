@@ -113,7 +113,7 @@
 }
 
 .career-role-trigger:is(:hover, [aria-expanded='true']) {
-  background: #f1f5fb;
+  background: var(--home-tint, #f1f5fb);
 }
 
 .career-role-trigger[aria-expanded='true'] {
@@ -172,9 +172,10 @@
 }
 
 .career-role-trigger[aria-expanded='true'] .career-role-icon {
-  border-color: var(--home-blue);
-  background: var(--home-blue);
-  color: white;
+  --home-icon-stroke: currentColor;
+  border-color: transparent;
+  background: var(--home-button-fill, var(--home-blue));
+  color: #fff;
 }
 
 .career-role-details {
@@ -223,7 +224,7 @@ html:has(.career-dialog[open]) {
 }
 
 .career-dialog::backdrop {
-  background: rgb(24 34 48 / 52%);
+  background: rgb(11 26 51 / 52%);
 }
 
 .career-dialog-header {
@@ -255,7 +256,7 @@ html:has(.career-dialog[open]) {
 
 .career-dialog-header button:enabled:hover {
   border-color: var(--home-blue);
-  background: #edf3fc;
+  background: var(--home-tint, #edf3fc);
 }
 
 .career-dialog-header button:disabled {
@@ -281,7 +282,7 @@ html:has(.career-dialog[open]) {
 
 .career-form label {
   font-size: 0.92rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .career-form label :is(input, textarea) {
@@ -565,13 +566,14 @@ html:has(.career-dialog[open]) {
   .career-perks li:hover {
     translate: 0 -4px;
     border-color: var(--home-control-line);
-    box-shadow: 0 14px 30px -22px rgb(24 34 48 / 45%);
+    box-shadow: 0 14px 30px -22px rgb(11 26 51 / 45%);
   }
 
   .career-perks li:hover .home-icon-tile {
-    border-color: var(--home-blue);
-    background: var(--home-blue);
-    color: white;
+    --home-icon-stroke: currentColor;
+    border-color: transparent;
+    background: var(--home-button-fill, var(--home-blue));
+    color: #fff;
   }
 
   .career-role:has(.career-role-trigger:hover) {

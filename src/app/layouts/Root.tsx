@@ -262,6 +262,23 @@ export function Root() {
           Skip to Content
         </a> */}
         <ScrollRestoration />
+        {/* Shared brand gradient for icon strokes (see the .zayn-light-layout icon rules in HomePage.css). */}
+        <svg className="home-brand-defs" width="0" height="0" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient
+              id="home-brand-stroke"
+              gradientUnits="userSpaceOnUse"
+              x1="2"
+              y1="12"
+              x2="22"
+              y2="12"
+            >
+              <stop offset="0" stopColor="#0a3f8f" />
+              <stop offset="0.52" stopColor="#1a56c0" />
+              <stop offset="1" stopColor="#2376ed" />
+            </linearGradient>
+          </defs>
+        </svg>
         <Navbar />
         <main id="main-content" tabIndex={-1} className="outline-none">
           <Suspense

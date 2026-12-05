@@ -109,7 +109,7 @@ function TechBadge({ name, logo, index }: Technology & { index: number }) {
             onError={() => setFailed(true)}
           />
         ) : (
-          getTechLogo(name, '#2056ad')
+          getTechLogo(name, '#1a56c0')
         )}
       </span>
       <span>{name}</span>

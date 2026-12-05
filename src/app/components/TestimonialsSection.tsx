@@ -137,10 +137,9 @@ export function TestimonialsSection({ entranceRef }: { entranceRef?: RefCallback
               aria-label={
                 paused ? 'Resume client feedback carousel' : 'Pause client feedback carousel'
               }
-              className="inline-flex items-center gap-2 px-3.5 py-2 home-rounded text-xs font-mono-z uppercase tracking-wider flex-shrink-0 cursor-pointer transition-colors duration-200 hover:border-[var(--home-blue)]"
+              className="inline-flex items-center gap-2 px-3.5 py-2 home-rounded text-xs font-mono-z uppercase tracking-wider flex-shrink-0 cursor-pointer transition-colors duration-200 border border-[var(--home-line)] hover:border-[var(--home-blue)]"
               style={{
                 background: 'var(--home-paper)',
-                border: '1px solid var(--home-line)',
                 color: 'var(--home-text)',
               }}
             >

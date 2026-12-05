@@ -355,15 +355,12 @@ function prefersLightweightMedia() {
 
 function HeroMotion({ poster, start }: { poster: string; start: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const pausedByUser = useRef(false);
   const [motionEnabled, setMotionEnabled] = useState(
     () =>
       typeof window !== 'undefined' &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const [videoFailed, setVideoFailed] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [playing, setPlaying] = useState(false);
   const [lightweight] = useState(prefersLightweightMedia);
   const [playAllowed, setPlayAllowed] = useState(false);
   const showVideo = motionEnabled && !videoFailed && !lightweight;
@@ -379,8 +376,6 @@ function HeroMotion({ poster, start }: { poster: string; start: boolean }) {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
     function syncPreference() {
       setMotionEnabled(!preference.matches);
-      setReady(false);
-      setPlaying(false);
     }
     preference.addEventListener('change', syncPreference);
     return () => preference.removeEventListener('change', syncPreference);
@@ -393,7 +388,7 @@ function HeroMotion({ poster, start }: { poster: string; start: boolean }) {
     video.playbackRate = HERO_PLAYBACK_RATE;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !pausedByUser.current) {
+        if (entry.isIntersecting) {
           void video.play().catch(() => {});
         } else {
           video.pause();
@@ -408,63 +403,23 @@ function HeroMotion({ poster, start }: { poster: string; start: boolean }) {
     };
   }, [showVideo, playAllowed]);
 
-  function togglePlayback() {
-    const video = videoRef.current;
-    if (!video) return;
-    pausedByUser.current = !video.paused;
-    if (pausedByUser.current) {
-      video.pause();
-    } else {
-      void video.play().catch(() => {});
-    }
-  }
-
   return (
-    <>
-      <div className="home-hero-art" aria-hidden="true">
-        {showVideo ? (
-          <video
-            ref={videoRef}
-            src={heroVideo}
-            poster={poster}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            onCanPlay={() => setReady(true)}
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-            onError={() => setVideoFailed(true)}
-          />
-        ) : (
-          <img src={poster} alt="" width="1280" height="720" fetchPriority="high" />
-        )}
-      </div>
-      <div className="home-hero-controls">
-        {showVideo && ready && (
-          <button
-            className="home-hero-control"
-            type="button"
-            onClick={togglePlayback}
-            aria-label={playing ? 'Pause background animation' : 'Play background animation'}
-            title={playing ? 'Pause background animation' : 'Play background animation'}
-          >
-            {playing ? (
-              <Pause size={17} aria-hidden="true" />
-            ) : (
-              <Play size={17} aria-hidden="true" />
-            )}
-          </button>
-        )}
-        <a
-          href="#services"
-          className="home-hero-control home-hero-scroll"
-          aria-label="Skip to services"
-        >
-          <MoveDown size={18} aria-hidden="true" />
-        </a>
-      </div>
-    </>
+    <div className="home-hero-art" aria-hidden="true">
+      {showVideo ? (
+        <video
+          ref={videoRef}
+          src={heroVideo}
+          poster={poster}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          onError={() => setVideoFailed(true)}
+        />
+      ) : (
+        <img src={poster} alt="" width="1280" height="720" fetchPriority="high" />
+      )}
+    </div>
   );
 }
 
@@ -606,7 +561,7 @@ function TechnologyStackSection({
                   style={{ color: tech.color }}
                   title={tech.name}
                 >
-                  {getTechLogo(tech.name, tech.color || '#2776ea')}
+                  {getTechLogo(tech.name, tech.color || '#1a56c0')}
                 </span>
               )}
             </div>
@@ -678,14 +633,7 @@ function ContactFormSection({ services }: { services: ServicePreview[] }) {
 
       {state === 'success' ? (
         <div className="home-contact-success relative z-10 text-center py-12" role="status">
-          <div
-            className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-2"
-            style={{
-              background: 'rgba(39, 118, 234, 0.12)',
-              border: '1px solid rgba(39, 118, 234, 0.35)',
-              color: 'var(--home-accent-text)',
-            }}
-          >
+          <div className="home-contact-success-icon w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-2">
             <CheckCircle2 size={28} aria-hidden="true" />
           </div>
           <h3 className="font-display text-xl font-bold" style={{ color: 'var(--home-text)' }}>
@@ -1365,6 +1313,12 @@ export function HomePage() {
       />
 
       <section id="hero" className="home-hero" aria-labelledby="home-title">
+        <HeroMotion
+          poster={
+            hero?.poster && hero.poster !== '/hero-poster.jpg' ? hero.poster : DEFAULT_HERO_POSTER
+          }
+          start={heroReady}
+        />
         <div className="home-hero-stage">
           <div className="home-wrap home-hero-content">
             <div className="home-hero-copy" data-hero-ready={heroReady ? '' : undefined}>
@@ -1430,12 +1384,15 @@ export function HomePage() {
               </div>
             </div>
           </div>
-          <HeroMotion
-            poster={
-              hero?.poster && hero.poster !== '/hero-poster.jpg' ? hero.poster : DEFAULT_HERO_POSTER
-            }
-            start={heroReady}
-          />
+          <div className="home-hero-controls">
+            <a
+              href="#services"
+              className="home-hero-control home-hero-scroll"
+              aria-label="Skip to services"
+            >
+              <MoveDown size={18} aria-hidden="true" />
+            </a>
+          </div>
         </div>
         {stats.length > 0 && (
           <div className="home-wrap">
@@ -1773,11 +1730,7 @@ export function HomePage() {
                 </span>
                 <a
                   href={'mailto:' + email}
-                  className="group flex items-center justify-between gap-3 p-3.5 home-rounded border transition-all duration-200 hover:border-[#2776ea]/50"
-                  style={{
-                    background: 'var(--home-paper)',
-                    borderColor: 'var(--home-line)',
-                  }}
+                  className="home-channel group flex items-center justify-between gap-3 p-3.5 home-rounded transition-colors duration-200"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="home-icon-tile w-10 h-10">
@@ -1808,11 +1761,7 @@ export function HomePage() {
 
                 <a
                   href={'tel:' + phone.replace(/[^\d+]/g, '')}
-                  className="group flex items-center justify-between gap-3 p-3.5 home-rounded border transition-all duration-200 hover:border-[#2776ea]/50"
-                  style={{
-                    background: 'var(--home-paper)',
-                    borderColor: 'var(--home-line)',
-                  }}
+                  className="home-channel group flex items-center justify-between gap-3 p-3.5 home-rounded transition-colors duration-200"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="home-icon-tile w-10 h-10">

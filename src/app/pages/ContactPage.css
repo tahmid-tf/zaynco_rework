@@ -39,7 +39,7 @@
 }
 
 .zayn-contact .contact-direct h2 {
-  font-family: inherit;
+  font-family: var(--home-display);
   font-size: 0.875rem;
   letter-spacing: 0;
   line-height: 1.5;
@@ -119,7 +119,7 @@
 
 .contact-form :is(label, legend) {
   font-size: 0.9375rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .contact-form small {
@@ -147,7 +147,7 @@
   resize: vertical;
 }
 .contact-form :is(input, textarea)::placeholder {
-  color: #606e81;
+  color: var(--home-muted);
 }
 .contact-form fieldset {
   min-width: 0;
@@ -181,7 +181,7 @@
   border-radius: var(--home-radius);
   color: var(--home-muted);
   font-size: 0.875rem;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .contact-options svg {
@@ -192,13 +192,13 @@
 
 .contact-options input:checked + span {
   border-color: var(--home-blue);
-  background: #edf3fc;
+  background: var(--home-tint, #edf3fc);
   color: var(--home-blue-hover);
 }
 
 .contact-options input:checked + span svg {
-  border-color: var(--home-blue);
-  background: var(--home-blue);
+  border-color: transparent;
+  background: var(--home-button-fill, var(--home-blue));
   color: white;
 }
 

@@ -26,11 +26,11 @@ img.zs-certificates {
 
 .zs-tech-badge:hover {
   transform: translateY(-2px) scale(1.06);
-  border-color: rgba(39, 118, 234, 0.6);
+  border-color: var(--home-hover-line, rgba(39, 118, 234, 0.6));
   background: #ffffff;
   box-shadow:
     0 6px 16px rgba(0, 0, 0, 0.2),
-    0 0 12px rgba(39, 118, 234, 0.25);
+    0 0 12px rgb(26 86 192 / 18%);
 }
 
 .zs-tech-badge img,

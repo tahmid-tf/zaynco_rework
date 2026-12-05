@@ -21,7 +21,8 @@ export function MobileQuickActionBar() {
   const cleanPhone = phone.replace(/[^0-9+]/g, '');
   const whatsappNum = (settings.whatsappNumber || cleanPhone).replace(/[^0-9]/g, '');
   const whatsappMsg = encodeURIComponent(
-    settings.whatsappPrefillMessage || 'Hello Zaynco Solution, I would like to inquire about your services.'
+    settings.whatsappPrefillMessage ||
+      'Hello Zaynco Solution, I would like to inquire about your services.',
   );
   const whatsappUrl = `https://wa.me/${whatsappNum}?text=${whatsappMsg}`;
 
@@ -108,8 +109,9 @@ export function MobileQuickActionBar() {
           onClick={() => openLeadDrawer('Mobile Quick Bar')}
           className="home-quick-quote flex items-center gap-1 px-3 py-2 rounded-full font-display text-[0.7rem] font-bold text-white transition-all duration-300 hover:scale-105 active:scale-95 shadow-md ml-0.5"
           style={{
-            background: 'linear-gradient(135deg, #2776ea 0%, #00E8FF 100%)',
-            boxShadow: '0 4px 16px rgba(39, 118, 234, 0.45)',
+            background:
+              'var(--home-button-fill, linear-gradient(100deg,#0a3f8f,#1a56c0 52%,#1f68dc))',
+            boxShadow: '0 4px 16px rgb(26 86 192 / 35%)',
           }}
         >
           <Sparkles size={12} className="text-white shrink-0" />

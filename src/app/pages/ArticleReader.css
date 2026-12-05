@@ -86,7 +86,7 @@
   aspect-ratio: 16 / 10;
   place-items: center;
   overflow: hidden;
-  background: #edf2f8;
+  background: var(--home-tint, #edf2f8);
   color: var(--home-accent-text);
 }
 
@@ -370,7 +370,7 @@
 .reader-comment-form label {
   min-width: 0;
   font-size: 0.9rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 .reader-comment-form :is(input, textarea) {
   display: block;
@@ -505,7 +505,7 @@
     display: block;
     width: 100%;
     height: 3px;
-    background: var(--home-blue);
+    background: var(--home-gradient, var(--home-blue));
     transform-origin: 0 50%;
     animation: reader-progress-fill linear both;
     animation-timeline: --reader-column;
@@ -543,4 +543,33 @@
   .reader-cover img {
     animation: home-image-settle 1500ms cubic-bezier(0.22, 1, 0.36, 1) 120ms backwards;
   }
+}
+
+/* Article HTML from the CMS can carry dark-theme Tailwind utilities (white/10 borders,
+   gray-300 text). Map those boxes and tones onto the light palette so they stay visible
+   and readable. */
+.reader-prose
+  :is(
+    .aeo-bluf-box,
+    .faq-item,
+    [class*='rounded-xl'][class*='border'],
+    [class*='rounded-2xl'][class*='border']
+  ) {
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-paper-alt);
+  backdrop-filter: none;
+}
+
+.reader-prose .aeo-bluf-box {
+  border-color: var(--home-hover-line);
+  background: var(--home-tint);
+}
+
+.reader-prose :is([class*='text-gray-'], [class*='text-slate-'], [class*='text-zinc-']) {
+  color: var(--home-muted);
+}
+
+.reader-prose [class*='text-white'] {
+  color: var(--home-text);
 }

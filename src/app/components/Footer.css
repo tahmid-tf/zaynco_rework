@@ -5,8 +5,8 @@
   --footer-line: var(--home-line, #dce1e8);
   --footer-accent: var(--home-accent-text, #2056ad);
   --footer-tint: var(--home-paper-alt, #f6f7f9);
-  --footer-button: var(--home-blue, #2056ad);
-  --footer-button-hover: var(--home-blue-hover, #194589);
+  --footer-button: var(--home-button-fill, var(--home-blue, #2056ad));
+  --footer-button-hover: var(--home-button-fill-hover, var(--home-blue-hover, #194589));
   --footer-display: var(--home-display, 'Plus Jakarta Sans', 'Inter', sans-serif);
   --footer-gutter: var(--home-gutter, clamp(20px, 5vw, 76px));
 
@@ -53,7 +53,7 @@
   color: var(--footer-text);
   font-family: var(--footer-display);
   font-size: clamp(1.8rem, 3.8vw, 3.25rem);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.026em;
   overflow-wrap: anywhere;
@@ -154,7 +154,7 @@
 .site-footer__office-list h3 {
   margin: 0 0 3px;
   color: var(--footer-text);
-  font-family: inherit;
+  font-family: var(--footer-display);
   font-size: 0.94rem;
   font-weight: 700;
   line-height: 1.4;

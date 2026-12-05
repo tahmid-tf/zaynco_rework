@@ -51,8 +51,8 @@ export class ErrorBoundary extends Component<Props, State> {
             style={{
               padding: '0.75rem 1.5rem',
               borderRadius: 9999,
-              border: '1px solid rgba(39,118,234,0.5)',
-              background: 'linear-gradient(135deg,#2776ea,#00317a)',
+              border: '1px solid transparent',
+              background: 'linear-gradient(100deg,#0a3f8f,#1a56c0 52%,#1f68dc)',
               color: '#fff',
               cursor: 'pointer',
             }}

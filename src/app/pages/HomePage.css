@@ -1,16 +1,34 @@
 .zayn-light-layout {
-  --home-blue: #2056ad;
-  --home-blue-hover: #194589;
+  /* Brand palette, sampled from the logo: navy wordmark into the blue mark. */
+  --home-navy: #0b1a33;
+  --home-blue-deep: #0a3f8f;
+  --home-blue-bright: #2376ed;
+  --home-blue: #1a56c0;
+  --home-blue-hover: #0f469e;
+  --home-accent-text: #1a56c0;
+  --home-gradient: linear-gradient(
+    100deg,
+    var(--home-blue-deep) 0%,
+    var(--home-blue) 48%,
+    var(--home-blue-bright) 100%
+  );
+  /* Filled buttons carry the logo's blue sweep. The brightest stop is held at #1f68dc so white
+     label text keeps at least 4.5:1 contrast across the whole button. */
+  --home-button-fill: linear-gradient(100deg, #0a3f8f 0%, #1a56c0 52%, #1f68dc 100%);
+  --home-button-fill-hover: linear-gradient(100deg, #08347a 0%, #154aa8 52%, #1a5bc6 100%);
+  --home-text: var(--home-navy);
+  --home-muted: #4b5a71;
+  --home-paper-alt: #f5f8fc;
+  --home-tint: #eef3fb;
+
+  /* One border color everywhere; hover steps up to a light brand blue. */
+  --home-line: #dfe6ef;
+  --home-rule: var(--home-line);
+  --home-control-line: var(--home-line);
+  --home-hover-line: #a9c0e4;
   --home-paper: #fff;
-  --home-paper-alt: #f6f7f9;
   --home-card: #fff;
-  --home-text: #182230;
-  --home-muted: #495569;
-  --home-line: #edf0f4;
-  --home-rule: #eef1f4;
-  --home-control-line: #c5cfdb;
-  --home-hover-line: #a4b8d4;
-  --home-accent-text: #2056ad;
+
   /* Plus Jakarta Sans for display headings, Inter for body copy and UI. */
   --home-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --home-body: 'Inter', system-ui, sans-serif;
@@ -26,6 +44,10 @@
   --muted: var(--home-paper-alt);
   --border: var(--home-line);
   --primary: var(--home-blue);
+  --primary-foreground: #fff;
+  --accent: var(--home-tint);
+  --accent-foreground: var(--home-blue);
+  --ring: var(--home-blue);
   --input-bg: var(--home-paper);
 }
 
@@ -240,17 +262,17 @@
   place-items: center;
   border: 1px solid var(--home-line);
   border-radius: var(--home-radius);
-  background: #f1f5fb;
+  background: var(--home-tint, #f1f5fb);
   color: var(--home-accent-text);
 }
 
 .home-button-accent {
-  background: var(--home-blue);
+  background: var(--home-button-fill);
   color: #fff;
 }
 
 .home-button-accent:hover {
-  background: var(--home-blue-hover);
+  background: var(--home-button-fill-hover);
 }
 
 .home-button-outline {
@@ -371,13 +393,13 @@
   min-height: 42px;
   padding: 9px 15px;
   border-radius: var(--home-radius);
-  background: var(--home-blue) !important;
+  background: var(--home-button-fill) !important;
   color: #fff !important;
   box-shadow: none !important;
 }
 
 .home-navigation :is(.home-nav-cta, .home-nav-mobile-cta):hover {
-  background: var(--home-blue-hover) !important;
+  background: var(--home-button-fill-hover) !important;
   gap: 8px;
 }
 
@@ -394,9 +416,14 @@
 }
 
 /* Hero */
+/* The background animation spans the whole hero, so it also shows through the stats row. */
 .home-hero {
+  position: relative;
   display: flex;
   flex-direction: column;
+  padding-bottom: clamp(20px, 4vh, 44px);
+  isolation: isolate;
+  overflow: clip;
   background: var(--home-paper);
   color: var(--home-text);
 }
@@ -458,6 +485,19 @@
   color: var(--home-accent-text);
 }
 
+/* The changing headline line carries the logo's navy-to-blue gradient. */
+.zayn-light-layout
+  :is(.home-hero-rotating-line, .home-hero h1 > span:last-child:not(.home-hero-rotating-wrap)) {
+  width: fit-content;
+  margin-inline: auto;
+  padding-bottom: 0.06em;
+  background: var(--home-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
 .home-hero-rotating-wrap {
   display: grid;
   place-items: center;
@@ -487,12 +527,10 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  mask-image: radial-gradient(
-    ellipse 76% 83% at 50% 45%,
-    #000 20%,
-    rgb(0 0 0 / 70%) 57%,
-    transparent 100%
-  );
+  mask-image:
+    radial-gradient(ellipse 80% 92% at 50% 42%, #000 22%, rgb(0 0 0 / 72%) 60%, transparent 100%),
+    linear-gradient(#000 84%, transparent);
+  mask-composite: intersect;
 }
 
 .home-hero-art :is(video, img) {
@@ -503,6 +541,10 @@
   object-fit: cover;
   filter: grayscale(1) invert(1) contrast(1.16) sepia(0.2) saturate(1.55) hue-rotate(172deg);
   opacity: 0.42;
+  /* The ripple fades out near the bottom of the clip; enlarge it around the headline so its
+     outer rings reach down behind the stats row. */
+  scale: 1.4;
+  transform-origin: 50% 36%;
 }
 
 .home-hero-art::after {
@@ -738,6 +780,10 @@
 /* The hero copy lifts away and the ripple drifts as the hero scrolls out of view. */
 @supports (animation-timeline: view()) {
   @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+    .home-hero {
+      timeline-scope: --home-hero;
+    }
+
     .home-hero-stage {
       view-timeline: --home-hero block;
     }
@@ -899,7 +945,7 @@ a:focus-visible .home-feature-card {
 .home-work-position {
   margin-inline-end: 6px;
   color: var(--home-muted);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--home-body);
   font-size: 0.82rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -923,7 +969,7 @@ a:focus-visible .home-feature-card {
 
 .home-work-control:not([aria-disabled='true']):is(:hover, :focus-visible) {
   border-color: var(--home-blue);
-  background: var(--home-blue);
+  background: var(--home-button-fill);
   color: #fff;
 }
 
@@ -1054,7 +1100,7 @@ a:focus-visible .home-feature-card {
   margin-bottom: 3px;
   color: var(--home-muted);
   font-size: 0.76rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .zayn-home .home-work-card-title {
@@ -1282,8 +1328,9 @@ a:focus-visible .home-feature-card {
 }
 
 .home-principle-trigger[data-state='open'] .home-principle-icon {
-  border-color: var(--home-blue);
-  background: var(--home-blue);
+  --home-icon-stroke: currentColor;
+  border-color: transparent;
+  background: var(--home-button-fill, var(--home-blue));
   color: #fff;
 }
 
@@ -1376,7 +1423,7 @@ a:focus-visible .home-feature-card {
   width: var(--process-marker-size);
   height: var(--process-marker-size);
   margin-top: 12px;
-  background: #eaf0f9;
+  background: var(--home-tint, #eaf0f9);
 }
 
 /* Scroll progress along the process timeline */
@@ -1400,8 +1447,9 @@ a:focus-visible .home-feature-card {
 }
 
 .home-process-list li[data-process-reached] .home-process-marker {
-  border-color: var(--home-blue);
-  background: var(--home-blue);
+  --home-icon-stroke: currentColor;
+  border-color: transparent;
+  background: var(--home-button-fill, var(--home-blue));
   color: #fff;
 }
 
@@ -1428,7 +1476,7 @@ a:focus-visible .home-feature-card {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  background: var(--home-blue);
+  background: var(--home-button-fill);
 }
 
 .home-process-card {
@@ -1491,7 +1539,7 @@ a:focus-visible .home-feature-card {
 }
 
 .home-steps::after {
-  background: var(--home-blue);
+  background: var(--home-gradient, var(--home-blue));
   scale: var(--process-progress, 1) 1;
   transform-origin: left center;
 }
@@ -1504,6 +1552,11 @@ a:focus-visible .home-feature-card {
 }
 
 .home-steps:not([data-process-horizontal])::after {
+  background: linear-gradient(
+    180deg,
+    var(--home-blue-deep, #2056ad),
+    var(--home-blue-bright, #2056ad)
+  );
   scale: 1 var(--process-progress, 1);
   transform-origin: center top;
 }
@@ -1536,8 +1589,9 @@ a:focus-visible .home-feature-card {
 
 .home-steps:not([data-process-progress]) .home-step-marker,
 .home-step[data-process-reached] .home-step-marker {
-  border-color: var(--home-blue);
-  background: var(--home-blue);
+  --home-icon-stroke: currentColor;
+  border-color: transparent;
+  background: var(--home-button-fill, var(--home-blue));
   color: #fff;
 }
 
@@ -1548,7 +1602,7 @@ a:focus-visible .home-feature-card {
 .home-step-num {
   display: block;
   color: var(--home-accent-text);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--home-body);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -1577,7 +1631,7 @@ a:focus-visible .home-feature-card {
 .home-principles-label {
   margin-bottom: 16px;
   color: var(--home-muted);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--home-body);
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -1624,7 +1678,7 @@ a:focus-visible .home-feature-card {
   place-items: center;
   border: 1px solid var(--home-line);
   border-radius: var(--home-radius);
-  background: #f1f5fb;
+  background: var(--home-tint, #f1f5fb);
   color: var(--home-accent-text);
 }
 
@@ -1700,7 +1754,7 @@ a:focus-visible .home-feature-card {
 
 .home-technology-filters button[aria-pressed='true'] {
   border-color: var(--home-blue);
-  background: var(--home-blue);
+  background: var(--home-button-fill);
   color: #fff;
 }
 
@@ -2013,13 +2067,13 @@ a:focus-visible .home-feature-card {
 .zayn-light-layout .home-chat-trigger,
 .zayn-light-layout .home-quick-quote {
   border-color: var(--home-blue) !important;
-  background: var(--home-blue) !important;
+  background: var(--home-button-fill) !important;
   color: #fff !important;
   box-shadow: none !important;
 }
 
 .zayn-light-layout :is(.home-chat-trigger, .home-quick-quote):hover {
-  background: var(--home-blue-hover) !important;
+  background: var(--home-button-fill-hover) !important;
 }
 
 .zayn-light-layout .home-quick-quote svg {
@@ -2030,7 +2084,7 @@ a:focus-visible .home-feature-card {
   border-color: var(--home-line) !important;
   border-radius: var(--home-radius);
   background: var(--home-paper) !important;
-  box-shadow: 0 2px 8px #18223014 !important;
+  box-shadow: 0 2px 8px rgb(11 26 51 / 8%) !important;
 }
 
 .zayn-light-layout .home-quick-actions-panel > a {
@@ -2210,4 +2264,114 @@ a:focus-visible .home-feature-card {
     *::after {
     transition-duration: 0s !important;
   }
+}
+
+.home-channel {
+  border: 1px solid var(--home-line);
+  background: var(--home-paper);
+}
+
+.home-channel:hover {
+  border-color: var(--home-hover-line);
+}
+
+.home-contact-success-icon {
+  border: 1px solid var(--home-hover-line);
+  background: var(--home-tint);
+  color: var(--home-accent-text);
+}
+
+/* Brand gradient carried through every accent element on the light pages. */
+.home-brand-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Accent icons stroke with the logo's navy-to-blue sweep. A filled state sets
+   --home-icon-stroke: currentColor so its icon turns white with the label. */
+.zayn-light-layout
+  :is(
+    .home-icon-tile,
+    .home-principle-badge,
+    .site-footer__pin,
+    .home-step-marker,
+    .home-process-marker,
+    .home-service-top,
+    .home-work-control,
+    .works-card-arrow,
+    .articles-card-arrow,
+    .home-quick-actions-panel > a > div
+  )
+  svg {
+  stroke: var(--home-icon-stroke, url(#home-brand-stroke) var(--home-accent-text));
+}
+
+/* Filled accent shapes use the gradient; their borders step aside so no hard edge shows. */
+.zayn-light-layout .home-kicker::before {
+  background: var(--home-gradient);
+}
+
+.zayn-light-layout
+  :is(.home-steps:not([data-process-progress]), .home-step[data-process-reached])
+  .home-step-marker,
+.zayn-light-layout .home-principle-trigger[data-state='open'] .home-principle-icon,
+.zayn-light-layout .home-work-control:not([aria-disabled='true']):is(:hover, :focus-visible),
+.zayn-light-layout .home-hero-control:hover,
+.zayn-light-layout .site-footer__socials a:hover {
+  --home-icon-stroke: currentColor;
+  border-color: transparent;
+  background: var(--home-button-fill);
+  color: #fff;
+}
+
+.zayn-light-layout :is(.home-chat-trigger, .home-quick-quote),
+.zayn-light-layout .home-technology-filters button[aria-pressed='true'],
+.zayn-light-layout .home-tech-filter[aria-pressed='true'] {
+  border-color: transparent !important;
+}
+
+/* Progress lines fill with the sweep in their direction of travel. */
+.zayn-light-layout .home-process-list[data-process-progress] li:not(:last-child)::after {
+  background: linear-gradient(180deg, var(--home-blue-deep), var(--home-blue-bright));
+}
+
+/* Text links underline with the same sweep. */
+.zayn-light-layout .home-text-link {
+  text-decoration: none;
+  background: var(--home-gradient) no-repeat left calc(100% - 2px) / 100% 1.5px;
+}
+
+/* Type system: Plus Jakarta Sans for every heading and display figure, Inter for everything
+   else, including eyebrow labels, chips, and counts. Mono stays only for real code. */
+.zayn-light-layout :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--home-display);
+}
+
+.zayn-light-layout :is(.font-mono-z, .font-mono):not(code, pre, kbd, samp) {
+  font-family: var(--home-body);
+}
+
+.zayn-light-layout :is(code, pre, kbd, samp) {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Small uppercase labels share one treatment wherever they appear. */
+.zayn-light-layout .font-mono-z.uppercase {
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+/* Filter chips read the same on every page: sentence case, semibold. */
+.zayn-light-layout .home-tech-filter.home-tech-filter {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.zayn-light-layout .home-navigation :is(.home-nav-cta, .home-nav-mobile-cta) {
+  font-family: var(--home-body);
+  font-weight: 700;
 }

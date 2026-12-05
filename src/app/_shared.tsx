@@ -149,7 +149,7 @@ export const KEYFRAMES = `
     overflow: visible;
     clip: auto;
     white-space: normal;
-    background: #2776ea;
+    background: #1a56c0;
     color: #ffffff;
     border-radius: 0.5rem;
     font-weight: bold;
@@ -1335,7 +1335,7 @@ export function Navbar() {
             className="home-nav-cta inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-display text-sm font-semibold transition-all duration-300 hover:gap-2.5 hover:shadow-lg"
             onMouseEnter={handleMouseLeave}
             style={{
-              background: '#2056ad',
+              background: 'var(--home-button-fill, #1a56c0)',
               color: '#fff',
             }}
           >
@@ -1456,7 +1456,7 @@ export function Navbar() {
           <Link
             to="/brief"
             className="home-nav-mobile-cta mt-5 flex items-center justify-center gap-2 py-3 rounded-full font-display font-semibold text-sm"
-            style={{ background: '#2056ad', color: '#fff' }}
+            style={{ background: 'var(--home-button-fill, #1a56c0)', color: '#fff' }}
             onClick={() => setOpen(false)}
           >
             Get Started <ArrowRight size={14} />
@@ -1709,12 +1709,15 @@ export function Footer() {
 
 // ── Component: FeatureCheck ───────────────────────────────────────────────────
 
-export function FeatureCheck({ text, accent = '#2776ea' }: { text: string; accent?: string }) {
+export function FeatureCheck({ text, accent = '#1a56c0' }: { text: string; accent?: string }) {
   return (
     <div className="flex items-start gap-3">
       <div
         className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-        style={{ background: `${accent}15`, border: `1px solid ${accent}40` }}
+        style={{
+          background: 'var(--home-tint, #eef3fb)',
+          border: '1px solid var(--home-line, #dfe6ef)',
+        }}
       >
         <Check size={11} style={{ color: accent }} />
       </div>
@@ -1729,7 +1732,7 @@ export function FeatureCheck({ text, accent = '#2776ea' }: { text: string; accen
 
 export function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="font-mono-z text-[0.68rem] font-bold uppercase tracking-[0.26em] mb-4 text-[#1b5fc1] dark:text-[#5294ff]">
+    <div className="font-mono-z text-[0.68rem] font-bold uppercase tracking-[0.26em] mb-4 text-[var(--home-accent-text,#1a56c0)] dark:text-[#5294ff]">
       {children}
     </div>
   );
@@ -1741,7 +1744,7 @@ export function PageHero({
   label,
   title,
   subtitle,
-  accent = '#2776ea',
+  accent = '#1a56c0',
 }: {
   label: string;
   title: React.ReactNode;
@@ -1897,9 +1900,9 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
         aria-expanded={isOpen}
         className="home-chat-trigger w-[38px] h-[38px] md:w-[45px] md:h-[45px] rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 focus:outline-none"
         style={{
-          background: '#2056ad',
-          boxShadow: '0 6px 20px rgba(27, 101, 224, 0.45)',
-          border: '1px solid rgba(147, 197, 253, 0.4)',
+          background: 'var(--home-button-fill, #1a56c0)',
+          boxShadow: '0 6px 20px rgb(26 86 192 / 35%)',
+          border: '1px solid transparent',
         }}
       >
         <motion.div

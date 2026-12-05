@@ -29,7 +29,7 @@ export function RouteErrorBoundary() {
           style={{
             padding: '0.6rem 1.4rem',
             borderRadius: 9999,
-            background: 'linear-gradient(135deg,#2776ea,#00317a)',
+            background: 'linear-gradient(100deg,#0a3f8f,#1a56c0 52%,#1f68dc)',
             color: '#fff',
             fontWeight: 600,
             cursor: 'pointer',
