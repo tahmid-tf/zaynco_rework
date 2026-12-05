@@ -19,15 +19,11 @@ import type {
 import DOMPurify from 'dompurify';
 import { useCmsPage } from '../lib/cmsPage';
 import { fetchPublicJson } from '../lib/publicData';
-import {
-  CountUpStats,
-  ENTRANCE_SETTLE_MS,
-  useEntrances,
-  useProcessProgress,
-} from '../lib/pageMotion';
+import { CountUpStats, ENTRANCE_SETTLE_MS, useEntrances, useProcessTrack } from '../lib/pageMotion';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
+  BadgeCheck,
   ChartNoAxesCombined,
   Check,
   CheckCircle2,
@@ -35,7 +31,9 @@ import {
   ClipboardList,
   CodeXml,
   Compass,
+  Eye,
   Globe,
+  Layers,
   Mail,
   MapPin,
   MoveDown,
@@ -47,6 +45,7 @@ import {
   Play,
   Rocket,
   ScanLine,
+  ShieldCheck,
   Shapes,
   Smartphone,
   UsersRound,
@@ -307,6 +306,13 @@ const DEFAULT_TECH_CATEGORIES = [
   { id: 'ai', label: 'AI' },
   { id: 'marketing', label: 'Digital Marketing' },
 ];
+const PRINCIPLE_ICONS: Record<string, LucideIcon> = {
+  'Secure by Design': ShieldCheck,
+  'Quality at Every Release': BadgeCheck,
+  'Built to Scale': Layers,
+  'Clear at Every Step': Eye,
+};
+
 const DEFAULT_PRINCIPLES = [
   { title: 'Secure by Design', desc: 'We plan for security and data protection from the start.' },
   { title: 'Quality at Every Release', desc: 'We review and test our work before it goes live.' },
@@ -845,12 +851,7 @@ function HomeWorkCarouselSection({
   const marqueeDurationMs = Math.max(18000, works.length * WORK_MS_PER_CARD);
   const renderedWorks = useGpuMarquee ? [...works, ...works] : works;
   const shouldPlay =
-    useGpuMarquee &&
-    inView &&
-    !userPaused &&
-    !hoverPaused &&
-    !focusPaused &&
-    !interactionPaused;
+    useGpuMarquee && inView && !userPaused && !hoverPaused && !focusPaused && !interactionPaused;
 
   function pauseBrieflyForInteraction() {
     if (resumeTimer.current !== undefined) {
@@ -889,10 +890,7 @@ function HomeWorkCarouselSection({
     if (!element || !useGpuMarquee || typeof element.animate !== 'function') return;
 
     const anim = element.animate(
-      [
-        { transform: 'translate3d(0, 0, 0)' },
-        { transform: 'translate3d(-50%, 0, 0)' },
-      ],
+      [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(-50%, 0, 0)' }],
       {
         duration: marqueeDurationMs,
         iterations: Infinity,
@@ -932,8 +930,7 @@ function HomeWorkCarouselSection({
       const anim = marqueeAnim.current;
       if (!anim) return;
       const progress =
-        normalizeMarqueeTime(Number(anim.currentTime ?? 0), marqueeDurationMs) /
-        marqueeDurationMs;
+        normalizeMarqueeTime(Number(anim.currentTime ?? 0), marqueeDurationMs) / marqueeDurationMs;
       const nextActive = Math.floor(progress * works.length) % works.length;
       if (nextActive !== activeSlide.current) {
         activeSlide.current = nextActive;
@@ -1017,9 +1014,7 @@ function HomeWorkCarouselSection({
     const currentSlot = Math.round(currentMs / stepMs);
     const deltaSlots = index - active;
     const targetMs =
-      Math.abs(deltaSlots) === 1
-        ? (currentSlot + deltaSlots) * stepMs
-        : targetIndex * stepMs;
+      Math.abs(deltaSlots) === 1 ? (currentSlot + deltaSlots) * stepMs : targetIndex * stepMs;
     animateMarqueeToTime(targetMs);
   }
 
@@ -1224,7 +1219,9 @@ function HomeWorkCarouselSection({
                       <div>
                         {work.client && <p className="home-work-project-client">{work.client}</p>}
                         {isClone ? (
-                          <p className="home-work-card-title font-display font-bold">{work.title}</p>
+                          <p className="home-work-card-title font-display font-bold">
+                            {work.title}
+                          </p>
                         ) : (
                           <h3 id={titleId} className="home-work-card-title">
                             {work.title}
@@ -1345,7 +1342,7 @@ export function HomePage() {
   );
   const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
   const steps = process?.steps ?? PROCESS_STEPS;
-  useProcessProgress(processListRef, !prefersReducedMotion, steps.length);
+  useProcessTrack(processListRef, !prefersReducedMotion, steps.length);
   const principles = process?.principles ?? DEFAULT_PRINCIPLES;
   const phone = contact?.phone || '+880 1701-754390';
   const email = contact?.email || 'hello@zaynco.com';
@@ -1599,10 +1596,7 @@ export function HomePage() {
               </div>
               <ul>
                 {countryItems.map((country, index) => (
-                  <li
-                    key={country.name}
-                    style={{ '--home-stagger': index } as React.CSSProperties}
-                  >
+                  <li key={country.name} style={{ '--home-stagger': index } as React.CSSProperties}>
                     {country.flag && (
                       <img
                         src={country.flag}
@@ -1627,58 +1621,75 @@ export function HomePage() {
         className="home-section home-surface-alt"
         aria-labelledby="home-process-title"
       >
-        <div className="home-wrap home-process-grid">
-          <div ref={entranceRef} className="home-process-intro">
-            <SectionLabel>{process?.label || 'How We Work'}</SectionLabel>
-            <h2 id="home-process-title">
-              {getSectionTitle(process?.h2_lines, 'A Process Built for Results')}
-            </h2>
+        <div className="home-wrap">
+          <div ref={entranceRef} className="home-section-head home-process-head">
+            <div>
+              <SectionLabel>{process?.label || 'How We Work'}</SectionLabel>
+              <h2 id="home-process-title">
+                {getSectionTitle(process?.h2_lines, 'A Process Built for Results')}
+              </h2>
+            </div>
             <p>
               {process?.desc ||
                 'From the first conversation to launch and beyond, you know what we’re building and what comes next.'}
             </p>
-            {principles.length > 0 && (
-              <Accordion.Root type="multiple" className="home-principles">
-                {principles.map((principle, index) => (
-                  <Accordion.Item key={index} value={String(index)} className="home-principle">
-                    <Accordion.Header asChild>
-                      <h3>
-                        <Accordion.Trigger className="home-principle-trigger">
-                          <span>{principle.title}</span>
-                          <span className="home-principle-icon" aria-hidden="true" />
-                        </Accordion.Trigger>
-                      </h3>
-                    </Accordion.Header>
-                    <Accordion.Content className="home-principle-content">
-                      <p>{principle.desc}</p>
-                    </Accordion.Content>
-                  </Accordion.Item>
-                ))}
-              </Accordion.Root>
-            )}
           </div>
-          <ol ref={processListRef} className="home-process-list">
+          <ol
+            ref={processListRef}
+            className="home-steps"
+            style={{ '--step-count': steps.length } as React.CSSProperties}
+          >
             {steps.map((step, index) => {
               const Icon =
                 PROCESS_STEPS.find(({ title }) => title === step.title)?.icon ?? ClipboardList;
               return (
-                <li key={step.title}>
-                  <span className="home-icon-tile home-process-marker" aria-hidden="true">
-                    <Icon size={19} />
+                <li key={step.title} className="home-step">
+                  <span className="home-step-marker" aria-hidden="true">
+                    <Icon size={20} strokeWidth={1.75} />
                   </span>
-                  <div ref={entranceRef} className="home-process-card">
-                    <div className="home-process-card-heading">
-                      <span aria-hidden="true">
-                        {step.num || String(index + 1).padStart(2, '0')}
-                      </span>
-                      <h3>{step.title}</h3>
-                    </div>
+                  <div ref={entranceRef} className="home-step-body">
+                    <span className="home-step-num">
+                      Step {step.num || String(index + 1).padStart(2, '0')}
+                    </span>
+                    <h3>{step.title}</h3>
                     <p>{step.desc}</p>
                   </div>
                 </li>
               );
             })}
           </ol>
+          {principles.length > 0 && (
+            <div ref={entranceRef} className="home-principles-block">
+              <p className="home-principles-label">Principles we work by</p>
+              <Accordion.Root type="multiple" className="home-principle-grid">
+                {principles.map((principle, index) => {
+                  const Icon = PRINCIPLE_ICONS[principle.title] ?? CheckCircle2;
+                  return (
+                    <Accordion.Item
+                      key={index}
+                      value={String(index)}
+                      className="home-principle home-principle-card"
+                    >
+                      <Accordion.Header asChild>
+                        <h3>
+                          <Accordion.Trigger className="home-principle-trigger">
+                            <span className="home-principle-badge" aria-hidden="true">
+                              <Icon size={18} strokeWidth={1.75} />
+                            </span>
+                            <span className="home-principle-title">{principle.title}</span>
+                            <span className="home-principle-icon" aria-hidden="true" />
+                          </Accordion.Trigger>
+                        </h3>
+                      </Accordion.Header>
+                      <Accordion.Content className="home-principle-content">
+                        <p>{principle.desc}</p>
+                      </Accordion.Content>
+                    </Accordion.Item>
+                  );
+                })}
+              </Accordion.Root>
+            </div>
+          )}
         </div>
       </section>
 

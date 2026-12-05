@@ -283,3 +283,111 @@ export function useProcessProgress(
     };
   }, [listRef, enabled, stepCount]);
 }
+
+/**
+ * Draws the homepage process track between the first and last step markers, in whichever
+ * direction the steps are laid out, and fills it as the reader scrolls through the steps.
+ * Without motion the track stays fully filled and every step reads as reached.
+ */
+export function useProcessTrack(
+  listRef: RefObject<HTMLOListElement | null>,
+  animate: boolean,
+  stepCount: number,
+) {
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || stepCount === 0) return;
+    const items = [...list.children].filter(
+      (child): child is HTMLElement => child instanceof HTMLElement,
+    );
+    let frame = 0;
+    let stops: number[] = [];
+    let horizontal = false;
+    let startY = 0;
+    let length = 0;
+
+    const measure = () => {
+      const box = list.getBoundingClientRect();
+      const centers = items.map((item) => {
+        const rect = (item.querySelector('.home-step-marker') ?? item).getBoundingClientRect();
+        return {
+          x: rect.left + rect.width / 2 - box.left,
+          y: rect.top + rect.height / 2 - box.top,
+        };
+      });
+      const first = centers[0];
+      const last = centers[centers.length - 1];
+      if (!first || !last) return;
+      horizontal = Math.abs(last.y - first.y) < 1 && last.x > first.x;
+      startY = first.y;
+      length = Math.max(0, horizontal ? last.x - first.x : last.y - first.y);
+      stops = centers.map((center) =>
+        length ? (horizontal ? center.x - first.x : center.y - first.y) / length : 0,
+      );
+      list.style.setProperty('--track-x', first.x.toFixed(1) + 'px');
+      list.style.setProperty('--track-y', first.y.toFixed(1) + 'px');
+      list.style.setProperty('--track-length', length.toFixed(1) + 'px');
+      list.toggleAttribute('data-process-horizontal', horizontal);
+      list.dataset.processTrack = '';
+    };
+
+    const update = () => {
+      frame = 0;
+      const top = list.getBoundingClientRect().top + startY;
+      const readingLine = window.innerHeight * 0.62;
+      // Side by side, the steps fill over the first part of the panel's height; stacked, the
+      // fill follows the reading line from marker to marker.
+      const span = horizontal ? Math.max(1, (list.offsetHeight - startY) * 0.7) : length || 1;
+      const progress = Math.min(1, Math.max(0, (readingLine - top) / span));
+      list.style.setProperty('--process-progress', progress.toFixed(4));
+      items.forEach((item, index) =>
+        item.toggleAttribute('data-process-reached', progress >= (stops[index] ?? 0) - 0.001),
+      );
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    const resize = new ResizeObserver(() => {
+      measure();
+      if (animate) schedule();
+    });
+    resize.observe(list);
+    measure();
+    if (!animate) {
+      return () => {
+        resize.disconnect();
+        delete list.dataset.processTrack;
+      };
+    }
+
+    let listening = false;
+    const listen = (shouldListen: boolean) => {
+      if (shouldListen === listening) return;
+      listening = shouldListen;
+      if (shouldListen) window.addEventListener('scroll', schedule, { passive: true });
+      else window.removeEventListener('scroll', schedule);
+    };
+    const visibility = new IntersectionObserver(
+      ([entry]) => {
+        listen(Boolean(entry?.isIntersecting));
+        schedule();
+      },
+      { rootMargin: '25% 0px' },
+    );
+    list.dataset.processProgress = '';
+    visibility.observe(list);
+    schedule();
+
+    return () => {
+      resize.disconnect();
+      visibility.disconnect();
+      listen(false);
+      if (frame) window.cancelAnimationFrame(frame);
+      delete list.dataset.processTrack;
+      delete list.dataset.processProgress;
+      list.style.removeProperty('--process-progress');
+      for (const item of items) item.removeAttribute('data-process-reached');
+    };
+  }, [listRef, animate, stepCount]);
+}
