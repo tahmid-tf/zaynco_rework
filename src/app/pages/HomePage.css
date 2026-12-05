@@ -29,9 +29,9 @@
   --home-paper: #fff;
   --home-card: #fff;
 
-  /* Plus Jakarta Sans for display headings, Inter for body copy and UI. */
-  --home-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  --home-body: 'Inter', system-ui, sans-serif;
+  /* Geist for every heading, figure, and line of copy. */
+  --home-display: 'Geist', 'Inter', system-ui, sans-serif;
+  --home-body: 'Geist', 'Inter', system-ui, sans-serif;
   --home-max: 1280px;
   --home-gutter: clamp(20px, 5vw, 76px);
   --home-nav-height: 74px;
@@ -134,7 +134,7 @@
   :is(h1, h2, h3) {
   color: inherit;
   font-family: var(--home-display);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 :is(
@@ -608,7 +608,7 @@
   color: var(--home-text);
   font-family: var(--home-display);
   font-size: clamp(1.85rem, min(3.4vw, 5.6vh), 3.5rem);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
   letter-spacing: -0.026em;
@@ -1092,7 +1092,7 @@ a:focus-visible .home-feature-card {
 .zayn-home .home-service-item .home-service-card-title {
   font-family: var(--home-display);
   font-size: 1.22rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .home-service-item:is(:hover, :focus-visible) .home-service-card-title {
@@ -1997,7 +1997,7 @@ a:focus-visible .home-feature-card {
   color: #fff;
   font-family: var(--home-display);
   font-size: clamp(2.2rem, 3.4vw, 2.9rem);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.026em;
   line-height: 1;
 }
@@ -2879,7 +2879,7 @@ a:focus-visible .home-feature-card {
   color: var(--home-text);
   font-family: var(--home-display);
   font-size: clamp(1.05rem, 1.3vw, 1.18rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
 }
 
@@ -3865,9 +3865,9 @@ a:focus-visible .home-feature-card {
   background: var(--home-gradient) no-repeat left calc(100% - 2px) / 100% 1.5px;
 }
 
-/* Type system: Plus Jakarta Sans for every heading and display figure, Inter for everything
-   else, including eyebrow labels, chips, and counts. Mono stays only for real code. */
-.zayn-light-layout :is(h1, h2, h3, h4, h5, h6) {
+/* Type system: Geist for every heading, display figure, label, chip, and count. Mono stays
+   only for real code. */
+.zayn-light-layout :is(h1, h2, h3, h4, h5, h6, .font-display) {
   font-family: var(--home-display);
 }
 

@@ -5,7 +5,7 @@
   flex-direction: column;
   background: var(--home-paper);
   color: var(--home-text);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--home-body);
 }
 
 .not-found-header {
@@ -37,7 +37,7 @@
   color: var(--home-blue);
   font-family: var(--home-display);
   font-size: clamp(3.8rem, 11vw, 7.25rem);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.026em;
   line-height: 1;
@@ -47,7 +47,7 @@
   margin-top: clamp(10px, 1.8vh, 18px);
   font-family: var(--home-display);
   font-size: clamp(2rem, 4.4vw, 3.8rem);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.026em;
   line-height: 1.08;
   text-wrap: balance;

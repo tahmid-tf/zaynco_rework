@@ -367,7 +367,7 @@ textarea.brief-input {
 }
 
 .brief-step-content label[for] {
-  font-family: 'Inter', sans-serif;
+  font-family: var(--home-body);
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0;
