@@ -20,7 +20,13 @@
 }
 
 .products-hero h1 span:nth-child(2) {
-  color: var(--home-accent-text);
+  width: fit-content;
+  margin-inline: auto;
+  padding-bottom: 0.06em;
+  background: var(--home-gradient);
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
 }
 
 .products-copy {
@@ -45,20 +51,76 @@
 }
 
 .products-values {
-  padding-bottom: clamp(30px, 4.3vw, 60px);
+  margin-bottom: clamp(36px, 4.6vw, 64px);
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-card);
 }
 
-.products-value {
+/* The three promises read as one strip, split by hairlines. */
+.zayn-products .products-value {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-columns: 46px minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: clamp(12px, 1.4vw, 20px);
+  gap: 14px;
+  padding: clamp(16px, 1.8vw, 24px);
+  border: 0;
+  border-radius: 0;
+}
+
+.zayn-products .products-value + .products-value {
+  border-inline-start: 1px solid var(--home-line);
 }
 
 .products-value .home-icon-tile {
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease;
+}
+
+.products-value:hover .home-icon-tile {
+  --home-icon-stroke: currentColor;
+  border-color: transparent;
+  background: var(--home-button-fill);
+  color: #fff;
+}
+
+.products-value strong {
+  font-family: var(--home-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.products-value .products-copy {
+  margin-top: 2px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.products-catalog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: clamp(18px, 2.4vw, 28px);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--home-line);
+}
+
+.products-catalog-head .home-kicker {
+  margin: 0;
+}
+
+.products-catalog-count {
+  color: var(--home-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
 .products-catalog.home-section {
@@ -88,6 +150,14 @@
   transition: border-color 180ms ease;
 }
 
+/* The most popular package carries the logo sweep around its edge. */
+.products-card-highlight {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--home-card), var(--home-card)) padding-box,
+    var(--home-gradient) border-box;
+}
+
 .products-card-quote {
   --package-panel: linear-gradient(120deg, #0b1a33 0%, #13305f 60%, #1a3f7a 100%);
   --package-panel-dark: #0b1a33;
@@ -107,7 +177,10 @@
   padding: clamp(14px, 1.5vw, 20px);
   border-radius: calc(var(--home-radius) - 2px);
   background-color: var(--package-panel-dark);
-  background-image: var(--package-panel);
+  /* A soft light pool in the top corner keeps the solid panel from reading flat. */
+  background-image:
+    radial-gradient(70% 90% at 100% 0%, rgb(255 255 255 / 0.14), transparent 70%),
+    var(--package-panel);
   color: #fff;
 }
 
@@ -222,6 +295,10 @@
 }
 
 .products-package-meta {
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--home-line);
   color: var(--home-muted);
   font-size: 0.8rem;
   line-height: 1.4;
@@ -232,6 +309,15 @@
   align-items: center;
   gap: 6px;
   font-weight: 600;
+}
+
+.products-package-meta p.products-ideal-label {
+  margin-top: 10px;
+  color: var(--home-text);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .products-package-meta svg {
@@ -353,17 +439,60 @@
   }
 }
 
-.products-comparison,
-.products-faq-grid {
+.products-comparison {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(16px, 3vw, 40px);
 }
 
+.products-comparison {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+
 .products-comparison section {
-  padding: clamp(18px, 3vw, 40px);
+  position: relative;
+  padding: clamp(22px, 3.2vw, 44px);
+  overflow: hidden;
   border: 1px solid var(--home-line);
   border-radius: var(--home-radius);
+}
+
+.products-includes-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  margin-top: 22px;
+  font-size: 0.93rem;
+}
+
+.products-includes-list li {
+  grid-template-columns: 22px minmax(0, 1fr);
+}
+
+.products-includes-list .products-check {
+  width: 22px;
+  height: 22px;
+  margin-top: -1px;
+}
+
+.products-custom {
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgb(35 118 237 / 0.08), transparent 70%),
+    var(--home-paper-alt);
+}
+
+.products-custom::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--home-gradient);
+}
+
+.products-custom .home-actions {
+  margin-top: auto;
+  padding-top: 24px;
 }
 
 .zayn-products .products-comparison h2 {
@@ -373,39 +502,89 @@
   text-wrap: pretty;
 }
 
-.products-comparison .home-actions {
-  margin-top: 20px;
-}
-
 .products-faq {
   border-top: 1px solid var(--home-rule);
 }
 
-.products-faq-grid {
-  margin-top: clamp(18px, 2.5vw, 34px);
-  gap: 14px;
+.products-faq-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr);
+  align-items: start;
+  gap: clamp(28px, 6vw, 96px);
 }
 
-.products-faq-grid article {
-  padding: clamp(16px, 2vw, 26px);
+.products-faq-head {
+  position: sticky;
+  top: calc(var(--home-nav-height) + 24px);
 }
 
-.products-faq-grid h3 {
-  margin-bottom: 8px;
+.zayn-products .products-faq-head h2 {
+  margin-bottom: 14px;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1.08;
+}
+
+.products-faq-head .products-copy {
+  max-width: 38ch;
+}
+
+.products-faq-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.products-faq-mail svg {
+  flex-shrink: 0;
+  color: var(--home-accent-text);
+}
+
+.products-faq-list.home-principles {
+  margin-top: 0;
+}
+
+.products-faq-list h3 {
+  margin: 0;
+}
+
+.products-faq-answer {
+  padding: 0 56px 20px 0;
+}
+
+.products-faq-answer strong {
+  color: var(--home-text);
 }
 
 @media (max-width: 1050px) {
   .products-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .products-comparison,
+  .products-faq-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .products-faq-head {
+    position: static;
+  }
 }
 
 @media (max-width: 700px) {
   .products-values,
   .products-grid,
-  .products-comparison,
-  .products-faq-grid {
+  .products-includes-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zayn-products .products-value + .products-value {
+    border-inline-start: 0;
+    border-top: 1px solid var(--home-line);
+  }
+
+  .products-faq-answer {
+    padding-right: 0;
   }
 }
 
@@ -469,7 +648,6 @@
 /* Cards in a row arrive left to right. */
 @media (min-width: 701px) {
   .products-values > :nth-child(2),
-  .products-faq-grid > :nth-child(even),
   .products-comparison > :nth-child(2) {
     --home-enter-delay: 80ms;
   }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties, RefCallback } from 'react';
 import { Link } from 'react-router';
-import { Globe2, MoveRight } from 'lucide-react';
+import { ArrowUpRight, Check, Globe2, MoveRight } from 'lucide-react';
 import { SERVICES } from '../_shared';
 import { SegmentedFilter } from '../components/SegmentedFilter';
 import { SEO } from '../components/seo/SEO';
@@ -131,6 +131,14 @@ function TechnologyMark({ name, logo, index }: Technology & { index: number }) {
   );
 }
 
+/** Picks a grid shape for a group so no card is left alone on its last row. */
+function gridLayout(count: number) {
+  if (count <= 1) return 'single';
+  if (count === 5) return 'two-three';
+  if (count % 3 === 0) return 'thirds';
+  return 'halves';
+}
+
 function ServiceCards({
   services,
   grouped = false,
@@ -141,66 +149,91 @@ function ServiceCards({
   entranceRef: RefCallback<HTMLElement>;
 }) {
   const Heading = grouped ? 'h3' : 'h2';
+  const layout = gridLayout(services.length);
   return (
-    <ul className="services-grid" role="list">
+    <ul className="services-grid" data-layout={layout} role="list">
       {services.map(
-        ({ slug, title, category, Icon, tagline, description, studio, technologies, features }) => (
-          <li key={slug} ref={entranceRef} className="services-grid-item">
-            <Link
-              className="home-feature-card home-rounded services-card"
-              to={'/services/' + slug}
-              aria-labelledby={'service-' + slug}
-            >
-              <div className="services-card-top">
-                <span className="home-icon-tile" aria-hidden="true">
-                  <Icon size={23} />
-                </span>
-                <span className="services-category">{category}</span>
-              </div>
-              <Heading id={'service-' + slug}>{title}</Heading>
-              {tagline && <p className="services-tagline">{tagline}</p>}
-              {description && <p className="services-description">{description}</p>}
-              {!studio && features.length > 0 && (
-                <ul className="services-features">
-                  {features.slice(0, 3).map((feature, index) => (
-                    <li key={index}>{feature}</li>
-                  ))}
-                  {features.length > 3 && <li>+{features.length - 3} more</li>}
-                </ul>
-              )}
-              {studio && technologies.length > 0 && (
-                <ul className="services-tech" aria-label="Technologies" role="list">
-                  {technologies.slice(0, 5).map((tech, index) => (
-                    <TechnologyMark key={tech.name + index + tech.logo} {...tech} index={index} />
-                  ))}
-                  {technologies.length > 5 && (
-                    <li
-                      className="services-tech-logo"
-                      aria-label={technologies.length - 5 + ' more technologies'}
-                      style={{ '--home-stagger': 5 } as CSSProperties}
-                    >
-                      +{technologies.length - 5}
-                    </li>
-                  )}
-                </ul>
-              )}
-              <div className="services-card-end">
-                {!studio && technologies.length > 0 && (
-                  <p className="services-technology-names">
-                    {technologies
-                      .slice(0, 2)
-                      .map(({ name }) => name)
-                      .join(' · ')}
-                  </p>
+        (
+          { slug, title, category, Icon, tagline, description, studio, technologies, features },
+          index,
+        ) => {
+          // Narrow (three-across) cards show one fewer logo so the row never wraps.
+          const wide =
+            layout === 'single' || layout === 'halves' || (layout === 'two-three' && index < 2);
+          const logoLimit = wide ? 5 : 4;
+          return (
+            <li key={slug} ref={entranceRef} className="services-grid-item">
+              <Link
+                className="home-feature-card home-rounded services-card"
+                to={'/services/' + slug}
+                aria-labelledby={'service-' + slug}
+              >
+                <div className="services-card-top">
+                  <span className="home-icon-tile" aria-hidden="true">
+                    <Icon size={22} />
+                  </span>
+                </div>
+                <p className="services-category">{category}</p>
+                <Heading id={'service-' + slug}>{title}</Heading>
+                {tagline && <p className="services-tagline">{tagline}</p>}
+                {description && <p className="services-description">{description}</p>}
+                {!studio && features.length > 0 && (
+                  <ul className="services-features">
+                    {features.slice(0, 3).map((feature, index) => (
+                      <li key={index}>
+                        <span className="services-feature-check" aria-hidden="true">
+                          <Check size={12} strokeWidth={2.5} />
+                        </span>
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                    {features.length > 3 && (
+                      <li className="services-features-more">+{features.length - 3} more</li>
+                    )}
+                  </ul>
                 )}
-                <span className="services-card-action">
-                  Explore {title}{' '}
-                  <MoveRight size={17} className="home-action-arrow" aria-hidden="true" />
-                </span>
-              </div>
-            </Link>
-          </li>
-        ),
+                {studio && technologies.length > 0 && (
+                  <ul className="services-tech" aria-label="Technologies" role="list">
+                    {technologies.slice(0, logoLimit).map((tech, techIndex) => (
+                      <TechnologyMark
+                        key={tech.name + techIndex + tech.logo}
+                        {...tech}
+                        index={techIndex}
+                      />
+                    ))}
+                    {technologies.length > logoLimit && (
+                      <li
+                        className="services-tech-logo services-tech-more"
+                        aria-label={technologies.length - logoLimit + ' more technologies'}
+                        style={{ '--home-stagger': logoLimit } as CSSProperties}
+                      >
+                        +{technologies.length - logoLimit}
+                      </li>
+                    )}
+                  </ul>
+                )}
+                <div className="services-card-end">
+                  {!studio && technologies.length > 0 && (
+                    <p className="services-technology-names">
+                      {technologies
+                        .slice(0, 3)
+                        .map(({ name }) => name)
+                        .join(' · ')}
+                    </p>
+                  )}
+                  <span className="services-card-action">
+                    <span>
+                      Explore<span className="sr-only"> {title}</span> service
+                    </span>
+                    <span className="services-card-arrow" aria-hidden="true">
+                      <ArrowUpRight size={17} />
+                    </span>
+                  </span>
+                </div>
+              </Link>
+            </li>
+          );
+        },
       )}
     </ul>
   );
@@ -265,6 +298,7 @@ export function ServicesPage() {
   const sections = [
     {
       id: 'studio-services',
+      label: 'Studio',
       title: 'Digital Studio Solutions',
       description:
         'Our flagship engineering and design capabilities to build, brand, and scale your product.',
@@ -272,6 +306,7 @@ export function ServicesPage() {
     },
     {
       id: 'specialist-services',
+      label: 'Specialist',
       title: 'Specialist & Enablement Technologies',
       description:
         'Compliance and industrial engineering solutions to augment teams and operations.',
@@ -359,11 +394,20 @@ export function ServicesPage() {
             {currentCategory === ALL ? (
               sections
                 .filter(({ items }) => items.length > 0)
-                .map(({ id, title, description, items }) => (
+                .map(({ id, label, title, description, items }) => (
                   <section key={id} className="services-group" aria-labelledby={id}>
                     <header ref={entranceRef} className="services-group-heading">
-                      <h2 id={id}>{title}</h2>
-                      <p className="services-description">{description}</p>
+                      <div>
+                        <p className="home-kicker">{label}</p>
+                        <h2 id={id}>{title}</h2>
+                      </div>
+                      <div className="services-group-meta">
+                        <p className="services-description">{description}</p>
+                        <p className="services-group-count">
+                          <strong>{items.length}</strong>{' '}
+                          {items.length === 1 ? 'service' : 'services'}
+                        </p>
+                      </div>
                     </header>
                     <ServiceCards services={items} grouped entranceRef={entranceRef} />
                   </section>
@@ -375,13 +419,15 @@ export function ServicesPage() {
         </div>
       </section>
       <section className="home-section services-cta" aria-labelledby="services-cta-title">
-        <div ref={entranceRef} className="home-wrap">
-          <p className="home-kicker">{cta?.label || 'Not sure where to start?'}</p>
-          <h2 id="services-cta-title">{cta?.h2 || "Let's talk about your project"}</h2>
-          <p className="services-description">
-            {cta?.desc ||
-              'Our team will help you identify the right combination of services for your business goals and budget. No obligation.'}
-          </p>
+        <div ref={entranceRef} className="home-wrap services-cta-panel">
+          <div>
+            <p className="home-kicker">{cta?.label || 'Not sure where to start?'}</p>
+            <h2 id="services-cta-title">{cta?.h2 || "Let's talk about your project"}</h2>
+            <p className="services-description">
+              {cta?.desc ||
+                'Our team will help you identify the right combination of services for your business goals and budget. No obligation.'}
+            </p>
+          </div>
           <div className="home-actions">
             {(cta?.buttons ?? FALLBACK_ACTIONS).map(({ label, url }, index) => {
               const className =

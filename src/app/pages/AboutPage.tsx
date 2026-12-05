@@ -6,6 +6,7 @@ import {
   Briefcase,
   CheckCircle2,
   Clock,
+  Building2,
   FileCheck2,
   Handshake,
   Layers,
@@ -338,6 +339,9 @@ export function AboutPage() {
     ]
   ).map(({ value, label }) => parseCountUpValue(value, label));
   const teamMembers: TeamMember[] = team?.members?.length ? team.members : TEAM;
+  const officeItems: Office[] = offices?.items ?? OFFICES;
+  const hubCities = officeItems.map((office) => office.city.split(',')[0].trim()).filter(Boolean);
+  const valueItems = values?.items ?? VALUES;
 
   return (
     <div className={'zayn-about' + (lazySections ? ' about-lazy-sections' : '')}>
@@ -370,8 +374,16 @@ export function AboutPage() {
                 'Zaynco is a full-stack digital partner for ambitious businesses worldwide — engineering, design, and marketing working as one team to build scalable platforms, mobile apps, and industrial IoT systems that perform.'}
             </p>
           </div>
-          <div className="about-hero-photo home-rounded">
-            <img src="/img/home-about.webp" alt="" width="600" height="600" fetchPriority="high" />
+          <div className="about-hero-visual">
+            <div className="about-hero-photo home-rounded">
+              <img
+                src="/img/home-about.webp"
+                alt=""
+                width="600"
+                height="600"
+                fetchPriority="high"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -427,6 +439,12 @@ export function AboutPage() {
                 'Delivering high-performance software engineering, enterprise portals, and product solutions across international borders.'
               }
             />
+            {countryItems.length > 0 && (
+              <p className="about-country-total">
+                <strong>{countryItems.length}</strong>
+                <span>Countries served from {hubCities.length || 1} hubs</span>
+              </p>
+            )}
           </div>
           {countryItems.length > 0 && (
             <ul ref={entranceRef} className="about-country-grid">
@@ -435,14 +453,16 @@ export function AboutPage() {
                 return (
                   <li key={country.name} style={{ '--home-stagger': index } as CSSProperties}>
                     {flag && (
-                      <img
-                        {...flagSources(flag)}
-                        alt=""
-                        width="24"
-                        height="16"
-                        loading="lazy"
-                        decoding="async"
-                      />
+                      <span className="about-country-flag" aria-hidden="true">
+                        <img
+                          {...flagSources(flag)}
+                          alt=""
+                          width="28"
+                          height="28"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </span>
                     )}
                     <span>{country.name}</span>
                   </li>
@@ -468,8 +488,8 @@ export function AboutPage() {
               }
             />
           </div>
-          <ul className="about-card-grid">
-            {(values?.items ?? VALUES).map((value, index) => {
+          <ul className="about-card-grid about-value-grid">
+            {valueItems.map((value, index) => {
               const Icon = VALUE_ICONS[index % VALUE_ICONS.length];
               return (
                 <li
@@ -477,9 +497,11 @@ export function AboutPage() {
                   ref={entranceRef}
                   className="home-feature-card home-rounded about-value"
                 >
-                  <span className="home-icon-tile about-card-icon" aria-hidden="true">
-                    <Icon size={22} />
-                  </span>
+                  <div className="about-card-top">
+                    <span className="home-icon-tile about-card-icon" aria-hidden="true">
+                      <Icon size={22} />
+                    </span>
+                  </div>
                   <h3>{value.title}</h3>
                   <RichCopy text={value.desc} />
                 </li>
@@ -509,7 +531,13 @@ export function AboutPage() {
               }
             />
           </div>
-          <ol className="about-story-list" role="list">
+          <ol
+            ref={entranceRef}
+            className="about-story-track"
+            data-layout={milestones.length <= 4 ? 'row' : 'column'}
+            style={{ '--story-count': milestones.length } as CSSProperties}
+            role="list"
+          >
             {milestones.map((milestone, index) => {
               const Icon =
                 (typeof milestone.icon === 'string'
@@ -521,17 +549,17 @@ export function AboutPage() {
               return (
                 <li
                   key={phase || index}
-                  ref={entranceRef}
-                  className="about-story-card home-feature-card home-rounded"
+                  className="about-story-step"
+                  style={{ '--home-stagger': index } as CSSProperties}
                 >
-                  <div className="about-story-phase">
-                    <span className="home-icon-tile about-card-icon" aria-hidden="true">
-                      <Icon size={20} />
-                    </span>
-                    {phase && <span>{phase}</span>}
+                  <span className="about-story-node" aria-hidden="true">
+                    <Icon size={20} />
+                  </span>
+                  <div className="about-story-body">
+                    {phase && <p className="about-story-phase">{phase}</p>}
+                    <h3>{milestone.title}</h3>
+                    <RichCopy text={milestone.desc} />
                   </div>
-                  <h3>{milestone.title}</h3>
-                  <RichCopy text={milestone.desc} />
                 </li>
               );
             })}
@@ -611,7 +639,9 @@ export function AboutPage() {
                 return (
                   text && (
                     <li key={index}>
-                      <Icon size={17} aria-hidden="true" />
+                      <span className="home-icon-tile" aria-hidden="true">
+                        <Icon size={17} />
+                      </span>
                       {text}
                     </li>
                   )
@@ -620,26 +650,38 @@ export function AboutPage() {
             </ul>
           </div>
           <ul className="about-office-grid">
-            {(offices?.items ?? OFFICES).map((office) => (
+            {officeItems.map((office) => (
               <li
                 key={office.city}
                 ref={entranceRef}
                 className="home-feature-card home-rounded about-office-card"
               >
-                <span className="home-icon-tile about-card-icon" aria-hidden="true">
-                  <MapPin size={22} />
-                </span>
+                <div className="about-card-top">
+                  <span className="home-icon-tile about-card-icon" aria-hidden="true">
+                    <Building2 size={22} />
+                  </span>
+                  {office.type && <p className="about-office-type">{office.type}</p>}
+                </div>
                 <h3>{office.city}</h3>
-                <p className="about-meta">{office.type}</p>
                 <dl className="about-office-details">
-                  <div>
-                    <dt>Address</dt>
-                    <dd>{office.address}</dd>
-                  </div>
-                  <div>
-                    <dt>Hours / Timezone</dt>
-                    <dd>{office.timezone}</dd>
-                  </div>
+                  {office.address && (
+                    <div>
+                      <dt>
+                        <MapPin size={16} aria-hidden="true" />
+                        Address
+                      </dt>
+                      <dd>{office.address}</dd>
+                    </div>
+                  )}
+                  {office.timezone && (
+                    <div>
+                      <dt>
+                        <Clock size={16} aria-hidden="true" />
+                        Hours / Timezone
+                      </dt>
+                      <dd>{office.timezone}</dd>
+                    </div>
+                  )}
                 </dl>
                 {office.email && (
                   <a className="about-office-email" href={'mailto:' + office.email}>
@@ -742,7 +784,7 @@ export function AboutPage() {
       */}
 
       <section className="home-section about-cta" aria-labelledby="about-cta-title">
-        <div ref={entranceRef} className="home-wrap about-cta-inner">
+        <div ref={entranceRef} className="home-wrap about-cta-panel">
           <div>
             <AboutHeading
               id="about-cta-title"

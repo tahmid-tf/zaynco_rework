@@ -33,6 +33,56 @@
   background: var(--home-paper-alt);
 }
 
+.works-hero h1 span {
+  display: block;
+}
+
+.works-hero h1 span:nth-child(2) {
+  width: fit-content;
+  margin-inline: auto;
+  padding-bottom: 0.06em;
+  background: var(--home-gradient);
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
+}
+
+.works-hero-stats {
+  display: grid;
+  width: min(560px, 100%);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(32px, 4vw, 48px) auto 0;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-card);
+}
+
+.works-hero-stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  padding: 16px 12px;
+  text-align: center;
+}
+
+.works-hero-stats > div + div {
+  border-inline-start: 1px solid var(--home-line);
+}
+
+.works-hero-stats dt {
+  color: var(--home-muted);
+  font-size: 0.8rem;
+}
+
+.works-hero-stats dd {
+  font-family: var(--home-display);
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.026em;
+}
+
 .works-gallery-bar {
   display: flex;
   flex-wrap: wrap;
@@ -60,6 +110,7 @@
 }
 
 .works-card {
+  position: relative;
   display: flex;
   height: 100%;
   flex-direction: column;
@@ -74,7 +125,62 @@
 }
 
 .works-card:is(:hover, :focus-visible) {
-  border-color: var(--home-control-line);
+  border-color: var(--home-hover-line);
+}
+
+/* A gradient edge draws across the top of the card on hover. */
+.works-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 3px;
+  background: var(--home-gradient);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.works-card:is(:hover, :focus-visible)::before {
+  transform: scaleX(1);
+}
+
+/* The lead project spans two columns, image beside its story. */
+@media (min-width: 1024px) {
+  .works-grid[data-featured] > :first-child {
+    grid-column: span 2;
+  }
+
+  .works-grid[data-featured] > :first-child .works-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .works-grid[data-featured] > :first-child .works-card-media {
+    border-right: 1px solid var(--home-line);
+    border-bottom: 0;
+  }
+
+  .works-grid[data-featured] > :first-child .works-image {
+    height: 100%;
+    min-height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .works-grid[data-featured] > :first-child .works-card-content {
+    justify-content: center;
+    padding: clamp(24px, 2.6vw, 38px);
+  }
+
+  .zayn-works .works-grid[data-featured] > :first-child .works-card h2 {
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+    line-height: 1.15;
+  }
+
+  .works-grid[data-featured] > :first-child .works-summary {
+    font-size: 0.98rem;
+    -webkit-line-clamp: 4;
+  }
 }
 
 .works-card:focus-visible {
@@ -110,15 +216,15 @@
   position: absolute;
   top: 12px;
   left: 12px;
-  padding: 4px 9px;
+  padding: 5px 10px;
   border: 1px solid var(--home-line);
-  border-radius: 6px;
+  border-radius: var(--home-radius);
   background: var(--home-card);
   color: var(--home-accent-text);
   font-family: var(--home-body);
   font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.12em;
   line-height: 1.3;
   text-transform: uppercase;
 }
@@ -142,7 +248,15 @@
 }
 
 .works-card-client {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-bottom: 8px;
+}
+
+.works-card-client svg {
+  flex-shrink: 0;
+  color: var(--home-accent-text);
 }
 
 .zayn-works .works-card h2 {
@@ -175,34 +289,22 @@
   -webkit-line-clamp: 3;
 }
 
-/* Every tag gets a leading dot; the list starts one dot-width early and clips it, so no line
-   of wrapped tags starts with a separator. */
 .works-card-tags {
   display: flex;
-  width: calc(100% + 22px);
   flex-wrap: wrap;
-  gap: 4px 0;
+  gap: 6px;
   margin-top: 14px;
-  margin-inline-start: -22px;
-  clip-path: inset(0 0 0 22px);
-  color: var(--home-text);
-  font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.4;
 }
 
 .works-card-tags li {
-  display: inline-flex;
-  align-items: center;
-}
-
-.works-card-tags li::before {
-  width: 4px;
-  height: 4px;
-  margin-inline: 9px;
-  border-radius: 50%;
-  background: var(--home-control-line);
-  content: '';
+  padding: 4px 9px;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-tint);
+  color: var(--home-text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .works-tags {
@@ -520,14 +622,33 @@
   color: var(--home-accent-text);
 }
 
+.works-impact .home-icon-tile {
+  --home-icon-stroke: currentColor;
+  border-color: transparent;
+  background: var(--home-button-fill);
+  color: #fff;
+}
+
 .works-cta {
+  position: relative;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) auto;
   align-items: center;
   gap: 20px 32px;
   padding: clamp(20px, 3.5vw, 48px);
   border: 1px solid var(--home-line);
-  background: var(--home-paper-alt);
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgb(35 118 237 / 0.08), transparent 70%),
+    var(--home-paper-alt);
+}
+
+.works-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--home-gradient);
 }
 
 .zayn-works .works-cta h2 {

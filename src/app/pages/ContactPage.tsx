@@ -51,6 +51,14 @@ function getOfficeStatus(now: number, offset: number) {
   return { label: 'Closed', tone: 'closed', desc: 'Resting. Back online in the morning.' };
 }
 
+function StepNumber({ value }: { value: number }) {
+  return (
+    <span className="contact-step-num" aria-hidden="true">
+      {String(value).padStart(2, '0')}
+    </span>
+  );
+}
+
 export function ContactPage() {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [budget, setBudget] = useState<string>('$10k - $30k');
@@ -198,13 +206,23 @@ export function ContactPage() {
             <div className="contact-direct">
               <h2>Direct Inquiries</h2>
               <div>
-                <a href={`tel:${phone.replace(/\s+/g, '')}`}>
-                  <Phone size={17} aria-hidden="true" />
-                  {phone}
+                <a className="contact-direct-card" href={`tel:${phone.replace(/\s+/g, '')}`}>
+                  <span className="home-icon-tile" aria-hidden="true">
+                    <Phone size={18} />
+                  </span>
+                  <span>
+                    <small>Call us</small>
+                    <strong>{phone}</strong>
+                  </span>
                 </a>
-                <a href={`mailto:${email}`}>
-                  <Mail size={18} aria-hidden="true" />
-                  {email}
+                <a className="contact-direct-card" href={`mailto:${email}`}>
+                  <span className="home-icon-tile" aria-hidden="true">
+                    <Mail size={18} />
+                  </span>
+                  <span>
+                    <small>Email us</small>
+                    <strong>{email}</strong>
+                  </span>
                 </a>
               </div>
             </div>
@@ -248,46 +266,55 @@ export function ContactPage() {
                   className="home-honeypot"
                   aria-hidden="true"
                 />
-                <div className="contact-fields">
-                  <label htmlFor="contact-name">
-                    Full Name *
-                    <input
-                      id="contact-name"
-                      name="name"
-                      required
-                      autoComplete="name"
-                      placeholder="Zayn Rahman"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                    />
-                  </label>
-                  <label htmlFor="contact-email">
-                    Email Address *
-                    <input
-                      id="contact-email"
-                      name="email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      placeholder="zayn@example.com"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                    />
-                  </label>
-                  <label htmlFor="contact-company">
-                    Company <small>(Optional)</small>
-                    <input
-                      id="contact-company"
-                      name="company"
-                      autoComplete="organization"
-                      placeholder="ZaynCo Partners"
-                      value={formData.company}
-                      onChange={handleInputChange}
-                    />
-                  </label>
-                </div>
                 <fieldset>
-                  <legend>What services do you need?</legend>
+                  <legend>
+                    <StepNumber value={1} />
+                    Your details
+                  </legend>
+                  <div className="contact-fields">
+                    <label htmlFor="contact-name">
+                      Full Name *
+                      <input
+                        id="contact-name"
+                        name="name"
+                        required
+                        autoComplete="name"
+                        placeholder="Zayn Rahman"
+                        value={formData.name}
+                        onChange={handleInputChange}
+                      />
+                    </label>
+                    <label htmlFor="contact-email">
+                      Email Address *
+                      <input
+                        id="contact-email"
+                        name="email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        placeholder="zayn@example.com"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                      />
+                    </label>
+                    <label htmlFor="contact-company">
+                      Company <small>(Optional)</small>
+                      <input
+                        id="contact-company"
+                        name="company"
+                        autoComplete="organization"
+                        placeholder="ZaynCo Partners"
+                        value={formData.company}
+                        onChange={handleInputChange}
+                      />
+                    </label>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>
+                    <StepNumber value={2} />
+                    What services do you need?
+                  </legend>
                   <div className="contact-options">
                     {SERVICES_LIST.map((service) => (
                       <label key={service}>
@@ -305,7 +332,10 @@ export function ContactPage() {
                   </div>
                 </fieldset>
                 <fieldset>
-                  <legend>Project Budget</legend>
+                  <legend>
+                    <StepNumber value={3} />
+                    Project Budget
+                  </legend>
                   <div className="contact-options">
                     {BUDGETS.map((option) => (
                       <label key={option}>
@@ -321,8 +351,11 @@ export function ContactPage() {
                     ))}
                   </div>
                 </fieldset>
-                <label htmlFor="contact-message">
-                  Message *
+                <label htmlFor="contact-message" className="contact-message">
+                  <span className="contact-step-title">
+                    <StepNumber value={4} />
+                    Message *
+                  </span>
                   <textarea
                     id="contact-message"
                     name="message"
@@ -382,12 +415,20 @@ export function ContactPage() {
               >
                 <h2 id="contact-offices-title">Our offices</h2>
                 {offices.map((office, index) => {
-                  const status = getOfficeStatus(now, office.timezone_offset ?? 6);
+                  const offset = office.timezone_offset ?? 6;
+                  const status = getOfficeStatus(now, offset);
+                  const localTime = new Date(now + offset * 3600000).toISOString().slice(11, 16);
                   return (
                     <article key={index} className="contact-office">
                       <div className="contact-office-heading">
-                        <MapPin size={21} aria-hidden="true" />
+                        <span className="home-icon-tile" aria-hidden="true">
+                          <MapPin size={19} />
+                        </span>
                         <h3>{office.name || office.city}</h3>
+                        <p className="contact-office-time">
+                          <small>Local time</small>
+                          <time>{localTime}</time>
+                        </p>
                       </div>
                       <address>{office.address}</address>
                       <div className="contact-office-details">

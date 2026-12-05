@@ -20,7 +20,13 @@
 }
 
 .brief-hero h1 span:nth-child(2) {
-  color: var(--home-accent-text);
+  width: fit-content;
+  margin-inline: auto;
+  padding-bottom: 0.06em;
+  background: var(--home-gradient);
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
 }
 
 .brief-lead {
@@ -38,10 +44,167 @@
   background: var(--home-paper-alt);
 }
 
+.brief-layout {
+  display: grid;
+  width: min(100% - 2 * var(--home-gutter), var(--home-max));
+  grid-template-columns: 250px minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(20px, 3vw, 40px);
+  margin-inline: auto;
+}
+
 .brief-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  padding: clamp(18px, 3.3vw, 46px);
+}
+
+.brief-success.brief-card {
   width: min(100% - 2 * var(--home-gutter), 1024px);
   margin-inline: auto;
-  padding: clamp(14px, 3.3vw, 46px);
+}
+
+/* The card carries the logo sweep along its top edge. */
+.brief-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--home-gradient);
+}
+
+/* ── Step list beside the form ── */
+
+.brief-steps {
+  position: sticky;
+  top: calc(var(--home-nav-height) + 24px);
+  padding: 22px 18px;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-card);
+}
+
+.brief-steps-label {
+  margin: 0 0 16px 4px;
+  color: var(--home-accent-text);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.brief-steps ol {
+  position: relative;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brief-steps li {
+  position: relative;
+}
+
+/* A line joins each marker to the next; it turns blue once that step is done. */
+.brief-steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 38px;
+  bottom: -4px;
+  left: 19px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--home-line);
+}
+
+.brief-steps li[data-status='done']:not(:last-child)::after {
+  background: var(--home-gradient);
+}
+
+.brief-steps :is(button, .brief-steps-item) {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 4px;
+  border-radius: var(--home-radius);
+  color: var(--home-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: start;
+}
+
+.brief-steps button {
+  color: var(--home-text);
+  cursor: pointer;
+}
+
+.brief-steps button:hover {
+  background: var(--home-tint);
+}
+
+.brief-steps [aria-current='step'] {
+  color: var(--home-text);
+  font-weight: 700;
+}
+
+.brief-steps-marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border: 1px solid var(--home-line);
+  border-radius: 50%;
+  background: var(--home-card);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    color 240ms ease;
+}
+
+.brief-steps li[data-status='done'] .brief-steps-marker {
+  border-color: transparent;
+  background: var(--home-tint);
+  color: var(--home-accent-text);
+}
+
+.brief-steps [aria-current='step'] .brief-steps-marker {
+  border-color: transparent;
+  background: var(--home-button-fill);
+  color: #fff;
+  outline: 4px solid var(--home-tint);
+}
+
+/* ── Option buttons share the selected-state treatment of the service cards ── */
+
+.brief-step-content button[aria-pressed]:not(.brief-service-option) {
+  border-color: var(--home-line) !important;
+  border-radius: var(--home-radius) !important;
+  background: var(--home-card) !important;
+  color: var(--home-text) !important;
+  font-family: var(--home-body) !important;
+}
+
+.brief-step-content button[aria-pressed='true']:not(.brief-service-option) {
+  border-color: var(--home-blue) !important;
+  background: var(--home-tint) !important;
+}
+
+.brief-step-content h3 {
+  font-family: var(--home-display);
+}
+
+.brief-step-content h3 + p {
+  color: var(--home-muted) !important;
 }
 
 .brief-stepper {
@@ -190,9 +353,17 @@ textarea.brief-input {
   resize: vertical;
 }
 
+.brief-input {
+  transition: border-color 160ms ease;
+}
+
+.brief-input:hover {
+  border-color: var(--home-hover-line);
+}
+
 .brief-input:focus-visible {
-  outline: 2px solid var(--home-blue);
-  outline-offset: 1px;
+  border-color: var(--home-blue);
+  outline: 0;
 }
 
 .brief-step-content label[for] {
@@ -272,6 +443,17 @@ textarea.brief-input {
 
 .brief-completion-actions {
   justify-content: center;
+}
+
+@media (max-width: 960px) {
+  .brief-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The progress bar inside the card covers small screens. */
+  .brief-steps {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {

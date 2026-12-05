@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowLeft,
   Send,
+  Check,
   CheckCircle2,
   Copy,
   Smartphone,
@@ -733,204 +734,453 @@ ${filesStr}
 
       <section className="brief-section" aria-label="Project brief">
         {state !== 'success' ? (
-          <div className="home-feature-card home-rounded brief-card">
-            {/* Stepper Header */}
-            <div className="brief-stepper">
-              <div className="brief-stepper-top">
-                <div>
-                  <p className="brief-step-count">
-                    Step {activeStepIndex + 1} of {steps.length}
-                  </p>
-                  <p ref={stepHeadingRef} tabIndex={-1} className="brief-step-title">
-                    {currentStep.title}
-                  </p>
+          <div className="brief-layout">
+            <nav className="brief-steps" aria-label="Brief steps">
+              <p className="brief-steps-label">Your brief</p>
+              <ol>
+                {steps.map((step, index) => {
+                  const status =
+                    index < activeStepIndex
+                      ? 'done'
+                      : index === activeStepIndex
+                        ? 'current'
+                        : 'next';
+                  const marker = (
+                    <span className="brief-steps-marker" aria-hidden="true">
+                      {status === 'done' ? <Check size={14} /> : index + 1}
+                    </span>
+                  );
+                  return (
+                    <li key={step.id} data-status={status}>
+                      {status === 'done' ? (
+                        <button type="button" onClick={() => moveToStep(index)}>
+                          {marker}
+                          <span>
+                            {step.title}
+                            <span className="sr-only"> (completed, go back to this step)</span>
+                          </span>
+                        </button>
+                      ) : (
+                        <span
+                          className="brief-steps-item"
+                          aria-current={status === 'current' ? 'step' : undefined}
+                        >
+                          {marker}
+                          <span>{step.title}</span>
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </nav>
+            <div className="home-feature-card home-rounded brief-card">
+              {/* Stepper Header */}
+              <div className="brief-stepper">
+                <div className="brief-stepper-top">
+                  <div>
+                    <p className="brief-step-count">
+                      Step {activeStepIndex + 1} of {steps.length}
+                    </p>
+                    <p ref={stepHeadingRef} tabIndex={-1} className="brief-step-title">
+                      {currentStep.title}
+                    </p>
+                  </div>
+                  {hasRestoredDraft && <p className="brief-draft-status">Draft restored</p>}
                 </div>
-                {hasRestoredDraft && <p className="brief-draft-status">Draft restored</p>}
+                <progress
+                  className="brief-progress"
+                  value={progressPercent}
+                  max={100}
+                  aria-label="Brief progress"
+                />
               </div>
-              <progress
-                className="brief-progress"
-                value={progressPercent}
-                max={100}
-                aria-label="Brief progress"
-              />
-            </div>
 
-            {/* Viewports */}
-            <div className="brief-step-content">
-              <AnimatePresence mode="wait">
-                {/* Step 1: Service */}
-                {currentStep.id === 'service' && (
-                  <motion.div
-                    key="step-service"
-                    initial={{ opacity: 0, x: 15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -15 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-6"
-                  >
-                    <div>
-                      <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
-                        What are you looking to build?
-                      </h3>
-                      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                        Select the primary capability or platform category that aligns with your
-                        need.
-                      </p>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                      {PROJECT_TYPES.map((type) => {
-                        const Icon = type.icon;
-                        const isSelected = formData.projectType === type.id;
-                        return (
-                          <button
-                            key={type.id}
-                            type="button"
-                            aria-pressed={isSelected}
-                            onClick={() => {
-                              setFormData((prev) => ({
-                                ...prev,
-                                projectType: type.id,
-                                problemOption: '', // Reset sub-option
-                              }));
-                            }}
-                            className="home-rounded brief-service-option"
-                          >
-                            <span className="home-icon-tile" aria-hidden="true">
-                              <Icon size={21} />
-                            </span>
-                            <span className="brief-service-copy">
-                              <strong>{type.title}</strong>
-                              <span>{type.desc}</span>
-                            </span>
-                            {isSelected && (
-                              <CheckCircle2
-                                className="brief-service-check"
-                                size={17}
-                                aria-hidden="true"
-                              />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Step 2: Problem Option */}
-                {currentStep.id === 'problem' && (
-                  <motion.div
-                    key="step-problem"
-                    initial={{ opacity: 0, x: 15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -15 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-6"
-                  >
-                    <div>
-                      <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
-                        {PROBLEM_QUESTIONS[formData.projectType]?.title ||
-                          'What best describes your challenge?'}
-                      </h3>
-                      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                        {PROBLEM_QUESTIONS[formData.projectType]?.subtitle ||
-                          'Identify the situation that matches your business need.'}
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-                      {(PROBLEM_QUESTIONS[formData.projectType]?.options || []).map((opt) => {
-                        const isSelected = formData.problemOption === opt;
-                        return (
-                          <button
-                            key={opt}
-                            type="button"
-                            onClick={() => setField('problemOption', opt)}
-                            className="w-full text-left p-4 rounded-lg border font-display text-sm transition-all duration-200"
-                            aria-pressed={isSelected}
-                            style={{
-                              background: isSelected ? '#edf3fc' : 'var(--card)',
-                              borderColor: isSelected ? 'var(--home-blue)' : 'var(--border)',
-                              color: isSelected ? 'var(--foreground)' : 'var(--muted-foreground)',
-                            }}
-                          >
-                            <span className="flex items-center gap-3">
-                              <span
-                                className="w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0"
-                                style={{
-                                  borderColor: isSelected ? 'var(--home-blue)' : 'var(--border)',
-                                }}
-                              >
-                                {isSelected && (
-                                  <span className="w-2 h-2 rounded-full bg-[var(--home-blue)]" />
-                                )}
+              {/* Viewports */}
+              <div className="brief-step-content">
+                <AnimatePresence mode="wait">
+                  {/* Step 1: Service */}
+                  {currentStep.id === 'service' && (
+                    <motion.div
+                      key="step-service"
+                      initial={{ opacity: 0, x: 15 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -15 }}
+                      transition={{ duration: 0.25 }}
+                      className="space-y-6"
+                    >
+                      <div>
+                        <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
+                          What are you looking to build?
+                        </h3>
+                        <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                          Select the primary capability or platform category that aligns with your
+                          need.
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        {PROJECT_TYPES.map((type) => {
+                          const Icon = type.icon;
+                          const isSelected = formData.projectType === type.id;
+                          return (
+                            <button
+                              key={type.id}
+                              type="button"
+                              aria-pressed={isSelected}
+                              onClick={() => {
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  projectType: type.id,
+                                  problemOption: '', // Reset sub-option
+                                }));
+                              }}
+                              className="home-rounded brief-service-option"
+                            >
+                              <span className="home-icon-tile" aria-hidden="true">
+                                <Icon size={21} />
                               </span>
-                              {opt}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
+                              <span className="brief-service-copy">
+                                <strong>{type.title}</strong>
+                                <span>{type.desc}</span>
+                              </span>
+                              {isSelected && (
+                                <CheckCircle2
+                                  className="brief-service-check"
+                                  size={17}
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
 
-                {/* Step 3: Conditional Details */}
-                {currentStep.id === 'conditional' && (
-                  <motion.div
-                    key="step-conditional"
-                    initial={{ opacity: 0, x: 15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -15 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-6"
-                  >
-                    <div>
-                      <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
-                        Tell us more about your configuration
-                      </h3>
-                      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                        Smart details customized for your specific choice: {formData.problemOption}.
-                      </p>
-                    </div>
+                  {/* Step 2: Problem Option */}
+                  {currentStep.id === 'problem' && (
+                    <motion.div
+                      key="step-problem"
+                      initial={{ opacity: 0, x: 15 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -15 }}
+                      transition={{ duration: 0.25 }}
+                      className="space-y-6"
+                    >
+                      <div>
+                        <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
+                          {PROBLEM_QUESTIONS[formData.projectType]?.title ||
+                            'What best describes your challenge?'}
+                        </h3>
+                        <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                          {PROBLEM_QUESTIONS[formData.projectType]?.subtitle ||
+                            'Identify the situation that matches your business need.'}
+                        </p>
+                      </div>
 
-                    {/* Case 1: Web brand new website */}
-                    {formData.projectType === 'web-development' &&
-                      formData.problemOption === 'I need a brand new website' && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                          {[
-                            {
-                              key: 'webBranding',
-                              label: 'Do you already have branding assets/guidelines?',
-                            },
-                            {
-                              key: 'webCopywriting',
-                              label: 'Do you need professional copywriting services?',
-                            },
-                            {
-                              key: 'webPhotography',
-                              label: 'Do you need photography or custom asset generation?',
-                            },
-                            {
-                              key: 'webMultilingual',
-                              label: 'Do you require multi-language localization?',
-                            },
-                          ].map((q) => {
-                            const val = (formData as any)[q.key];
-                            return (
-                              <div key={q.key} className="space-y-2">
-                                <label className="block text-xs font-semibold text-[var(--foreground)]">
-                                  {q.label}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                        {(PROBLEM_QUESTIONS[formData.projectType]?.options || []).map((opt) => {
+                          const isSelected = formData.problemOption === opt;
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => setField('problemOption', opt)}
+                              className="w-full text-left p-4 rounded-lg border font-display text-sm transition-all duration-200"
+                              aria-pressed={isSelected}
+                              style={{
+                                background: isSelected ? '#edf3fc' : 'var(--card)',
+                                borderColor: isSelected ? 'var(--home-blue)' : 'var(--border)',
+                                color: isSelected ? 'var(--foreground)' : 'var(--muted-foreground)',
+                              }}
+                            >
+                              <span className="flex items-center gap-3">
+                                <span
+                                  className="w-4 h-4 rounded-full border flex items-center justify-center flex-shrink-0"
+                                  style={{
+                                    borderColor: isSelected ? 'var(--home-blue)' : 'var(--border)',
+                                  }}
+                                >
+                                  {isSelected && (
+                                    <span className="w-2 h-2 rounded-full bg-[var(--home-blue)]" />
+                                  )}
+                                </span>
+                                {opt}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Step 3: Conditional Details */}
+                  {currentStep.id === 'conditional' && (
+                    <motion.div
+                      key="step-conditional"
+                      initial={{ opacity: 0, x: 15 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -15 }}
+                      transition={{ duration: 0.25 }}
+                      className="space-y-6"
+                    >
+                      <div>
+                        <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
+                          Tell us more about your configuration
+                        </h3>
+                        <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                          Smart details customized for your specific choice:{' '}
+                          {formData.problemOption}.
+                        </p>
+                      </div>
+
+                      {/* Case 1: Web brand new website */}
+                      {formData.projectType === 'web-development' &&
+                        formData.problemOption === 'I need a brand new website' && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                            {[
+                              {
+                                key: 'webBranding',
+                                label: 'Do you already have branding assets/guidelines?',
+                              },
+                              {
+                                key: 'webCopywriting',
+                                label: 'Do you need professional copywriting services?',
+                              },
+                              {
+                                key: 'webPhotography',
+                                label: 'Do you need photography or custom asset generation?',
+                              },
+                              {
+                                key: 'webMultilingual',
+                                label: 'Do you require multi-language localization?',
+                              },
+                            ].map((q) => {
+                              const val = (formData as any)[q.key];
+                              return (
+                                <div key={q.key} className="space-y-2">
+                                  <label className="block text-xs font-semibold text-[var(--foreground)]">
+                                    {q.label}
+                                  </label>
+                                  <div className="flex gap-2">
+                                    {['Yes', 'No'].map((ans) => {
+                                      const isSel = val === ans;
+                                      return (
+                                        <button
+                                          key={ans}
+                                          type="button"
+                                          onClick={() =>
+                                            setField(q.key as keyof OnboardingState, ans)
+                                          }
+                                          className="px-5 py-2.5 rounded-lg border text-xs font-display flex-1 transition-all"
+                                          aria-pressed={isSel}
+                                          style={{
+                                            background: isSel ? '#edf3fc' : 'var(--card)',
+                                            borderColor: isSel
+                                              ? 'var(--home-blue)'
+                                              : 'var(--border)',
+                                            color: isSel
+                                              ? 'var(--foreground)'
+                                              : 'var(--muted-foreground)',
+                                          }}
+                                        >
+                                          {ans}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                      {/* Case 2: Web redesign / slow / outdated */}
+                      {formData.projectType === 'web-development' &&
+                        [
+                          'I already have a website but want to redesign it',
+                          'My website is outdated',
+                          'My website is slow',
+                        ].includes(formData.problemOption) && (
+                          <div className="space-y-4 pt-2">
+                            <div>
+                              <label
+                                htmlFor="webUrl"
+                                className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                              >
+                                Current Website URL
+                              </label>
+                              <input
+                                id="webUrl"
+                                type="url"
+                                name="webUrl"
+                                value={formData.webUrl}
+                                onChange={handleInputChange}
+                                placeholder="https://example.com"
+                                className="brief-input"
+                                style={{
+                                  color: 'var(--foreground)',
+                                }}
+                              />
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                              <div>
+                                <label
+                                  htmlFor="webDislike"
+                                  className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                                >
+                                  What do you dislike about it?
                                 </label>
-                                <div className="flex gap-2">
-                                  {['Yes', 'No'].map((ans) => {
-                                    const isSel = val === ans;
+                                <textarea
+                                  id="webDislike"
+                                  name="webDislike"
+                                  value={formData.webDislike}
+                                  onChange={handleInputChange}
+                                  rows={3}
+                                  placeholder="Design, loading speed, navigation problems..."
+                                  className="brief-input"
+                                  style={{
+                                    color: 'var(--foreground)',
+                                    lineHeight: '1.6',
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <label
+                                  htmlFor="webWorking"
+                                  className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                                >
+                                  What's working well today?
+                                </label>
+                                <textarea
+                                  id="webWorking"
+                                  name="webWorking"
+                                  value={formData.webWorking}
+                                  onChange={handleInputChange}
+                                  rows={3}
+                                  placeholder="Good copy, product catalog layout, search tools..."
+                                  className="brief-input"
+                                  style={{
+                                    color: 'var(--foreground)',
+                                    lineHeight: '1.6',
+                                  }}
+                                />
+                              </div>
+                              <div>
+                                <label
+                                  htmlFor="webCompetitors"
+                                  className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                                >
+                                  Any competitor websites you admire?
+                                </label>
+                                <textarea
+                                  id="webCompetitors"
+                                  name="webCompetitors"
+                                  value={formData.webCompetitors}
+                                  onChange={handleInputChange}
+                                  rows={3}
+                                  placeholder="Links or names, and what details you like..."
+                                  className="brief-input"
+                                  style={{
+                                    color: 'var(--foreground)',
+                                    lineHeight: '1.6',
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                      {/* Case 3: IoT Energy Monitoring */}
+                      {formData.projectType === 'iot-solutions' &&
+                        formData.problemOption === 'Reduce energy consumption' && (
+                          <div className="space-y-4 pt-2">
+                            <div>
+                              <div
+                                id="facility-type-label"
+                                className="block text-xs font-semibold text-[var(--foreground)] mb-2"
+                              >
+                                Facility Type
+                              </div>
+                              <div
+                                role="group"
+                                aria-labelledby="facility-type-label"
+                                className="flex flex-wrap gap-2"
+                              >
+                                {[
+                                  'Factory',
+                                  'Office Building',
+                                  'Warehouse',
+                                  'Farm / Agri',
+                                  'Commercial Store',
+                                  'Other',
+                                ].map((type) => {
+                                  const isSel = formData.iotFacilityType === type;
+                                  return (
+                                    <button
+                                      key={type}
+                                      type="button"
+                                      onClick={() => setField('iotFacilityType', type)}
+                                      className="px-4 py-2 rounded-lg border text-xs font-display transition-all"
+                                      aria-pressed={isSel}
+                                      style={{
+                                        background: isSel ? '#edf3fc' : 'var(--card)',
+                                        borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
+                                        color: isSel
+                                          ? 'var(--foreground)'
+                                          : 'var(--muted-foreground)',
+                                      }}
+                                    >
+                                      {type}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div>
+                                <label
+                                  htmlFor="iotElectricityCost"
+                                  className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                                >
+                                  Approximate Monthly Electricity Cost
+                                </label>
+                                <input
+                                  id="iotElectricityCost"
+                                  type="text"
+                                  name="iotElectricityCost"
+                                  value={formData.iotElectricityCost}
+                                  onChange={handleInputChange}
+                                  placeholder="e.g. $4,500 / month"
+                                  className="brief-input"
+                                  style={{
+                                    color: 'var(--foreground)',
+                                  }}
+                                />
+                              </div>
+
+                              <div>
+                                <div
+                                  id="smart-meters-label"
+                                  className="block text-xs font-semibold text-[var(--foreground)] mb-2"
+                                >
+                                  Do you already use smart meters / smart panels?
+                                </div>
+                                <div
+                                  role="group"
+                                  aria-labelledby="smart-meters-label"
+                                  className="flex gap-2"
+                                >
+                                  {['Yes', 'No', 'Some areas'].map((ans) => {
+                                    const isSel = formData.iotSmartMeters === ans;
                                     return (
                                       <button
                                         key={ans}
                                         type="button"
-                                        onClick={() =>
-                                          setField(q.key as keyof OnboardingState, ans)
-                                        }
-                                        className="px-5 py-2.5 rounded-lg border text-xs font-display flex-1 transition-all"
+                                        onClick={() => setField('iotSmartMeters', ans)}
+                                        className="px-4 py-2.5 rounded-lg border text-xs font-display flex-1 transition-all"
                                         aria-pressed={isSel}
                                         style={{
                                           background: isSel ? '#edf3fc' : 'var(--card)',
@@ -946,170 +1196,28 @@ ${filesStr}
                                   })}
                                 </div>
                               </div>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                    {/* Case 2: Web redesign / slow / outdated */}
-                    {formData.projectType === 'web-development' &&
-                      [
-                        'I already have a website but want to redesign it',
-                        'My website is outdated',
-                        'My website is slow',
-                      ].includes(formData.problemOption) && (
-                        <div className="space-y-4 pt-2">
-                          <div>
-                            <label
-                              htmlFor="webUrl"
-                              className="block text-xs font-semibold text-[var(--foreground)] mb-1"
-                            >
-                              Current Website URL
-                            </label>
-                            <input
-                              id="webUrl"
-                              type="url"
-                              name="webUrl"
-                              value={formData.webUrl}
-                              onChange={handleInputChange}
-                              placeholder="https://example.com"
-                              className="brief-input"
-                              style={{
-                                color: 'var(--foreground)',
-                              }}
-                            />
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                              <label
-                                htmlFor="webDislike"
-                                className="block text-xs font-semibold text-[var(--foreground)] mb-1"
-                              >
-                                What do you dislike about it?
-                              </label>
-                              <textarea
-                                id="webDislike"
-                                name="webDislike"
-                                value={formData.webDislike}
-                                onChange={handleInputChange}
-                                rows={3}
-                                placeholder="Design, loading speed, navigation problems..."
-                                className="brief-input"
-                                style={{
-                                  color: 'var(--foreground)',
-                                  lineHeight: '1.6',
-                                }}
-                              />
-                            </div>
-                            <div>
-                              <label
-                                htmlFor="webWorking"
-                                className="block text-xs font-semibold text-[var(--foreground)] mb-1"
-                              >
-                                What's working well today?
-                              </label>
-                              <textarea
-                                id="webWorking"
-                                name="webWorking"
-                                value={formData.webWorking}
-                                onChange={handleInputChange}
-                                rows={3}
-                                placeholder="Good copy, product catalog layout, search tools..."
-                                className="brief-input"
-                                style={{
-                                  color: 'var(--foreground)',
-                                  lineHeight: '1.6',
-                                }}
-                              />
-                            </div>
-                            <div>
-                              <label
-                                htmlFor="webCompetitors"
-                                className="block text-xs font-semibold text-[var(--foreground)] mb-1"
-                              >
-                                Any competitor websites you admire?
-                              </label>
-                              <textarea
-                                id="webCompetitors"
-                                name="webCompetitors"
-                                value={formData.webCompetitors}
-                                onChange={handleInputChange}
-                                rows={3}
-                                placeholder="Links or names, and what details you like..."
-                                className="brief-input"
-                                style={{
-                                  color: 'var(--foreground)',
-                                  lineHeight: '1.6',
-                                }}
-                              />
                             </div>
                           </div>
-                        </div>
-                      )}
+                        )}
 
-                    {/* Case 3: IoT Energy Monitoring */}
-                    {formData.projectType === 'iot-solutions' &&
-                      formData.problemOption === 'Reduce energy consumption' && (
-                        <div className="space-y-4 pt-2">
-                          <div>
-                            <div
-                              id="facility-type-label"
-                              className="block text-xs font-semibold text-[var(--foreground)] mb-2"
-                            >
-                              Facility Type
-                            </div>
-                            <div
-                              role="group"
-                              aria-labelledby="facility-type-label"
-                              className="flex flex-wrap gap-2"
-                            >
-                              {[
-                                'Factory',
-                                'Office Building',
-                                'Warehouse',
-                                'Farm / Agri',
-                                'Commercial Store',
-                                'Other',
-                              ].map((type) => {
-                                const isSel = formData.iotFacilityType === type;
-                                return (
-                                  <button
-                                    key={type}
-                                    type="button"
-                                    onClick={() => setField('iotFacilityType', type)}
-                                    className="px-4 py-2 rounded-lg border text-xs font-display transition-all"
-                                    aria-pressed={isSel}
-                                    style={{
-                                      background: isSel ? '#edf3fc' : 'var(--card)',
-                                      borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
-                                      color: isSel
-                                        ? 'var(--foreground)'
-                                        : 'var(--muted-foreground)',
-                                    }}
-                                  >
-                                    {type}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {/* Case 4: DPP Export products to Europe */}
+                      {formData.projectType === 'dpp' &&
+                        formData.problemOption === 'Export products to Europe' && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                             <div>
                               <label
-                                htmlFor="iotElectricityCost"
+                                htmlFor="dppCategory"
                                 className="block text-xs font-semibold text-[var(--foreground)] mb-1"
                               >
-                                Approximate Monthly Electricity Cost
+                                Product Category
                               </label>
                               <input
-                                id="iotElectricityCost"
+                                id="dppCategory"
                                 type="text"
-                                name="iotElectricityCost"
-                                value={formData.iotElectricityCost}
+                                name="dppCategory"
+                                value={formData.dppCategory}
                                 onChange={handleInputChange}
-                                placeholder="e.g. $4,500 / month"
+                                placeholder="e.g. Apparel / Electronics / Batteries"
                                 className="brief-input"
                                 style={{
                                   color: 'var(--foreground)',
@@ -1118,794 +1226,735 @@ ${filesStr}
                             </div>
 
                             <div>
-                              <div
-                                id="smart-meters-label"
-                                className="block text-xs font-semibold text-[var(--foreground)] mb-2"
+                              <label
+                                htmlFor="dppLabeling"
+                                className="block text-xs font-semibold text-[var(--foreground)] mb-1"
                               >
-                                Do you already use smart meters / smart panels?
-                              </div>
-                              <div
-                                role="group"
-                                aria-labelledby="smart-meters-label"
-                                className="flex gap-2"
+                                Current Product Labeling Method
+                              </label>
+                              <input
+                                id="dppLabeling"
+                                type="text"
+                                name="dppLabeling"
+                                value={formData.dppLabeling}
+                                onChange={handleInputChange}
+                                placeholder="e.g. Printed tags, QR codes, Barcode, None"
+                                className="brief-input"
+                                style={{
+                                  color: 'var(--foreground)',
+                                }}
+                              />
+                            </div>
+
+                            <div>
+                              <label
+                                htmlFor="dppGs1Prefix"
+                                className="block text-xs font-semibold text-[var(--foreground)] mb-1"
                               >
-                                {['Yes', 'No', 'Some areas'].map((ans) => {
-                                  const isSel = formData.iotSmartMeters === ans;
-                                  return (
-                                    <button
-                                      key={ans}
-                                      type="button"
-                                      onClick={() => setField('iotSmartMeters', ans)}
-                                      className="px-4 py-2.5 rounded-lg border text-xs font-display flex-1 transition-all"
-                                      aria-pressed={isSel}
-                                      style={{
-                                        background: isSel ? '#edf3fc' : 'var(--card)',
-                                        borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
-                                        color: isSel
-                                          ? 'var(--foreground)'
-                                          : 'var(--muted-foreground)',
-                                      }}
-                                    >
-                                      {ans}
-                                    </button>
-                                  );
-                                })}
-                              </div>
+                                GS1 Company Prefix (if available)
+                              </label>
+                              <input
+                                id="dppGs1Prefix"
+                                type="text"
+                                name="dppGs1Prefix"
+                                value={formData.dppGs1Prefix}
+                                onChange={handleInputChange}
+                                placeholder="e.g. 1234567"
+                                className="brief-input"
+                                style={{
+                                  color: 'var(--foreground)',
+                                }}
+                              />
+                            </div>
+
+                            <div>
+                              <label
+                                htmlFor="dppDeadline"
+                                className="block text-xs font-semibold text-[var(--foreground)] mb-1"
+                              >
+                                Target Compliance Deadline
+                              </label>
+                              <input
+                                id="dppDeadline"
+                                type="text"
+                                name="dppDeadline"
+                                value={formData.dppDeadline}
+                                onChange={handleInputChange}
+                                placeholder="e.g. End of 2026"
+                                className="brief-input"
+                                style={{
+                                  color: 'var(--foreground)',
+                                }}
+                              />
                             </div>
                           </div>
-                        </div>
-                      )}
+                        )}
+                    </motion.div>
+                  )}
 
-                    {/* Case 4: DPP Export products to Europe */}
-                    {formData.projectType === 'dpp' &&
-                      formData.problemOption === 'Export products to Europe' && (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                          <div>
-                            <label
-                              htmlFor="dppCategory"
-                              className="block text-xs font-semibold text-[var(--foreground)] mb-1"
-                            >
-                              Product Category
-                            </label>
-                            <input
-                              id="dppCategory"
-                              type="text"
-                              name="dppCategory"
-                              value={formData.dppCategory}
-                              onChange={handleInputChange}
-                              placeholder="e.g. Apparel / Electronics / Batteries"
-                              className="brief-input"
-                              style={{
-                                color: 'var(--foreground)',
-                              }}
-                            />
-                          </div>
-
-                          <div>
-                            <label
-                              htmlFor="dppLabeling"
-                              className="block text-xs font-semibold text-[var(--foreground)] mb-1"
-                            >
-                              Current Product Labeling Method
-                            </label>
-                            <input
-                              id="dppLabeling"
-                              type="text"
-                              name="dppLabeling"
-                              value={formData.dppLabeling}
-                              onChange={handleInputChange}
-                              placeholder="e.g. Printed tags, QR codes, Barcode, None"
-                              className="brief-input"
-                              style={{
-                                color: 'var(--foreground)',
-                              }}
-                            />
-                          </div>
-
-                          <div>
-                            <label
-                              htmlFor="dppGs1Prefix"
-                              className="block text-xs font-semibold text-[var(--foreground)] mb-1"
-                            >
-                              GS1 Company Prefix (if available)
-                            </label>
-                            <input
-                              id="dppGs1Prefix"
-                              type="text"
-                              name="dppGs1Prefix"
-                              value={formData.dppGs1Prefix}
-                              onChange={handleInputChange}
-                              placeholder="e.g. 1234567"
-                              className="brief-input"
-                              style={{
-                                color: 'var(--foreground)',
-                              }}
-                            />
-                          </div>
-
-                          <div>
-                            <label
-                              htmlFor="dppDeadline"
-                              className="block text-xs font-semibold text-[var(--foreground)] mb-1"
-                            >
-                              Target Compliance Deadline
-                            </label>
-                            <input
-                              id="dppDeadline"
-                              type="text"
-                              name="dppDeadline"
-                              value={formData.dppDeadline}
-                              onChange={handleInputChange}
-                              placeholder="e.g. End of 2026"
-                              className="brief-input"
-                              style={{
-                                color: 'var(--foreground)',
-                              }}
-                            />
-                          </div>
-                        </div>
-                      )}
-                  </motion.div>
-                )}
-
-                {/* Step 4: Business details */}
-                {currentStep.id === 'business' && (
-                  <motion.div
-                    key="step-business"
-                    initial={{ opacity: 0, x: 15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -15 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-5"
-                  >
-                    <div>
-                      <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
-                        Tell us about your business
-                      </h3>
-                      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                        Provide key metrics about your organization so we can tailor our solution.
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                  {/* Step 4: Business details */}
+                  {currentStep.id === 'business' && (
+                    <motion.div
+                      key="step-business"
+                      initial={{ opacity: 0, x: 15 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -15 }}
+                      transition={{ duration: 0.25 }}
+                      className="space-y-5"
+                    >
                       <div>
-                        <label
-                          htmlFor="companyName"
-                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1"
-                        >
-                          Company Name *
-                        </label>
-                        <input
-                          id="companyName"
-                          type="text"
-                          name="companyName"
-                          value={formData.companyName}
-                          onChange={handleInputChange}
-                          placeholder="e.g. Acme Corp"
-                          className="brief-input"
-                          style={{
-                            color: 'var(--foreground)',
-                          }}
-                        />
+                        <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
+                          Tell us about your business
+                        </h3>
+                        <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                          Provide key metrics about your organization so we can tailor our solution.
+                        </p>
                       </div>
 
-                      <div>
-                        <label
-                          htmlFor="industry"
-                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1"
-                        >
-                          Industry *
-                        </label>
-                        <input
-                          id="industry"
-                          type="text"
-                          name="industry"
-                          value={formData.industry}
-                          onChange={handleInputChange}
-                          placeholder="e.g. Manufacturing, Retail, Healthcare"
-                          className="brief-input"
-                          style={{
-                            color: 'var(--foreground)',
-                          }}
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="businessWebsite"
-                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1"
-                        >
-                          Company Website (Optional)
-                        </label>
-                        <input
-                          id="businessWebsite"
-                          type="url"
-                          name="businessWebsite"
-                          value={formData.businessWebsite}
-                          onChange={handleInputChange}
-                          placeholder="https://example.com"
-                          className="brief-input"
-                          style={{
-                            color: 'var(--foreground)',
-                          }}
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="country"
-                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1"
-                        >
-                          Country / Location *
-                        </label>
-                        <input
-                          id="country"
-                          type="text"
-                          name="country"
-                          value={formData.country}
-                          onChange={handleInputChange}
-                          placeholder="e.g. United States, Germany"
-                          className="brief-input"
-                          style={{
-                            color: 'var(--foreground)',
-                          }}
-                        />
-                      </div>
-
-                      <div className="md:col-span-2">
-                        <div
-                          id="company-size-label"
-                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-2"
-                        >
-                          Company Size *
-                        </div>
-                        <div
-                          role="group"
-                          aria-labelledby="company-size-label"
-                          className="flex flex-wrap gap-2"
-                        >
-                          {['Just me', '2–10', '11–50', '51–200', '200+'].map((sz) => {
-                            const isSel = formData.companySize === sz;
-                            return (
-                              <button
-                                key={sz}
-                                type="button"
-                                onClick={() => setField('companySize', sz)}
-                                className="px-4 py-2 rounded-lg border text-xs font-display transition-all"
-                                aria-pressed={isSel}
-                                style={{
-                                  background: isSel ? '#edf3fc' : 'var(--card)',
-                                  borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
-                                  color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
-                                }}
-                              >
-                                {sz}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Step 5: Goals */}
-                {currentStep.id === 'goals' && (
-                  <motion.div
-                    key="step-goals"
-                    initial={{ opacity: 0, x: 15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -15 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-6"
-                  >
-                    <div>
-                      <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
-                        What are your main goals?
-                      </h3>
-                      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                        Select up to 3 primary business outcomes you want to achieve with this
-                        project.
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-                      {BUSINESS_GOALS.map((goal) => {
-                        const isSelected = formData.goals.includes(goal);
-                        const isLimitReached = formData.goals.length >= 3 && !isSelected;
-                        return (
-                          <button
-                            key={goal}
-                            type="button"
-                            disabled={isLimitReached}
-                            onClick={() => handleToggleGoal(goal)}
-                            className="w-full text-left p-4 rounded-lg border text-sm font-display transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
-                            aria-pressed={isSelected}
-                            style={{
-                              background: isSelected ? '#edf3fc' : 'var(--card)',
-                              borderColor: isSelected ? 'var(--home-blue)' : 'var(--border)',
-                              color: isSelected ? 'var(--foreground)' : 'var(--muted-foreground)',
-                            }}
-                          >
-                            <span className="flex items-center gap-3">
-                              <span
-                                className="w-4 h-4 rounded border flex items-center justify-center flex-shrink-0"
-                                style={{
-                                  borderColor: isSelected ? 'var(--home-blue)' : 'var(--border)',
-                                }}
-                              >
-                                {isSelected && (
-                                  <span className="w-2.5 h-2.5 rounded bg-[var(--home-blue)]" />
-                                )}
-                              </span>
-                              {goal}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Step 6: Project Scope */}
-                {currentStep.id === 'scope' && (
-                  <motion.div
-                    key="step-scope"
-                    initial={{ opacity: 0, x: 15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -15 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-6"
-                  >
-                    <div>
-                      <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
-                        Project Scope & Status
-                      </h3>
-                      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                        Tell us how far along the idea or infrastructure currently is.
-                      </p>
-                    </div>
-
-                    <div className="space-y-6 pt-2">
-                      <div>
-                        <div
-                          id="progress-level-label"
-                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3"
-                        >
-                          How far along are you? *
-                        </div>
-                        <div
-                          role="group"
-                          aria-labelledby="progress-level-label"
-                          className="flex flex-wrap gap-2"
-                        >
-                          {PROGRESS_LEVELS.map((lvl) => {
-                            const isSel = formData.progressLevel === lvl;
-                            return (
-                              <button
-                                key={lvl}
-                                type="button"
-                                onClick={() => setField('progressLevel', lvl)}
-                                className="px-4 py-2 rounded-lg border text-xs font-display transition-all"
-                                aria-pressed={isSel}
-                                style={{
-                                  background: isSel ? '#edf3fc' : 'var(--card)',
-                                  borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
-                                  color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
-                                }}
-                              >
-                                {lvl}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div>
-                        <div
-                          id="existing-assets-label"
-                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3"
-                        >
-                          Do you already have anything? (Select all that apply)
-                        </div>
-                        <div
-                          role="group"
-                          aria-labelledby="existing-assets-label"
-                          className="flex flex-wrap gap-2"
-                        >
-                          {EXISTING_ASSETS.map((asset) => {
-                            const isSel = formData.existingAssets.includes(asset);
-                            return (
-                              <button
-                                key={asset}
-                                type="button"
-                                onClick={() => handleToggleAsset(asset)}
-                                className="px-4 py-2 rounded-lg border text-xs font-display transition-all"
-                                aria-pressed={isSel}
-                                style={{
-                                  background: isSel ? '#edf3fc' : 'var(--card)',
-                                  borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
-                                  color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
-                                }}
-                              >
-                                {asset}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Step 7: Budget & Timeline */}
-                {currentStep.id === 'budget' && (
-                  <motion.div
-                    key="step-budget"
-                    initial={{ opacity: 0, x: 15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -15 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-6"
-                  >
-                    <div>
-                      <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
-                        Budget & Timeline Parameters
-                      </h3>
-                      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                        Understanding your limits early helps us build a realistic roadmap.
-                      </p>
-                    </div>
-
-                    <div className="space-y-6 pt-2">
-                      <div>
-                        <div
-                          id="budget-bracket-label"
-                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3"
-                        >
-                          Estimated Budget Bracket *
-                        </div>
-                        <div
-                          role="group"
-                          aria-labelledby="budget-bracket-label"
-                          className="flex flex-wrap gap-2"
-                        >
-                          {BUDGET_RANGES.map((b) => {
-                            const isSel = formData.budget === b;
-                            return (
-                              <button
-                                key={b}
-                                type="button"
-                                onClick={() => setField('budget', b)}
-                                className="px-4 py-2.5 rounded-lg border text-xs font-display transition-all"
-                                aria-pressed={isSel}
-                                style={{
-                                  background: isSel ? '#edf3fc' : 'var(--card)',
-                                  borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
-                                  color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
-                                }}
-                              >
-                                {b}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div>
-                        <div
-                          id="target-timeline-label"
-                          className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3"
-                        >
-                          Target Timeline *
-                        </div>
-                        <div
-                          role="group"
-                          aria-labelledby="target-timeline-label"
-                          className="flex flex-wrap gap-2"
-                        >
-                          {TIMELINE_RANGES.map((t) => {
-                            const isSel = formData.timeline === t;
-                            return (
-                              <button
-                                key={t}
-                                type="button"
-                                onClick={() => setField('timeline', t)}
-                                className="px-4 py-2.5 rounded-lg border text-xs font-display transition-all"
-                                aria-pressed={isSel}
-                                style={{
-                                  background: isSel ? '#edf3fc' : 'var(--card)',
-                                  borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
-                                  color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
-                                }}
-                              >
-                                {t}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Step 8: Files Upload */}
-                {currentStep.id === 'files' && (
-                  <motion.div
-                    key="step-files"
-                    initial={{ opacity: 0, x: 15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -15 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-6"
-                  >
-                    <div>
-                      <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
-                        Support Materials & Assets
-                      </h3>
-                      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                        List any PDF, Excel sheets, Brand Guidelines, Wireframes, CAD, or photos you
-                        plan to share so our team knows what to expect.
-                      </p>
-                    </div>
-
-                    <div className="space-y-4 pt-2">
-                      <div
-                        className="rounded-lg p-3 text-[0.68rem] border"
-                        style={{
-                          background: 'rgba(245,158,11,0.08)',
-                          borderColor: 'rgba(245,158,11,0.3)',
-                          color: 'var(--foreground)',
-                        }}
-                      >
-                        This form does not upload or transmit the actual files — it only records
-                        filenames for your reference. Please email the real files to{' '}
-                        <a
-                          href="mailto:hello@zaynco.com"
-                          className="font-semibold underline"
-                          style={{ color: 'var(--home-blue)' }}
-                        >
-                          hello@zaynco.com
-                        </a>{' '}
-                        after you submit this form.
-                      </div>
-
-                      <div
-                        role="button"
-                        tabIndex={0}
-                        aria-label="Upload file references"
-                        onClick={() => fileInputRef.current?.click()}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            fileInputRef.current?.click();
-                          }
-                        }}
-                        className="cursor-pointer border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center gap-2 transition-all hover:bg-white/5"
-                        style={{
-                          borderColor: 'var(--home-line)',
-                          background: 'var(--muted)',
-                        }}
-                      >
-                        <input
-                          type="file"
-                          multiple
-                          ref={fileInputRef}
-                          onChange={handleFileChange}
-                          className="hidden"
-                          accept=".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg,.zip,.cad,.dwg"
-                        />
-                        <UploadCloud size={32} style={{ color: 'var(--home-blue)' }} />
-                        <span className="text-sm font-semibold text-[var(--foreground)]">
-                          Click to list filenames (not uploaded)
-                        </span>
-                        <span
-                          className="text-[0.68rem]"
-                          style={{ color: 'var(--muted-foreground)' }}
-                        >
-                          PDF, Excel, Brand Guidelines, Wireframes, CAD, photos — for reference only
-                        </span>
-                      </div>
-
-                      {formData.files.length > 0 && (
-                        <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
-                          {formData.files.map((file, i) => (
-                            <div
-                              key={i}
-                              className="flex items-center justify-between p-3 rounded-lg border text-xs"
-                              style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
-                            >
-                              <span className="flex items-center gap-2 truncate">
-                                <FileCode size={14} style={{ color: 'var(--home-blue)' }} />
-                                <span className="font-medium text-[var(--foreground)] truncate">
-                                  {file.name}
-                                </span>
-                                <span style={{ color: 'var(--muted-foreground)' }}>
-                                  ({file.size})
-                                </span>
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveFile(i)}
-                                className="p-1 rounded-lg hover:bg-white/10 text-rose-400"
-                              >
-                                <X size={14} />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Step 9: Final & Contact */}
-                {currentStep.id === 'contact' && (
-                  <motion.div
-                    key="step-contact"
-                    initial={{ opacity: 0, x: 15 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -15 }}
-                    transition={{ duration: 0.25 }}
-                    className="space-y-5"
-                  >
-                    <div>
-                      <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
-                        One Final Challenge
-                      </h3>
-                      <p className="text-xs mb-4" style={{ color: 'var(--muted-foreground)' }}>
-                        Tell us the single most important objective you want us to solve for your
-                        business.
-                      </p>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div>
-                        <label
-                          htmlFor="onboard-problem"
-                          className="block font-mono-z text-[0.6rem] uppercase tracking-wider text-[var(--muted-foreground)] mb-1.5"
-                        >
-                          If we could solve only ONE problem for your business, what would it be? *
-                        </label>
-                        <textarea
-                          id="onboard-problem"
-                          name="primaryProblem"
-                          rows={3}
-                          required
-                          aria-required="true"
-                          value={formData.primaryProblem}
-                          onChange={handleInputChange}
-                          className="brief-input"
-                          style={{
-                            color: 'var(--foreground)',
-                            lineHeight: '1.6',
-                          }}
-                          placeholder="e.g. Meet the EU compliance deadline by Dec 2026 without disrupting our inventory logistics..."
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                         <div>
                           <label
-                            htmlFor="onboard-name"
-                            className="block font-mono-z text-[0.6rem] uppercase tracking-wider text-[var(--muted-foreground)] mb-1.5"
+                            htmlFor="companyName"
+                            className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1"
                           >
-                            Your Full Name *
+                            Company Name *
                           </label>
                           <input
-                            id="onboard-name"
+                            id="companyName"
                             type="text"
-                            name="name"
-                            required
-                            aria-required="true"
-                            value={formData.name}
+                            name="companyName"
+                            value={formData.companyName}
                             onChange={handleInputChange}
+                            placeholder="e.g. Acme Corp"
                             className="brief-input"
                             style={{
                               color: 'var(--foreground)',
                             }}
-                            placeholder="John Doe"
                           />
                         </div>
 
                         <div>
                           <label
-                            htmlFor="onboard-email"
-                            className="block font-mono-z text-[0.6rem] uppercase tracking-wider text-[var(--muted-foreground)] mb-1.5"
+                            htmlFor="industry"
+                            className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1"
                           >
-                            Email Address *
+                            Industry *
                           </label>
                           <input
-                            id="onboard-email"
-                            type="email"
-                            name="email"
-                            required
-                            aria-required="true"
-                            value={formData.email}
+                            id="industry"
+                            type="text"
+                            name="industry"
+                            value={formData.industry}
                             onChange={handleInputChange}
+                            placeholder="e.g. Manufacturing, Retail, Healthcare"
                             className="brief-input"
                             style={{
                               color: 'var(--foreground)',
                             }}
-                            placeholder="john@example.com"
                           />
                         </div>
+
+                        <div>
+                          <label
+                            htmlFor="businessWebsite"
+                            className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1"
+                          >
+                            Company Website (Optional)
+                          </label>
+                          <input
+                            id="businessWebsite"
+                            type="url"
+                            name="businessWebsite"
+                            value={formData.businessWebsite}
+                            onChange={handleInputChange}
+                            placeholder="https://example.com"
+                            className="brief-input"
+                            style={{
+                              color: 'var(--foreground)',
+                            }}
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor="country"
+                            className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-1"
+                          >
+                            Country / Location *
+                          </label>
+                          <input
+                            id="country"
+                            type="text"
+                            name="country"
+                            value={formData.country}
+                            onChange={handleInputChange}
+                            placeholder="e.g. United States, Germany"
+                            className="brief-input"
+                            style={{
+                              color: 'var(--foreground)',
+                            }}
+                          />
+                        </div>
+
+                        <div className="md:col-span-2">
+                          <div
+                            id="company-size-label"
+                            className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-2"
+                          >
+                            Company Size *
+                          </div>
+                          <div
+                            role="group"
+                            aria-labelledby="company-size-label"
+                            className="flex flex-wrap gap-2"
+                          >
+                            {['Just me', '2–10', '11–50', '51–200', '200+'].map((sz) => {
+                              const isSel = formData.companySize === sz;
+                              return (
+                                <button
+                                  key={sz}
+                                  type="button"
+                                  onClick={() => setField('companySize', sz)}
+                                  className="px-4 py-2 rounded-lg border text-xs font-display transition-all"
+                                  aria-pressed={isSel}
+                                  style={{
+                                    background: isSel ? '#edf3fc' : 'var(--card)',
+                                    borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
+                                    color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
+                                  }}
+                                >
+                                  {sz}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                    </motion.div>
+                  )}
 
-              {/* Navigation Actions bar */}
-              <div className="brief-navigation">
-                {activeStepIndex > 0 ? (
-                  <button
-                    onClick={() => moveToStep(activeStepIndex - 1)}
-                    className="home-button home-button-outline"
-                  >
-                    <ArrowLeft size={13} /> Back
-                  </button>
-                ) : (
-                  <div />
-                )}
+                  {/* Step 5: Goals */}
+                  {currentStep.id === 'goals' && (
+                    <motion.div
+                      key="step-goals"
+                      initial={{ opacity: 0, x: 15 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -15 }}
+                      transition={{ duration: 0.25 }}
+                      className="space-y-6"
+                    >
+                      <div>
+                        <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
+                          What are your main goals?
+                        </h3>
+                        <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                          Select up to 3 primary business outcomes you want to achieve with this
+                          project.
+                        </p>
+                      </div>
 
-                {activeStepIndex < steps.length - 1 ? (
-                  <button
-                    disabled={isNextDisabled()}
-                    onClick={() => moveToStep(activeStepIndex + 1)}
-                    className="home-button home-button-accent"
-                  >
-                    Next Step <ArrowRight size={13} />
-                  </button>
-                ) : (
-                  <div className="brief-submit-actions">
-                    <input
-                      type="text"
-                      name="website"
-                      tabIndex={-1}
-                      autoComplete="off"
-                      className="absolute -left-[9999px] w-px h-px overflow-hidden"
-                      aria-hidden="true"
-                      value={honeypot}
-                      onChange={(e) => setHoneypot(e.target.value)}
-                    />
-                    {turnstileSiteKey && (
-                      <Turnstile
-                        siteKey={turnstileSiteKey}
-                        onToken={setToken}
-                        theme="light"
-                        size="compact"
-                      />
-                    )}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                        {BUSINESS_GOALS.map((goal) => {
+                          const isSelected = formData.goals.includes(goal);
+                          const isLimitReached = formData.goals.length >= 3 && !isSelected;
+                          return (
+                            <button
+                              key={goal}
+                              type="button"
+                              disabled={isLimitReached}
+                              onClick={() => handleToggleGoal(goal)}
+                              className="w-full text-left p-4 rounded-lg border text-sm font-display transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                              aria-pressed={isSelected}
+                              style={{
+                                background: isSelected ? '#edf3fc' : 'var(--card)',
+                                borderColor: isSelected ? 'var(--home-blue)' : 'var(--border)',
+                                color: isSelected ? 'var(--foreground)' : 'var(--muted-foreground)',
+                              }}
+                            >
+                              <span className="flex items-center gap-3">
+                                <span
+                                  className="w-4 h-4 rounded border flex items-center justify-center flex-shrink-0"
+                                  style={{
+                                    borderColor: isSelected ? 'var(--home-blue)' : 'var(--border)',
+                                  }}
+                                >
+                                  {isSelected && (
+                                    <span className="w-2.5 h-2.5 rounded bg-[var(--home-blue)]" />
+                                  )}
+                                </span>
+                                {goal}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Step 6: Project Scope */}
+                  {currentStep.id === 'scope' && (
+                    <motion.div
+                      key="step-scope"
+                      initial={{ opacity: 0, x: 15 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -15 }}
+                      transition={{ duration: 0.25 }}
+                      className="space-y-6"
+                    >
+                      <div>
+                        <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
+                          Project Scope & Status
+                        </h3>
+                        <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                          Tell us how far along the idea or infrastructure currently is.
+                        </p>
+                      </div>
+
+                      <div className="space-y-6 pt-2">
+                        <div>
+                          <div
+                            id="progress-level-label"
+                            className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3"
+                          >
+                            How far along are you? *
+                          </div>
+                          <div
+                            role="group"
+                            aria-labelledby="progress-level-label"
+                            className="flex flex-wrap gap-2"
+                          >
+                            {PROGRESS_LEVELS.map((lvl) => {
+                              const isSel = formData.progressLevel === lvl;
+                              return (
+                                <button
+                                  key={lvl}
+                                  type="button"
+                                  onClick={() => setField('progressLevel', lvl)}
+                                  className="px-4 py-2 rounded-lg border text-xs font-display transition-all"
+                                  aria-pressed={isSel}
+                                  style={{
+                                    background: isSel ? '#edf3fc' : 'var(--card)',
+                                    borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
+                                    color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
+                                  }}
+                                >
+                                  {lvl}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div>
+                          <div
+                            id="existing-assets-label"
+                            className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3"
+                          >
+                            Do you already have anything? (Select all that apply)
+                          </div>
+                          <div
+                            role="group"
+                            aria-labelledby="existing-assets-label"
+                            className="flex flex-wrap gap-2"
+                          >
+                            {EXISTING_ASSETS.map((asset) => {
+                              const isSel = formData.existingAssets.includes(asset);
+                              return (
+                                <button
+                                  key={asset}
+                                  type="button"
+                                  onClick={() => handleToggleAsset(asset)}
+                                  className="px-4 py-2 rounded-lg border text-xs font-display transition-all"
+                                  aria-pressed={isSel}
+                                  style={{
+                                    background: isSel ? '#edf3fc' : 'var(--card)',
+                                    borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
+                                    color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
+                                  }}
+                                >
+                                  {asset}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Step 7: Budget & Timeline */}
+                  {currentStep.id === 'budget' && (
+                    <motion.div
+                      key="step-budget"
+                      initial={{ opacity: 0, x: 15 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -15 }}
+                      transition={{ duration: 0.25 }}
+                      className="space-y-6"
+                    >
+                      <div>
+                        <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
+                          Budget & Timeline Parameters
+                        </h3>
+                        <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                          Understanding your limits early helps us build a realistic roadmap.
+                        </p>
+                      </div>
+
+                      <div className="space-y-6 pt-2">
+                        <div>
+                          <div
+                            id="budget-bracket-label"
+                            className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3"
+                          >
+                            Estimated Budget Bracket *
+                          </div>
+                          <div
+                            role="group"
+                            aria-labelledby="budget-bracket-label"
+                            className="flex flex-wrap gap-2"
+                          >
+                            {BUDGET_RANGES.map((b) => {
+                              const isSel = formData.budget === b;
+                              return (
+                                <button
+                                  key={b}
+                                  type="button"
+                                  onClick={() => setField('budget', b)}
+                                  className="px-4 py-2.5 rounded-lg border text-xs font-display transition-all"
+                                  aria-pressed={isSel}
+                                  style={{
+                                    background: isSel ? '#edf3fc' : 'var(--card)',
+                                    borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
+                                    color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
+                                  }}
+                                >
+                                  {b}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div>
+                          <div
+                            id="target-timeline-label"
+                            className="block text-[0.62rem] uppercase font-mono-z tracking-wider text-[var(--muted-foreground)] mb-3"
+                          >
+                            Target Timeline *
+                          </div>
+                          <div
+                            role="group"
+                            aria-labelledby="target-timeline-label"
+                            className="flex flex-wrap gap-2"
+                          >
+                            {TIMELINE_RANGES.map((t) => {
+                              const isSel = formData.timeline === t;
+                              return (
+                                <button
+                                  key={t}
+                                  type="button"
+                                  onClick={() => setField('timeline', t)}
+                                  className="px-4 py-2.5 rounded-lg border text-xs font-display transition-all"
+                                  aria-pressed={isSel}
+                                  style={{
+                                    background: isSel ? '#edf3fc' : 'var(--card)',
+                                    borderColor: isSel ? 'var(--home-blue)' : 'var(--border)',
+                                    color: isSel ? 'var(--foreground)' : 'var(--muted-foreground)',
+                                  }}
+                                >
+                                  {t}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Step 8: Files Upload */}
+                  {currentStep.id === 'files' && (
+                    <motion.div
+                      key="step-files"
+                      initial={{ opacity: 0, x: 15 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -15 }}
+                      transition={{ duration: 0.25 }}
+                      className="space-y-6"
+                    >
+                      <div>
+                        <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
+                          Support Materials & Assets
+                        </h3>
+                        <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
+                          List any PDF, Excel sheets, Brand Guidelines, Wireframes, CAD, or photos
+                          you plan to share so our team knows what to expect.
+                        </p>
+                      </div>
+
+                      <div className="space-y-4 pt-2">
+                        <div
+                          className="rounded-lg p-3 text-[0.68rem] border"
+                          style={{
+                            background: 'rgba(245,158,11,0.08)',
+                            borderColor: 'rgba(245,158,11,0.3)',
+                            color: 'var(--foreground)',
+                          }}
+                        >
+                          This form does not upload or transmit the actual files — it only records
+                          filenames for your reference. Please email the real files to{' '}
+                          <a
+                            href="mailto:hello@zaynco.com"
+                            className="font-semibold underline"
+                            style={{ color: 'var(--home-blue)' }}
+                          >
+                            hello@zaynco.com
+                          </a>{' '}
+                          after you submit this form.
+                        </div>
+
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          aria-label="Upload file references"
+                          onClick={() => fileInputRef.current?.click()}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              fileInputRef.current?.click();
+                            }
+                          }}
+                          className="cursor-pointer border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center gap-2 transition-all hover:bg-white/5"
+                          style={{
+                            borderColor: 'var(--home-line)',
+                            background: 'var(--muted)',
+                          }}
+                        >
+                          <input
+                            type="file"
+                            multiple
+                            ref={fileInputRef}
+                            onChange={handleFileChange}
+                            className="hidden"
+                            accept=".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg,.zip,.cad,.dwg"
+                          />
+                          <UploadCloud size={32} style={{ color: 'var(--home-blue)' }} />
+                          <span className="text-sm font-semibold text-[var(--foreground)]">
+                            Click to list filenames (not uploaded)
+                          </span>
+                          <span
+                            className="text-[0.68rem]"
+                            style={{ color: 'var(--muted-foreground)' }}
+                          >
+                            PDF, Excel, Brand Guidelines, Wireframes, CAD, photos — for reference
+                            only
+                          </span>
+                        </div>
+
+                        {formData.files.length > 0 && (
+                          <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
+                            {formData.files.map((file, i) => (
+                              <div
+                                key={i}
+                                className="flex items-center justify-between p-3 rounded-lg border text-xs"
+                                style={{ background: 'var(--card)', borderColor: 'var(--border)' }}
+                              >
+                                <span className="flex items-center gap-2 truncate">
+                                  <FileCode size={14} style={{ color: 'var(--home-blue)' }} />
+                                  <span className="font-medium text-[var(--foreground)] truncate">
+                                    {file.name}
+                                  </span>
+                                  <span style={{ color: 'var(--muted-foreground)' }}>
+                                    ({file.size})
+                                  </span>
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveFile(i)}
+                                  className="p-1 rounded-lg hover:bg-white/10 text-rose-400"
+                                >
+                                  <X size={14} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* Step 9: Final & Contact */}
+                  {currentStep.id === 'contact' && (
+                    <motion.div
+                      key="step-contact"
+                      initial={{ opacity: 0, x: 15 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -15 }}
+                      transition={{ duration: 0.25 }}
+                      className="space-y-5"
+                    >
+                      <div>
+                        <h3 className="font-display font-bold text-xl md:text-2xl text-[var(--foreground)] mb-2">
+                          One Final Challenge
+                        </h3>
+                        <p className="text-xs mb-4" style={{ color: 'var(--muted-foreground)' }}>
+                          Tell us the single most important objective you want us to solve for your
+                          business.
+                        </p>
+                      </div>
+
+                      <div className="space-y-4">
+                        <div>
+                          <label
+                            htmlFor="onboard-problem"
+                            className="block font-mono-z text-[0.6rem] uppercase tracking-wider text-[var(--muted-foreground)] mb-1.5"
+                          >
+                            If we could solve only ONE problem for your business, what would it be?
+                            *
+                          </label>
+                          <textarea
+                            id="onboard-problem"
+                            name="primaryProblem"
+                            rows={3}
+                            required
+                            aria-required="true"
+                            value={formData.primaryProblem}
+                            onChange={handleInputChange}
+                            className="brief-input"
+                            style={{
+                              color: 'var(--foreground)',
+                              lineHeight: '1.6',
+                            }}
+                            placeholder="e.g. Meet the EU compliance deadline by Dec 2026 without disrupting our inventory logistics..."
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <label
+                              htmlFor="onboard-name"
+                              className="block font-mono-z text-[0.6rem] uppercase tracking-wider text-[var(--muted-foreground)] mb-1.5"
+                            >
+                              Your Full Name *
+                            </label>
+                            <input
+                              id="onboard-name"
+                              type="text"
+                              name="name"
+                              required
+                              aria-required="true"
+                              value={formData.name}
+                              onChange={handleInputChange}
+                              className="brief-input"
+                              style={{
+                                color: 'var(--foreground)',
+                              }}
+                              placeholder="John Doe"
+                            />
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="onboard-email"
+                              className="block font-mono-z text-[0.6rem] uppercase tracking-wider text-[var(--muted-foreground)] mb-1.5"
+                            >
+                              Email Address *
+                            </label>
+                            <input
+                              id="onboard-email"
+                              type="email"
+                              name="email"
+                              required
+                              aria-required="true"
+                              value={formData.email}
+                              onChange={handleInputChange}
+                              className="brief-input"
+                              style={{
+                                color: 'var(--foreground)',
+                              }}
+                              placeholder="john@example.com"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Navigation Actions bar */}
+                <div className="brief-navigation">
+                  {activeStepIndex > 0 ? (
                     <button
-                      disabled={
-                        !formData.name ||
-                        !formData.email ||
-                        !formData.primaryProblem ||
-                        state === 'submitting' ||
-                        (turnstileSiteKey !== '' && !token)
-                      }
-                      onClick={triggerEmailDispatch}
+                      onClick={() => moveToStep(activeStepIndex - 1)}
+                      className="home-button home-button-outline"
+                    >
+                      <ArrowLeft size={13} /> Back
+                    </button>
+                  ) : (
+                    <div />
+                  )}
+
+                  {activeStepIndex < steps.length - 1 ? (
+                    <button
+                      disabled={isNextDisabled()}
+                      onClick={() => moveToStep(activeStepIndex + 1)}
                       className="home-button home-button-accent"
                     >
-                      {state === 'submitting' ? (
-                        'Submitting...'
-                      ) : (
-                        <>
-                          Generate & Send Brief <Send size={12} />
-                        </>
-                      )}
+                      Next Step <ArrowRight size={13} />
                     </button>
+                  ) : (
+                    <div className="brief-submit-actions">
+                      <input
+                        type="text"
+                        name="website"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        className="absolute -left-[9999px] w-px h-px overflow-hidden"
+                        aria-hidden="true"
+                        value={honeypot}
+                        onChange={(e) => setHoneypot(e.target.value)}
+                      />
+                      {turnstileSiteKey && (
+                        <Turnstile
+                          siteKey={turnstileSiteKey}
+                          onToken={setToken}
+                          theme="light"
+                          size="compact"
+                        />
+                      )}
+                      <button
+                        disabled={
+                          !formData.name ||
+                          !formData.email ||
+                          !formData.primaryProblem ||
+                          state === 'submitting' ||
+                          (turnstileSiteKey !== '' && !token)
+                        }
+                        onClick={triggerEmailDispatch}
+                        className="home-button home-button-accent"
+                      >
+                        {state === 'submitting' ? (
+                          'Submitting...'
+                        ) : (
+                          <>
+                            Generate & Send Brief <Send size={12} />
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </div>
+                {state === 'error' && currentStep.id === 'contact' && (
+                  <div className="brief-error" role="alert">
+                    {errors
+                      ? Object.entries(errors).map(([field, message]) => (
+                          <p key={field}>{message}</p>
+                        ))
+                      : 'Submission failed. Please try again.'}
                   </div>
                 )}
               </div>
-              {state === 'error' && currentStep.id === 'contact' && (
-                <div className="brief-error" role="alert">
-                  {errors
-                    ? Object.entries(errors).map(([field, message]) => <p key={field}>{message}</p>)
-                    : 'Submission failed. Please try again.'}
-                </div>
-              )}
             </div>
           </div>
         ) : (

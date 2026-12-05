@@ -1,8 +1,18 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties, RefCallback } from 'react';
 import { Link } from 'react-router';
+import * as Accordion from '@radix-ui/react-accordion';
 import DOMPurify from 'dompurify';
-import { CalendarDays, Check, ChevronDown, Clock, MoveRight, ShieldCheck, Zap } from 'lucide-react';
+import {
+  CalendarDays,
+  Check,
+  ChevronDown,
+  Clock,
+  Mail,
+  MoveRight,
+  ShieldCheck,
+  Zap,
+} from 'lucide-react';
 import { PRODUCTS } from '../_shared';
 import { SEO } from '../components/seo/SEO';
 import { useCmsPage } from '../lib/cmsPage';
@@ -268,6 +278,7 @@ function PackageCard({
           <p>
             <Clock size={15} aria-hidden="true" /> {product.deliveryTime}
           </p>
+          <p className="products-ideal-label">Ideal for</p>
           <ul role="list" aria-label="Ideal for">
             {product.ideal.map((item) => (
               <li key={item}>{item}</li>
@@ -396,6 +407,14 @@ export function ProductsPage() {
         aria-label="Product packages"
       >
         <div className="home-wrap">
+          <div className="products-catalog-head">
+            <p className="home-kicker">Packages</p>
+            <p className="products-catalog-count" aria-live="polite">
+              {dbProducts === undefined
+                ? 'Loading packages…'
+                : products.length + (products.length === 1 ? ' package' : ' packages')}
+            </p>
+          </div>
           {dbProducts === undefined ? (
             <>
               <p className="sr-only" role="status">
@@ -424,10 +443,14 @@ export function ProductsPage() {
       </section>
 
       <div className="home-wrap home-section products-comparison">
-        <section ref={entranceRef} aria-labelledby="products-includes">
+        <section
+          ref={entranceRef}
+          className="products-includes"
+          aria-labelledby="products-includes"
+        >
           <p className="home-kicker">All packages include</p>
           <h2 id="products-includes">Standard guarantees across every product</h2>
-          <ul className="products-checklist" role="list">
+          <ul className="products-checklist products-includes-list" role="list">
             {(content?.includes_list ?? DEFAULT_INCLUDES).map((item, index) => (
               <li key={index} style={stagger(index)}>
                 <span className="products-check">
@@ -438,7 +461,7 @@ export function ProductsPage() {
             ))}
           </ul>
         </section>
-        <section ref={entranceRef} aria-labelledby="products-custom">
+        <section ref={entranceRef} className="products-custom" aria-labelledby="products-custom">
           <p className="home-kicker">{content?.custom?.label || 'Need something custom?'}</p>
           <h2 id="products-custom">{content?.custom?.h2 || "We'll build it around you"}</h2>
           {content?.custom?.desc ? (
@@ -474,21 +497,43 @@ export function ProductsPage() {
         className="home-section home-surface-alt products-faq"
         aria-labelledby="products-faq-title"
       >
-        <div className="home-wrap">
-          <h2 ref={entranceRef} id="products-faq-title">
-            Common Questions
-          </h2>
-          <div className="products-faq-grid">
-            {(content?.faq ?? DEFAULT_FAQ).map(({ q, a }, index) => (
-              <article ref={entranceRef} className="home-rounded home-feature-card" key={index}>
-                <h3>{q}</h3>
-                <div
-                  className="products-copy"
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(a) }}
-                />
-              </article>
-            ))}
+        <div className="home-wrap products-faq-layout">
+          <div ref={entranceRef} className="products-faq-head">
+            <p className="home-kicker">FAQ</p>
+            <h2 id="products-faq-title">Common Questions</h2>
+            <p className="products-copy">
+              Still unsure which package fits? Write to us and we will help you choose.
+            </p>
+            <a className="home-text-link products-faq-mail" href="mailto:hello@zaynco.com">
+              <Mail size={16} aria-hidden="true" /> hello@zaynco.com
+            </a>
           </div>
+          <Accordion.Root
+            ref={entranceRef}
+            type="single"
+            collapsible
+            defaultValue="0"
+            className="home-principles products-faq-list"
+          >
+            {(content?.faq ?? DEFAULT_FAQ).map(({ q, a }, index) => (
+              <Accordion.Item key={index} value={String(index)} className="home-principle">
+                <Accordion.Header asChild>
+                  <h3>
+                    <Accordion.Trigger className="home-principle-trigger">
+                      <span>{q}</span>
+                      <span className="home-principle-icon" aria-hidden="true" />
+                    </Accordion.Trigger>
+                  </h3>
+                </Accordion.Header>
+                <Accordion.Content className="home-principle-content">
+                  <div
+                    className="products-copy products-faq-answer"
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(a) }}
+                  />
+                </Accordion.Content>
+              </Accordion.Item>
+            ))}
+          </Accordion.Root>
         </div>
       </section>
     </div>

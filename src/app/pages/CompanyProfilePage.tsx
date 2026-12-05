@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CSSProperties, RefCallback } from 'react';
 import { Link, useLocation } from 'react-router';
-import { ImageIcon, Mail, MoveRight } from 'lucide-react';
+import { FileText, ImageIcon, Mail, MoveRight } from 'lucide-react';
 import { SEO } from '../components/seo/SEO';
 import { useCmsPage } from '../lib/cmsPage';
 import { responsiveSrcSet } from '../lib/imageSources';
@@ -209,12 +209,14 @@ function ProfileHeading({
   label,
   title,
   intro,
+  count,
   entranceRef,
 }: {
   id: string;
   label: string;
   title: string;
   intro: string;
+  count?: string;
   entranceRef: RefCallback<HTMLElement>;
 }) {
   return (
@@ -223,7 +225,10 @@ function ProfileHeading({
         <p className="home-kicker">{label}</p>
         <h2 id={id}>{title}</h2>
       </div>
-      <p className="profile-copy">{intro}</p>
+      <div>
+        <p className="profile-copy">{intro}</p>
+        {count && <p className="profile-count">{count}</p>}
+      </div>
     </header>
   );
 }
@@ -299,6 +304,7 @@ export function CompanyProfilePage() {
   const content = typeof pageData?.content_json === 'object' ? pageData.content_json : undefined;
   const { hero, portfolio, clients, partners, cta } = content ?? {};
   const embed = content?.embed ?? pageData?.embed;
+  const deckUrl = embed?.url || PROFILE_CANVA_URL + '?embed';
   const credit = embed?.credit_label || 'Zaynco Company Profile';
   const titleLines = hero?.title_lines?.filter((line) => line.trim());
   const heroLines = titleLines?.length
@@ -369,13 +375,14 @@ export function CompanyProfilePage() {
 
       <section className="home-wrap profile-deck" aria-label={credit}>
         <div ref={entranceRef} className="home-feature-card home-rounded profile-deck-frame">
+          <div className="profile-deck-bar">
+            <span className="home-icon-tile" aria-hidden="true">
+              <FileText size={17} />
+            </span>
+            <p>{credit}</p>
+          </div>
           <div className="profile-deck-content">
-            <iframe
-              src={embed?.url || PROFILE_CANVA_URL + '?embed'}
-              allowFullScreen
-              allow="fullscreen"
-              title={credit}
-            />
+            <iframe src={deckUrl} allowFullScreen allow="fullscreen" title={credit} />
           </div>
         </div>
       </section>
@@ -389,6 +396,7 @@ export function CompanyProfilePage() {
             id="profile-portfolio-title"
             entranceRef={entranceRef}
             label={portfolio?.label || 'Client Success'}
+            count={portfolioItems.length + ' projects'}
             title={portfolio?.h2 || 'Our Project Works'}
             intro={
               portfolio?.intro ||
@@ -410,7 +418,9 @@ export function CompanyProfilePage() {
                     widths={[320, 480, 640, 960]}
                   />
                 </div>
-                <h3>{name}</h3>
+                <div className="profile-project-caption">
+                  <h3>{name}</h3>
+                </div>
               </li>
             ))}
           </ul>
@@ -426,6 +436,7 @@ export function CompanyProfilePage() {
             id="profile-clients-title"
             entranceRef={entranceRef}
             label={clients?.label || 'Collaborations'}
+            count={clientItems.length + ' organisations'}
             title={clients?.h2 || 'Our Valued Clients'}
             intro={
               clients?.intro ||
@@ -445,6 +456,7 @@ export function CompanyProfilePage() {
             id="profile-partners-title"
             entranceRef={entranceRef}
             label={partners?.label || 'Strategic Ecosystem'}
+            count={partnerItems.length + ' partners'}
             title={partners?.h2 || 'Our Partners'}
             intro={
               partners?.intro ||
@@ -456,7 +468,7 @@ export function CompanyProfilePage() {
       </section>
 
       <section className="home-section profile-section" aria-labelledby="profile-cta-title">
-        <div ref={entranceRef} className="home-wrap profile-cta">
+        <div ref={entranceRef} className="home-wrap profile-cta profile-cta-panel">
           <div>
             <p className="home-kicker">{cta?.label || 'Partner with Us'}</p>
             <h2 id="profile-cta-title">

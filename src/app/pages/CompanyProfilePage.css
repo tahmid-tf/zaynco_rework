@@ -18,7 +18,25 @@
 
 .profile-hero h1 span:nth-child(2),
 .profile-cta h2 span:nth-child(2) {
+  width: fit-content;
+  padding-bottom: 0.06em;
+  background: var(--home-gradient);
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
+}
+
+.profile-cta h2 span:nth-child(2) {
+  margin-inline: auto;
+}
+
+.profile-count {
+  margin-top: 12px;
   color: var(--home-accent-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .profile-copy {
@@ -41,6 +59,31 @@
 .profile-deck-frame,
 .profile-project {
   overflow: hidden;
+}
+
+.profile-deck-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 10px;
+  border-bottom: 1px solid var(--home-line);
+  background: var(--home-paper-alt);
+}
+
+.profile-deck-bar .home-icon-tile {
+  width: 34px;
+  height: 34px;
+}
+
+.profile-deck-bar p {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--home-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .profile-deck-content {
@@ -86,9 +129,37 @@
   object-fit: cover;
 }
 
-.zayn-profile .profile-project h3 {
+.profile-project {
+  position: relative;
+}
+
+/* A gradient edge draws across the top of the card on hover. */
+.profile-project::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 3px;
+  background: var(--home-gradient);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.profile-project:hover::before {
+  transform: scaleX(1);
+}
+
+.profile-project-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   padding: clamp(14px, 1.7vw, 22px);
   border-top: 1px solid var(--home-rule);
+}
+
+.zayn-profile .profile-project h3 {
   font-size: clamp(1.05rem, 1.5vw, 1.3rem);
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -181,6 +252,25 @@
 
 .profile-cta {
   text-align: center;
+}
+
+.profile-cta-panel {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(40px, 6vw, 84px);
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background:
+    radial-gradient(60% 120% at 50% 0%, rgb(35 118 237 / 0.08), transparent 70%),
+    var(--home-paper-alt);
+}
+
+.profile-cta-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--home-gradient);
 }
 
 .profile-cta .home-kicker {
@@ -314,7 +404,7 @@
   }
 
   .profile-project:hover {
-    border-color: var(--home-control-line);
+    border-color: var(--home-hover-line);
     translate: 0 -4px;
   }
 
@@ -329,7 +419,7 @@
   }
 
   .profile-partners .profile-logos li:hover {
-    border-color: var(--home-control-line);
+    border-color: var(--home-hover-line);
     translate: 0 -3px;
   }
 }

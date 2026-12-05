@@ -1,10 +1,12 @@
+/* Services catalogue: centred hero, grouped service cards in the homepage card language, and
+   a split call to action. Shares tokens and motion keyframes with HomePage.css. */
+
 .services-hero {
-  padding-block: calc(var(--home-nav-height) + clamp(38px, 5.2vw, 76px)) clamp(38px, 4.8vw, 70px);
+  padding-block: calc(var(--home-nav-height) + clamp(38px, 5.2vw, 76px)) clamp(40px, 5vw, 72px);
   text-align: center;
 }
 
-.services-hero .home-kicker,
-.services-cta .home-kicker {
+.services-hero .home-kicker {
   justify-content: center;
 }
 
@@ -33,13 +35,14 @@
   overflow-wrap: anywhere;
 }
 
-.services-hero .services-description,
-.services-cta .services-description {
+.services-hero .services-description {
   max-width: 64ch;
   margin: clamp(16px, 2vw, 24px) auto 0;
   font-size: clamp(1rem, 1.3vw, 1.125rem);
   text-wrap: pretty;
 }
+
+/* ── Catalogue ─────────────────────────────────────────────────────────────── */
 
 .services-catalog.home-section {
   padding-top: clamp(28px, 4vw, 56px);
@@ -52,195 +55,131 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px 20px;
-  margin-bottom: clamp(26px, 4vw, 52px);
+  margin-bottom: clamp(30px, 4.5vw, 60px);
 }
 
 .services-count {
   color: var(--home-muted);
   font-family: var(--home-body);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.services-technology-names {
-  color: var(--home-muted);
-  font-size: 0.875rem;
+  font-size: 0.8rem;
+  font-weight: 500;
 }
 
 .services-group + .services-group {
-  margin-top: clamp(40px, 6vw, 80px);
+  margin-top: clamp(56px, 7vw, 104px);
 }
 
+/* Group heading: label and title on the left, description and count on the right. */
 .services-group-heading {
-  margin-bottom: clamp(18px, 2vw, 26px);
-  padding-bottom: clamp(14px, 1.6vw, 22px);
-  border-bottom: 1px solid var(--home-rule);
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 16px clamp(28px, 5vw, 80px);
+  margin-bottom: clamp(22px, 2.6vw, 34px);
+  padding-bottom: clamp(18px, 2vw, 26px);
+  border-bottom: 1px solid var(--home-line);
+}
+
+.services-group-heading .home-kicker {
+  margin-bottom: 12px;
 }
 
 .zayn-services .services-group-heading h2 {
-  margin-bottom: 8px;
-  font-size: clamp(1.6rem, 3.1vw, 2.65rem);
-  line-height: 1.13;
-  text-wrap: pretty;
+  font-size: clamp(1.7rem, 3.2vw, 2.7rem);
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
+.services-group-meta {
+  display: grid;
+  gap: 12px;
+}
+
+.services-group-count {
+  color: var(--home-muted);
+  font-size: 0.86rem;
+}
+
+.services-group-count strong {
+  color: var(--home-text);
+  font-family: var(--home-display);
+  font-weight: 700;
+}
+
+/* Grid shapes chosen per group (see gridLayout in ServicesPage.tsx). */
 .services-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(14px, 2vw, 26px);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
 }
 
+.services-grid > li {
+  grid-column: span 3;
+}
+
+.services-grid[data-layout='single'] > li {
+  grid-column: 1 / -1;
+}
+
+.services-grid[data-layout='thirds'] > li,
+.services-grid[data-layout='two-three'] > li:nth-child(n + 3) {
+  grid-column: span 2;
+}
+
+/* With two per row, an odd last card runs the full width. */
+.services-grid[data-layout='halves'] > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* ── Card ──────────────────────────────────────────────────────────────────── */
+
 .services-card {
+  position: relative;
   display: flex;
   height: 100%;
   flex-direction: column;
   align-items: flex-start;
-  padding: clamp(18px, 2.4vw, 34px);
+  overflow: hidden;
+  padding: clamp(22px, 2.4vw, 32px);
   text-decoration: none;
   overflow-wrap: anywhere;
-  transition: border-color 180ms ease;
+  transition:
+    border-color 220ms ease,
+    translate 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* A gradient edge draws across the top of the card on hover. */
+.services-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--home-gradient);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .services-card:is(:hover, :focus-visible) {
   border-color: var(--home-hover-line);
 }
 
+.services-card:is(:hover, :focus-visible)::before {
+  transform: scaleX(1);
+}
+
 .services-card-top {
   display: flex;
   width: 100%;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: clamp(14px, 2vw, 22px);
+  margin-bottom: clamp(22px, 2.4vw, 30px);
 }
 
 .services-card .home-icon-tile {
-  width: 46px;
-  height: 46px;
-}
-
-.services-category {
-  color: var(--home-accent-text);
-  font-family: var(--home-body);
-  font-size: 0.74rem;
-  font-weight: 600;
-}
-
-.zayn-services .services-card :is(h2, h3) {
-  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
-  line-height: 1.17;
-  letter-spacing: -0.022em;
-  text-wrap: pretty;
-}
-
-.services-tagline {
-  margin-top: 9px;
-  font-weight: 600;
-  line-height: 1.45;
-}
-
-.services-card .services-description {
-  margin-top: 9px;
-}
-
-.services-features,
-.services-tech {
-  margin-top: 16px;
-}
-
-.services-features {
-  display: grid;
-  gap: 5px;
-  padding-inline-start: 1.15em;
-  color: var(--home-muted);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  list-style: disc;
-}
-
-.services-tech {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.services-tech-logo {
-  display: grid;
-  min-width: 60px;
-  height: 50px;
-  padding-inline: 4px;
-  place-items: center;
-  border: 1px solid var(--home-line);
-  border-radius: var(--home-radius);
-  background: var(--home-paper);
-  color: var(--home-muted);
-  font-size: 0.85rem;
-}
-
-.services-tech-logo img {
   width: 50px;
-  height: 40px;
-  object-fit: contain;
-}
-
-.services-tech-logo svg {
-  width: 28px;
-  height: 28px;
-}
-
-.services-card-end {
-  width: 100%;
-  margin-top: auto;
-  padding-top: 20px;
-}
-
-.services-technology-names {
-  margin-bottom: 12px;
-}
-
-.services-card-action {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 14px;
-  border-top: 1px solid var(--home-rule);
-  color: var(--home-accent-text);
-  font-size: 0.92rem;
-  font-weight: 700;
-}
-
-.services-card-action svg {
-  flex-shrink: 0;
-}
-
-.services-card:is(:hover, :focus-visible) .home-action-arrow {
-  transform: translateX(3px);
-}
-
-.services-cta {
-  text-align: center;
-}
-
-.services-cta .home-actions {
-  justify-content: center;
-  margin-top: clamp(20px, 2.5vw, 32px);
-}
-
-@media (max-width: 767px) {
-  .services-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Motion: shares the homepage's home-enter and home-chip-enter keyframes. */
-
-/* Hidden until the CMS copy and fonts are in, so the fallback text never flashes. */
-.services-hero:not([data-hero-ready]) {
-  visibility: hidden;
-}
-
-.services-card .home-icon-tile {
+  height: 50px;
   transition:
     background-color 220ms ease,
     border-color 220ms ease,
@@ -252,6 +191,251 @@
   border-color: transparent;
   background: var(--home-button-fill, var(--home-blue));
   color: #fff;
+}
+
+.services-category {
+  margin-bottom: 8px;
+  color: var(--home-accent-text);
+  font-family: var(--home-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.zayn-services .services-card :is(h2, h3) {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  line-height: 1.18;
+  letter-spacing: -0.022em;
+  text-wrap: pretty;
+  transition: color 200ms ease;
+}
+
+.services-card:is(:hover, :focus-visible) :is(h2, h3) {
+  color: var(--home-accent-text);
+}
+
+.services-tagline {
+  margin-top: 10px;
+  color: var(--home-text);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.services-card .services-description {
+  margin-top: 10px;
+  font-size: 0.94rem;
+}
+
+.services-features,
+.services-tech {
+  margin-top: 18px;
+}
+
+.services-features {
+  display: grid;
+  gap: 9px;
+  color: var(--home-muted);
+  font-size: 0.89rem;
+  line-height: 1.5;
+}
+
+.services-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.services-feature-check {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  place-items: center;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--home-tint);
+  color: var(--home-blue);
+}
+
+.services-feature-check svg {
+  stroke: currentColor;
+}
+
+.services-features-more {
+  padding-inline-start: 30px;
+  color: var(--home-accent-text);
+  font-weight: 600;
+}
+
+.services-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.services-tech-logo {
+  display: grid;
+  min-width: 56px;
+  height: 46px;
+  padding-inline: 6px;
+  place-items: center;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-paper);
+  color: var(--home-muted);
+  font-size: 0.85rem;
+  transition: border-color 200ms ease;
+}
+
+.services-tech-more {
+  color: var(--home-accent-text);
+  font-weight: 600;
+}
+
+.services-card:is(:hover, :focus-visible) .services-tech-logo {
+  border-color: var(--home-hover-line);
+}
+
+.services-tech-logo img {
+  width: 46px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.services-tech-logo svg {
+  width: 26px;
+  height: 26px;
+}
+
+.services-card-end {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.services-technology-names {
+  margin-bottom: 12px;
+  color: var(--home-muted);
+  font-size: 0.84rem;
+}
+
+.services-card-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--home-line);
+  color: var(--home-accent-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.services-card-arrow {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--home-line);
+  border-radius: 50%;
+  background: var(--home-paper);
+  color: var(--home-blue);
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.services-card:is(:hover, :focus-visible) .services-card-arrow {
+  --home-icon-stroke: currentColor;
+  border-color: transparent;
+  background: var(--home-button-fill);
+  color: #fff;
+  transform: rotate(45deg);
+}
+
+/* ── Call to action ────────────────────────────────────────────────────────── */
+
+.services-cta-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px clamp(28px, 5vw, 80px);
+  padding: clamp(28px, 4vw, 56px);
+  overflow: hidden;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgb(35 118 237 / 0.08), transparent 70%),
+    var(--home-paper-alt);
+}
+
+.services-cta-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--home-gradient);
+}
+
+.zayn-services .services-cta-panel h2 {
+  max-width: 18ch;
+  font-size: clamp(1.8rem, 3.6vw, 3rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.services-cta-panel .services-description {
+  max-width: 58ch;
+  margin-top: 14px;
+  font-size: clamp(1rem, 1.2vw, 1.08rem);
+}
+
+.services-cta-panel .home-actions {
+  flex-wrap: nowrap;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .services-grid[data-layout] > li {
+    grid-column: span 3;
+  }
+
+  .services-grid[data-layout='single'] > li,
+  .services-grid[data-layout] > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .services-cta-panel {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .services-cta-panel .home-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 767px) {
+  .services-group-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .services-grid[data-layout] > li {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── Motion: shares the homepage's home-enter and home-chip-enter keyframes ── */
+
+/* Hidden until the CMS copy and fonts are in, so the fallback text never flashes. */
+.services-hero:not([data-hero-ready]) {
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -281,20 +465,30 @@
 }
 
 /* Cards in a row arrive left to right. */
-@media (min-width: 768px) {
-  .services-grid > :nth-child(even) {
+@media (min-width: 1024px) {
+  .services-grid[data-layout='halves'] > :nth-child(even),
+  .services-grid[data-layout='two-three'] > :nth-child(2),
+  .services-grid[data-layout='two-three'] > :nth-child(4),
+  .services-grid[data-layout='thirds'] > :nth-child(3n + 2) {
     --home-enter-delay: 80ms;
+  }
+
+  .services-grid[data-layout='two-three'] > :nth-child(5),
+  .services-grid[data-layout='thirds'] > :nth-child(3n) {
+    --home-enter-delay: 160ms;
   }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .services-card {
-    transition:
-      border-color 200ms ease,
-      translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
   .services-card:hover {
     translate: 0 -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .services-card,
+  .services-card::before,
+  .services-card-arrow {
+    transition: none;
   }
 }

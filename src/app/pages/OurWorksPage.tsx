@@ -5,6 +5,7 @@ import DOMPurify from 'dompurify';
 import {
   ArrowDown,
   ArrowUpRight,
+  Building2,
   Check,
   ExternalLink,
   ImageIcon,
@@ -380,7 +381,12 @@ function StudyCard({
           {category && <span className="works-card-category">{category}</span>}
         </div>
         <div className="works-card-content">
-          {study.client && <p className="works-card-client">{study.client}</p>}
+          {study.client && (
+            <p className="works-card-client">
+              <Building2 size={14} aria-hidden="true" />
+              {study.client}
+            </p>
+          )}
           <h2 id={titleId}>{study.title}</h2>
           {study.tagline && <p className="works-summary">{study.tagline}</p>}
           {tags.length > 0 && (
@@ -514,6 +520,14 @@ export function OurWorksPage() {
     currentCategory === 'All'
       ? studies
       : studies.filter((study) => categoryName(study.category) === currentCategory);
+  // The first card spans two columns when that still fills the last row of three.
+  const featured = filtered.length >= 4 && (filtered.length + 1) % 3 === 0;
+  const clientCount = new Set(studies.map((study) => study.client?.trim()).filter(Boolean)).size;
+  const heroStats = [
+    { value: studies.length, label: 'Case studies' },
+    { value: categories.length, label: 'Disciplines' },
+    { value: clientCount, label: 'Clients' },
+  ].filter((stat) => stat.value > 0);
 
   const website = 'https://zaynco.com';
   const studySchema = (study: CaseStudy) => ({
@@ -602,6 +616,16 @@ export function OurWorksPage() {
             >
               Browse case studies <ArrowDown size={16} aria-hidden="true" />
             </a>
+            {!isLoading && heroStats.length > 0 && (
+              <dl className="works-hero-stats">
+                {heroStats.map((stat) => (
+                  <div key={stat.label}>
+                    <dt>{stat.label}</dt>
+                    <dd>{stat.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </header>
 
           <section
@@ -635,7 +659,12 @@ export function OurWorksPage() {
                   </div>
 
                   {/* Keyed by filter so the new set of cards plays its entrance. */}
-                  <ul key={currentCategory} className="works-grid" role="list">
+                  <ul
+                    key={currentCategory}
+                    className="works-grid"
+                    data-featured={featured ? '' : undefined}
+                    role="list"
+                  >
                     {filtered.map((study) => (
                       <StudyCard
                         key={study.id}

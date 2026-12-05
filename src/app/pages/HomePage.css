@@ -211,8 +211,7 @@
     .brief-hero,
     .products-hero,
     .detail-hero-copy,
-    .profile-cta,
-    .services-cta
+    .profile-cta
   )
   .home-kicker::after {
   display: block;
@@ -1117,14 +1116,6 @@ a:focus-visible .home-feature-card {
   color: #fff;
 }
 
-.home-service-item-num {
-  color: var(--home-muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  font-variant-numeric: tabular-nums;
-}
-
 .zayn-home .home-service-item .home-service-card-title {
   font-family: var(--home-display);
   font-size: 1.22rem;
@@ -1398,11 +1389,6 @@ a:focus-visible .home-feature-card {
       calc(var(--home-enter-delay, 0ms) + 200ms) backwards;
   }
 
-  .home-services-list > li[data-home-entered] .home-service-item-num {
-    animation: home-service-fade-up 520ms ease-out calc(var(--home-enter-delay, 0ms) + 280ms)
-      backwards;
-  }
-
   .home-services-list > li[data-home-entered] .home-service-item-foot {
     animation: home-service-rule-draw 900ms cubic-bezier(0.65, 0, 0.35, 1)
       calc(var(--home-enter-delay, 0ms) + 320ms) backwards;
@@ -1499,9 +1485,7 @@ a:focus-visible .home-feature-card {
     }
 
     /* The card itself now carries the entrance, so the timed inner steps are dropped. */
-    .home-services-list
-      > li[data-home-entered]
-      :is(.home-service-item-num, .home-service-item-arrow) {
+    .home-services-list > li[data-home-entered] .home-service-item-arrow {
       animation: none;
     }
 
@@ -2915,20 +2899,6 @@ a:focus-visible .home-feature-card {
   border-color: transparent;
   background: var(--home-button-fill);
   color: #fff;
-}
-
-.home-principle-item-num {
-  color: var(--home-hover-line);
-  font-family: var(--home-display);
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.026em;
-  line-height: 1;
-  transition: color 240ms ease;
-}
-
-.home-principle-item:hover .home-principle-item-num {
-  color: var(--home-blue);
 }
 
 .zayn-home .home-principle-item h4 {

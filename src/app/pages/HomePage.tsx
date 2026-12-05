@@ -1611,9 +1611,6 @@ export function HomePage() {
                       <span className="home-icon-tile home-service-item-icon">
                         <Icon size={22} aria-hidden="true" />
                       </span>
-                      <span className="home-service-item-num" aria-hidden="true">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
                     </span>
                     {service.category && (
                       <span className="home-service-item-category">{service.category}</span>
@@ -1869,9 +1866,6 @@ export function HomePage() {
                           aria-hidden="true"
                         >
                           <Icon size={20} strokeWidth={1.75} />
-                        </span>
-                        <span className="home-principle-item-num" aria-hidden="true">
-                          {String(index + 1).padStart(2, '0')}
                         </span>
                       </div>
                       <h4>{principle.title}</h4>

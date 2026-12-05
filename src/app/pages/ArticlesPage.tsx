@@ -1,6 +1,6 @@
 import { useState, useEffect, useId } from 'react';
 import type { RefCallback } from 'react';
-import { BookOpen, Calendar, Clock, ArrowRight } from 'lucide-react';
+import { BookOpen, Calendar, ChevronDown, Clock, ArrowRight, Search, X } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { SEO } from '../_shared';
 import { SegmentedFilter } from '../components/SegmentedFilter';
@@ -100,6 +100,8 @@ export function ArticlesPage() {
   const { slug } = useParams<{ slug: string }>();
 
   const [activeTab, setActiveTab] = useState<string>('All');
+  const [query, setQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [dbArticles, setDbArticles] = useState<Article[]>();
   const [backendCats, setBackendCats] = useState<{ name: string; slug: string }[]>([]);
   const { page: pageData, heroReady } = useCmsPage<any>('articles');
@@ -187,8 +189,25 @@ export function ArticlesPage() {
     ]),
   ];
   const currentTab = articleCategories.has(activeTab) ? activeTab : 'All';
-  const filtered =
-    currentTab === 'All' ? list : list.filter((art) => categoryName(art.category) === currentTab);
+  const searchTerm = query.trim().toLowerCase();
+  const filtered = list.filter(
+    (art) =>
+      (currentTab === 'All' || categoryName(art.category) === currentTab) &&
+      (!searchTerm ||
+        [art.title, art.excerpt, categoryName(art.category)].some((text) =>
+          text?.toLowerCase().includes(searchTerm),
+        )),
+  );
+  const visible = filtered.slice(0, visibleCount);
+  const remaining = filtered.length - visible.length;
+  const changeTab = (tab: string) => {
+    setActiveTab(tab);
+    setVisibleCount(PAGE_SIZE);
+  };
+  const changeQuery = (value: string) => {
+    setQuery(value);
+    setVisibleCount(PAGE_SIZE);
+  };
 
   if (readingArticle) {
     const category = categoryName(readingArticle.category);
@@ -330,7 +349,7 @@ export function ArticlesPage() {
                   pillId="articles-filter-pill"
                   noun={['article', 'articles']}
                   value={currentTab}
-                  onChange={setActiveTab}
+                  onChange={changeTab}
                   options={['All', ...displayedCats].map((category) => ({
                     value: category,
                     count:
@@ -339,22 +358,70 @@ export function ArticlesPage() {
                         : list.filter((art) => categoryName(art.category) === category).length,
                   }))}
                 />
-                <p className="articles-count" role="status">
-                  {filtered.length} {filtered.length === 1 ? 'article' : 'articles'}
-                </p>
-              </div>
-              {/* Keyed by filter so the new set of cards plays its entrance. */}
-              <ul key={currentTab} className="articles-grid" role="list">
-                {filtered.map((article, index) => (
-                  <ArticleCard
-                    key={article.id}
-                    article={article}
-                    category={categoryName(article.category)}
-                    lead={currentTab === 'All' && index === 0}
-                    entranceRef={entranceRef}
+                <div className="articles-search">
+                  <Search size={17} aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(event) => changeQuery(event.target.value)}
+                    placeholder="Search articles"
+                    aria-label="Search articles"
                   />
-                ))}
-              </ul>
+                  {query && (
+                    <button type="button" onClick={() => changeQuery('')} aria-label="Clear search">
+                      <X size={15} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <p className="articles-count" role="status">
+                {filtered.length} {filtered.length === 1 ? 'article' : 'articles'}
+                {searchTerm && <> matching “{query.trim()}”</>}
+              </p>
+              {/* Keyed by filter so the new set of cards plays its entrance. */}
+              {filtered.length > 0 ? (
+                <ul key={currentTab + '|' + searchTerm} className="articles-grid" role="list">
+                  {visible.map((article, index) => (
+                    <ArticleCard
+                      key={article.id}
+                      article={article}
+                      category={categoryName(article.category)}
+                      lead={currentTab === 'All' && !searchTerm && index === 0}
+                      entranceRef={entranceRef}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <div className="articles-empty">
+                  <span className="home-icon-tile" aria-hidden="true">
+                    <Search size={22} />
+                  </span>
+                  <h2>No articles found</h2>
+                  <p>Try another search term or topic.</p>
+                  <button
+                    type="button"
+                    className="home-button home-button-outline"
+                    onClick={() => {
+                      changeQuery('');
+                      changeTab('All');
+                    }}
+                  >
+                    Show all articles
+                  </button>
+                </div>
+              )}
+              {remaining > 0 && (
+                <div className="articles-more">
+                  <button
+                    type="button"
+                    className="home-button home-button-outline"
+                    onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+                  >
+                    Show more articles <span>({remaining} more)</span>
+                    <ChevronDown size={16} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </>
           )}
         </div>
@@ -363,6 +430,7 @@ export function ArticlesPage() {
   );
 }
 
+const PAGE_SIZE = 10;
 const COVER_SIZES = '(max-width: 760px) calc(100vw - 40px), (max-width: 1000px) 46vw, 410px';
 const LEAD_COVER_SIZES = '(max-width: 760px) calc(100vw - 40px), 620px';
 
@@ -405,10 +473,11 @@ function ArticleCard({
           ) : (
             <BookOpen size={36} strokeWidth={1.5} aria-hidden="true" />
           )}
+          {lead && <span className="articles-latest">Latest</span>}
+          {category && <span className="articles-category">{category}</span>}
         </div>
         <div className="articles-card-content">
           <div className="articles-meta">
-            {category && <span className="articles-category">{category}</span>}
             {article.date && (
               <span>
                 <Calendar size={14} aria-hidden="true" />
