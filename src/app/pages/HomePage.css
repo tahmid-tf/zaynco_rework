@@ -1429,6 +1429,79 @@ a:focus-visible .home-feature-card {
   }
 }
 
+/* Cards reveal one by one, driven by scroll position: each card rises in as it comes up the
+   screen, and in two columns the right card trails its left neighbour. Browsers without
+   scroll-driven animation keep the timed entrance above. */
+@keyframes home-service-reveal {
+  from {
+    opacity: 0;
+    translate: 0 56px;
+    scale: 0.94;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes home-service-icon-reveal {
+  from {
+    opacity: 0;
+    scale: 0.6;
+    rotate: -12deg;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .zayn-home .home-services-list > li,
+    .zayn-home .home-services-list > li[data-home-entered] {
+      animation: home-service-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    .home-services-list > li .home-service-item-icon,
+    .home-services-list > li[data-home-entered] .home-service-item-icon {
+      animation: home-service-icon-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 30%;
+    }
+
+    /* The card itself now carries the entrance, so the timed inner steps are dropped. */
+    .home-services-list
+      > li[data-home-entered]
+      :is(.home-service-item-num, .home-service-item-arrow) {
+      animation: none;
+    }
+
+    @media (min-width: 640px) {
+      .zayn-home .home-services-list > li:nth-child(even),
+      .zayn-home .home-services-list > li:nth-child(even)[data-home-entered] {
+        animation-range: entry 30% cover 38%;
+      }
+
+      .home-services-list > li:nth-child(even) .home-service-item-icon,
+      .home-services-list > li:nth-child(even)[data-home-entered] .home-service-item-icon {
+        animation-range: entry 70% cover 38%;
+      }
+    }
+
+    .home-services-list > li:focus-within,
+    .home-services-list > li:focus-within .home-service-item-icon {
+      animation: none !important;
+    }
+  }
+}
+
 /* Case studies and company */
 .home-work-heading {
   display: flex;
