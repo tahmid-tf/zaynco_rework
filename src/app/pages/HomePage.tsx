@@ -45,8 +45,8 @@ import {
   Play,
   Rocket,
   ScanLine,
-  ShieldCheck,
   Shapes,
+  ShieldCheck,
   Smartphone,
   UsersRound,
 } from 'lucide-react';
@@ -127,6 +127,28 @@ interface ServicePreview {
   short_desc?: string;
   accent?: string;
   category?: string;
+  technologies_json?: string | Array<string | { name?: string }>;
+}
+
+/** Short technology names for a service card, from the CMS list of names or name/logo pairs. */
+function getServiceTechnologies(service: ServicePreview): string[] {
+  let list: unknown = service.technologies_json;
+  if (typeof list === 'string') {
+    try {
+      list = JSON.parse(list);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((entry) => (typeof entry === 'string' ? entry : (entry as { name?: string })?.name))
+    .filter((name): name is string => typeof name === 'string' && name.trim() !== '')
+    .map((name) => {
+      // "Frontend: React & Node.js" reads as "React & Node.js" in a compact tag.
+      const detail = name.split(':')[1]?.trim();
+      return detail || name.trim();
+    });
 }
 
 interface WorkPreview {
@@ -1499,9 +1521,19 @@ export function HomePage() {
           <ol className="home-service-entrances home-services-list">
             {currentServices.map((service, index) => {
               const Icon = HOME_SERVICE_ICONS.get(service.slug) ?? Globe;
+              const technologies = getServiceTechnologies(service);
               return (
                 <li key={service.slug} ref={entranceRef}>
-                  <Link to={'/services/' + service.slug} className="home-service-item">
+                  <Link
+                    to={'/services/' + service.slug}
+                    className="home-service-item"
+                    onPointerMove={(event) => {
+                      const card = event.currentTarget;
+                      const rect = card.getBoundingClientRect();
+                      card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
+                      card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
+                    }}
+                  >
                     <span className="home-service-item-head">
                       <span className="home-icon-tile home-service-item-icon">
                         <Icon size={22} aria-hidden="true" />
@@ -1510,8 +1542,27 @@ export function HomePage() {
                         {String(index + 1).padStart(2, '0')}
                       </span>
                     </span>
+                    {service.category && (
+                      <span className="home-service-item-category">{service.category}</span>
+                    )}
                     <h3 className="home-service-card-title">{service.title}</h3>
                     <p>{service.tagline || service.shortDesc || service.short_desc}</p>
+                    {technologies.length > 0 && (
+                      <span className="home-service-item-tech">
+                        <span className="sr-only">Technologies: </span>
+                        {technologies.slice(0, 3).map((name) => (
+                          <span key={name} className="home-service-item-chip">
+                            {name}
+                          </span>
+                        ))}
+                        {technologies.length > 3 && (
+                          <span className="home-service-item-chip home-service-item-more">
+                            +{technologies.length - 3}
+                            <span className="sr-only"> more</span>
+                          </span>
+                        )}
+                      </span>
+                    )}
                     <span className="home-service-item-foot">
                       Explore service
                       <span className="home-service-item-arrow">

@@ -691,12 +691,6 @@
   }
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .home-service-item:hover {
-    translate: 0 -3px;
-  }
-}
-
 /* Skip layout and paint for sections below the fold until they approach the viewport.
    "auto" remembers each section's real height once rendered, so scrolling stays stable. */
 .home-lazy-sections > section:not(.home-hero) {
@@ -1009,22 +1003,42 @@ a:focus-visible .home-feature-card {
   min-width: 0;
 }
 
+/* Lets the hover spotlight fade in and out instead of switching on. */
+@property --spot-strength {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 .home-service-item {
+  --spot-strength: 0;
   position: relative;
   display: flex;
   height: 100%;
   flex-direction: column;
-  padding: clamp(20px, 2.2vw, 28px);
+  padding: clamp(22px, 2.3vw, 30px);
   overflow: hidden;
   border: 1px solid var(--home-line);
   border-radius: var(--home-radius);
-  background: var(--home-card);
+  background:
+    radial-gradient(
+      340px circle at var(--spot-x, 85%) var(--spot-y, 0%),
+      rgb(35 118 237 / calc(var(--spot-strength) * 0.09)),
+      transparent 65%
+    ),
+    linear-gradient(180deg, var(--home-card) 55%, var(--home-paper-alt));
+  box-shadow: 0 1px 2px rgb(11 26 51 / 0.04);
   color: inherit;
   text-decoration: none;
   transition:
+    --spot-strength 280ms ease,
     border-color 200ms ease,
     box-shadow 240ms ease,
     translate 240ms ease;
+}
+
+.home-service-item:is(:hover, :focus-visible) {
+  --spot-strength: 1;
 }
 
 .home-service-item::before,
@@ -1042,7 +1056,9 @@ a:focus-visible .home-feature-card {
 .home-service-item:hover,
 .home-service-item:focus-visible {
   border-color: var(--home-hover-line);
-  box-shadow: 0 18px 40px -28px rgb(11 26 51 / 0.35);
+  box-shadow:
+    0 1px 2px rgb(11 26 51 / 0.04),
+    0 24px 48px -30px rgb(11 26 51 / 0.38);
 }
 
 .home-service-item:hover::before,
@@ -1064,8 +1080,8 @@ a:focus-visible .home-feature-card {
 }
 
 .home-service-item-icon {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   transition:
     background 220ms ease,
     border-color 220ms ease,
@@ -1097,9 +1113,56 @@ a:focus-visible .home-feature-card {
   color: var(--home-accent-text);
 }
 
+.home-service-item-category {
+  margin-bottom: 8px;
+  color: var(--home-accent-text);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.home-service-item-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 22px;
+}
+
+.home-service-item-chip {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 4px 9px;
+  border: 1px solid var(--home-line);
+  border-radius: 6px;
+  background: var(--home-card);
+  color: var(--home-muted);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+.home-service-item-more {
+  border-color: transparent;
+  background: var(--home-tint);
+  color: var(--home-accent-text);
+  font-weight: 600;
+}
+
+.home-service-item:is(:hover, :focus-visible) .home-service-item-chip:not(.home-service-item-more) {
+  border-color: var(--home-hover-line);
+  color: var(--home-text);
+}
+
 .home-service-item > p {
   margin-top: 10px;
-  margin-bottom: 22px;
+  margin-bottom: 18px;
   color: var(--home-muted);
   font-size: 0.92rem;
   line-height: 1.6;
@@ -1140,6 +1203,12 @@ a:focus-visible .home-feature-card {
   background: var(--home-button-fill);
   color: #fff;
   transform: rotate(45deg);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-service-item:hover {
+    translate: 0 -3px;
+  }
 }
 
 @media (max-width: 1023px) {
