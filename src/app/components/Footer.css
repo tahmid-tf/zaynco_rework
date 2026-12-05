@@ -7,14 +7,14 @@
   --footer-tint: var(--home-paper-alt, #f6f7f9);
   --footer-button: var(--home-blue, #2056ad);
   --footer-button-hover: var(--home-blue-hover, #194589);
-  --footer-display: var(--home-display, 'Bricolage Grotesque', 'DM Sans', sans-serif);
+  --footer-display: var(--home-display, 'Plus Jakarta Sans', 'Inter', sans-serif);
   --footer-gutter: var(--home-gutter, clamp(20px, 5vw, 76px));
 
   padding-block: clamp(34px, 5vw, 68px) 22px;
   border-top: 1px solid var(--footer-line);
   background: var(--footer-surface);
   color: var(--footer-text);
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--home-body, 'Inter', sans-serif);
 }
 
 .site-footer__wrap {
@@ -55,7 +55,7 @@
   font-size: clamp(1.8rem, 3.8vw, 3.25rem);
   font-weight: 650;
   line-height: 1.04;
-  letter-spacing: -0.037em;
+  letter-spacing: -0.026em;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }

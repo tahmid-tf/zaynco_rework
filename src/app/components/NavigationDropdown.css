@@ -6,7 +6,7 @@
   --submenu-tint: var(--home-paper-alt, var(--muted, #f6f7f9));
 
   color: var(--foreground);
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--home-body, 'Inter', sans-serif);
 }
 
 .dark nav:not(.home-navigation) :is(.nav-dropdown, .nav-dropdown-mobile) {

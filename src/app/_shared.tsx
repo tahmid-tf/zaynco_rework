@@ -119,7 +119,7 @@ export const KEYFRAMES = `
     from { transform: rotate(0deg); }
     to   { transform: rotate(-360deg); }
   }
-  .font-display { font-family: 'Bricolage Grotesque', sans-serif; }
+  .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
   .font-mono-z  { font-family: 'JetBrains Mono', monospace; }
   ::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar-track { background: #06080F; }
@@ -154,7 +154,7 @@ export const KEYFRAMES = `
     border-radius: 0.5rem;
     font-weight: bold;
     z-index: 9999;
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Inter', sans-serif;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
   }
   @media (prefers-reduced-motion: reduce) {

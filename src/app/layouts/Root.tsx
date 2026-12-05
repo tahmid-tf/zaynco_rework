@@ -252,7 +252,7 @@ export function Root() {
         style={{
           background: 'var(--background)',
           color: 'var(--foreground)',
-          fontFamily: "'DM Sans', sans-serif",
+          fontFamily: "var(--home-body, 'Inter', sans-serif)",
         }}
       >
         <Helmet>

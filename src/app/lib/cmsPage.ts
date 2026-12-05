@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { fetchPublicJson } from './publicData';
 
 const HERO_CONTENT_TIMEOUT_MS = 1800;
-const HERO_FONTS = ['700 48px "Bricolage Grotesque"', '400 16px "DM Sans"'];
-const HERO_FONT_FAMILIES = ['Bricolage Grotesque', 'DM Sans'];
+const HERO_FONTS = ['700 48px "Plus Jakarta Sans"', '400 16px "Inter"'];
+const HERO_FONT_FAMILIES = ['Plus Jakarta Sans', 'Inter'];
 
 type CmsPage = { content_json?: unknown };
 

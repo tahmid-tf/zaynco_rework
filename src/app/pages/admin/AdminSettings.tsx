@@ -563,19 +563,19 @@ export function AdminSettings() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Field
                       label="Heading Font Family"
-                      hint="e.g. 'Bricolage Grotesque', sans-serif"
+                      hint="e.g. 'Plus Jakarta Sans', sans-serif"
                     >
                       <input
                         type="text"
                         {...inputProps('themeFontHeading')}
-                        placeholder="'Bricolage Grotesque', sans-serif"
+                        placeholder="'Plus Jakarta Sans', sans-serif"
                       />
                     </Field>
-                    <Field label="Body Font Family" hint="e.g. 'DM Sans', sans-serif">
+                    <Field label="Body Font Family" hint="e.g. 'Inter', sans-serif">
                       <input
                         type="text"
                         {...inputProps('themeFontBody')}
-                        placeholder="'DM Sans', sans-serif"
+                        placeholder="'Inter', sans-serif"
                       />
                     </Field>
                     <Field label="Base Font Size (html)" hint="e.g. 16px">
@@ -605,9 +605,9 @@ export function AdminSettings() {
                       const cleanFont = (fontStr: string) =>
                         fontStr.replace(/['"]/g, '').split(',')[0].trim();
                       const headingFont = cleanFont(
-                        settings.themeFontHeading || 'Bricolage Grotesque',
+                        settings.themeFontHeading || 'Plus Jakarta Sans',
                       );
-                      const bodyFont = cleanFont(settings.themeFontBody || 'DM Sans');
+                      const bodyFont = cleanFont(settings.themeFontBody || 'Inter');
 
                       const getGoogleFontLink = (fontName: string) => {
                         if (
@@ -641,7 +641,7 @@ export function AdminSettings() {
                                 style={{
                                   fontFamily:
                                     settings.themeFontHeading ||
-                                    "'Bricolage Grotesque', sans-serif",
+                                    "'Plus Jakarta Sans', sans-serif",
                                 }}
                                 className="text-2xl font-bold text-white transition-all duration-300"
                               >
@@ -655,7 +655,7 @@ export function AdminSettings() {
                               </span>
                               <p
                                 style={{
-                                  fontFamily: settings.themeFontBody || "'DM Sans', sans-serif",
+                                  fontFamily: settings.themeFontBody || "'Inter', sans-serif",
                                 }}
                                 className="text-sm leading-relaxed text-slate-300 transition-all duration-300"
                               >

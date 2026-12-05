@@ -11,7 +11,9 @@
   --home-control-line: #c5cfdb;
   --home-hover-line: #a4b8d4;
   --home-accent-text: #2056ad;
-  --home-display: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+  /* Plus Jakarta Sans for display headings, Inter for body copy and UI. */
+  --home-display: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --home-body: 'Inter', system-ui, sans-serif;
   --home-max: 1280px;
   --home-gutter: clamp(20px, 5vw, 76px);
   --home-nav-height: 74px;
@@ -42,7 +44,7 @@
 ) {
   background: var(--home-paper);
   color: var(--home-text);
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--home-body);
   font-size: 1rem;
 }
 
@@ -129,7 +131,7 @@
   h2 {
   font-size: clamp(2.25rem, 4.8vw, 4.375rem);
   line-height: 1;
-  letter-spacing: -0.043em;
+  letter-spacing: -0.026em;
   text-wrap: balance;
 }
 
@@ -149,7 +151,7 @@
   h3 {
   font-size: clamp(1.125rem, 1.75vw, 1.5rem);
   line-height: 1.14;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.022em;
 }
 
 .home-kicker {
@@ -303,7 +305,7 @@
   max-width: min(100%, 1080px);
   font-size: clamp(2.35rem, 5.6vw, 4.8rem);
   line-height: 1.04;
-  letter-spacing: -0.047em;
+  letter-spacing: -0.026em;
   overflow-wrap: anywhere;
 }
 
@@ -336,7 +338,7 @@
 
 /* Homepage header */
 .zayn-light-layout .home-navigation {
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--home-body);
 }
 
 .home-navigation .home-nav-inner {
@@ -353,9 +355,7 @@
 .home-navigation .home-nav-links > a,
 .home-navigation .home-nav-links > div > a {
   color: var(--home-text);
-  font:
-    600 0.9rem/1.25 'DM Sans',
-    sans-serif;
+  font: 600 0.9rem/1.25 var(--home-body);
   letter-spacing: normal;
   text-transform: none;
 }
@@ -388,9 +388,7 @@
 
 .home-navigation .home-nav-mobile-menu :is(a, button):not(.home-nav-mobile-cta) {
   color: var(--home-text) !important;
-  font:
-    600 0.9rem/1.35 'DM Sans',
-    sans-serif;
+  font: 600 0.9rem/1.35 var(--home-body);
   letter-spacing: normal;
   text-transform: none;
 }
@@ -447,7 +445,7 @@
 
 .home-hero h1 {
   font-size: clamp(2.55rem, min(5.05vw, 8.2vh), 5.3rem);
-  letter-spacing: -0.042em;
+  letter-spacing: -0.026em;
   line-height: 1.05;
   overflow-wrap: normal;
 }
@@ -579,7 +577,7 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  letter-spacing: -0.038em;
+  letter-spacing: -0.026em;
   overflow-wrap: anywhere;
 }
 

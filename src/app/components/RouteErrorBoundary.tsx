@@ -16,7 +16,7 @@ export function RouteErrorBoundary() {
         gap: '1rem',
         padding: '4rem 2rem',
         textAlign: 'center',
-        fontFamily: "'DM Sans', sans-serif",
+        fontFamily: "'Inter', sans-serif",
       }}
     >
       <h1 style={{ fontSize: '1.75rem', fontWeight: 700 }}>Page not available</h1>

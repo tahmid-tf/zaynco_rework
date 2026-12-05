@@ -128,7 +128,7 @@ export function AdminLogin() {
           </div>
           <h1
             className="text-2xl font-bold text-white mb-1"
-            style={{ fontFamily: "'Bricolage Grotesque', sans-serif" }}
+            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
           >
             Bossman CMS
           </h1>

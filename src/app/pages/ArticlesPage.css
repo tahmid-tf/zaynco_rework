@@ -8,7 +8,7 @@
 
 .articles-hero h1 {
   font-size: clamp(2.45rem, 4.4vw, 4.25rem);
-  letter-spacing: -0.047em;
+  letter-spacing: -0.026em;
   line-height: 1.04;
   overflow-wrap: anywhere;
 }
@@ -143,7 +143,7 @@
 
 .zayn-articles .articles-card h2 {
   font-size: clamp(1.28rem, 1.85vw, 1.62rem);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.022em;
   line-height: 1.15;
   text-wrap: pretty;
 }

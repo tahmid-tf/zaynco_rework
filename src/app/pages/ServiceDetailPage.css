@@ -42,7 +42,7 @@
   margin-inline: auto;
   font-size: clamp(2.5rem, 5.4vw, 4.75rem);
   line-height: 1.04;
-  letter-spacing: -0.046em;
+  letter-spacing: -0.026em;
   text-wrap: balance;
 }
 
@@ -230,7 +230,7 @@
   margin-bottom: 12px;
   font-size: clamp(1.25rem, 2.05vw, 1.65rem);
   line-height: 1.16;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.022em;
   text-wrap: pretty;
 }
 
