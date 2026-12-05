@@ -1980,7 +1980,7 @@ a:focus-visible .home-feature-card {
   height: 36px;
 }
 
-/* Global footprint: a navy panel with a turning wireframe globe and countries by region. */
+/* Global footprint: a navy panel with the headline figures, a region breakdown and countries by region. */
 .home-countries {
   --home-icon-stroke: currentColor;
   position: relative;
@@ -1998,31 +1998,6 @@ a:focus-visible .home-feature-card {
     radial-gradient(50% 60% at 100% 0%, rgb(26 86 192 / 0.28), transparent 70%),
     linear-gradient(160deg, #0b1a33 0%, #10284f 60%, #163a72 100%);
   color: #fff;
-}
-
-.home-countries-globe {
-  position: absolute;
-  bottom: -46%;
-  left: -5%;
-  z-index: -1;
-  width: clamp(320px, 38vw, 520px);
-  height: auto;
-  fill: none;
-  stroke: rgb(156 188 242 / 0.2);
-  stroke-width: 1;
-  pointer-events: none;
-}
-
-.home-countries-globe > circle:first-child {
-  fill: rgb(35 118 237 / 0.06);
-  stroke: rgb(156 188 242 / 0.3);
-}
-
-.home-countries-pin {
-  fill: #9cbcf2;
-  stroke: none;
-  transform-box: fill-box;
-  transform-origin: center;
 }
 
 .home-countries .home-kicker {
@@ -2166,62 +2141,89 @@ a:focus-visible .home-feature-card {
   box-shadow: 0 0 0 2px #9cbcf2;
 }
 
+/* Region breakdown: one bar split by how many countries each region holds. */
+.home-countries-spread {
+  margin-top: 26px;
+}
+
+.home-countries p.home-countries-spread-label {
+  margin: 0 0 12px;
+  color: rgb(226 235 250 / 0.66);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.home-countries-spread-bar {
+  display: flex;
+  height: 10px;
+  gap: 3px;
+}
+
+.home-countries-spread-bar span {
+  min-width: 10px;
+  flex-basis: 0;
+  border-radius: 999px;
+  background: var(--region-shade);
+  transform-origin: left;
+}
+
+.home-countries-spread-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-countries-spread-legend li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  color: rgb(226 235 250 / 0.78);
+  font-size: 0.84rem;
+}
+
+.home-countries-spread-legend li::before {
+  width: 12px;
+  height: 4px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--region-shade);
+  content: '';
+}
+
+.home-countries-spread-legend span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home-countries-spread-legend strong {
+  margin-inline-start: auto;
+  color: #fff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .home-countries-meridian {
-    animation: home-globe-turn 12s linear infinite;
-  }
-
-  .home-countries-pin {
-    animation: home-globe-pin 2.8s ease-in-out infinite;
+  .zayn-home .home-countries[data-home-entered] .home-countries-spread-bar span {
+    animation: home-spread-grow 900ms cubic-bezier(0.22, 1, 0.36, 1)
+      calc(260ms + var(--home-stagger, 0) * 120ms) backwards;
   }
 }
 
-/* Each meridian narrows and widens in turn, which reads as a slowly turning globe. */
-@keyframes home-globe-turn {
-  0% {
-    rx: 150px;
-  }
-
-  25% {
-    rx: 0px;
-  }
-
-  50% {
-    rx: 150px;
-  }
-
-  75% {
-    rx: 0px;
-  }
-
-  100% {
-    rx: 150px;
-  }
-}
-
-@keyframes home-globe-pin {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(0.8);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1.25);
+@keyframes home-spread-grow {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
   }
 }
 
 @media (max-width: 1023px) {
   .home-countries {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .home-countries-globe {
-    top: -18%;
-    right: -20%;
-    bottom: auto;
-    left: auto;
   }
 }
 
@@ -2232,6 +2234,10 @@ a:focus-visible .home-feature-card {
 
   .home-countries-regions {
     columns: 1;
+  }
+
+  .home-countries-spread-legend {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* On phones each region lists its countries in two columns to keep the panel compact. */

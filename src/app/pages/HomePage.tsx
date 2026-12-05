@@ -265,55 +265,8 @@ function groupCountriesByRegion(items: { name: string; flag?: string }[]) {
   }));
 }
 
-/** Wireframe globe for the footprint panel; meridians sweep to suggest a slow turn. */
-function FootprintGlobe() {
-  return (
-    <svg
-      className="home-countries-globe"
-      viewBox="0 0 320 320"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <circle cx="160" cy="160" r="150" />
-      {[-110, -60, 0, 60, 110].map((y) => (
-        <ellipse
-          key={y}
-          className="home-countries-latitude"
-          cx="160"
-          cy={160 + y}
-          rx={Math.sqrt(150 * 150 - y * y)}
-          ry={Math.sqrt(150 * 150 - y * y) * 0.16}
-        />
-      ))}
-      {[0, 1, 2, 3, 4, 5].map((index) => (
-        <ellipse
-          key={index}
-          className="home-countries-meridian"
-          cx="160"
-          cy="160"
-          rx="150"
-          ry="150"
-          style={{ animationDelay: index * -2 + 's' } as React.CSSProperties}
-        />
-      ))}
-      {[
-        [96, 112],
-        [176, 96],
-        [214, 150],
-        [236, 214],
-      ].map(([cx, cy], index) => (
-        <circle
-          key={index}
-          className="home-countries-pin"
-          cx={cx}
-          cy={cy}
-          r="4"
-          style={{ animationDelay: index * 0.7 + 's' } as React.CSSProperties}
-        />
-      ))}
-    </svg>
-  );
-}
+// Segment colours for the region breakdown bar, from the brand blue to its lightest tint.
+const REGION_SHADES = ['#2376ed', '#6ea3f7', '#a9c6f5', '#dbe7fb', '#1a56c0', '#4d8ef2'];
 
 const schemaData = {
   '@context': 'https://schema.org',
@@ -1486,6 +1439,11 @@ export function HomePage() {
   );
   const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
   const countryRegions = useMemo(() => groupCountriesByRegion(countryItems), [countryItems]);
+  // The breakdown bar runs from the largest region to the smallest.
+  const spreadRegions = useMemo(
+    () => [...countryRegions].sort((a, b) => b.countries.length - a.countries.length),
+    [countryRegions],
+  );
   const steps = process?.steps ?? PROCESS_STEPS;
   useProcessTrack(processListRef, !prefersReducedMotion, steps.length);
   const principles = process?.principles ?? DEFAULT_PRINCIPLES;
@@ -1762,7 +1720,6 @@ export function HomePage() {
         {countryItems.length > 0 && (
           <div className="home-wrap">
             <div ref={entranceRef} className="home-countries">
-              <FootprintGlobe />
               <div className="home-countries-intro">
                 <SectionLabel>{countries?.label || 'Global Footprint'}</SectionLabel>
                 <h3>{countries?.h2 || 'Countries We Worked In'}</h3>
@@ -1780,6 +1737,38 @@ export function HomePage() {
                     <dd>{countryRegions.length}</dd>
                   </div>
                 </dl>
+                <div className="home-countries-spread">
+                  <p className="home-countries-spread-label">Spread across regions</p>
+                  <div className="home-countries-spread-bar" aria-hidden="true">
+                    {spreadRegions.map(({ region, countries: regionCountries }, index) => (
+                      <span
+                        key={region}
+                        style={
+                          {
+                            flexGrow: regionCountries.length,
+                            '--region-shade': REGION_SHADES[index % REGION_SHADES.length],
+                            '--home-stagger': index,
+                          } as React.CSSProperties
+                        }
+                      />
+                    ))}
+                  </div>
+                  <ul className="home-countries-spread-legend">
+                    {spreadRegions.map(({ region, countries: regionCountries }, index) => (
+                      <li
+                        key={region}
+                        style={
+                          {
+                            '--region-shade': REGION_SHADES[index % REGION_SHADES.length],
+                          } as React.CSSProperties
+                        }
+                      >
+                        <span>{region}</span>
+                        <strong>{regionCountries.length}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
               <ul className="home-countries-regions">
                 {countryRegions.map(({ region, countries: regionCountries }) => (
