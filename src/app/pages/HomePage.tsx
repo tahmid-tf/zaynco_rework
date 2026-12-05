@@ -1,4 +1,3 @@
-import * as Accordion from '@radix-ui/react-accordion';
 import {
   memo,
   startTransition,
@@ -221,6 +220,100 @@ const DEFAULT_COUNTRIES = [
   { name: 'Kuwait', flag: 'https://flagcdn.com/w160/kw.png' },
   { name: 'Saudi Arabia', flag: 'https://flagcdn.com/w160/sa.png' },
 ];
+
+// Groups the CMS country list into regions for the footprint panel. Names are matched
+// loosely; anything unmapped is listed under "Worldwide".
+const REGION_ORDER = [
+  'North America',
+  'Europe',
+  'Middle East',
+  'Asia',
+  'Oceania',
+  'Africa',
+  'South America',
+  'Worldwide',
+];
+const COUNTRY_REGIONS: [RegExp, string][] = [
+  [/canada|united states|\busa?\b|america|mexico/, 'North America'],
+  [/brazil|argentina|chile|colombia|peru/, 'South America'],
+  [
+    /united kingdom|\buk\b|england|scotland|wales|ireland|france|finland|denmark|germany|netherlands|sweden|norway|lithuania|latvia|estonia|poland|spain|portugal|italy|belgium|switzerland|austria/,
+    'Europe',
+  ],
+  [
+    /uae|emirates|dubai|abu dhabi|kuwait|saudi|qatar|oman|bahrain|jordan|turkey|israel/,
+    'Middle East',
+  ],
+  [
+    /bangladesh|india|pakistan|singapore|malaysia|japan|china|korea|indonesia|thailand|vietnam|philippines|nepal|sri lanka/,
+    'Asia',
+  ],
+  [/australia|new zealand/, 'Oceania'],
+  [/nigeria|kenya|egypt|south africa|morocco|ghana/, 'Africa'],
+];
+
+function groupCountriesByRegion(items: { name: string; flag?: string }[]) {
+  const groups = new Map<string, { name: string; flag?: string; index: number }[]>();
+  items.forEach((country, index) => {
+    const key = country.name.toLowerCase();
+    const region = COUNTRY_REGIONS.find(([pattern]) => pattern.test(key))?.[1] ?? 'Worldwide';
+    groups.set(region, [...(groups.get(region) ?? []), { ...country, index }]);
+  });
+  return REGION_ORDER.filter((region) => groups.has(region)).map((region) => ({
+    region,
+    countries: groups.get(region) ?? [],
+  }));
+}
+
+/** Wireframe globe for the footprint panel; meridians sweep to suggest a slow turn. */
+function FootprintGlobe() {
+  return (
+    <svg
+      className="home-countries-globe"
+      viewBox="0 0 320 320"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="160" cy="160" r="150" />
+      {[-110, -60, 0, 60, 110].map((y) => (
+        <ellipse
+          key={y}
+          className="home-countries-latitude"
+          cx="160"
+          cy={160 + y}
+          rx={Math.sqrt(150 * 150 - y * y)}
+          ry={Math.sqrt(150 * 150 - y * y) * 0.16}
+        />
+      ))}
+      {[0, 1, 2, 3, 4, 5].map((index) => (
+        <ellipse
+          key={index}
+          className="home-countries-meridian"
+          cx="160"
+          cy="160"
+          rx="150"
+          ry="150"
+          style={{ animationDelay: index * -2 + 's' } as React.CSSProperties}
+        />
+      ))}
+      {[
+        [96, 112],
+        [176, 96],
+        [214, 150],
+        [236, 214],
+      ].map(([cx, cy], index) => (
+        <circle
+          key={index}
+          className="home-countries-pin"
+          cx={cx}
+          cy={cy}
+          r="4"
+          style={{ animationDelay: index * 0.7 + 's' } as React.CSSProperties}
+        />
+      ))}
+    </svg>
+  );
+}
 
 const schemaData = {
   '@context': 'https://schema.org',
@@ -1392,6 +1485,7 @@ export function HomePage() {
     [works],
   );
   const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
+  const countryRegions = useMemo(() => groupCountriesByRegion(countryItems), [countryItems]);
   const steps = process?.steps ?? PROCESS_STEPS;
   useProcessTrack(processListRef, !prefersReducedMotion, steps.length);
   const principles = process?.principles ?? DEFAULT_PRINCIPLES;
@@ -1668,6 +1762,7 @@ export function HomePage() {
         {countryItems.length > 0 && (
           <div className="home-wrap">
             <div ref={entranceRef} className="home-countries">
+              <FootprintGlobe />
               <div className="home-countries-intro">
                 <SectionLabel>{countries?.label || 'Global Footprint'}</SectionLabel>
                 <h3>{countries?.h2 || 'Countries We Worked In'}</h3>
@@ -1675,25 +1770,46 @@ export function HomePage() {
                   {countries?.intro ||
                     'Delivering software and product solutions across international borders.'}
                 </p>
-                <p className="home-countries-count">
-                  <strong>{countryItems.length}</strong>
-                  <span>countries served</span>
-                </p>
+                <dl className="home-countries-stats">
+                  <div>
+                    <dt>Countries served</dt>
+                    <dd>{countryItems.length}</dd>
+                  </div>
+                  <div>
+                    <dt>Regions</dt>
+                    <dd>{countryRegions.length}</dd>
+                  </div>
+                </dl>
               </div>
-              <ul>
-                {countryItems.map((country, index) => (
-                  <li key={country.name} style={{ '--home-stagger': index } as React.CSSProperties}>
-                    {country.flag && (
-                      <img
-                        src={country.flag}
-                        loading="lazy"
-                        decoding="async"
-                        alt=""
-                        width="22"
-                        height="15"
-                      />
-                    )}
-                    {country.name}
+              <ul className="home-countries-regions">
+                {countryRegions.map(({ region, countries: regionCountries }) => (
+                  <li key={region} className="home-countries-region">
+                    <p className="home-countries-region-head">
+                      <span>{region}</span>
+                      <span className="home-countries-region-count">{regionCountries.length}</span>
+                    </p>
+                    <ul>
+                      {regionCountries.map((country) => (
+                        <li
+                          key={country.name}
+                          style={{ '--home-stagger': country.index } as React.CSSProperties}
+                        >
+                          <span className="home-countries-flag">
+                            {country.flag && (
+                              <img
+                                src={country.flag}
+                                loading="lazy"
+                                decoding="async"
+                                alt=""
+                                width="24"
+                                height="24"
+                              />
+                            )}
+                          </span>
+                          {country.name}
+                        </li>
+                      ))}
+                    </ul>
                   </li>
                 ))}
               </ul>
@@ -1746,34 +1862,35 @@ export function HomePage() {
           </ol>
           {principles.length > 0 && (
             <div ref={entranceRef} className="home-principles-block">
-              <p className="home-principles-label">Principles we work by</p>
-              <Accordion.Root type="multiple" className="home-principle-grid">
+              <div className="home-principles-head">
+                <h3>Principles we work by</h3>
+              </div>
+              <ul className="home-principle-list">
                 {principles.map((principle, index) => {
                   const Icon = PRINCIPLE_ICONS[principle.title] ?? CheckCircle2;
                   return (
-                    <Accordion.Item
-                      key={index}
-                      value={String(index)}
-                      className="home-principle home-principle-card"
+                    <li
+                      key={principle.title}
+                      className="home-principle-item"
+                      style={{ '--home-stagger': index } as React.CSSProperties}
                     >
-                      <Accordion.Header asChild>
-                        <h3>
-                          <Accordion.Trigger className="home-principle-trigger">
-                            <span className="home-principle-badge" aria-hidden="true">
-                              <Icon size={18} strokeWidth={1.75} />
-                            </span>
-                            <span className="home-principle-title">{principle.title}</span>
-                            <span className="home-principle-icon" aria-hidden="true" />
-                          </Accordion.Trigger>
-                        </h3>
-                      </Accordion.Header>
-                      <Accordion.Content className="home-principle-content">
-                        <p>{principle.desc}</p>
-                      </Accordion.Content>
-                    </Accordion.Item>
+                      <div className="home-principle-item-top">
+                        <span
+                          className="home-icon-tile home-principle-item-icon"
+                          aria-hidden="true"
+                        >
+                          <Icon size={20} strokeWidth={1.75} />
+                        </span>
+                        <span className="home-principle-item-num" aria-hidden="true">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                      </div>
+                      <h4>{principle.title}</h4>
+                      <p>{principle.desc}</p>
+                    </li>
                   );
                 })}
-              </Accordion.Root>
+              </ul>
             </div>
           )}
         </div>

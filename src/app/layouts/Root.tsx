@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { KEYFRAMES, Navbar, Footer, ChatWidget } from '../_shared';
 import { LeadDrawerProvider } from '../components/LeadDrawer';
 import { MobileQuickActionBar } from '../components/MobileQuickActionBar';
+import { RouteSplash } from '../components/RouteSplash';
 import { applyFavicon } from '../lib/favicon';
 import { fetchPublicJson } from '../lib/publicData';
 
@@ -300,6 +301,7 @@ export function Root() {
         <Footer />
         <ChatWidget settings={settings} />
         <MobileQuickActionBar />
+        <RouteSplash />
       </div>
     </LeadDrawerProvider>
   );

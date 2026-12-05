@@ -125,8 +125,9 @@
       }
     </style>
     <style>
-      /* Splash screen: shown once per session while the app loads (see the script in <body>). */
-      #zayn-splash {
+      /* Splash screen: shown on each full page load (script in <body>) and on route changes
+         (src/app/components/RouteSplash.tsx). */
+      .zayn-splash {
         position: fixed;
         inset: 0;
         z-index: 2147483000;
@@ -149,42 +150,42 @@
       html.zayn-splash-active #root *::after {
         animation-play-state: paused !important;
       }
-      #zayn-splash .zs-inner {
+      .zayn-splash .zs-inner {
         display: grid;
         justify-items: center;
         gap: 30px;
         transition: transform 620ms cubic-bezier(0.4, 0, 0.2, 1);
       }
-      #zayn-splash.is-leaving {
+      .zayn-splash.is-leaving {
         opacity: 0;
         visibility: hidden;
       }
-      #zayn-splash.is-leaving .zs-inner {
+      .zayn-splash.is-leaving .zs-inner {
         transform: scale(1.04);
       }
-      #zayn-splash .zs-logo {
+      .zayn-splash .zs-logo {
         position: relative;
         width: clamp(200px, 22vw, 296px);
         aspect-ratio: 4 / 1;
         /* The artwork has spare room on its right; this centres what is visible. */
         transform: translateX(3.7%);
       }
-      #zayn-splash .zs-logo img,
-      #zayn-splash .zs-shine {
+      .zayn-splash .zs-logo img,
+      .zayn-splash .zs-shine {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
       }
-      #zayn-splash .zs-mark {
+      .zayn-splash .zs-mark {
         clip-path: inset(0 75% 0 0);
         animation: zs-mark 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
       }
-      #zayn-splash .zs-word {
+      .zayn-splash .zs-word {
         clip-path: inset(0 0 0 25%);
         animation: zs-word 820ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
       }
-      #zayn-splash .zs-shine {
+      .zayn-splash .zs-shine {
         background: linear-gradient(
           105deg,
           rgb(255 255 255 / 0) 38%,
@@ -197,7 +198,7 @@
         mask: url('/img/zaynco-logo-splash.webp') center / 100% 100% no-repeat;
         animation: zs-shine 1100ms ease-in-out 1000ms both;
       }
-      #zayn-splash .zs-bar {
+      .zayn-splash .zs-bar {
         position: relative;
         width: 132px;
         height: 2px;
@@ -206,7 +207,7 @@
         background: #dfe6ef;
         animation: zs-fade 500ms ease 500ms both;
       }
-      #zayn-splash .zs-bar::after {
+      .zayn-splash .zs-bar::after {
         content: '';
         position: absolute;
         inset: 0 auto 0 0;
@@ -259,14 +260,14 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        #zayn-splash *,
-        #zayn-splash *::after {
+        .zayn-splash *,
+        .zayn-splash *::after {
           animation: none !important;
         }
-        #zayn-splash .zs-bar {
+        .zayn-splash .zs-bar {
           display: none;
         }
-        #zayn-splash.is-leaving .zs-inner {
+        .zayn-splash.is-leaving .zs-inner {
           transform: none;
         }
       }
@@ -355,7 +356,7 @@
   </head>
 
   <body>
-    <div id="zayn-splash" aria-hidden="true">
+    <div id="zayn-splash" class="zayn-splash" aria-hidden="true">
       <div class="zs-inner">
         <div class="zs-logo">
           <img class="zs-mark" src="/img/zaynco-logo-splash.webp" alt="" width="512" height="128" />
@@ -371,7 +372,7 @@
         // window.__zayncoSplashDone() after its first render; a cap keeps it from lingering.
         var splash = document.getElementById('zayn-splash');
         var root = document.documentElement;
-        if (window.location.pathname.indexOf('/admin') === 0) {
+        if (/^\/(bossman|admin)(\/|$)/.test(window.location.pathname)) {
           splash.remove();
           window.__zayncoSplashDone = function () {};
           return;
