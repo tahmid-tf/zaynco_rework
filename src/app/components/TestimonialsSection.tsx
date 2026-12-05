@@ -14,11 +14,11 @@ interface Testimonial {
 
 function TestimonialCard({ item }: { item: Testimonial }) {
   return (
-    <article className="home-testimonial-card w-[320px] sm:w-[410px] p-6 sm:p-7 home-rounded relative overflow-hidden flex-shrink-0 flex flex-col justify-between group transition-all duration-300">
+    <article className="home-testimonial-card w-[320px] sm:w-[410px] p-6 sm:p-7 home-rounded relative overflow-hidden flex-shrink-0 flex flex-col justify-between group">
       <div className="relative z-10">
         {item.rating > 0 && (
           <div
-            className="flex items-center gap-1 mb-4"
+            className="home-testimonial-stars flex items-center gap-1 mb-4"
             role="img"
             aria-label={`${item.rating} out of 5 stars`}
           >
@@ -53,7 +53,7 @@ function TestimonialCard({ item }: { item: Testimonial }) {
             decoding="async"
             width="40"
             height="40"
-            className="w-10 h-10 rounded-full object-cover flex-shrink-0 border"
+            className="home-testimonial-avatar w-10 h-10 rounded-full object-cover flex-shrink-0 border"
             style={{ borderColor: 'var(--home-line)' }}
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).style.display = 'none';
@@ -61,7 +61,7 @@ function TestimonialCard({ item }: { item: Testimonial }) {
           />
         ) : (
           <div
-            className="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center font-display text-sm font-bold border"
+            className="home-testimonial-avatar w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center font-display text-sm font-bold border"
             style={{
               background: 'var(--home-paper-alt)',
               color: 'var(--home-accent-text)',

@@ -33,6 +33,7 @@ import {
   Compass,
   Eye,
   Globe,
+  Handshake,
   Layers,
   Mail,
   MapPin,
@@ -41,6 +42,7 @@ import {
   MoveRight,
   PanelsTopLeft,
   Pause,
+  Repeat2,
   Phone,
   Play,
   Rocket,
@@ -301,6 +303,15 @@ const HOME_SERVICE_ICONS = new Map<string, LucideIcon>([
   ['offshore-staff-augmentation', UsersRound],
   ['staff-augmentation', UsersRound],
 ]);
+
+// Outline icons for the About values; unknown CMS values fall back to a badge.
+const VALUE_ICONS: Record<string, LucideIcon> = {
+  transparency: Eye,
+  persistence: Repeat2,
+  'mutual trust': Handshake,
+  trust: Handshake,
+  integrity: ShieldCheck,
+};
 
 const DEFAULT_HERO_TITLE = ['We Architect'];
 const DEFAULT_ROTATING_LINES: Array<{ text: string }> = [
@@ -1583,21 +1594,23 @@ export function HomePage() {
 
       <section id="about" className="home-section home-about" aria-labelledby="home-about-title">
         <div className="home-wrap home-split">
-          <figure ref={entranceRef} className="home-about-image">
-            <img
-              src={about?.image || '/img/home-about.webp'}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption>
-              <Globe size={22} aria-hidden="true" />
-              <div>
-                <strong>{about?.card?.title || 'Global-First Operations'}</strong>
-                <span>{about?.card?.sub || 'Distributed teams serving clients worldwide'}</span>
-              </div>
-            </figcaption>
-          </figure>
+          <div className="home-about-figure">
+            <figure ref={entranceRef} className="home-about-image">
+              <img
+                src={about?.image || '/img/home-about.webp'}
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>
+                <Globe size={22} aria-hidden="true" />
+                <div>
+                  <strong>{about?.card?.title || 'Global-First Operations'}</strong>
+                  <span>{about?.card?.sub || 'Distributed teams serving clients worldwide'}</span>
+                </div>
+              </figcaption>
+            </figure>
+          </div>
           <div ref={entranceRef} className="home-about-copy">
             <SectionLabel>{about?.label || 'About Zaynco'}</SectionLabel>
             <h2 id="home-about-title">
@@ -1624,12 +1637,17 @@ export function HomePage() {
             <ul className="home-values">
               {(
                 about?.value_chips ?? ['Transparency', 'Persistence', 'Mutual Trust', 'Integrity']
-              ).map((value, index) => (
-                <li key={value} style={{ '--home-stagger': index } as React.CSSProperties}>
-                  <Check size={14} aria-hidden="true" />
-                  {value}
-                </li>
-              ))}
+              ).map((value, index) => {
+                const ValueIcon = VALUE_ICONS[value.trim().toLowerCase()] ?? BadgeCheck;
+                return (
+                  <li key={value} style={{ '--home-stagger': index } as React.CSSProperties}>
+                    <span className="home-icon-tile home-value-icon">
+                      <ValueIcon size={18} aria-hidden="true" />
+                    </span>
+                    {value}
+                  </li>
+                );
+              })}
             </ul>
             <ActionLink
               action={{ label: 'Meet Zaynco', url: '/about' }}
@@ -1640,12 +1658,16 @@ export function HomePage() {
         {countryItems.length > 0 && (
           <div className="home-wrap">
             <div ref={entranceRef} className="home-countries">
-              <div>
+              <div className="home-countries-intro">
                 <SectionLabel>{countries?.label || 'Global Footprint'}</SectionLabel>
                 <h3>{countries?.h2 || 'Countries We Worked In'}</h3>
                 <p>
                   {countries?.intro ||
                     'Delivering software and product solutions across international borders.'}
+                </p>
+                <p className="home-countries-count">
+                  <strong>{countryItems.length}</strong>
+                  <span>countries served</span>
                 </p>
               </div>
               <ul>
