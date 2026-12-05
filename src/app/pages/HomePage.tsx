@@ -24,6 +24,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
   BadgeCheck,
+  Building2,
   ChartNoAxesCombined,
   Check,
   CheckCircle2,
@@ -41,10 +42,8 @@ import {
   MoveLeft,
   MoveRight,
   PanelsTopLeft,
-  Pause,
   Repeat2,
   Phone,
-  Play,
   Rocket,
   ScanLine,
   Shapes,
@@ -871,7 +870,6 @@ function HomeWorkCarouselSection({
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [active, setActive] = useState(0);
   const [inView, setInView] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
   const [hoverPaused, setHoverPaused] = useState(false);
   const [focusPaused, setFocusPaused] = useState(false);
   const [interactionPaused, setInteractionPaused] = useState(false);
@@ -891,8 +889,7 @@ function HomeWorkCarouselSection({
   const useGpuMarquee = hasSlides && !prefersReducedMotion;
   const marqueeDurationMs = Math.max(18000, works.length * WORK_MS_PER_CARD);
   const renderedWorks = useGpuMarquee ? [...works, ...works] : works;
-  const shouldPlay =
-    useGpuMarquee && inView && !userPaused && !hoverPaused && !focusPaused && !interactionPaused;
+  const shouldPlay = useGpuMarquee && inView && !hoverPaused && !focusPaused && !interactionPaused;
 
   function pauseBrieflyForInteraction() {
     if (resumeTimer.current !== undefined) {
@@ -1153,21 +1150,6 @@ function HomeWorkCarouselSection({
               onMouseEnter={() => setHoverPaused(true)}
               onMouseLeave={() => setHoverPaused(false)}
             >
-              {!prefersReducedMotion && (
-                <button
-                  className="home-work-control"
-                  type="button"
-                  aria-pressed={userPaused}
-                  aria-label={userPaused ? 'Play project carousel' : 'Pause project carousel'}
-                  onClick={() => setUserPaused((paused) => !paused)}
-                >
-                  {userPaused ? (
-                    <Play size={17} aria-hidden="true" />
-                  ) : (
-                    <Pause size={17} aria-hidden="true" />
-                  )}
-                </button>
-              )}
               <button
                 className="home-work-control"
                 type="button"
@@ -1189,102 +1171,130 @@ function HomeWorkCarouselSection({
             </div>
           )}
         </div>
+      </div>
 
-        <div
-          ref={(node) => {
-            viewportRef.current = node;
-            entranceRef(node);
-          }}
-          className="home-work-viewport"
-          data-reduced-motion={!useGpuMarquee && hasSlides ? 'true' : undefined}
-          tabIndex={hasSlides ? 0 : undefined}
-          onKeyDown={handleTrackKey}
-          onScroll={syncReducedMotionSlide}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerEnd}
-          onPointerCancel={handlePointerEnd}
-          onClickCapture={(event) => {
-            if (!suppressNextClick.current) return;
-            suppressNextClick.current = false;
-            event.preventDefault();
-          }}
+      {/* The slider runs edge to edge; the heading and footer stay on the content grid. */}
+      <div
+        ref={(node) => {
+          viewportRef.current = node;
+          entranceRef(node);
+        }}
+        className="home-work-viewport"
+        data-reduced-motion={!useGpuMarquee && hasSlides ? 'true' : undefined}
+        tabIndex={hasSlides ? 0 : undefined}
+        onKeyDown={handleTrackKey}
+        onScroll={syncReducedMotionSlide}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onClickCapture={(event) => {
+          if (!suppressNextClick.current) return;
+          suppressNextClick.current = false;
+          event.preventDefault();
+        }}
+      >
+        <ul
+          id="home-work-track"
+          ref={track}
+          className="home-work-slides"
+          aria-label="Selected case studies"
         >
-          <ul
-            id="home-work-track"
-            ref={track}
-            className="home-work-slides"
-            aria-label="Selected case studies"
-          >
-            {renderedWorks.map((work, index) => {
-              const isClone = index >= works.length;
-              const titleId = 'home-project-title-' + index;
-              const imageSrc = work.image
-                ? (LEGACY_WORK_IMAGES[work.image] ?? work.image)
-                : WORK_IMAGE_FALLBACK;
-              const tagline =
-                work.tagline &&
-                (work.tagline.length > 100 ? work.tagline.slice(0, 100) + '...' : work.tagline);
+          {renderedWorks.map((work, index) => {
+            const isClone = index >= works.length;
+            const titleId = 'home-project-title-' + index;
+            const imageSrc = work.image
+              ? (LEGACY_WORK_IMAGES[work.image] ?? work.image)
+              : WORK_IMAGE_FALLBACK;
+            const tagline =
+              work.tagline &&
+              (work.tagline.length > 100 ? work.tagline.slice(0, 100) + '...' : work.tagline);
 
-              return (
-                <li
-                  className="home-work-slide"
-                  key={isClone ? `${work.slug}-clone` : work.slug}
-                  aria-hidden={isClone ? true : undefined}
+            return (
+              <li
+                className="home-work-slide"
+                key={isClone ? `${work.slug}-clone` : work.slug}
+                aria-hidden={isClone ? true : undefined}
+              >
+                <Link
+                  to={`/works/${work.slug}`}
+                  className="home-work-project home-rounded"
+                  aria-labelledby={isClone ? undefined : titleId}
+                  tabIndex={isClone ? -1 : undefined}
+                  onMouseEnter={() => {
+                    marqueeAnim.current?.pause();
+                    setHoverPaused(true);
+                  }}
+                  onMouseLeave={() => setHoverPaused(false)}
                 >
-                  <Link
-                    to={`/works/${work.slug}`}
-                    className="home-work-project home-rounded"
-                    aria-labelledby={isClone ? undefined : titleId}
-                    tabIndex={isClone ? -1 : undefined}
-                    onMouseEnter={() => {
-                      marqueeAnim.current?.pause();
-                      setHoverPaused(true);
-                    }}
-                    onMouseLeave={() => setHoverPaused(false)}
-                  >
-                    <div className="home-work-project-image">
-                      <img
-                        src={imageSrc}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        onError={(event) => {
-                          const image = event.currentTarget;
-                          if (image.getAttribute('src') !== WORK_IMAGE_FALLBACK)
-                            image.src = WORK_IMAGE_FALLBACK;
-                        }}
-                      />
+                  <div className="home-work-project-image">
+                    {work.category && (
+                      <span className="home-work-project-category">{work.category}</span>
+                    )}
+                    <img
+                      src={imageSrc}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      onError={(event) => {
+                        const image = event.currentTarget;
+                        if (image.getAttribute('src') !== WORK_IMAGE_FALLBACK)
+                          image.src = WORK_IMAGE_FALLBACK;
+                      }}
+                    />
+                  </div>
+                  <div className="home-work-project-info">
+                    <div>
+                      {work.client && (
+                        <p className="home-work-project-client">
+                          <Building2 size={14} aria-hidden="true" />
+                          <span>{work.client}</span>
+                        </p>
+                      )}
+                      {isClone ? (
+                        <p className="home-work-card-title font-display font-bold">{work.title}</p>
+                      ) : (
+                        <h3 id={titleId} className="home-work-card-title">
+                          {work.title}
+                        </h3>
+                      )}
+                      {tagline && <p className="home-work-project-summary">{tagline}</p>}
                     </div>
-                    <div className="home-work-project-info">
-                      <div>
-                        {work.client && <p className="home-work-project-client">{work.client}</p>}
-                        {isClone ? (
-                          <p className="home-work-card-title font-display font-bold">
-                            {work.title}
-                          </p>
-                        ) : (
-                          <h3 id={titleId} className="home-work-card-title">
-                            {work.title}
-                          </h3>
-                        )}
-                        {tagline && <p className="home-work-project-summary">{tagline}</p>}
-                      </div>
-                      <span className="home-work-project-link">
-                        View Case Study{' '}
-                        <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
+                    <span className="home-work-project-link">
+                      View case study
+                      <span className="home-work-project-arrow" aria-hidden="true">
+                        <ArrowUpRight size={16} />
                       </span>
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="home-wrap">
+        <div className="home-work-footer">
+          {hasSlides && (
+            <div className="home-work-progress" role="group" aria-label="Choose a project">
+              {works.map((work, index) => (
+                <button
+                  key={work.slug}
+                  type="button"
+                  className="home-work-progress-step"
+                  aria-label={'Show ' + work.title}
+                  aria-current={index === active ? 'true' : undefined}
+                  aria-controls="home-work-track"
+                  onClick={() => moveTo(index)}
+                />
+              ))}
+            </div>
+          )}
+          <ActionLink
+            action={{ label: 'Explore all case studies', url: '/works' }}
+            className="home-text-link home-work-browse"
+          />
         </div>
-        <ActionLink
-          action={{ label: 'Explore all case studies', url: '/works' }}
-          className="home-text-link home-work-browse"
-        />
       </div>
     </section>
   );

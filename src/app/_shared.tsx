@@ -1662,26 +1662,42 @@ export function Footer() {
 
           <div className="site-footer__credentials">
             <h2 className="site-footer__heading">Credentials</h2>
-            <div className="site-footer__seal">
-              <img
-                src="/img/basis-member-logo.png"
-                alt="BASIS member"
-                width="170"
-                height="57"
-                loading="lazy"
-                decoding="async"
-                className="zs-certificates"
-              />
-              <img
-                src="/img/duns-registered-seal.png"
-                alt="Dun & Bradstreet D-U-N-S Registered"
-                width="113"
-                height="132"
-                loading="lazy"
-                decoding="async"
-                className="zs-certificates"
-              />
-            </div>
+            <ul className="site-footer__seals">
+              <li>
+                <span className="site-footer__seal-logo">
+                  <img
+                    src="/img/basis-member-logo.png"
+                    alt="BASIS member"
+                    width="170"
+                    height="57"
+                    loading="lazy"
+                    decoding="async"
+                    className="zs-certificates"
+                  />
+                </span>
+                <span className="site-footer__seal-text">
+                  <strong>BASIS Member</strong>
+                  <span>Bangladesh Association of Software &amp; Information Services</span>
+                </span>
+              </li>
+              <li>
+                <span className="site-footer__seal-logo">
+                  <img
+                    src="/img/duns-registered-seal.png"
+                    alt="Dun & Bradstreet D-U-N-S Registered"
+                    width="113"
+                    height="132"
+                    loading="lazy"
+                    decoding="async"
+                    className="zs-certificates"
+                  />
+                </span>
+                <span className="site-footer__seal-text">
+                  <strong>D-U-N-S® Registered</strong>
+                  <span>Dun &amp; Bradstreet · 66-731-2434</span>
+                </span>
+              </li>
+            </ul>
           </div>
         </div>
 

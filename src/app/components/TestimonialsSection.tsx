@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefCallback } from 'react';
-import { Pause, Play, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 
 interface Testimonial {
   id: string;
@@ -87,7 +87,6 @@ function TestimonialCard({ item }: { item: Testimonial }) {
 
 export function TestimonialsSection({ entranceRef }: { entranceRef?: RefCallback<HTMLElement> }) {
   const [items, setItems] = useState<Testimonial[]>([]);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -130,32 +129,12 @@ export function TestimonialsSection({ entranceRef }: { entranceRef?: RefCallback
             <p className="text-[var(--home-muted)] text-sm sm:text-base leading-relaxed">
               Verified perspectives from founders and engineering leaders we partner with worldwide.
             </p>
-            <button
-              type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-pressed={paused}
-              aria-label={
-                paused ? 'Resume client feedback carousel' : 'Pause client feedback carousel'
-              }
-              className="inline-flex items-center gap-2 px-3.5 py-2 home-rounded text-xs font-mono-z uppercase tracking-wider flex-shrink-0 cursor-pointer transition-colors duration-200 border border-[var(--home-line)] hover:border-[var(--home-blue)]"
-              style={{
-                background: 'var(--home-paper)',
-                color: 'var(--home-text)',
-              }}
-            >
-              {paused ? (
-                <Play size={13} aria-hidden="true" />
-              ) : (
-                <Pause size={13} aria-hidden="true" />
-              )}
-              {paused ? 'Play' : 'Pause'}
-            </button>
           </div>
         </div>
       </div>
 
       {/* Dual-row opposing marquee */}
-      <div className={`relative w-full space-y-5${paused ? ' home-testimonials-paused' : ''}`}>
+      <div className="relative w-full space-y-5">
         <div className="marquee-container home-testimonials-row">
           <div className="marquee-track-ltr home-testimonials-track items-stretch">
             {row1Items.map((item, idx) => (

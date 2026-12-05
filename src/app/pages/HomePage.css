@@ -1523,15 +1523,6 @@ a:focus-visible .home-feature-card {
   gap: 8px;
 }
 
-.home-work-position {
-  margin-inline-end: 6px;
-  color: var(--home-muted);
-  font-family: var(--home-body);
-  font-size: 0.82rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .home-work-control {
   display: grid;
   width: 46px;
@@ -1562,15 +1553,6 @@ a:focus-visible .home-feature-card {
 
 .home-work-viewport {
   overflow-x: clip;
-  margin: -4px;
-  padding: 4px;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 12px,
-    #000 calc(100% - 18px),
-    transparent
-  );
 }
 
 .home-work-slides {
@@ -1588,7 +1570,8 @@ a:focus-visible .home-feature-card {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   overscroll-behavior-inline: contain;
-  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
+  padding-inline: var(--home-gutter);
+  scroll-padding-inline: var(--home-gutter);
 }
 
 .home-work-viewport[data-reduced-motion='true']::-webkit-scrollbar {
@@ -1603,7 +1586,8 @@ a:focus-visible .home-feature-card {
 
 .home-work-slide {
   min-width: 0;
-  flex: 0 0 clamp(290px, 31vw, 420px);
+  flex: 0 0 clamp(300px, 30vw, 470px);
+  padding-block: 6px 12px;
   scroll-snap-align: start;
 }
 
@@ -1615,56 +1599,60 @@ a:focus-visible .home-feature-card {
   flex-basis: 100%;
 }
 
+/* Case study card: a framed image, then client, title, summary and a ruled footer. */
 .home-work-project {
+  position: relative;
   display: flex;
   height: 100%;
   flex-direction: column;
-  overflow: hidden;
+  padding: 8px;
   border: 1px solid var(--home-line);
   background: var(--home-card);
   color: var(--home-text);
   text-decoration: none;
-  transition: border-color 180ms ease;
+  transition:
+    border-color 220ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .home-work-project:is(:hover, :focus-visible) {
-  border-color: var(--home-control-line);
+  border-color: var(--home-hover-line);
 }
 
 .home-work-project:focus-visible {
-  outline-offset: -3px;
+  outline-offset: 3px;
 }
 
 .home-work-project-image {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-bottom: 1px solid var(--home-rule);
-  background: var(--home-line);
+  border-radius: 6px;
+  background: var(--home-tint);
 }
 
 .home-work-project-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .home-work-project:hover img {
-    transform: scale(1.04);
-  }
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .home-work-project-category {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 3px 8px;
-  background: var(--home-paper);
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  padding: 5px 10px;
+  border: 1px solid rgb(255 255 255 / 0.5);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.88);
+  backdrop-filter: blur(8px);
   color: var(--home-text);
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
@@ -1673,22 +1661,38 @@ a:focus-visible .home-feature-card {
   flex: 1;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
-  padding: clamp(14px, 1.5vw, 18px);
+  gap: 18px;
+  padding: clamp(14px, 1.4vw, 18px) clamp(8px, 1vw, 12px) 6px;
 }
 
 .home-work-project-client {
-  margin-bottom: 3px;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
   color: var(--home-muted);
-  font-size: 0.76rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.home-work-project-client svg {
+  flex-shrink: 0;
+  color: var(--home-accent-text);
+}
+
+.home-work-project-client span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .zayn-home .home-work-card-title {
-  font-size: clamp(1.06rem, 1.35vw, 1.28rem);
-  line-height: 1.2;
+  font-size: clamp(1.08rem, 1.35vw, 1.3rem);
+  line-height: 1.25;
   text-wrap: pretty;
   overflow-wrap: anywhere;
+  transition: color 200ms ease;
 }
 
 .home-work-project:is(:hover, :focus-visible) .home-work-card-title {
@@ -1698,26 +1702,127 @@ a:focus-visible .home-feature-card {
 .home-work-project-summary {
   display: -webkit-box;
   max-width: 64ch;
-  margin-top: 5px;
+  margin-top: 8px;
   overflow: hidden;
   color: var(--home-muted);
-  font-size: 0.86rem;
-  line-height: 1.48;
+  font-size: 0.88rem;
+  line-height: 1.55;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .home-work-project-link {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--home-line);
   color: var(--home-accent-text);
   font-size: 0.86rem;
-  font-weight: 700;
+  font-weight: 600;
+}
+
+.home-work-project-arrow {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--home-line);
+  border-radius: 50%;
+  background: var(--home-paper);
+  color: var(--home-blue);
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-work-project:is(:hover, :focus-visible) .home-work-project-arrow {
+  --home-icon-stroke: currentColor;
+  border-color: transparent;
+  background: var(--home-button-fill);
+  color: #fff;
+  transform: rotate(45deg);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-work-project:hover {
+    transform: translateY(-4px);
+  }
+
+  .home-work-project:hover img {
+    transform: scale(1.05);
+  }
+}
+
+/* Progress: one segment per project, the current one filled with the brand sweep. */
+.home-work-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  margin-top: clamp(10px, 1.5vw, 18px);
+}
+
+.home-work-progress {
+  display: flex;
+  flex: 1 1 260px;
+  max-width: 420px;
+  gap: 6px;
+}
+
+.home-work-progress-step {
+  position: relative;
+  height: 24px;
+  flex: 1;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.home-work-progress-step::before {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--home-line);
+  transform: translateY(-50%);
+  transition: background-color 200ms ease;
+}
+
+.home-work-progress-step::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--home-gradient);
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-work-progress-step:hover::before {
+  background: var(--home-hover-line);
+}
+
+.home-work-progress-step[aria-current='true']::after {
+  transform: translateY(-50%) scaleX(1);
+}
+
+.home-work-progress-step:focus-visible {
+  outline: 2px solid var(--home-blue);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .home-work-browse {
-  margin-top: 13px;
+  margin-top: 0;
 }
 
 @media (max-width: 639px) {
@@ -1725,8 +1830,14 @@ a:focus-visible .home-feature-card {
     flex-basis: clamp(265px, 80vw, 330px);
   }
 
-  .home-work-project-image {
-    aspect-ratio: 16 / 9;
+  .home-work-progress {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-work-progress-step::after {
+    transition: none;
   }
 }
 
@@ -2882,10 +2993,6 @@ a:focus-visible .home-feature-card {
 .home-testimonials-track {
   will-change: transform;
   animation-duration: 75s;
-}
-
-.home-testimonials-paused .home-testimonials-track {
-  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
