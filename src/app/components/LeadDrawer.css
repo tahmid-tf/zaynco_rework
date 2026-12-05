@@ -1,0 +1,192 @@
+/* Project inquiry drawer: light brand design, rendered outside the page layout. */
+.lead-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: flex-end;
+  color: var(--home-text);
+  font-family: var(--home-body);
+}
+
+.lead-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(11 26 51 / 0.42);
+  backdrop-filter: blur(4px);
+}
+
+.lead-drawer-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  max-width: 520px;
+  height: 100%;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid var(--home-line);
+  background: var(--home-paper, #fff);
+  box-shadow: -24px 0 60px -30px rgb(11 26 51 / 0.45);
+}
+
+.lead-drawer-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px clamp(20px, 5vw, 36px) 22px;
+  border-bottom: 1px solid var(--home-line);
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(10px);
+}
+
+.lead-drawer-header::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--home-gradient);
+  content: '';
+}
+
+.lead-drawer-header .home-kicker {
+  margin-bottom: 10px;
+}
+
+.lead-drawer-header h2 {
+  color: var(--home-text);
+  font-size: clamp(1.5rem, 3vw, 1.85rem);
+  font-weight: 700;
+  letter-spacing: -0.024em;
+  line-height: 1.15;
+}
+
+.lead-drawer-intro {
+  margin-top: 8px;
+  color: var(--home-muted);
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.lead-drawer-close {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--home-line);
+  border-radius: 50%;
+  background: var(--home-paper, #fff);
+  color: var(--home-text);
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.lead-drawer-close:hover {
+  border-color: transparent;
+  background: var(--home-button-fill);
+  color: #fff;
+}
+
+.lead-drawer-close:focus-visible {
+  outline: 2px solid var(--home-blue);
+  outline-offset: 2px;
+}
+
+.lead-drawer-body {
+  flex: 1;
+  padding: 26px clamp(20px, 5vw, 36px) 32px;
+}
+
+.lead-drawer-form .lead-drawer-submit {
+  justify-self: stretch;
+  margin-top: 4px;
+}
+
+.lead-drawer-submit:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.lead-drawer-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgb(255 255 255 / 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: lead-drawer-spin 800ms linear infinite;
+}
+
+@keyframes lead-drawer-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lead-drawer-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--home-muted);
+  font-size: 0.82rem;
+}
+
+.lead-drawer-note svg {
+  flex-shrink: 0;
+  stroke: var(--home-icon-stroke, url(#home-brand-stroke) var(--home-accent-text));
+}
+
+.lead-drawer-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 40px;
+  text-align: center;
+}
+
+.lead-drawer-success-icon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 18px;
+  place-items: center;
+  border: 1px solid #bfe3cf;
+  border-radius: 50%;
+  background: #ecf8f1;
+  color: #15803d;
+}
+
+.lead-drawer-success h3 {
+  color: var(--home-text);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.lead-drawer-success p {
+  max-width: 360px;
+  margin: 10px auto 24px;
+  color: var(--home-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 479px) {
+  .lead-drawer-form .home-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lead-drawer-spinner {
+    animation-duration: 2s;
+  }
+}

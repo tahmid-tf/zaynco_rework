@@ -141,8 +141,14 @@ export function Root() {
         if (data.themeBorderColor) root.style.setProperty('--border', data.themeBorderColor);
 
         // Typography overrides
-        if (data.themeFontHeading) root.style.setProperty('--font-display', data.themeFontHeading);
-        if (data.themeFontBody) root.style.setProperty('--font-body', data.themeFontBody);
+        // Keep the loaded brand fonts as fallbacks so an unloaded CMS font never drops to serif.
+        if (data.themeFontHeading)
+          root.style.setProperty(
+            '--font-display',
+            `${data.themeFontHeading}, 'Plus Jakarta Sans', 'Inter', sans-serif`,
+          );
+        if (data.themeFontBody)
+          root.style.setProperty('--font-body', `${data.themeFontBody}, 'Inter', sans-serif`);
 
         if (data.fontSizeBase) root.style.setProperty('--font-size', data.fontSizeBase);
         if (data.fontSizeH1) root.style.setProperty('--text-size-h1', data.fontSizeH1);

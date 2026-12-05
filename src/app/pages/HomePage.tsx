@@ -59,6 +59,7 @@ import { TestimonialsSection as TestimonialsSectionBase } from '../components/Te
 import { Turnstile } from '../components/Turnstile';
 import { useLeadSubmit } from '../lib/useLeadSubmit';
 import { getTechLogo } from './techLogos';
+import { fitLogo, getLogoBounds, type LogoBounds } from '../lib/logoBounds';
 import './HomePage.css';
 
 type Action = { label?: string; url?: string };
@@ -452,6 +453,64 @@ function ActionLink({
   );
 }
 
+// Desktop sizing for logos: a square mark is about baseHeight tall, wordmarks scale down gently.
+const TECH_LOGO_FIT = { baseHeight: 36, maxWidth: 118, maxHeight: 36 };
+
+function formatCategoryLabel(label: string) {
+  // Short acronyms from the CMS ("Ai") read as acronyms.
+  return label.length <= 2 ? label.toUpperCase() : label;
+}
+
+function TechLogoImage({ src, name }: { src: string; name: string }) {
+  const [bounds, setBounds] = useState<LogoBounds | null | undefined>(undefined);
+
+  useEffect(() => {
+    let active = true;
+    setBounds(undefined);
+    void getLogoBounds(src).then((result) => {
+      if (active) setBounds(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, [src]);
+
+  if (!bounds) {
+    return (
+      <img
+        src={src}
+        alt={name}
+        className="home-tech-logo-fallback"
+        data-pending={bounds === undefined ? '' : undefined}
+        loading="lazy"
+        decoding="async"
+      />
+    );
+  }
+
+  // Crop to the visible box, then scale that box to the shared optical size.
+  const box = fitLogo(bounds, TECH_LOGO_FIT);
+  const imageWidth = box.width / bounds.width;
+  const imageHeight = box.height / bounds.height;
+  return (
+    <span
+      className="home-tech-logo"
+      style={
+        {
+          '--logo-w': `${box.width.toFixed(1)}px`,
+          '--logo-h': `${box.height.toFixed(1)}px`,
+          '--img-w': `${imageWidth.toFixed(1)}px`,
+          '--img-h': `${imageHeight.toFixed(1)}px`,
+          '--img-x': `${(-bounds.x * imageWidth).toFixed(1)}px`,
+          '--img-y': `${(-bounds.y * imageHeight).toFixed(1)}px`,
+        } as React.CSSProperties
+      }
+    >
+      <img src={src} alt={name} loading="lazy" decoding="async" />
+    </span>
+  );
+}
+
 function TechnologyStackSection({
   copy,
   items,
@@ -506,67 +565,68 @@ function TechnologyStackSection({
               'The frameworks and tools we use to build secure, high-performance platforms.'}
           </p>
         </div>
-        <div
-          className="flex flex-wrap justify-center gap-2 mb-10"
-          role="group"
-          aria-label="Filter technologies"
-        >
-          {filters.map((filter) => {
-            const isActive = currentFilter === filter.id;
-            return (
-              <button
-                key={filter.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setActive(filter.id)}
-                className="home-tech-filter relative px-4 py-2 home-rounded font-mono-z text-[0.62rem] uppercase tracking-wider cursor-pointer"
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="home-tech-filter-pill"
-                    className="home-tech-filter-pill"
-                    transition={{ type: 'spring', stiffness: 520, damping: 42, mass: 0.9 }}
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative">{filter.label}</span>
-              </button>
-            );
-          })}
+        <div ref={entranceRef} className="home-tech-menu-wrap">
+          <div className="home-tech-menu" role="group" aria-label="Filter technologies">
+            {filters.map((filter) => {
+              const isActive = currentFilter === filter.id;
+              const count =
+                filter.id === 'all'
+                  ? technologies.length
+                  : technologies.filter((item) => item.categories.includes(filter.id)).length;
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  aria-controls="home-tech-results"
+                  onClick={(event) => {
+                    setActive(filter.id);
+                    // On narrow screens the menu scrolls; keep the chosen tab fully visible.
+                    event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                  }}
+                  className="home-tech-filter"
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="home-tech-filter-pill"
+                      className="home-tech-filter-pill"
+                      transition={{ type: 'spring', stiffness: 520, damping: 42, mass: 0.9 }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="home-tech-filter-label">
+                    {formatCategoryLabel(filter.label)}
+                  </span>
+                  <span className="home-tech-filter-count" aria-hidden="true">
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div
-          key={currentFilter}
-          id="home-tech-results"
-          ref={entranceRef}
-          className="flex flex-wrap justify-center gap-2.5 sm:gap-3.5"
-        >
+        <p className="sr-only" aria-live="polite">
+          Showing {filtered.length} technologies
+        </p>
+        <ul key={currentFilter} id="home-tech-results" className="home-tech-grid">
           {filtered.map((tech, index) => (
-            <div
+            <li
               key={tech.name}
-              className="home-tech-card w-[108px] h-[48px] sm:w-[154px] sm:h-[58px] flex items-center justify-center home-rounded p-2 sm:p-2.5 flex-shrink-0 bg-white border border-[var(--home-line)] overflow-hidden group transition-all duration-200 hover:border-[var(--home-blue)]"
-              style={{ animationDelay: `${Math.min(index, 12) * 16}ms` }}
+              className="home-tech-card"
+              title={tech.name}
+              style={{ animationDelay: `${Math.min(index, 14) * 18}ms` }}
             >
               {tech.logo ? (
-                <img
-                  src={tech.logo}
-                  alt={tech.name}
-                  title={tech.name}
-                  className="max-w-[90%] max-h-[88%] object-contain scale-[1.38] transition-transform duration-200 group-hover:scale-[1.46]"
-                  loading="lazy"
-                  decoding="async"
-                />
+                <TechLogoImage src={tech.logo} name={tech.name} />
               ) : (
-                <span
-                  className="w-[90%] h-[88%] flex items-center justify-center [&>svg]:w-full [&>svg]:h-full scale-[1.25]"
-                  style={{ color: tech.color }}
-                  title={tech.name}
-                >
+                <span className="home-tech-icon" style={{ color: tech.color }}>
                   {getTechLogo(tech.name, tech.color || '#1a56c0')}
+                  <span className="sr-only">{tech.name}</span>
                 </span>
               )}
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
@@ -1401,82 +1461,68 @@ export function HomePage() {
         )}
       </section>
 
-      <section id="services" className="home-section" aria-labelledby="home-services-title">
-        <div className="home-wrap">
-          <div ref={entranceRef} className="home-section-head">
-            <div>
-              <SectionLabel>{serviceCopy?.label || 'What We Do'}</SectionLabel>
-              <h2 id="home-services-title">
-                {getSectionTitle(serviceCopy?.h2_lines, 'Services That Move Businesses Forward')}
-              </h2>
-            </div>
-            <div>
-              <p>
-                {serviceCopy?.desc ||
-                  'End-to-end digital solutions, from strategy through execution.'}
+      <section
+        id="services"
+        className="home-section home-services"
+        aria-labelledby="home-services-title"
+      >
+        <div className="home-wrap home-services-layout">
+          <div ref={entranceRef} className="home-services-intro">
+            <SectionLabel>{serviceCopy?.label || 'What We Do'}</SectionLabel>
+            <h2 id="home-services-title">
+              {getSectionTitle(serviceCopy?.h2_lines, 'Services That Move Businesses Forward')}
+            </h2>
+            <p>
+              {serviceCopy?.desc ||
+                'End-to-end digital solutions, from strategy through execution.'}
+            </p>
+            <ActionLink
+              action={{ label: serviceCopy?.link_label || 'View all services', url: '/services' }}
+              className="home-text-link"
+            />
+            <div className="home-services-cta">
+              <p className="home-services-cta-count">
+                <strong>{String(currentServices.length).padStart(2, '0')}</strong>
+                <span>specialist services under one delivery team</span>
               </p>
-              <ActionLink
-                action={{ label: serviceCopy?.link_label || 'View all services', url: '/services' }}
-                className="home-text-link"
-              />
+              <p>Not sure which service fits? Tell us what you are building and we will map it.</p>
+              <button
+                className="home-button home-button-accent"
+                type="button"
+                onClick={() => openLeadDrawer()}
+              >
+                Start your project{' '}
+                <MoveRight className="home-action-arrow" size={18} aria-hidden="true" />
+              </button>
             </div>
           </div>
-          <div className="home-service-entrances grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {currentServices.map((service) => {
+          <ol className="home-service-entrances home-services-list">
+            {currentServices.map((service, index) => {
               const Icon = HOME_SERVICE_ICONS.get(service.slug) ?? Globe;
               return (
-                <Link
-                  key={service.slug}
-                  ref={entranceRef}
-                  to={'/services/' + service.slug}
-                  className="block h-full no-underline text-inherit home-rounded focus-visible:outline-2"
-                >
-                  <div
-                    className="home-feature-card relative home-rounded p-6 group overflow-hidden h-full flex flex-col justify-between transition-all duration-300"
-                    style={
-                      {
-                        '--service-accent': 'var(--home-accent-text)',
-                      } as React.CSSProperties
-                    }
-                  >
-                    <div className="relative z-10">
-                      <div className="flex items-start justify-between gap-3 mb-6">
-                        <span className="home-icon-tile w-12 h-12">
-                          <Icon size={22} aria-hidden="true" />
-                        </span>
-                        <ArrowUpRight
-                          size={17}
-                          aria-hidden="true"
-                          className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                          style={{ color: 'var(--home-text)' }}
-                        />
-                      </div>
-
-                      <h3 className="home-service-card-title font-display font-bold mb-2.5 transition-colors duration-200">
-                        {service.title}
-                      </h3>
-                      <p
-                        className="text-[0.875rem] leading-relaxed mb-6"
-                        style={{ color: 'var(--home-muted)', lineHeight: '1.6' }}
-                      >
-                        {service.tagline || service.shortDesc || service.short_desc}
-                      </p>
-                    </div>
-
-                    <div
-                      className="relative z-10 flex items-center gap-1.5 font-mono-z text-[0.65rem] uppercase tracking-widest pt-4 group-hover:gap-2.5 transition-all duration-200"
-                      style={{
-                        borderTop: '1px solid var(--home-rule, var(--home-line))',
-                        color: 'var(--home-text)',
-                      }}
-                    >
-                      Explore Service <MoveRight size={16} aria-hidden="true" />
-                    </div>
-                  </div>
-                </Link>
+                <li key={service.slug} ref={entranceRef}>
+                  <Link to={'/services/' + service.slug} className="home-service-item">
+                    <span className="home-service-item-head">
+                      <span className="home-icon-tile home-service-item-icon">
+                        <Icon size={22} aria-hidden="true" />
+                      </span>
+                      <span className="home-service-item-num" aria-hidden="true">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                    </span>
+                    <h3 className="home-service-card-title">{service.title}</h3>
+                    <p>{service.tagline || service.shortDesc || service.short_desc}</p>
+                    <span className="home-service-item-foot">
+                      Explore service
+                      <span className="home-service-item-arrow">
+                        <ArrowUpRight size={16} aria-hidden="true" />
+                      </span>
+                    </span>
+                  </Link>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </div>
       </section>
 

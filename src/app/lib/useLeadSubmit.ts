@@ -35,5 +35,10 @@ export function useLeadSubmit() {
     }
   }, []);
 
-  return { state, errors, submit };
+  const reset = useCallback(() => {
+    setState('idle');
+    setErrors(null);
+  }, []);
+
+  return { state, errors, submit, reset };
 }
