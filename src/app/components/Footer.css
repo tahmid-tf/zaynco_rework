@@ -635,3 +635,51 @@
     transform: none;
   }
 }
+
+/* The footer button's sheen, shared by every public button. */
+.zayn-light-layout
+  :is(
+    .home-button,
+    .home-nav-cta,
+    .home-nav-mobile-cta,
+    .nav-dropdown__feature-button,
+    .products-card-action
+  ) {
+  position: relative;
+  overflow: hidden;
+}
+
+.zayn-light-layout
+  :is(
+    .home-button,
+    .home-nav-cta,
+    .home-nav-mobile-cta,
+    .nav-dropdown__feature-button,
+    .products-card-action
+  )::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.28), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+
+/* White buttons need a tinted sheen to show. */
+.zayn-light-layout .home-button-outline::after {
+  background: linear-gradient(100deg, transparent, rgb(35 118 237 / 0.16), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zayn-light-layout
+    :is(
+      .home-button:not(:disabled),
+      .home-nav-cta,
+      .home-nav-mobile-cta,
+      .nav-dropdown__feature-button,
+      .products-card-action
+    ):hover::after {
+    animation: site-footer-sheen 760ms ease;
+  }
+}

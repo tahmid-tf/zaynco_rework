@@ -37,7 +37,6 @@ import {
   Layers,
   Mail,
   MapPin,
-  MoveDown,
   MoveLeft,
   MoveRight,
   PanelsTopLeft,
@@ -1538,15 +1537,6 @@ export function HomePage() {
                 />
               </div>
             </div>
-          </div>
-          <div className="home-hero-controls">
-            <a
-              href="#services"
-              className="home-hero-control home-hero-scroll"
-              aria-label="Skip to services"
-            >
-              <MoveDown size={18} aria-hidden="true" />
-            </a>
           </div>
         </div>
         {stats.length > 0 && (

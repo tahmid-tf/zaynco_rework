@@ -578,33 +578,6 @@
   content: '';
 }
 
-.home-hero-controls {
-  position: absolute;
-  right: max(var(--home-gutter), (100% - var(--home-max)) / 2);
-  bottom: 26px;
-  z-index: 1;
-  display: flex;
-  gap: 8px;
-}
-
-.home-hero-control {
-  display: grid;
-  width: 46px;
-  height: 46px;
-  place-items: center;
-  border: 1px solid var(--home-control-line);
-  border-radius: 50%;
-  background: var(--home-paper);
-  color: var(--home-text);
-  cursor: pointer;
-}
-
-.home-hero-control:hover {
-  border-color: var(--home-accent-text);
-  background: var(--home-paper);
-  color: var(--home-accent-text);
-}
-
 .home-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3709,14 +3682,6 @@ a:focus-visible .home-feature-card {
     font-size: 0.85rem;
   }
 
-  .home-hero-controls {
-    bottom: 13px;
-  }
-
-  .home-hero-scroll {
-    display: none;
-  }
-
   .home-stats > div {
     padding-inline: 8px;
   }
@@ -3876,7 +3841,6 @@ a:focus-visible .home-feature-card {
   .home-step-marker,
 .zayn-light-layout .home-principle-trigger[data-state='open'] .home-principle-icon,
 .zayn-light-layout .home-work-control:not([aria-disabled='true']):is(:hover, :focus-visible),
-.zayn-light-layout .home-hero-control:hover,
 .zayn-light-layout .site-footer__socials a:hover {
   --home-icon-stroke: currentColor;
   border-color: transparent;
