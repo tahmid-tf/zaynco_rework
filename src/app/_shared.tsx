@@ -1595,15 +1595,17 @@ export function Footer() {
 
   return (
     <footer className="site-footer">
+      <div className="site-footer__backdrop" aria-hidden="true" />
       <div className="site-footer__wrap">
         <div className="site-footer__intro">
           <div className="site-footer__brand">
             <Link to="/" className="site-footer__logo">
-              <img src={logoDark} alt="Zaynco home" width="128" height="32" loading="lazy" />
+              <img src={logoWhite} alt="Zaynco home" width="128" height="32" loading="lazy" />
             </Link>
             <p className="site-footer__tagline">{tagline}</p>
           </div>
           <div className="site-footer__contact">
+            <p className="site-footer__prompt">Have a project in mind?</p>
             <Link to="/brief" className="site-footer__project">
               Start a Project <ArrowUpRight size={16} aria-hidden="true" />
             </Link>

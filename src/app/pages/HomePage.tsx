@@ -806,18 +806,18 @@ function ContactFormSection({ services }: { services: ServicePreview[] }) {
               required
             />
           </label>
-          {turnstileSiteKey && (
-            <Turnstile siteKey={turnstileSiteKey} onToken={setToken} size="compact" />
-          )}
           {errors && (
             <p className="home-form-error" role="alert">
               {Object.values(errors).join(' ')}
             </p>
           )}
-          <div className="pt-1">
+          <div className="home-contact-submit">
+            {turnstileSiteKey && (
+              <Turnstile siteKey={turnstileSiteKey} onToken={setToken} size="compact" />
+            )}
             <button
               type="submit"
-              className="home-button home-button-accent w-full sm:w-auto"
+              className="home-button home-button-accent"
               disabled={state === 'submitting' || (!!turnstileSiteKey && !token)}
             >
               {state === 'submitting' ? 'Sending…' : 'Send message'}{' '}
@@ -1832,148 +1832,71 @@ export function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-            <div className="lg:col-span-5 flex flex-col gap-5">
-              {/* Direct Contact Channels */}
-              <div
-                className="home-rounded p-6 space-y-3"
-                style={{
-                  background: 'var(--home-card)',
-                  border: '1px solid var(--home-line)',
-                }}
-              >
-                <span
-                  className="font-mono-z text-[0.65rem] uppercase tracking-[0.18em] block mb-2"
-                  style={{ color: 'var(--home-accent-text)' }}
-                >
-                  Direct Channels
-                </span>
-                <a
-                  href={'mailto:' + email}
-                  className="home-channel group flex items-center justify-between gap-3 p-3.5 home-rounded transition-colors duration-200"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="home-icon-tile w-10 h-10">
+            <aside className="lg:col-span-5 home-contact-panel" aria-label="Direct contact">
+              <img
+                src={contact?.image || '/img/home-contact.webp'}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="home-contact-panel-texture"
+              />
+              <p className="home-contact-panel-label">Direct channels</p>
+              <ul className="home-contact-panel-channels">
+                <li>
+                  <a href={'mailto:' + email} className="home-contact-panel-link">
+                    <span className="home-contact-panel-icon">
                       <Mail size={18} aria-hidden="true" />
                     </span>
-                    <div className="min-w-0">
-                      <span
-                        className="block text-[0.7rem] font-mono-z uppercase tracking-wider"
-                        style={{ color: 'var(--home-muted)' }}
-                      >
-                        Email Us
-                      </span>
-                      <strong
-                        className="block text-sm font-semibold truncate"
-                        style={{ color: 'var(--home-text)' }}
-                      >
-                        {email}
-                      </strong>
-                    </div>
-                  </div>
-                  <ArrowUpRight
-                    size={16}
-                    aria-hidden="true"
-                    className="flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    style={{ color: 'var(--home-accent-text)' }}
-                  />
-                </a>
-
-                <a
-                  href={'tel:' + phone.replace(/[^\d+]/g, '')}
-                  className="home-channel group flex items-center justify-between gap-3 p-3.5 home-rounded transition-colors duration-200"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="home-icon-tile w-10 h-10">
+                    <span className="min-w-0">
+                      <span className="home-contact-panel-meta">Email us</span>
+                      <strong>{email}</strong>
+                    </span>
+                    <ArrowUpRight
+                      size={18}
+                      aria-hidden="true"
+                      className="home-contact-panel-arrow"
+                    />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={'tel:' + phone.replace(/[^\d+]/g, '')}
+                    className="home-contact-panel-link"
+                  >
+                    <span className="home-contact-panel-icon">
                       <Phone size={18} aria-hidden="true" />
                     </span>
-                    <div className="min-w-0">
-                      <span
-                        className="block text-[0.7rem] font-mono-z uppercase tracking-wider"
-                        style={{ color: 'var(--home-muted)' }}
-                      >
-                        Call Direct
-                      </span>
-                      <strong
-                        className="block text-sm font-semibold truncate"
-                        style={{ color: 'var(--home-text)' }}
-                      >
-                        {phone}
-                      </strong>
-                    </div>
-                  </div>
-                  <ArrowUpRight
-                    size={16}
-                    aria-hidden="true"
-                    className="flex-shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    style={{ color: 'var(--home-accent-text)' }}
-                  />
-                </a>
-              </div>
-
-              {/* Engineering Hubs */}
-              <div
-                className="home-rounded p-6 space-y-4"
-                style={{
-                  background: 'var(--home-card)',
-                  border: '1px solid var(--home-line)',
-                }}
-              >
-                <span
-                  className="font-mono-z text-[0.65rem] uppercase tracking-[0.18em] block"
-                  style={{ color: 'var(--home-accent-text)' }}
-                >
-                  Engineering Hubs
-                </span>
-                {(contact?.offices ?? DEFAULT_OFFICES).map(({ h, a }) => (
-                  <div key={h} className="flex items-start gap-3">
-                    <span className="home-icon-tile w-9 h-9 mt-0.5">
-                      <MapPin size={16} aria-hidden="true" />
+                    <span className="min-w-0">
+                      <span className="home-contact-panel-meta">Call direct</span>
+                      <strong>{phone}</strong>
                     </span>
-                    <div>
-                      <h3 className="text-sm font-bold" style={{ color: 'var(--home-text)' }}>
-                        {h}
-                      </h3>
-                      <p
-                        className="text-xs leading-relaxed mt-1"
-                        style={{ color: 'var(--home-muted)' }}
-                      >
-                        {a}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    <ArrowUpRight
+                      size={18}
+                      aria-hidden="true"
+                      className="home-contact-panel-arrow"
+                    />
+                  </a>
+                </li>
+              </ul>
 
-              {/* Global Presence Banner */}
-              <div
-                className="relative home-rounded overflow-hidden flex-1 min-h-[168px] flex items-center justify-center p-6"
-                style={{
-                  border: '1px solid var(--home-line)',
-                  background: 'var(--home-paper)',
-                }}
-              >
-                <img
-                  src={contact?.image || '/img/home-contact.webp'}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover opacity-15"
-                />
-                <div className="relative z-10 text-center">
-                  <Globe
-                    size={30}
-                    className="mx-auto mb-2.5 text-[var(--home-accent-text)]"
-                    aria-hidden="true"
-                  />
-                  <div className="font-mono-z text-[0.68rem] uppercase tracking-[0.2em] text-[var(--home-text)]">
-                    Asia · Europe · Worldwide
-                  </div>
-                  <p className="text-xs text-[var(--home-muted)] mt-1">
-                    Cross-border engineering hubs serving clients globally
-                  </p>
-                </div>
-              </div>
-            </div>
+              <p className="home-contact-panel-label">Engineering hubs</p>
+              <ul className="home-contact-panel-offices">
+                {(contact?.offices ?? DEFAULT_OFFICES).map(({ h, a }) => (
+                  <li key={h}>
+                    <MapPin size={18} aria-hidden="true" />
+                    <span>
+                      <strong>{h}</strong>
+                      <span>{a}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <p className="home-contact-panel-foot">
+                <Globe size={16} aria-hidden="true" />
+                Asia · Europe · Worldwide
+              </p>
+            </aside>
 
             <div className="lg:col-span-7">
               <ContactForm services={currentServices} />
