@@ -179,7 +179,7 @@
 .home-kicker {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
   margin-bottom: 16px;
   color: var(--home-accent-text);
   font-size: 0.72rem;
@@ -189,13 +189,33 @@
   text-transform: uppercase;
 }
 
-.home-kicker::before {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
-  border-radius: 50%;
+/* Section labels lead with a short rule; centred labels get a matching rule on each side. */
+.home-kicker::before,
+.home-kicker::after {
+  width: 26px;
+  height: 1.5px;
+  flex: 0 0 26px;
+  border-radius: 2px;
   background: currentColor;
   content: '';
+}
+
+.home-kicker::after {
+  display: none;
+}
+
+:is(
+    .home-hero,
+    .home-centered-hero,
+    .legal-hero,
+    .brief-hero,
+    .products-hero,
+    .detail-hero-copy,
+    .profile-cta,
+    .services-cta
+  )
+  .home-kicker::after {
+  display: block;
 }
 
 .home-actions {
@@ -3863,7 +3883,16 @@ a:focus-visible .home-feature-card {
 
 /* Filled accent shapes use the gradient; their borders step aside so no hard edge shows. */
 .zayn-light-layout .home-kicker::before {
-  background: var(--home-gradient);
+  background: linear-gradient(90deg, rgb(35 118 237 / 0.35), #1a56c0);
+}
+
+.zayn-light-layout .home-kicker::after {
+  background: linear-gradient(90deg, #1a56c0, rgb(35 118 237 / 0.35));
+}
+
+/* On the navy footprint panel the rule follows the light label colour. */
+.zayn-light-layout .home-countries .home-kicker::before {
+  background: linear-gradient(90deg, rgb(156 188 242 / 0.35), #9cbcf2);
 }
 
 .zayn-light-layout
