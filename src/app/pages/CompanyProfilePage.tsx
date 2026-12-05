@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CSSProperties, RefCallback } from 'react';
 import { Link, useLocation } from 'react-router';
-import { FileText, ImageIcon, Mail, MoveRight } from 'lucide-react';
+import { ImageIcon, Mail, MoveRight } from 'lucide-react';
 import { SEO } from '../components/seo/SEO';
 import { useCmsPage } from '../lib/cmsPage';
 import { responsiveSrcSet } from '../lib/imageSources';
@@ -375,12 +375,6 @@ export function CompanyProfilePage() {
 
       <section className="home-wrap profile-deck" aria-label={credit}>
         <div ref={entranceRef} className="home-feature-card home-rounded profile-deck-frame">
-          <div className="profile-deck-bar">
-            <span className="home-icon-tile" aria-hidden="true">
-              <FileText size={17} />
-            </span>
-            <p>{credit}</p>
-          </div>
           <div className="profile-deck-content">
             <iframe src={deckUrl} allowFullScreen allow="fullscreen" title={credit} />
           </div>

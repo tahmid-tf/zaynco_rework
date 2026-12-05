@@ -1,15 +1,17 @@
 .contact-hero {
-  display: grid;
-  grid-template-columns: 1.08fr 1fr;
-  align-items: center;
-  gap: clamp(32px, 6vw, 96px);
-  padding-block: calc(var(--home-nav-height) + clamp(40px, 5vw, 80px)) clamp(44px, 5vw, 76px);
+  padding-block: calc(var(--home-nav-height) + clamp(36px, 5.2vw, 76px)) clamp(26px, 3.6vw, 48px);
+  text-align: center;
+}
+
+.contact-hero .home-kicker {
+  justify-content: center;
 }
 
 .contact-hero h1 {
-  font-size: clamp(2.5rem, 5vw, 4.75rem);
-  line-height: 1.02;
+  font-size: clamp(2.4rem, 5.6vw, 4.8rem);
+  line-height: 1.04;
   letter-spacing: -0.026em;
+  overflow-wrap: anywhere;
 }
 
 .contact-hero h1 span {
@@ -19,6 +21,7 @@
 
 .contact-hero h1 span:nth-child(2) {
   width: fit-content;
+  margin-inline: auto;
   padding-bottom: 0.06em;
   background: var(--home-gradient);
   background-clip: text;
@@ -30,7 +33,15 @@
   color: var(--home-accent-text);
 }
 
-.contact-intro > p,
+.contact-intro > p {
+  max-width: 64ch;
+  margin: clamp(16px, 2vw, 24px) auto 0;
+  color: var(--home-muted);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
 .contact-success p {
   max-width: 61ch;
   color: var(--home-muted);
@@ -39,9 +50,8 @@
 }
 
 .contact-direct {
-  border-top: 1px solid var(--home-rule);
-  margin-top: 20px;
-  padding-top: 14px;
+  max-width: 600px;
+  margin: clamp(24px, 3vw, 36px) auto 0;
 }
 
 .zayn-contact .contact-direct h2 {
@@ -62,6 +72,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-top: 10px;
+  text-align: left;
 }
 
 .zayn-contact .contact-direct-card {
@@ -489,12 +500,8 @@
 }
 
 @media (max-width: 860px) {
-  .contact-hero,
   .contact-layout {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .contact-hero {
-    gap: 20px;
   }
   .contact-offices {
     position: static;

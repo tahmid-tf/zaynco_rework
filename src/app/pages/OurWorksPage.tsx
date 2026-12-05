@@ -520,8 +520,6 @@ export function OurWorksPage() {
     currentCategory === 'All'
       ? studies
       : studies.filter((study) => categoryName(study.category) === currentCategory);
-  // The first card spans two columns when that still fills the last row of three.
-  const featured = filtered.length >= 4 && (filtered.length + 1) % 3 === 0;
   const clientCount = new Set(studies.map((study) => study.client?.trim()).filter(Boolean)).size;
   const heroStats = [
     { value: studies.length, label: 'Case studies' },
@@ -659,12 +657,7 @@ export function OurWorksPage() {
                   </div>
 
                   {/* Keyed by filter so the new set of cards plays its entrance. */}
-                  <ul
-                    key={currentCategory}
-                    className="works-grid"
-                    data-featured={featured ? '' : undefined}
-                    role="list"
-                  >
+                  <ul key={currentCategory} className="works-grid" role="list">
                     {filtered.map((study) => (
                       <StudyCard
                         key={study.id}

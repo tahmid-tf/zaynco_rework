@@ -130,7 +130,7 @@
 }
 
 .products-card {
-  /* Every package shares the brand blue; the quote card uses the navy end of the logo. */
+  /* Brand-blue defaults (used by the skeletons); each card in the grid takes its own hue below. */
   --package-panel: var(--home-button-fill, linear-gradient(120deg, #0a3f8f, #1a56c0 55%, #1f68dc));
   --package-panel-dark: var(--home-blue-deep, #0a3f8f);
   --package-color: var(--home-blue);
@@ -150,18 +150,101 @@
   transition: border-color 180ms ease;
 }
 
-/* The most popular package carries the logo sweep around its edge. */
-.products-card-highlight {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--home-card), var(--home-card)) padding-box,
-    var(--home-gradient) border-box;
-}
-
 .products-card-quote {
   --package-panel: linear-gradient(120deg, #0b1a33 0%, #13305f 60%, #1a3f7a 100%);
   --package-panel-dark: #0b1a33;
   --package-action-fill: #0b1a33;
+}
+
+/* One hue per package, assigned by position so CMS-added products get one too. */
+.products-grid > .products-card:nth-child(9n + 1) {
+  --package-panel: linear-gradient(120deg, #4c1d95, #6d28d9 55%, #7c3aed);
+  --package-panel-dark: #4c1d95;
+  --package-color: #6d28d9;
+  --package-tint: #f3effe;
+  --package-tint-border: #ddd0fb;
+  --package-action-bg: var(--package-panel);
+  --package-action-fill: #4c1d95;
+}
+
+.products-grid > .products-card:nth-child(9n + 2) {
+  --package-panel: linear-gradient(120deg, #0a3f8f, #1a56c0 55%, #1f68dc);
+  --package-panel-dark: #0a3f8f;
+  --package-color: #1a56c0;
+  --package-tint: #eef3fb;
+  --package-tint-border: #cbdcf6;
+  --package-action-bg: var(--package-panel);
+  --package-action-fill: #0a3f8f;
+}
+
+.products-grid > .products-card:nth-child(9n + 3) {
+  --package-panel: linear-gradient(120deg, #064e3b, #046c4e 55%, #047857);
+  --package-panel-dark: #064e3b;
+  --package-color: #046c4e;
+  --package-tint: #e9f7f1;
+  --package-tint-border: #bfe6d5;
+  --package-action-bg: var(--package-panel);
+  --package-action-fill: #064e3b;
+}
+
+.products-grid > .products-card:nth-child(9n + 4) {
+  --package-panel: linear-gradient(120deg, #9d174d, #be185d 55%, #d12770);
+  --package-panel-dark: #9d174d;
+  --package-color: #be185d;
+  --package-tint: #fdeef5;
+  --package-tint-border: #f7cade;
+  --package-action-bg: var(--package-panel);
+  --package-action-fill: #9d174d;
+}
+
+.products-grid > .products-card:nth-child(9n + 5) {
+  --package-panel: linear-gradient(120deg, #9a3412, #b4430d 55%, #c2500c);
+  --package-panel-dark: #9a3412;
+  --package-color: #b4430d;
+  --package-tint: #fdf1e9;
+  --package-tint-border: #f6d3bb;
+  --package-action-bg: var(--package-panel);
+  --package-action-fill: #9a3412;
+}
+
+.products-grid > .products-card:nth-child(9n + 6) {
+  --package-panel: linear-gradient(120deg, #134e4a, #0f6862 55%, #0f766e);
+  --package-panel-dark: #134e4a;
+  --package-color: #0f6862;
+  --package-tint: #e8f6f5;
+  --package-tint-border: #bfe3e0;
+  --package-action-bg: var(--package-panel);
+  --package-action-fill: #134e4a;
+}
+
+.products-grid > .products-card:nth-child(9n + 7) {
+  --package-panel: linear-gradient(120deg, #312e81, #4338ca 55%, #4f46e5);
+  --package-panel-dark: #312e81;
+  --package-color: #4338ca;
+  --package-tint: #eeeffd;
+  --package-tint-border: #cfd1f8;
+  --package-action-bg: var(--package-panel);
+  --package-action-fill: #312e81;
+}
+
+.products-grid > .products-card:nth-child(9n + 8) {
+  --package-panel: linear-gradient(120deg, #881337, #b01236 55%, #cc1d43);
+  --package-panel-dark: #881337;
+  --package-color: #b01236;
+  --package-tint: #fdeef0;
+  --package-tint-border: #f7c9d1;
+  --package-action-bg: var(--package-panel);
+  --package-action-fill: #881337;
+}
+
+.products-grid > .products-card:nth-child(9n + 9) {
+  --package-panel: linear-gradient(120deg, #164e63, #0e6783 55%, #0b7490);
+  --package-panel-dark: #164e63;
+  --package-color: #0e6783;
+  --package-tint: #e8f5f9;
+  --package-tint-border: #bde0ea;
+  --package-action-bg: var(--package-panel);
+  --package-action-fill: #164e63;
 }
 
 .products-card:has(:focus-visible) {
@@ -281,11 +364,12 @@
   margin-top: 1px;
   place-items: center;
   border-radius: 50%;
-  background: var(--home-button-fill, var(--home-blue));
+  background: var(--package-panel, var(--home-button-fill, var(--home-blue)));
   color: #fff;
 }
 
-.products-feature-toggle {
+.zayn-products .products-feature-toggle {
+  --home-gradient: var(--package-panel);
   color: var(--package-color);
   font-size: 0.85rem;
 }
@@ -396,7 +480,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .products-card:hover {
-    border-color: var(--home-hover-line);
+    border-color: var(--package-tint-border);
   }
 
   .products-card-action:hover .products-action-fill {

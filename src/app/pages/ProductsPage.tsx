@@ -221,8 +221,7 @@ function PackageCard({
       ref={entranceRef}
       className={
         'products-card' +
-        (custom ? ' products-card-quote' : '') +
-        (product.id === 'growthsuite' ? ' products-card-highlight' : '')
+        (custom ? ' products-card-quote' : '')
       }
       data-package={product.id}
       aria-labelledby={titleId}

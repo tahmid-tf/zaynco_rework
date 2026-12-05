@@ -3,7 +3,16 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, RefCallback } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { Link, Navigate, useParams } from 'react-router';
-import { Award, Briefcase, Check, ChevronRight, Globe2, Info, MoveRight } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Award,
+  Briefcase,
+  Check,
+  ChevronRight,
+  Globe2,
+  Info,
+  MoveRight,
+} from 'lucide-react';
 import { SERVICES } from '../_shared';
 import { SEO } from '../components/seo/SEO';
 import { useEntrances, useProcessProgress } from '../lib/pageMotion';
@@ -297,7 +306,9 @@ function ServiceDetail({ slug }: { slug: string }) {
             <ul aria-labelledby="detail-outcomes-title" role="list">
               {outcomes.map((outcome, index) => (
                 <li key={index} style={stagger(index)}>
-                  <Check size={18} aria-hidden="true" />
+                  <span className="detail-check" aria-hidden="true">
+                    <Check size={14} />
+                  </span>
                   <span>{outcome}</span>
                 </li>
               ))}
@@ -324,7 +335,9 @@ function ServiceDetail({ slug }: { slug: string }) {
                       ref={entranceRef}
                       className="home-feature-card home-rounded detail-feature"
                     >
-                      <Check size={18} aria-hidden="true" />
+                      <span className="detail-check" aria-hidden="true">
+                        <Check size={14} />
+                      </span>
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -505,8 +518,10 @@ function ServiceDetail({ slug }: { slug: string }) {
                     </span>
                     <h3 id={'related-' + slug}>{title}</h3>
                     <span className="detail-related-action">
-                      View service{' '}
-                      <MoveRight size={16} className="home-action-arrow" aria-hidden="true" />
+                      View service
+                      <span className="detail-related-arrow" aria-hidden="true">
+                        <ArrowUpRight size={16} />
+                      </span>
                     </span>
                   </Link>
                 </li>
@@ -516,7 +531,7 @@ function ServiceDetail({ slug }: { slug: string }) {
         </section>
       )}
       <section className="home-section detail-cta" aria-labelledby="detail-cta-title">
-        <div ref={entranceRef} className="home-wrap">
+        <div ref={entranceRef} className="home-wrap detail-cta-panel">
           <h2 id="detail-cta-title">Ready to get started with {title}?</h2>
           <p className="detail-copy">We’ll respond within one business day.</p>
           <div className="home-actions">

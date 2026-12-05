@@ -1,10 +1,9 @@
-.detail-hero,
 .detail-loading {
   padding-top: calc(var(--home-nav-height) + clamp(24px, 4vw, 56px));
 }
 
 .detail-hero {
-  padding-bottom: clamp(40px, 6vw, 80px);
+  padding-block: calc(var(--home-nav-height) + clamp(36px, 5.2vw, 76px)) clamp(40px, 6vw, 80px);
 }
 
 .detail-loading {
@@ -15,8 +14,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  margin-bottom: clamp(25px, 4vw, 50px);
+  margin-bottom: clamp(20px, 2.6vw, 32px);
   color: var(--home-muted);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
@@ -37,10 +37,21 @@
   justify-content: center;
 }
 
+.detail-check {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--home-tint);
+  color: var(--home-accent-text);
+}
+
 .detail-hero h1 {
   max-width: 1080px;
   margin-inline: auto;
-  font-size: clamp(2.5rem, 5.4vw, 4.75rem);
+  font-size: clamp(2.4rem, 5.6vw, 4.8rem);
   line-height: 1.04;
   letter-spacing: -0.026em;
   text-wrap: balance;
@@ -64,15 +75,25 @@
 }
 
 .detail-intro {
-  max-width: 72ch;
-  margin: 14px auto 0;
-  font-size: 1rem;
+  max-width: 64ch;
+  margin: clamp(16px, 2vw, 24px) auto 0;
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
   text-wrap: pretty;
 }
 
 .detail-outcomes {
-  margin-top: clamp(24px, 4vw, 48px);
+  position: relative;
+  margin-top: clamp(28px, 4vw, 52px);
   overflow: hidden;
+}
+
+.detail-outcomes::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 3px;
+  background: var(--home-gradient);
 }
 
 .detail-outcomes-heading {
@@ -83,7 +104,7 @@
   border-bottom: 1px solid var(--home-rule);
   background: var(--home-paper-alt);
   font-family: var(--home-display);
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   font-weight: 700;
 }
 
@@ -103,8 +124,8 @@
 .detail-outcomes li,
 .detail-feature {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
   align-items: start;
   font-size: 0.94rem;
   line-height: 1.58;
@@ -116,10 +137,12 @@
   background: var(--home-card);
 }
 
-.detail-outcomes li svg,
-.detail-feature svg {
-  margin-top: 3px;
-  color: var(--home-accent-text);
+.detail-feature {
+  transition: border-color 200ms ease;
+}
+
+.detail-feature:hover {
+  border-color: var(--home-hover-line);
 }
 
 .detail-body {
@@ -144,7 +167,7 @@
 }
 
 .zayn-service-detail .detail-heading h2 {
-  font-size: clamp(1.85rem, 4vw, 3.65rem);
+  font-size: clamp(1.75rem, 3vw, 2.6rem);
   line-height: 1.08;
   text-wrap: pretty;
 }
@@ -181,6 +204,7 @@
 }
 
 .detail-tech {
+  transition: border-color 200ms ease;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -215,6 +239,10 @@
   overflow-wrap: anywhere;
 }
 
+.detail-tech:hover {
+  border-color: var(--home-hover-line);
+}
+
 .detail-sidebar {
   display: grid;
   min-width: 0;
@@ -222,8 +250,24 @@
 }
 
 .detail-side-card {
-  padding: clamp(14px, 2vw, 26px);
+  padding: clamp(16px, 2vw, 26px);
   overflow-wrap: anywhere;
+}
+
+/* The contact card leads the sidebar with the logo sweep along its top. */
+.detail-sidebar > .detail-side-card:first-child {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 90% at 100% 0%, rgb(35 118 237 / 0.08), transparent 70%), var(--home-card);
+}
+
+.detail-sidebar > .detail-side-card:first-child::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--home-gradient);
 }
 
 .zayn-service-detail .detail-side-card h2 {
@@ -258,7 +302,7 @@
 }
 
 .detail-side-links .home-button:hover {
-  border-color: var(--home-blue);
+  border-color: var(--home-hover-line);
 }
 
 .detail-side-links .home-action-arrow {
@@ -293,6 +337,8 @@
 }
 
 .detail-related-card {
+  position: relative;
+  overflow: hidden;
   display: grid;
   height: 100%;
   align-content: start;
@@ -306,19 +352,84 @@
   border-color: var(--home-hover-line);
 }
 
+.detail-related-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--home-gradient);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.detail-related-card:is(:hover, :focus-visible)::before {
+  transform: scaleX(1);
+}
+
+.detail-related-arrow {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  margin-inline-start: auto;
+  place-items: center;
+  border: 1px solid var(--home-line);
+  border-radius: 50%;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    rotate 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.detail-related-card:is(:hover, :focus-visible) .detail-related-arrow {
+  --home-icon-stroke: currentColor;
+  border-color: transparent;
+  background: var(--home-button-fill);
+  color: #fff;
+  rotate: 45deg;
+}
+
 .detail-related-action {
   display: flex;
   align-items: center;
   gap: 9px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--home-line);
   color: var(--home-accent-text);
   font-size: 0.875rem;
   font-weight: 700;
 }
 
 .detail-cta {
-  border-top: 1px solid var(--home-rule);
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+.detail-cta-panel {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(40px, 6vw, 80px);
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background:
+    radial-gradient(60% 120% at 50% 0%, rgb(35 118 237 / 0.08), transparent 70%),
+    var(--home-paper-alt);
+}
+
+.detail-cta-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--home-gradient);
+}
+
+.zayn-service-detail .detail-cta h2 {
+  font-size: clamp(1.9rem, 4vw, 3.2rem);
+  line-height: 1.08;
+  text-wrap: balance;
 }
 
 .detail-cta .detail-copy {
@@ -363,16 +474,20 @@
       backwards;
   }
 
+  .detail-hero-copy > .home-kicker {
+    --home-enter-delay: 50ms;
+  }
+
   .detail-hero-copy > h1 {
-    --home-enter-delay: 70ms;
+    --home-enter-delay: 100ms;
   }
 
-  .detail-hero-copy > :nth-child(3) {
-    --home-enter-delay: 140ms;
+  .detail-hero-copy > .detail-tagline {
+    --home-enter-delay: 160ms;
   }
 
-  .detail-hero-copy > :nth-child(4) {
-    --home-enter-delay: 200ms;
+  .detail-hero-copy > .detail-intro {
+    --home-enter-delay: 220ms;
   }
 
   .detail-hero > .detail-outcomes {

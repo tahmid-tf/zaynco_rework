@@ -61,31 +61,6 @@
   overflow: hidden;
 }
 
-.profile-deck-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px 10px 10px;
-  border-bottom: 1px solid var(--home-line);
-  background: var(--home-paper-alt);
-}
-
-.profile-deck-bar .home-icon-tile {
-  width: 34px;
-  height: 34px;
-}
-
-.profile-deck-bar p {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-family: var(--home-display);
-  font-size: 0.92rem;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .profile-deck-content {
   aspect-ratio: 16 / 9;
   background: var(--home-paper-alt);
@@ -185,6 +160,15 @@
   width: 100%;
   height: clamp(44px, 5vw, 64px);
   object-fit: contain;
+}
+
+.profile-partners .profile-logos li {
+  min-height: 120px;
+  padding: clamp(8px, 1vw, 14px);
+}
+
+.profile-partners .profile-logos img {
+  height: clamp(64px, 7.5vw, 96px);
 }
 
 .profile-clients .profile-logos {
