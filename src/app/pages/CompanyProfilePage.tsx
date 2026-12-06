@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { CSSProperties, RefCallback } from 'react';
 import { Link, useLocation } from 'react-router';
 import { ImageIcon, Mail, MoveRight } from 'lucide-react';
 import { CtaCard } from '../components/CtaCard';
+import { MarqueeRows, splitIntoRows } from '../components/Marquee';
 import { SEO } from '../components/seo/SEO';
 import { useCmsPage } from '../lib/cmsPage';
 import { responsiveSrcSet } from '../lib/imageSources';
+import { fitLogo, getLogoBounds, type LogoBounds } from '../lib/logoBounds';
 import { useEntrances } from '../lib/pageMotion';
 import './CompanyProfilePage.css';
 
@@ -295,6 +297,74 @@ function LogoGrid({
   );
 }
 
+// Client logos are cropped to their visible artwork and sized for equal visual weight (the
+// shared fitLogo rule from the homepage tech stack), measured on a nominal 240 × 160 card and
+// placed in percentages so the card can scale.
+const CLIENT_CARD = { width: 240, height: 160 };
+const CLIENT_LOGO_FIT = { baseHeight: 92, maxWidth: 212, maxHeight: 128 };
+/** Clear space kept around the artwork, as a fraction of the image, before clipping. */
+const CLIENT_LOGO_CLIP_PAD = 0.012;
+
+function clipEdge(fraction: number) {
+  return `${Math.max(0, fraction - CLIENT_LOGO_CLIP_PAD) * 100}%`;
+}
+
+function clientLogoStyle(bounds: LogoBounds): CSSProperties {
+  const box = fitLogo(bounds, CLIENT_LOGO_FIT);
+  const imageWidth = box.width / bounds.width;
+  const imageHeight = box.height / bounds.height;
+  const left = (CLIENT_CARD.width - box.width) / 2 - bounds.x * imageWidth;
+  const top = (CLIENT_CARD.height - box.height) / 2 - bounds.y * imageHeight;
+  return {
+    width: `${(imageWidth / CLIENT_CARD.width) * 100}%`,
+    height: `${(imageHeight / CLIENT_CARD.height) * 100}%`,
+    left: `${(left / CLIENT_CARD.width) * 100}%`,
+    top: `${(top / CLIENT_CARD.height) * 100}%`,
+    // Clip away the file's own baked card and its drop shadow, leaving only the artwork.
+    clipPath: `inset(${clipEdge(bounds.y)} ${clipEdge(1 - bounds.x - bounds.width)} ${clipEdge(
+      1 - bounds.y - bounds.height,
+    )} ${clipEdge(bounds.x)})`,
+  };
+}
+
+function ClientTile({ client }: { client: Logo }) {
+  const [failed, setFailed] = useState(false);
+  const [bounds, setBounds] = useState<LogoBounds | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (!client.logo) return;
+    let active = true;
+    // Client files are exported inside their own white card with a drop shadow; only fully
+    // opaque, non-white pixels count as the logo.
+    void getLogoBounds(client.logo, { minAlpha: 250 }).then((result) => {
+      if (active) setBounds(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, [client.logo]);
+
+  return (
+    <span
+      className="profile-client-card"
+      data-logo={bounds ? 'measured' : bounds === null ? 'plain' : 'pending'}
+    >
+      {client.logo && !failed ? (
+        <img
+          src={client.logo}
+          alt={client.name}
+          loading="lazy"
+          decoding="async"
+          style={bounds ? clientLogoStyle(bounds) : undefined}
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span className="profile-client-name">{client.name}</span>
+      )}
+    </span>
+  );
+}
+
 export function CompanyProfilePage() {
   const { page: pageData, heroReady } = useCmsPage<ProfileData>('profile');
   const entranceRef = useEntrances();
@@ -426,19 +496,32 @@ export function CompanyProfilePage() {
         className="home-section profile-section profile-clients"
         aria-labelledby="profile-clients-title"
       >
-        <div className="home-wrap">
-          <ProfileHeading
-            id="profile-clients-title"
-            entranceRef={entranceRef}
-            label={clients?.label || 'Collaborations'}
-            count={clientItems.length + ' organisations'}
-            title={clients?.h2 || 'Our Valued Clients'}
-            intro={
-              clients?.intro ||
-              'We engineer solutions for forward-thinking enterprises, NGOs, retail networks, and financial institutions globally.'
-            }
+        <div ref={entranceRef} className="profile-clients-band">
+          <header className="home-wrap profile-clients-head">
+            <p className="home-kicker">{clients?.label || 'Collaborations'}</p>
+            <h2 id="profile-clients-title">{clients?.h2 || 'Our Valued Clients'}</h2>
+            <p className="profile-copy">
+              {clients?.intro ||
+                'We engineer solutions for forward-thinking enterprises, NGOs, retail networks, and financial institutions globally.'}
+            </p>
+          </header>
+          {/* Two rows drift in opposite directions; the full grid is read by assistive tech and
+              shown instead when motion is reduced. */}
+          <ul className="home-wrap profile-clients-grid">
+            {clientItems.map((client, index) => (
+              <li key={client.name + index}>
+                <ClientTile client={client} />
+              </li>
+            ))}
+          </ul>
+          <MarqueeRows
+            className="profile-clients-marquee"
+            rows={splitIntoRows(clientItems, 2)}
+            getKey={(client) => client.name}
+            minPerPass={10}
+            secondsPerItem={4}
+            renderItem={(client) => <ClientTile client={client} />}
           />
-          <LogoGrid items={clientItems} entranceRef={entranceRef} />
         </div>
       </section>
 

@@ -1,0 +1,97 @@
+/* Shared marquee mechanics (Global Footprint, Our Valued Clients). Each row's two passes slide by
+   one pass width and loop; hovering any row pauses them all. With reduced motion the rows are
+   hidden and the page's `.marquee-static` list shows instead as a centred wall. */
+.marquee {
+  display: grid;
+  gap: var(--marquee-gap, 14px);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.marquee-row {
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-slide var(--marquee-duration, 40s) linear infinite;
+}
+
+.marquee-row[data-direction='reverse'] .marquee-track {
+  animation-direction: reverse;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-pass,
+.marquee-static {
+  display: flex;
+  gap: var(--marquee-gap, 14px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The trailing gap keeps the seam between the two passes the same as between items. */
+.marquee-pass {
+  flex-shrink: 0;
+  padding-inline-end: var(--marquee-gap, 14px);
+}
+
+.marquee-pass > li {
+  display: flex;
+  flex-shrink: 0;
+}
+
+@keyframes marquee-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-row-enter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The static list stays available to screen readers only. */
+  .marquee-static {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-home-entered] .marquee-row {
+    animation: marquee-row-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  [data-home-entered] .marquee-row:nth-child(2) {
+    animation-delay: 140ms;
+  }
+
+  [data-home-entered] .marquee-row:nth-child(3) {
+    animation-delay: 280ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    display: none;
+  }
+
+  .marquee-static {
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 1040px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 4vw, 40px);
+  }
+}

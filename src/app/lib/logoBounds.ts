@@ -17,14 +17,14 @@ export type LogoBounds = {
 const MEASURE_SIZE = 240;
 const cache = new Map<string, Promise<LogoBounds | null>>();
 
-function isInk(data: Uint8ClampedArray, index: number) {
+function isInk(data: Uint8ClampedArray, index: number, minAlpha: number) {
   const alpha = data[index + 3];
-  if (alpha < 24) return false;
+  if (alpha < minAlpha) return false;
   // Near-white pixels count as background, for logos exported on a white canvas.
   return Math.min(data[index], data[index + 1], data[index + 2]) < 242;
 }
 
-async function measure(src: string): Promise<LogoBounds | null> {
+async function measure(src: string, minAlpha: number): Promise<LogoBounds | null> {
   const image = new Image();
   image.decoding = 'async';
   image.src = src;
@@ -51,7 +51,7 @@ async function measure(src: string): Promise<LogoBounds | null> {
   let ink = 0;
   for (let y = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1) {
-      if (!isInk(data, (y * width + x) * 4)) continue;
+      if (!isInk(data, (y * width + x) * 4, minAlpha)) continue;
       ink += 1;
       if (x < left) left = x;
       if (x > right) right = x;
@@ -78,11 +78,20 @@ async function measure(src: string): Promise<LogoBounds | null> {
   };
 }
 
-export function getLogoBounds(src: string): Promise<LogoBounds | null> {
-  let pending = cache.get(src);
+/**
+ * `minAlpha` sets how opaque a pixel must be to count as artwork. The default keeps soft
+ * anti-aliased edges; raise it (to about 250) for logos exported inside a ready-made card with a
+ * drop shadow, whose semi-transparent shadow and rounded edge would otherwise count as artwork.
+ */
+export function getLogoBounds(
+  src: string,
+  { minAlpha = 24 }: { minAlpha?: number } = {},
+): Promise<LogoBounds | null> {
+  const key = `${minAlpha}|${src}`;
+  let pending = cache.get(key);
   if (!pending) {
-    pending = measure(src).catch(() => null);
-    cache.set(src, pending);
+    pending = measure(src, minAlpha).catch(() => null);
+    cache.set(key, pending);
   }
   return pending;
 }

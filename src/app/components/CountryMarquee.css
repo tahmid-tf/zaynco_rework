@@ -42,45 +42,14 @@
   color: rgb(226 235 250 / 0.74);
 }
 
-.home-countries-marquee {
-  display: grid;
-  gap: var(--countries-gap);
-  margin-top: clamp(36px, 4.5vw, 60px);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+/* Row mechanics live in Marquee.css; this sets the band's spacing. */
+.home-countries {
+  --marquee-gap: var(--countries-gap);
 }
 
-.home-countries-row {
-  overflow: hidden;
-}
-
-.home-countries-track {
-  display: flex;
-  width: max-content;
-  animation: home-countries-slide var(--marquee-duration, 40s) linear infinite;
-}
-
-.home-countries-row[data-direction='reverse'] .home-countries-track {
-  animation-direction: reverse;
-}
-
-/* Hovering any row eases the whole wall to a stop so a flag can be read. */
-.home-countries-marquee:hover .home-countries-track {
-  animation-play-state: paused;
-}
-
-.home-countries-pass,
+.home-countries-marquee,
 .home-countries-static {
-  display: flex;
-  gap: var(--countries-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* The trailing gap keeps the seam between the two passes the same as between chips. */
-.home-countries-pass {
-  flex-shrink: 0;
-  padding-inline-end: var(--countries-gap);
+  margin-top: clamp(36px, 4.5vw, 60px);
 }
 
 .home-countries-chip {
@@ -134,53 +103,6 @@
   box-shadow:
     0 0 0 2px #9cbcf2,
     0 4px 10px rgb(4 12 28 / 0.35);
-}
-
-@keyframes home-countries-enter {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
-}
-
-@keyframes home-countries-slide {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* With motion on, the static list stays available to screen readers only. */
-@media (prefers-reduced-motion: no-preference) {
-  .home-countries-static {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .home-countries[data-home-entered] .home-countries-row {
-    animation: home-countries-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  }
-
-  .home-countries[data-home-entered] .home-countries-row + .home-countries-row {
-    animation-delay: 140ms;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-countries-marquee {
-    display: none;
-  }
-
-  .home-countries-static {
-    flex-wrap: wrap;
-    justify-content: center;
-    max-width: 960px;
-    margin: clamp(36px, 4.5vw, 60px) auto 0;
-    padding-inline: clamp(20px, 4vw, 40px);
-  }
 }
 
 .home-countries .home-kicker {
