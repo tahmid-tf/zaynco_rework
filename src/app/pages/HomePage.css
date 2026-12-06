@@ -1666,7 +1666,12 @@ a:focus-visible .home-feature-card {
   white-space: nowrap;
 }
 
+/* Looping copies render the title as a <p>, so pin the heading type here: originals and
+   copies must match or the title visibly changes as the carousel wraps around. */
 .zayn-home .home-work-card-title {
+  font-family: var(--home-display);
+  font-weight: 600;
+  letter-spacing: -0.022em;
   font-size: clamp(1.08rem, 1.35vw, 1.3rem);
   line-height: 1.25;
   text-wrap: pretty;

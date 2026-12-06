@@ -1251,7 +1251,7 @@ function HomeWorkCarouselSection({
                         </p>
                       )}
                       {isClone ? (
-                        <p className="home-work-card-title font-display font-bold">{work.title}</p>
+                        <p className="home-work-card-title">{work.title}</p>
                       ) : (
                         <h3 id={titleId} className="home-work-card-title">
                           {work.title}
