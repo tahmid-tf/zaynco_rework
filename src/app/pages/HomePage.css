@@ -204,7 +204,16 @@
   display: none;
 }
 
-:is(.home-hero, .home-centered-hero, .legal-hero, .brief-hero, .products-hero, .detail-hero-copy)
+:is(
+    .home-hero,
+    .home-centered-hero,
+    .legal-hero,
+    .brief-hero,
+    .products-hero,
+    .contact-hero,
+    .services-hero,
+    .detail-hero-copy
+  )
   .home-kicker::after {
   display: block;
 }

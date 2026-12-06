@@ -52,19 +52,6 @@ const defaultOffices: Office[] = [
   },
 ];
 
-function getOfficeStatus(now: number, offset: number) {
-  const hour = new Date(now + offset * 3600000).getUTCHours();
-  if (hour >= 9 && hour < 18)
-    return { label: 'Active Now', tone: 'open', desc: 'Our team is online and responding.' };
-  if (hour >= 18 && hour < 22)
-    return {
-      label: 'Evening Shift',
-      tone: 'evening',
-      desc: 'Limited team online for urgent inquiries.',
-    };
-  return { label: 'Closed', tone: 'closed', desc: 'Resting. Back online in the morning.' };
-}
-
 /** A form section heading: an icon tile, the title, and a short hint. */
 function SectionTitle({
   icon: Icon,
@@ -216,7 +203,7 @@ export function ContactPage() {
       <div className="zayn-contact">
         <header className="home-wrap contact-hero" data-hero-ready={heroReady ? '' : undefined}>
           <div>
-            <p className="home-kicker" style={{ color: hero?.accent }}>
+            <p className="home-kicker">
               {hero?.label || 'Get in Touch'}
             </p>
             <h1>
@@ -408,14 +395,6 @@ export function ContactPage() {
                     placeholder="Tell us about the features, scope, and technical challenges of your project..."
                   />
                 </label>
-                {turnstileSiteKey && (
-                  <Turnstile
-                    siteKey={turnstileSiteKey}
-                    onToken={setToken}
-                    theme="light"
-                    size="normal"
-                  />
-                )}
                 {errors && (
                   <div role="alert" className="home-form-error">
                     {Object.entries(errors).map(([field, message]) => (
@@ -426,8 +405,19 @@ export function ContactPage() {
                     ))}
                   </div>
                 )}
-                {/* Consent and send share one row on wider screens. */}
+                {/* Consent and send share one row on wider screens. The security check stays
+                    hidden unless Cloudflare needs the visitor to interact, then appears above them. */}
                 <div className="contact-form-footer">
+                  {turnstileSiteKey && (
+                    <Turnstile
+                      siteKey={turnstileSiteKey}
+                      onToken={setToken}
+                      theme="light"
+                      size="flexible"
+                      appearance="interaction-only"
+                      className="contact-turnstile"
+                    />
+                  )}
                   <label className="contact-consent">
                     <input
                       type="checkbox"
@@ -464,7 +454,6 @@ export function ContactPage() {
                 </div>
                 {offices.map((office, index) => {
                   const offset = office.timezone_offset ?? 6;
-                  const status = getOfficeStatus(now, offset);
                   const localTime = new Date(now + offset * 3600000).toISOString().slice(11, 16);
                   return (
                     <article key={index} className="contact-office">
@@ -490,10 +479,6 @@ export function ContactPage() {
                             {office.email}
                           </a>
                         )}
-                      </div>
-                      <div className="contact-status">
-                        <strong data-tone={status.tone}>{status.label}</strong>
-                        <span>{status.desc}</span>
                       </div>
                     </article>
                   );

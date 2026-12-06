@@ -565,7 +565,7 @@ function TechnologyStackSection({
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const filters = [
-    { id: 'all', label: 'All technologies' },
+    { id: 'all', label: 'All Technologies' },
     ...categories.filter(
       (category) =>
         category.id !== 'all' && technologies.some((item) => item.categories.includes(category.id)),

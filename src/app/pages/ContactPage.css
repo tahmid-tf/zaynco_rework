@@ -438,8 +438,7 @@
   letter-spacing: -0.02em;
 }
 .contact-office address,
-.contact-office-details,
-.contact-status {
+.contact-office-details {
   color: var(--home-muted);
   font-size: 0.9375rem;
   font-style: normal;
@@ -454,36 +453,6 @@
   flex-shrink: 0;
   color: var(--home-accent-text);
 }
-.contact-status {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--home-line);
-  font-size: 0.82rem;
-}
-.contact-status strong {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--home-text);
-}
-.contact-status strong::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #687381;
-}
-.contact-status [data-tone='open']::before {
-  background: #21805d;
-}
-.contact-status [data-tone='evening']::before {
-  background: #aa6a12;
-}
-
 @media (max-width: 860px) {
   .contact-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -536,18 +505,6 @@
 @keyframes contact-check-pop {
   40% {
     scale: 1.25;
-  }
-}
-
-@keyframes contact-status-ping {
-  from {
-    opacity: 0.55;
-    scale: 1;
-  }
-
-  to {
-    opacity: 0;
-    scale: 2.6;
   }
 }
 
@@ -634,24 +591,6 @@
 
   .contact-options input:checked + span svg {
     animation: contact-check-pop 260ms ease-out;
-  }
-
-  /* A soft ping on offices that are open right now. */
-  .contact-status [data-tone='open'] {
-    position: relative;
-  }
-
-  .contact-status [data-tone='open']::after {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 7px;
-    height: 7px;
-    margin-top: -3.5px;
-    border-radius: 50%;
-    background: #21805d;
-    content: '';
-    animation: contact-status-ping 1800ms cubic-bezier(0, 0, 0.2, 1) infinite;
   }
 
   .contact-form[data-home-entered]:focus-within,
@@ -789,8 +728,7 @@
 }
 
 .zayn-contact .contact-office address,
-.zayn-contact .contact-office-details,
-.zayn-contact .contact-status {
+.zayn-contact .contact-office-details {
   color: rgb(226 235 250 / 0.76);
 }
 
@@ -801,37 +739,6 @@
 
 .zayn-contact .contact-offices :is(a, button):focus-visible {
   outline-color: #9cbcf2;
-}
-
-/* Status reads as a pill with its live dot. */
-.zayn-contact .contact-status {
-  border-top-color: rgb(255 255 255 / 0.12);
-}
-
-.zayn-contact .contact-status strong {
-  padding: 3px 10px 3px 9px;
-  border: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.06);
-  color: #fff;
-}
-
-.zayn-contact .contact-status [data-tone='open'] {
-  border-color: rgb(52 211 153 / 0.35);
-  background: rgb(16 185 129 / 0.12);
-}
-
-.zayn-contact .contact-status [data-tone='open']::before,
-.zayn-contact .contact-status [data-tone='open']::after {
-  background: #34d399;
-}
-
-.zayn-contact .contact-status [data-tone='evening']::before {
-  background: #fbbf24;
-}
-
-.zayn-contact .contact-status [data-tone='open']::after {
-  left: 9px;
 }
 
 /* A compact form: tighter rhythm, the three detail fields in one row where they fit, slimmer
@@ -985,4 +892,17 @@
     flex-basis: 100%;
     margin-left: 40px;
   }
+}
+
+/* Cloudflare security check: invisible by default (interaction-only). When Cloudflare does need
+   the visitor, it takes a full row above the consent and send button. */
+.zayn-contact .contact-turnstile {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+/* While the check is invisible, take it out of the flex flow so it adds no row gap. It stays
+   rendered (not display: none) because the lazy loader observes it. */
+.zayn-contact .contact-turnstile:not([data-visible]) {
+  position: absolute;
 }

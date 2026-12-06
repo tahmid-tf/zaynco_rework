@@ -12,7 +12,8 @@ declare global {
           'error-callback'?: () => void;
           'expired-callback'?: () => void;
           theme?: 'light' | 'dark' | 'auto';
-          size?: 'normal' | 'compact';
+          size?: 'normal' | 'compact' | 'flexible';
+          appearance?: 'always' | 'execute' | 'interaction-only';
         },
       ) => string;
       remove: (id: string) => void;
@@ -69,11 +70,17 @@ export function Turnstile({
   onToken,
   theme = 'auto',
   size,
+  appearance,
+  className = 'my-4 flex justify-center min-h-[65px]',
 }: {
   siteKey: string;
   onToken: (token: string) => void;
   theme?: 'light' | 'dark' | 'auto';
-  size?: 'normal' | 'compact';
+  size?: 'normal' | 'compact' | 'flexible';
+  /** 'interaction-only' keeps the widget hidden unless Cloudflare needs the visitor to act. */
+  appearance?: 'always' | 'execute' | 'interaction-only';
+  /** Replaces the default wrapper classes, e.g. to drop the reserved height. */
+  className?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -98,6 +105,18 @@ export function Turnstile({
     return () => observer.disconnect();
   }, [siteKey, nearViewport]);
 
+  // Cloudflare draws the widget in a closed shadow root, so CSS can't tell whether it's showing.
+  // Mirror that on the wrapper for layouts that hide an invisible (interaction-only) check.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      container.toggleAttribute('data-visible', container.scrollHeight > 0);
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [siteKey]);
+
   useEffect(() => {
     if (!siteKey || !nearViewport) return;
     let isMounted = true;
@@ -118,6 +137,7 @@ export function Turnstile({
             sitekey: siteKey,
             theme,
             size,
+            ...(appearance ? { appearance } : {}),
             callback: (t: string) => {
               if (isMounted) onToken(t);
             },
@@ -140,9 +160,9 @@ export function Turnstile({
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey, size, nearViewport]);
+  }, [siteKey, size, appearance, nearViewport]);
 
   if (!siteKey) return null;
 
-  return <div ref={containerRef} className="my-4 flex justify-center min-h-[65px]" />;
+  return <div ref={containerRef} className={className} />;
 }
