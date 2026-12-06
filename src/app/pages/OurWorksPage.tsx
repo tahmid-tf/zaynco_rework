@@ -21,6 +21,7 @@ import { useCmsPage } from '../lib/cmsPage';
 import { responsiveSrcSet } from '../lib/imageSources';
 import { useEntrances } from '../lib/pageMotion';
 import { fetchPublicJson } from '../lib/publicData';
+import { CtaCard } from '../components/CtaCard';
 import './OurWorksPage.css';
 
 type SeoFields = {
@@ -331,32 +332,28 @@ function CaseStudyDetail({ study, category }: { study: CaseStudy; category: stri
         )}
       </div>
 
-      <section
-        ref={entranceRef}
-        className="works-cta home-rounded"
-        aria-labelledby="works-cta-title"
-      >
-        <div>
+      <section className="works-cta" aria-labelledby="works-cta-title">
+        <CtaCard entranceRef={entranceRef}>
           <h2 id="works-cta-title">Interested in building a similar project?</h2>
-          <p className="works-prose">
+          <p className="works-prose cta-card-desc">
             Let's collaborate to architect a secure, high-performance solution tailored to your
             operational scale and objectives.
           </p>
-        </div>
-        <div className="home-actions">
-          <Link to="/contact" className="home-button home-button-accent">
-            Start Your Project{' '}
-            <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
-          </Link>
-          <a
-            href={study.canonicalUrl || 'https://zaynco.com'}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="home-button home-button-outline"
-          >
-            Visit Live Platform <ExternalLink size={15} aria-hidden="true" />
-          </a>
-        </div>
+          <div className="home-actions">
+            <Link to="/contact" className="home-button home-button-accent">
+              Start Your Project{' '}
+              <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
+            </Link>
+            <a
+              href={study.canonicalUrl || 'https://zaynco.com'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="home-button home-button-outline"
+            >
+              Visit Live Platform <ExternalLink size={15} aria-hidden="true" />
+            </a>
+          </div>
+        </CtaCard>
       </section>
     </article>
   );

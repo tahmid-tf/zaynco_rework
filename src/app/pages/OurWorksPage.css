@@ -591,34 +591,7 @@
   color: #fff;
 }
 
-.works-cta {
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) auto;
-  align-items: center;
-  gap: 20px 32px;
-  padding: clamp(20px, 3.5vw, 48px);
-  border: 1px solid var(--home-line);
-  background:
-    radial-gradient(60% 120% at 100% 0%, rgb(35 118 237 / 0.08), transparent 70%),
-    var(--home-paper-alt);
-}
-
-.works-cta::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--home-gradient);
-}
-
-.zayn-works .works-cta h2 {
-  margin-bottom: 10px;
-  font-size: clamp(1.65rem, 3.1vw, 2.8rem);
-  line-height: 1.08;
-  text-wrap: balance;
-}
+/* The case-study call to action uses the shared card in components/CtaCard.css. */
 
 .works-state {
   display: grid;
@@ -631,10 +604,6 @@
 @media (max-width: 1023px) {
   .works-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .works-cta {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

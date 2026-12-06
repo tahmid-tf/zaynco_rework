@@ -402,44 +402,7 @@
   font-weight: 700;
 }
 
-.detail-cta {
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.detail-cta-panel {
-  position: relative;
-  overflow: hidden;
-  padding-block: clamp(40px, 6vw, 80px);
-  border: 1px solid var(--home-line);
-  border-radius: var(--home-radius);
-  background:
-    radial-gradient(60% 120% at 50% 0%, rgb(35 118 237 / 0.08), transparent 70%),
-    var(--home-paper-alt);
-}
-
-.detail-cta-panel::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--home-gradient);
-}
-
-.zayn-service-detail .detail-cta h2 {
-  font-size: clamp(1.9rem, 4vw, 3.2rem);
-  line-height: 1.08;
-  text-wrap: balance;
-}
-
-.detail-cta .detail-copy {
-  margin-top: 14px;
-}
-
-.detail-cta .home-actions {
-  justify-content: center;
-  margin-top: 24px;
-}
+/* The call to action uses the shared card in components/CtaCard.css. */
 
 @media (max-width: 900px) {
   .detail-body-grid {

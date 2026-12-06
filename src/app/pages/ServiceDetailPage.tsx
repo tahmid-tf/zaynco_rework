@@ -18,6 +18,7 @@ import { SEO } from '../components/seo/SEO';
 import { useEntrances, useProcessProgress } from '../lib/pageMotion';
 import { fetchPublicJson } from '../lib/publicData';
 import { getTechLogo } from './techLogos';
+import { CtaCard } from '../components/CtaCard';
 import './ServiceDetailPage.css';
 
 type Step = { title: string; desc: string };
@@ -531,17 +532,19 @@ function ServiceDetail({ slug }: { slug: string }) {
         </section>
       )}
       <section className="home-section detail-cta" aria-labelledby="detail-cta-title">
-        <div ref={entranceRef} className="home-wrap detail-cta-panel">
-          <h2 id="detail-cta-title">Ready to get started with {title}?</h2>
-          <p className="detail-copy">We’ll respond within one business day.</p>
-          <div className="home-actions">
-            <a href="mailto:hello@zaynco.com" className="home-button home-button-accent">
-              Get a Quote <MoveRight size={17} className="home-action-arrow" aria-hidden="true" />
-            </a>
-            <Link to="/services" className="home-button home-button-outline">
-              All Services
-            </Link>
-          </div>
+        <div className="home-wrap">
+          <CtaCard entranceRef={entranceRef}>
+            <h2 id="detail-cta-title">Ready to get started with {title}?</h2>
+            <p className="detail-copy cta-card-desc">We’ll respond within one business day.</p>
+            <div className="home-actions">
+              <a href="mailto:hello@zaynco.com" className="home-button home-button-accent">
+                Get a Quote <MoveRight size={17} className="home-action-arrow" aria-hidden="true" />
+              </a>
+              <Link to="/services" className="home-button home-button-outline">
+                All Services
+              </Link>
+            </div>
+          </CtaCard>
         </div>
       </section>
     </div>

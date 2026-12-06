@@ -9,6 +9,7 @@ import { useCmsPage } from '../lib/cmsPage';
 import { useEntrances } from '../lib/pageMotion';
 import { fetchPublicJson } from '../lib/publicData';
 import { getTechLogo } from './techLogos';
+import { CtaCard } from '../components/CtaCard';
 import './ServicesPage.css';
 
 const ALL = 'All';
@@ -419,38 +420,38 @@ export function ServicesPage() {
         </div>
       </section>
       <section className="home-section services-cta" aria-labelledby="services-cta-title">
-        <div ref={entranceRef} className="home-wrap services-cta-panel">
-          <div>
+        <div className="home-wrap">
+          <CtaCard entranceRef={entranceRef}>
             <p className="home-kicker">{cta?.label || 'Not sure where to start?'}</p>
             <h2 id="services-cta-title">{cta?.h2 || "Let's talk about your project"}</h2>
-            <p className="services-description">
+            <p className="services-description cta-card-desc">
               {cta?.desc ||
                 'Our team will help you identify the right combination of services for your business goals and budget. No obligation.'}
             </p>
-          </div>
-          <div className="home-actions">
-            {(cta?.buttons ?? FALLBACK_ACTIONS).map(({ label, url }, index) => {
-              const className =
-                'home-button ' + (index === 0 ? 'home-button-accent' : 'home-button-outline');
-              const text = (
-                <>
-                  {label}
-                  {index === 0 && (
-                    <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
-                  )}
-                </>
-              );
-              return /^(mailto:|https?:)/i.test(url) ? (
-                <a key={index} href={url} className={className}>
-                  {text}
-                </a>
-              ) : (
-                <Link key={index} to={url} className={className}>
-                  {text}
-                </Link>
-              );
-            })}
-          </div>
+            <div className="home-actions">
+              {(cta?.buttons ?? FALLBACK_ACTIONS).map(({ label, url }, index) => {
+                const className =
+                  'home-button ' + (index === 0 ? 'home-button-accent' : 'home-button-outline');
+                const text = (
+                  <>
+                    {label}
+                    {index === 0 && (
+                      <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
+                    )}
+                  </>
+                );
+                return /^(mailto:|https?:)/i.test(url) ? (
+                  <a key={index} href={url} className={className}>
+                    {text}
+                  </a>
+                ) : (
+                  <Link key={index} to={url} className={className}>
+                    {text}
+                  </Link>
+                );
+              })}
+            </div>
+          </CtaCard>
         </div>
       </section>
     </div>
