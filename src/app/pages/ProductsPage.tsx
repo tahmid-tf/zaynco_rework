@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { CSSProperties, RefCallback } from 'react';
+import type { CSSProperties, ElementType, RefCallback } from 'react';
 import { Link } from 'react-router';
 import * as Accordion from '@radix-ui/react-accordion';
 import DOMPurify from 'dompurify';
@@ -10,7 +10,11 @@ import {
   Clock,
   Mail,
   MoveRight,
+  Package,
+  ScanLine,
   ShieldCheck,
+  Sparkles,
+  Users,
   Zap,
 } from 'lucide-react';
 import { PRODUCTS } from '../_shared';
@@ -114,6 +118,15 @@ const DEFAULT_ASSET: (typeof PRODUCT_ASSETS)[string] = {
   ideal: ['SMEs', 'Scaling Brands'],
 };
 
+// Package icons come from the shared product list; CMS-only packages fall back to these.
+const PRODUCT_ICONS: Record<string, ElementType> = {
+  ...Object.fromEntries(PRODUCTS.map(({ id, icon }) => [id, icon])),
+  staffaugmentation: Users,
+  'staff-augmentation': Users,
+  'offshore-staff-augmentation': Users,
+  dpp: ScanLine,
+};
+
 const CUSTOM_PRICE = 'Custom Price';
 const FEATURE_PREVIEW_COUNT = 3;
 const CONTACT_PACKAGES = new Set([
@@ -177,6 +190,7 @@ function normalizeProduct(product: ProductRecord) {
   const features = readJson<string[]>(product.features_json);
   return {
     ...asset,
+    icon: PRODUCT_ICONS[product.id] || PRODUCT_ICONS[key],
     id: product.id,
     name: product.title,
     description: product.description,
@@ -216,50 +230,65 @@ function PackageCard({
     </>
   );
 
+  const Icon = product.icon || Package;
+
   return (
     <article
       ref={entranceRef}
-      className={
-        'products-card' +
-        (custom ? ' products-card-quote' : '')
-      }
+      className={'products-card' + (custom ? ' products-card-quote' : '')}
       data-package={product.id}
+      data-featured={product.badge ? '' : undefined}
       aria-labelledby={titleId}
     >
-      <div className="products-price-panel">
-        <div className="products-price-heading">
-          <h2 id={titleId}>{product.name}</h2>
-          {product.badge && <span className="products-price-badge">{product.badge}</span>}
+      <div className="products-card-head">
+        <div className="products-card-top">
+          <span className="products-card-icon" aria-hidden="true">
+            <Icon size={20} />
+          </span>
+          <div>
+            <h2 id={titleId}>{product.name}</h2>
+            <p className="products-tagline">{product.tagline}</p>
+          </div>
         </div>
-        <div>
-          <p className="products-price-label">{custom ? 'Price' : 'Starts from'}</p>
-          <p className={'products-price' + (custom ? ' products-price-custom' : '')}>
-            {product.priceFrom}
-            {!custom && product.pricePeriod && <span>{product.pricePeriod}</span>}
-          </p>
+        <div className="products-price-row">
+          <div>
+            <p className="products-price-label">{custom ? 'Pricing' : 'Starts from'}</p>
+            <p className={'products-price' + (custom ? ' products-price-custom' : '')}>
+              {product.priceFrom}
+              {!custom && product.pricePeriod && <span>{product.pricePeriod}</span>}
+            </p>
+          </div>
+          {product.badge && (
+            <span className="products-price-badge">
+              <Sparkles size={13} aria-hidden="true" />
+              {product.badge}
+            </span>
+          )}
         </div>
       </div>
 
       <div className="products-card-body">
-        <p className="products-tagline">{product.tagline}</p>
         <p className="products-copy">{product.description}</p>
         {product.features.length > 0 && (
-          <ul className="products-checklist" id={titleId + '-features'} role="list">
-            {preview.map((feature, index) => (
-              <li
-                key={index}
-                className={index >= FEATURE_PREVIEW_COUNT ? 'products-extra-feature' : undefined}
-                style={stagger(
-                  index - (index >= FEATURE_PREVIEW_COUNT ? FEATURE_PREVIEW_COUNT : 0),
-                )}
-              >
-                <span className="products-check">
-                  <Check size={12} aria-hidden="true" />
-                </span>
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <p className="products-card-label">What's included</p>
+            <ul className="products-checklist" id={titleId + '-features'} role="list">
+              {preview.map((feature, index) => (
+                <li
+                  key={index}
+                  className={index >= FEATURE_PREVIEW_COUNT ? 'products-extra-feature' : undefined}
+                  style={stagger(
+                    index - (index >= FEATURE_PREVIEW_COUNT ? FEATURE_PREVIEW_COUNT : 0),
+                  )}
+                >
+                  <span className="products-check">
+                    <Check size={12} aria-hidden="true" />
+                  </span>
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
         {product.features.length > FEATURE_PREVIEW_COUNT && (
           <button
@@ -274,10 +303,12 @@ function PackageCard({
           </button>
         )}
         <div className="products-package-meta">
-          <p>
-            <Clock size={15} aria-hidden="true" /> {product.deliveryTime}
+          <p className="products-delivery">
+            <Clock size={15} aria-hidden="true" />
+            <span>Delivery</span>
+            <strong>{product.deliveryTime}</strong>
           </p>
-          <p className="products-ideal-label">Ideal for</p>
+          <p className="products-card-label">Ideal for</p>
           <ul role="list" aria-label="Ideal for">
             {product.ideal.map((item) => (
               <li key={item}>{item}</li>

@@ -1152,7 +1152,6 @@ export function Navbar() {
       dropdownType: 'services',
     },
     { label: 'Products', href: '/products', isLink: true },
-    { label: 'Articles', href: '/articles', isLink: true },
     { label: 'Career', href: '/career', isLink: true },
     { label: 'Contact', href: '/contact', isLink: true },
   ];

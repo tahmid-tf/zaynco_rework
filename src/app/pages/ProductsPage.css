@@ -139,15 +139,37 @@
   --package-action-bg: var(--home-button-fill, var(--home-blue));
   --package-action-fill: var(--home-button-fill-hover, #0a3f8f);
   --package-action-text: #fff;
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
-  padding: clamp(8px, 0.9vw, 12px);
+  overflow: hidden;
   border: 1px solid var(--home-line);
   border-radius: var(--home-radius);
   background: var(--home-card);
+  box-shadow: 0 1px 2px rgb(11 26 51 / 0.04);
   overflow-wrap: anywhere;
-  transition: border-color 180ms ease;
+  transition:
+    border-color 180ms ease,
+    box-shadow 300ms ease;
+}
+
+/* The package's hue runs along the top edge. */
+.products-card::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--package-panel);
+  content: '';
+}
+
+/* Badged packages (Most Popular, Best for Startups) carry a hue outline and a soft lift. */
+.products-card[data-featured] {
+  border-color: var(--package-tint-border);
+  box-shadow:
+    0 0 0 1px var(--package-tint-border),
+    0 18px 40px -22px rgb(11 26 51 / 0.35);
 }
 
 .products-card-quote {
@@ -251,60 +273,112 @@
   border-color: var(--package-color);
 }
 
-.products-price-panel {
-  display: flex;
-  min-height: clamp(114px, 10vw, 138px);
-  flex-direction: column;
-  justify-content: space-between;
+/* Head: icon, name, tagline and price over a faint wash of the package hue. */
+.products-card-head {
+  display: grid;
+  gap: 14px;
+  padding: clamp(18px, 1.7vw, 22px) clamp(16px, 1.6vw, 22px);
+  border-bottom: 1px solid var(--home-line);
+  background:
+    radial-gradient(120% 100% at 100% 0%, var(--package-tint), transparent 62%), var(--home-card);
+}
+
+/* Icon beside the name and tagline. */
+.products-card-top {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: start;
   gap: 12px;
-  padding: clamp(14px, 1.5vw, 20px);
-  border-radius: calc(var(--home-radius) - 2px);
-  background-color: var(--package-panel-dark);
-  /* A soft light pool in the top corner keeps the solid panel from reading flat. */
-  background-image:
-    radial-gradient(70% 90% at 100% 0%, rgb(255 255 255 / 0.14), transparent 70%),
-    var(--package-panel);
+}
+
+.products-card-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--home-radius);
+  background: var(--package-panel);
+  box-shadow: 0 10px 22px -12px var(--package-panel-dark);
   color: #fff;
 }
 
-.products-price-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+.products-price-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--package-tint-border);
+  border-radius: 999px;
+  background: var(--home-card);
+  color: var(--package-color);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
-.zayn-products .products-price-heading h2 {
-  font-size: clamp(1.2rem, 1.75vw, 1.5rem);
+.zayn-products .products-card-head h2 {
+  font-size: clamp(1.2rem, 1.6vw, 1.4rem);
   line-height: 1.15;
   letter-spacing: -0.022em;
   text-wrap: pretty;
 }
 
-.products-price-badge {
-  padding: 3px 8px;
-  border: 1px solid rgb(255 255 255 / 35%);
-  border-radius: var(--home-radius);
-  background: rgb(255 255 255 / 10%);
-  font-size: 0.72rem;
+.products-tagline {
+  margin-top: 2px;
+  color: var(--home-muted);
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Cards in a row share their head height (subgrid), and each price sits at the foot of its head,
+   so prices and bodies line up however long a name or tagline runs. */
+@supports (grid-template-rows: subgrid) {
+  .products-grid > .products-card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .products-card-head {
+    align-content: space-between;
+  }
+}
+
+/* Price on the left, any badge on the right. */
+.products-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.products-price-label,
+.products-card-label {
+  color: var(--home-muted);
+  font-size: 0.7rem;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
 }
 
 .products-price-label {
-  margin-bottom: 3px;
-  color: rgb(255 255 255 / 88%);
-  font-size: 0.82rem;
-  font-weight: 600;
+  margin-bottom: 4px;
 }
 
 .products-price {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 8px;
+  gap: 4px 6px;
+  color: var(--home-text);
   font-family: var(--home-display);
-  font-size: clamp(1.85rem, 2.8vw, 2.55rem);
+  font-size: clamp(1.9rem, 2.6vw, 2.4rem);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -312,13 +386,15 @@
 }
 
 .products-price-custom {
-  font-size: clamp(1.45rem, 2vw, 2rem);
+  font-size: clamp(1.6rem, 2.2vw, 2.05rem);
   line-height: 1.08;
 }
 
 .products-price span {
+  color: var(--home-muted);
   font-family: var(--home-body);
-  font-size: 0.92rem;
+  font-size: 0.95rem;
+  font-weight: 500;
   letter-spacing: 0;
 }
 
@@ -327,41 +403,39 @@
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  gap: 9px;
-  padding: clamp(12px, 1.35vw, 18px) clamp(8px, 1vw, 14px) clamp(8px, 1vw, 12px);
-}
-
-.products-tagline {
-  font-size: 0.96rem;
-  font-weight: 700;
-  line-height: 1.3;
+  gap: 10px;
+  padding: clamp(16px, 1.5vw, 20px) clamp(16px, 1.6vw, 22px) clamp(16px, 1.6vw, 22px);
 }
 
 .products-card-body .products-copy {
   font-size: 0.88rem;
-  line-height: 1.48;
+  line-height: 1.5;
+}
+
+.products-card-body .products-card-label {
+  margin-top: 2px;
+  color: var(--home-text);
 }
 
 .products-checklist {
   display: grid;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 7px;
   font-size: 0.88rem;
   line-height: 1.4;
 }
 
 .products-checklist li {
   display: grid;
-  grid-template-columns: 19px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: start;
-  gap: 8px;
+  gap: 10px;
 }
 
 .products-check {
   display: grid;
-  width: 19px;
-  height: 19px;
-  margin-top: 1px;
+  width: 20px;
+  height: 20px;
+  margin-top: 0;
   place-items: center;
   border-radius: 50%;
   background: var(--package-panel, var(--home-button-fill, var(--home-blue)));
@@ -371,7 +445,7 @@
 .zayn-products .products-feature-toggle {
   --home-gradient: var(--package-panel);
   color: var(--package-color);
-  font-size: 0.85rem;
+  font-size: 0.86rem;
 }
 
 .products-feature-toggle[aria-expanded='true'] svg {
@@ -379,48 +453,53 @@
 }
 
 .products-package-meta {
+  display: grid;
   width: 100%;
-  margin-top: 4px;
+  gap: 8px;
+  margin-top: 2px;
   padding-top: 12px;
   border-top: 1px solid var(--home-line);
-  color: var(--home-muted);
-  font-size: 0.8rem;
-  line-height: 1.4;
 }
 
-.products-package-meta p {
+.products-delivery {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  font-weight: 600;
+  gap: 6px 8px;
+  margin-bottom: 2px;
+  padding: 8px 12px;
+  border-radius: var(--home-radius);
+  background: var(--home-paper-alt);
+  color: var(--home-muted);
+  font-size: 0.84rem;
+  line-height: 1.35;
 }
 
-.products-package-meta p.products-ideal-label {
-  margin-top: 10px;
-  color: var(--home-text);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.products-package-meta svg {
+.products-delivery svg {
   flex-shrink: 0;
+  color: var(--package-color);
+}
+
+.products-delivery strong {
+  margin-inline-start: auto;
+  color: var(--home-text);
+  font-weight: 600;
 }
 
 .products-package-meta ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 6px;
-  margin-top: 4px;
+  gap: 6px;
 }
 
 .products-package-meta li {
-  padding: 2px 7px;
+  padding: 3px 10px;
   border: 1px solid var(--package-tint-border, var(--home-line));
-  border-radius: var(--home-radius);
+  border-radius: 999px;
   background: var(--package-tint);
   color: var(--home-text);
+  font-size: 0.78rem;
+  line-height: 1.35;
 }
 
 .products-card-footer {
@@ -481,6 +560,9 @@
 @media (hover: hover) and (pointer: fine) {
   .products-card:hover {
     border-color: var(--package-tint-border);
+    box-shadow:
+      0 0 0 1px var(--package-tint-border),
+      0 22px 44px -22px rgb(11 26 51 / 0.4);
   }
 
   .products-card-action:hover .products-action-fill {
@@ -763,6 +845,7 @@
   .products-card {
     transition:
       border-color 180ms ease,
+      box-shadow 300ms ease,
       translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 

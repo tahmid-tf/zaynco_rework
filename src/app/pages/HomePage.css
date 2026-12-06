@@ -385,8 +385,10 @@
   gap: clamp(14px, 1.9vw, 30px);
 }
 
-.home-navigation .home-nav-links > a,
-.home-navigation .home-nav-links > div > a {
+/* Scoped under the layout so the sentence-case links keep normal tracking; the shared
+   small-label rule (.font-mono-z.uppercase) would otherwise widen them to 0.12em. */
+.zayn-light-layout .home-navigation .home-nav-links > a,
+.zayn-light-layout .home-navigation .home-nav-links > div > a {
   color: var(--home-text);
   font: 600 0.9rem/1.25 var(--home-body);
   letter-spacing: normal;
