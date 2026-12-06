@@ -407,12 +407,14 @@
   padding: 9px 15px;
   border-radius: var(--home-radius);
   background: var(--home-button-fill) !important;
+  background-origin: border-box !important;
   color: #fff !important;
   box-shadow: none !important;
 }
 
 .home-navigation :is(.home-nav-cta, .home-nav-mobile-cta):hover {
   background: var(--home-button-fill-hover) !important;
+  background-origin: border-box !important;
   gap: 8px;
 }
 
@@ -2253,9 +2255,9 @@ a:focus-visible .home-feature-card {
   display: grid;
   flex: 0 0 calc((100% - (var(--tech-cols) - 1) * var(--tech-gap)) / var(--tech-cols));
   min-width: 0;
-  height: 76px;
+  height: 62px;
   place-items: center;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid var(--home-line);
   border-radius: var(--home-radius);
   background: var(--home-card);
@@ -2273,25 +2275,25 @@ a:focus-visible .home-feature-card {
 @media (min-width: 640px) {
   .home-tech-grid {
     --tech-cols: 4;
-    --tech-gap: 12px;
+    --tech-gap: 10px;
   }
 }
 
 @media (min-width: 820px) {
   .home-tech-grid {
-    --tech-cols: 5;
+    --tech-cols: 6;
   }
 }
 
 @media (min-width: 1024px) {
   .home-tech-grid {
-    --tech-cols: 6;
+    --tech-cols: 7;
   }
 }
 
 @media (min-width: 1200px) {
   .home-tech-grid {
-    --tech-cols: 7;
+    --tech-cols: 8;
   }
 }
 
@@ -2356,7 +2358,7 @@ a:focus-visible .home-feature-card {
   }
 
   .home-tech-card {
-    height: 60px;
+    height: 52px;
     padding: 6px;
   }
 
@@ -3320,12 +3322,14 @@ a:focus-visible .home-feature-card {
 .zayn-light-layout .home-quick-quote {
   border-color: var(--home-blue) !important;
   background: var(--home-button-fill) !important;
+  background-origin: border-box !important;
   color: #fff !important;
   box-shadow: none !important;
 }
 
 .zayn-light-layout :is(.home-chat-trigger, .home-quick-quote):hover {
   background: var(--home-button-fill-hover) !important;
+  background-origin: border-box !important;
 }
 
 .zayn-light-layout .home-quick-quote svg {
@@ -3622,4 +3626,149 @@ a:focus-visible .home-feature-card {
 .zayn-light-layout .home-navigation :is(.home-nav-cta, .home-nav-mobile-cta) {
   font-family: var(--home-body);
   font-weight: 700;
+}
+
+/* Technology stack on the Global Footprint palette: a full-width navy band with light copy, a
+   frosted filter menu, and logos on white cards so every brand colour stays legible. */
+.zayn-light-layout .home-technology {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(55% 80% at 50% 0%, rgb(35 118 237 / 0.32), transparent 70%),
+    radial-gradient(40% 60% at 0% 100%, rgb(26 86 192 / 0.3), transparent 70%),
+    radial-gradient(40% 60% at 100% 100%, rgb(35 118 237 / 0.22), transparent 70%),
+    linear-gradient(170deg, #0b1a33 0%, #10284f 60%, #163a72 100%);
+  color: #fff;
+}
+
+/* The band carries its own padding; the rule that tucked it under the process section steps
+   aside. */
+.zayn-light-layout #process + .home-technology {
+  padding-top: clamp(64px, 8.5vw, 120px);
+  padding-bottom: clamp(64px, 8.5vw, 120px);
+}
+
+.zayn-light-layout #process + .home-technology .home-wrap {
+  padding-top: 0;
+  border-block-start: 0;
+}
+
+.zayn-light-layout .home-technology .home-kicker {
+  color: #9cbcf2;
+}
+
+.zayn-light-layout .home-technology .home-kicker::before {
+  background: linear-gradient(90deg, rgb(156 188 242 / 0.35), #9cbcf2);
+}
+
+.zayn-light-layout .home-technology .home-section-head h2 {
+  color: #fff;
+}
+
+.zayn-light-layout .home-technology .home-section-head > p {
+  color: rgb(226 235 250 / 0.74);
+}
+
+/* A dark track with a white pill for the selected filter. */
+.zayn-light-layout .home-technology .home-tech-menu {
+  border-color: rgb(156 188 242 / 0.18);
+  background: linear-gradient(180deg, rgb(14 30 60 / 0.78), rgb(9 21 44 / 0.78));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 18px 40px -26px rgb(2 8 20 / 0.7);
+  backdrop-filter: blur(6px);
+}
+
+.zayn-light-layout .home-technology .home-tech-filter {
+  color: rgb(226 235 250 / 0.78);
+}
+
+.zayn-light-layout .home-technology .home-tech-filter:hover {
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+.zayn-light-layout .home-technology .home-tech-filter[aria-pressed='true'] {
+  background: transparent;
+  color: var(--home-text);
+}
+
+.zayn-light-layout .home-technology .home-tech-filter-pill {
+  background: #fff;
+  box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.6);
+}
+
+.zayn-light-layout .home-technology .home-tech-filter:focus-visible {
+  outline-color: #9cbcf2;
+}
+
+.zayn-light-layout .home-technology .home-tech-filter[aria-pressed='true']:focus-visible {
+  outline-color: var(--home-blue);
+}
+
+.zayn-light-layout .home-technology .home-tech-filter-count {
+  background: rgb(255 255 255 / 0.1);
+  color: #cfe0fb;
+}
+
+.zayn-light-layout .home-technology .home-tech-filter[aria-pressed='true'] .home-tech-filter-count {
+  background: var(--home-tint);
+  color: var(--home-accent-text);
+}
+
+.zayn-light-layout .home-technology .home-tech-card {
+  border-color: rgb(255 255 255 / 0.7);
+  box-shadow: 0 10px 24px rgb(4 12 28 / 0.28);
+}
+
+.zayn-light-layout .home-technology .home-tech-card:hover {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 2px #9cbcf2,
+    0 14px 28px rgb(4 12 28 / 0.34);
+}
+
+/* "Ready to Start?" invitation on the same navy palette as Global Footprint and the
+   technology stack. */
+.zayn-light-layout .home-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-block: 0;
+  background:
+    radial-gradient(55% 80% at 50% 0%, rgb(35 118 237 / 0.32), transparent 70%),
+    radial-gradient(40% 60% at 0% 100%, rgb(26 86 192 / 0.3), transparent 70%),
+    radial-gradient(40% 60% at 100% 100%, rgb(35 118 237 / 0.22), transparent 70%),
+    linear-gradient(170deg, #0b1a33 0%, #10284f 60%, #163a72 100%);
+  color: #fff;
+}
+
+.zayn-light-layout .home-cta .home-kicker {
+  color: #9cbcf2;
+}
+
+.zayn-light-layout .home-cta .home-kicker::before {
+  background: linear-gradient(90deg, rgb(156 188 242 / 0.35), #9cbcf2);
+}
+
+.zayn-light-layout .home-cta h2 {
+  color: #fff;
+}
+
+.zayn-light-layout .home-cta p:not(.home-kicker) {
+  color: rgb(226 235 250 / 0.74);
+}
+
+/* Gradient fills start at the outer edge. With the default padding-box origin a gradient tiles
+   into a transparent border, leaving a light sliver on one side and a dark one on the other
+   (buttons, step markers, round controls, filled icons, hover states). Starting every public
+   background at the border box removes the seam everywhere; opaque borders simply cover it.
+   Important because any later `background` shorthand (hover and selected states) would
+   otherwise reset the origin; nothing on the public pages needs another origin. */
+.zayn-light-layout,
+.zayn-light-layout *,
+.zayn-light-layout ::before,
+.zayn-light-layout ::after {
+  background-origin: border-box !important;
 }
