@@ -220,52 +220,52 @@ const DEFAULT_COUNTRIES = [
   { name: 'Saudi Arabia', flag: 'https://flagcdn.com/w160/sa.png' },
 ];
 
-// Groups the CMS country list into regions for the footprint panel. Names are matched
-// loosely; anything unmapped is listed under "Worldwide".
-const REGION_ORDER = [
-  'North America',
-  'Europe',
-  'Middle East',
-  'Asia',
-  'Oceania',
-  'Africa',
-  'South America',
-  'Worldwide',
-];
-const COUNTRY_REGIONS: [RegExp, string][] = [
-  [/canada|united states|\busa?\b|america|mexico/, 'North America'],
-  [/brazil|argentina|chile|colombia|peru/, 'South America'],
-  [
-    /united kingdom|\buk\b|england|scotland|wales|ireland|france|finland|denmark|germany|netherlands|sweden|norway|lithuania|latvia|estonia|poland|spain|portugal|italy|belgium|switzerland|austria/,
-    'Europe',
-  ],
-  [
-    /uae|emirates|dubai|abu dhabi|kuwait|saudi|qatar|oman|bahrain|jordan|turkey|israel/,
-    'Middle East',
-  ],
-  [
-    /bangladesh|india|pakistan|singapore|malaysia|japan|china|korea|indonesia|thailand|vietnam|philippines|nepal|sri lanka/,
-    'Asia',
-  ],
-  [/australia|new zealand/, 'Oceania'],
-  [/nigeria|kenya|egypt|south africa|morocco|ghana/, 'Africa'],
-];
+type Country = { name: string; flag?: string };
 
-function groupCountriesByRegion(items: { name: string; flag?: string }[]) {
-  const groups = new Map<string, { name: string; flag?: string; index: number }[]>();
-  items.forEach((country, index) => {
-    const key = country.name.toLowerCase();
-    const region = COUNTRY_REGIONS.find(([pattern]) => pattern.test(key))?.[1] ?? 'Worldwide';
-    groups.set(region, [...(groups.get(region) ?? []), { ...country, index }]);
-  });
-  return REGION_ORDER.filter((region) => groups.has(region)).map((region) => ({
-    region,
-    countries: groups.get(region) ?? [],
-  }));
+// Each marquee pass repeats the row until it holds at least this many chips, so short CMS
+// lists still span wide screens without a visible gap before the loop restarts.
+const MARQUEE_MIN_CHIPS = 12;
+const MARQUEE_SECONDS_PER_CHIP = 3.4;
+
+function CountryChip({ country }: { country: Country }) {
+  return (
+    <li className="home-countries-chip">
+      <span className="home-countries-flag">
+        {country.flag && (
+          <img src={country.flag} loading="lazy" decoding="async" alt="" width="36" height="36" />
+        )}
+      </span>
+      {country.name}
+    </li>
+  );
 }
 
-// Segment colours for the region breakdown bar, from the brand blue to its lightest tint.
-const REGION_SHADES = ['#2376ed', '#6ea3f7', '#a9c6f5', '#dbe7fb', '#1a56c0', '#4d8ef2'];
+// One endless row: two identical passes slide left (or right) by exactly one pass width.
+function CountryMarqueeRow({ countries, reverse }: { countries: Country[]; reverse?: boolean }) {
+  const repeats = Math.max(1, Math.ceil(MARQUEE_MIN_CHIPS / countries.length));
+  const pass = Array.from({ length: repeats }, () => countries).flat();
+  return (
+    <div
+      className="home-countries-row"
+      data-direction={reverse ? 'reverse' : undefined}
+      style={
+        {
+          '--marquee-duration': `${pass.length * MARQUEE_SECONDS_PER_CHIP}s`,
+        } as React.CSSProperties
+      }
+    >
+      <div className="home-countries-track">
+        {[0, 1].map((copy) => (
+          <ul key={copy} className="home-countries-pass">
+            {pass.map((country, index) => (
+              <CountryChip key={`${country.name}-${index}`} country={country} />
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const schemaData = {
   '@context': 'https://schema.org',
@@ -1437,11 +1437,16 @@ export function HomePage() {
     [works],
   );
   const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
-  const countryRegions = useMemo(() => groupCountriesByRegion(countryItems), [countryItems]);
-  // The breakdown bar runs from the largest region to the smallest.
-  const spreadRegions = useMemo(
-    () => [...countryRegions].sort((a, b) => b.countries.length - a.countries.length),
-    [countryRegions],
+  // Longer lists alternate across two rows that drift in opposite directions.
+  const countryRows = useMemo(
+    () =>
+      countryItems.length >= 6
+        ? [
+            countryItems.filter((_, index) => index % 2 === 0),
+            countryItems.filter((_, index) => index % 2 === 1),
+          ]
+        : [countryItems],
+    [countryItems],
   );
   const steps = process?.steps ?? PROCESS_STEPS;
   useProcessTrack(processListRef, !prefersReducedMotion, steps.length);
@@ -1714,81 +1719,18 @@ export function HomePage() {
                   {countries?.intro ||
                     'Delivering software and product solutions across international borders.'}
                 </p>
-                <dl className="home-countries-stats">
-                  <div>
-                    <dt>Countries served</dt>
-                    <dd>{countryItems.length}</dd>
-                  </div>
-                  <div>
-                    <dt>Regions</dt>
-                    <dd>{countryRegions.length}</dd>
-                  </div>
-                </dl>
-                <div className="home-countries-spread">
-                  <p className="home-countries-spread-label">Spread across regions</p>
-                  <div className="home-countries-spread-bar" aria-hidden="true">
-                    {spreadRegions.map(({ region, countries: regionCountries }, index) => (
-                      <span
-                        key={region}
-                        style={
-                          {
-                            flexGrow: regionCountries.length,
-                            '--region-shade': REGION_SHADES[index % REGION_SHADES.length],
-                            '--home-stagger': index,
-                          } as React.CSSProperties
-                        }
-                      />
-                    ))}
-                  </div>
-                  <ul className="home-countries-spread-legend">
-                    {spreadRegions.map(({ region, countries: regionCountries }, index) => (
-                      <li
-                        key={region}
-                        style={
-                          {
-                            '--region-shade': REGION_SHADES[index % REGION_SHADES.length],
-                          } as React.CSSProperties
-                        }
-                      >
-                        <span>{region}</span>
-                        <strong>{regionCountries.length}</strong>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
               </div>
-              <ul className="home-countries-regions">
-                {countryRegions.map(({ region, countries: regionCountries }) => (
-                  <li key={region} className="home-countries-region">
-                    <p className="home-countries-region-head">
-                      <span>{region}</span>
-                      <span className="home-countries-region-count">{regionCountries.length}</span>
-                    </p>
-                    <ul>
-                      {regionCountries.map((country) => (
-                        <li
-                          key={country.name}
-                          style={{ '--home-stagger': country.index } as React.CSSProperties}
-                        >
-                          <span className="home-countries-flag">
-                            {country.flag && (
-                              <img
-                                src={country.flag}
-                                loading="lazy"
-                                decoding="async"
-                                alt=""
-                                width="24"
-                                height="24"
-                              />
-                            )}
-                          </span>
-                          {country.name}
-                        </li>
-                      ))}
-                    </ul>
-                  </li>
+              {/* Read once by assistive tech; shown as a static wall when motion is reduced. */}
+              <ul className="home-countries-static">
+                {countryItems.map((country) => (
+                  <CountryChip key={country.name} country={country} />
                 ))}
               </ul>
+              <div className="home-countries-marquee" aria-hidden="true">
+                {countryRows.map((row, index) => (
+                  <CountryMarqueeRow key={index} countries={row} reverse={index % 2 === 1} />
+                ))}
+              </div>
             </div>
           </div>
         )}
