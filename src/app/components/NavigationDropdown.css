@@ -140,7 +140,7 @@
 .nav-dropdown__features {
   display: grid;
   grid-template-rows: repeat(2, auto);
-  gap: 10px;
+  gap: 16px;
   padding-inline-start: 16px;
   border-inline-start: 1px solid var(--border);
 }
