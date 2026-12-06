@@ -56,6 +56,7 @@ import { SEO, SERVICES } from '../_shared';
 import { useLeadDrawer } from '../components/LeadDrawer';
 import { TestimonialsSection as TestimonialsSectionBase } from '../components/TestimonialsSection';
 import { Turnstile } from '../components/Turnstile';
+import { CountryMarquee } from '../components/CountryMarquee';
 import { useLeadSubmit } from '../lib/useLeadSubmit';
 import { getTechLogo } from './techLogos';
 import { fitLogo, getLogoBounds, type LogoBounds } from '../lib/logoBounds';
@@ -219,53 +220,6 @@ const DEFAULT_COUNTRIES = [
   { name: 'Kuwait', flag: 'https://flagcdn.com/w160/kw.png' },
   { name: 'Saudi Arabia', flag: 'https://flagcdn.com/w160/sa.png' },
 ];
-
-type Country = { name: string; flag?: string };
-
-// Each marquee pass repeats the row until it holds at least this many chips, so short CMS
-// lists still span wide screens without a visible gap before the loop restarts.
-const MARQUEE_MIN_CHIPS = 12;
-const MARQUEE_SECONDS_PER_CHIP = 3.4;
-
-function CountryChip({ country }: { country: Country }) {
-  return (
-    <li className="home-countries-chip">
-      <span className="home-countries-flag">
-        {country.flag && (
-          <img src={country.flag} loading="lazy" decoding="async" alt="" width="36" height="36" />
-        )}
-      </span>
-      {country.name}
-    </li>
-  );
-}
-
-// One endless row: two identical passes slide left (or right) by exactly one pass width.
-function CountryMarqueeRow({ countries, reverse }: { countries: Country[]; reverse?: boolean }) {
-  const repeats = Math.max(1, Math.ceil(MARQUEE_MIN_CHIPS / countries.length));
-  const pass = Array.from({ length: repeats }, () => countries).flat();
-  return (
-    <div
-      className="home-countries-row"
-      data-direction={reverse ? 'reverse' : undefined}
-      style={
-        {
-          '--marquee-duration': `${pass.length * MARQUEE_SECONDS_PER_CHIP}s`,
-        } as React.CSSProperties
-      }
-    >
-      <div className="home-countries-track">
-        {[0, 1].map((copy) => (
-          <ul key={copy} className="home-countries-pass">
-            {pass.map((country, index) => (
-              <CountryChip key={`${country.name}-${index}`} country={country} />
-            ))}
-          </ul>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 const schemaData = {
   '@context': 'https://schema.org',
@@ -1437,17 +1391,6 @@ export function HomePage() {
     [works],
   );
   const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
-  // Longer lists alternate across two rows that drift in opposite directions.
-  const countryRows = useMemo(
-    () =>
-      countryItems.length >= 6
-        ? [
-            countryItems.filter((_, index) => index % 2 === 0),
-            countryItems.filter((_, index) => index % 2 === 1),
-          ]
-        : [countryItems],
-    [countryItems],
-  );
   const steps = process?.steps ?? PROCESS_STEPS;
   useProcessTrack(processListRef, !prefersReducedMotion, steps.length);
   const principles = process?.principles ?? DEFAULT_PRINCIPLES;
@@ -1646,7 +1589,15 @@ export function HomePage() {
         <HomeWorkCarousel works={selectedWorks} entranceRef={entranceRef} />
       )}
 
-      <section id="about" className="home-section home-about" aria-labelledby="home-about-title">
+      <section
+        id="about"
+        className={
+          countryItems.length > 0
+            ? 'home-section home-about home-about--footprint'
+            : 'home-section home-about'
+        }
+        aria-labelledby="home-about-title"
+      >
         <div className="home-wrap home-split">
           <div className="home-about-figure">
             <figure ref={entranceRef} className="home-about-image">
@@ -1710,29 +1661,19 @@ export function HomePage() {
           </div>
         </div>
         {countryItems.length > 0 && (
-          <div className="home-wrap">
-            <div ref={entranceRef} className="home-countries">
-              <div className="home-countries-intro">
-                <SectionLabel>{countries?.label || 'Global Footprint'}</SectionLabel>
-                <h3>{countries?.h2 || 'Countries We Worked In'}</h3>
-                <p>
-                  {countries?.intro ||
-                    'Delivering software and product solutions across international borders.'}
-                </p>
-              </div>
-              {/* Read once by assistive tech; shown as a static wall when motion is reduced. */}
-              <ul className="home-countries-static">
-                {countryItems.map((country) => (
-                  <CountryChip key={country.name} country={country} />
-                ))}
-              </ul>
-              <div className="home-countries-marquee" aria-hidden="true">
-                {countryRows.map((row, index) => (
-                  <CountryMarqueeRow key={index} countries={row} reverse={index % 2 === 1} />
-                ))}
-              </div>
-            </div>
-          </div>
+          <CountryMarquee
+            entranceRef={entranceRef}
+            countries={countryItems}
+            label={countries?.label || 'Global Footprint'}
+            title={countries?.h2 || 'Countries We Worked In'}
+            titleAs="h3"
+            intro={
+              <p>
+                {countries?.intro ||
+                  'Delivering software and product solutions across international borders.'}
+              </p>
+            }
+          />
         )}
       </section>
 

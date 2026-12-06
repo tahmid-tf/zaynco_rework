@@ -183,8 +183,8 @@
   margin-bottom: 16px;
   color: var(--home-accent-text);
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   line-height: 1.4;
   text-transform: uppercase;
 }
@@ -204,15 +204,7 @@
   display: none;
 }
 
-:is(
-    .home-hero,
-    .home-centered-hero,
-    .legal-hero,
-    .brief-hero,
-    .products-hero,
-    .detail-hero-copy,
-    .profile-cta
-  )
+:is(.home-hero, .home-centered-hero, .legal-hero, .brief-hero, .products-hero, .detail-hero-copy)
   .home-kicker::after {
   display: block;
 }
@@ -807,8 +799,7 @@ a:focus-visible .home-feature-card {
 
 .home-section-head > p,
 .home-section-head > div > p:not(.home-kicker),
-.home-rich-copy,
-.home-countries p:not(.home-kicker) {
+.home-rich-copy {
   color: var(--home-muted);
   font-size: 1.02rem;
   line-height: 1.65;
@@ -916,7 +907,7 @@ a:focus-visible .home-feature-card {
   text-wrap: balance;
 }
 
-.home-services-intro > p {
+.home-services-intro > p:not(.home-kicker) {
   margin-top: 18px;
   color: var(--home-muted);
   font-size: 1.02rem;
@@ -1828,6 +1819,15 @@ a:focus-visible .home-feature-card {
   align-items: center;
 }
 
+/* The footprint band closes the About section flush against the Process section. */
+.home-about.home-about--footprint {
+  padding-bottom: 0;
+}
+
+.home-about--footprint .home-countries {
+  margin-top: clamp(48px, 6.5vw, 88px);
+}
+
 .home-about-figure {
   position: relative;
   padding: 0 clamp(14px, 1.8vw, 24px) clamp(14px, 1.8vw, 24px) 0;
@@ -1933,201 +1933,9 @@ a:focus-visible .home-feature-card {
   height: 36px;
 }
 
-/* Global footprint: a navy panel with a centred intro and rows of country chips that drift
-   in opposite directions. With reduced motion the chips sit still as a centred wall. */
-.home-countries {
-  --home-icon-stroke: currentColor;
-  --countries-gap: 14px;
-  position: relative;
-  isolation: isolate;
-  margin-top: clamp(48px, 6.5vw, 88px);
-  padding-block: clamp(40px, 5vw, 68px);
-  overflow: hidden;
-  border-radius: var(--home-radius);
-  background:
-    radial-gradient(55% 80% at 50% 0%, rgb(35 118 237 / 0.32), transparent 70%),
-    radial-gradient(40% 60% at 0% 100%, rgb(26 86 192 / 0.3), transparent 70%),
-    radial-gradient(40% 60% at 100% 100%, rgb(35 118 237 / 0.22), transparent 70%),
-    linear-gradient(170deg, #0b1a33 0%, #10284f 60%, #163a72 100%);
-  color: #fff;
-}
-
-.home-countries-intro {
-  display: grid;
-  max-width: 640px;
-  justify-items: center;
-  margin-inline: auto;
-  padding-inline: clamp(20px, 4vw, 40px);
-  text-align: center;
-}
-
-.home-countries .home-kicker {
-  color: #9cbcf2;
-}
-
-.zayn-home .home-countries h3 {
-  margin-bottom: 12px;
-  color: #fff;
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  text-wrap: balance;
-}
-
-.home-countries .home-countries-intro > p:not(.home-kicker) {
-  color: rgb(226 235 250 / 0.74);
-}
-
-.home-countries-marquee {
-  display: grid;
-  gap: var(--countries-gap);
-  margin-top: clamp(32px, 4vw, 48px);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-
-.home-countries-row {
-  overflow: hidden;
-}
-
-.home-countries-track {
-  display: flex;
-  width: max-content;
-  animation: home-countries-slide var(--marquee-duration, 40s) linear infinite;
-}
-
-.home-countries-row[data-direction='reverse'] .home-countries-track {
-  animation-direction: reverse;
-}
-
-/* Hovering any row eases the whole wall to a stop so a flag can be read. */
-.home-countries-marquee:hover .home-countries-track {
-  animation-play-state: paused;
-}
-
-.home-countries-pass,
-.home-countries-static {
-  display: flex;
-  gap: var(--countries-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* The trailing gap keeps the seam between the two passes the same as between chips. */
-.home-countries-pass {
-  flex-shrink: 0;
-  padding-inline-end: var(--countries-gap);
-}
-
-.home-countries-chip {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 20px 10px 10px;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: var(--home-radius);
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.04));
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.3;
-  white-space: nowrap;
-  backdrop-filter: blur(6px);
-  transition:
-    border-color 200ms ease,
-    background-color 200ms ease,
-    translate 200ms ease;
-}
-
-.home-countries-chip:hover {
-  border-color: rgb(156 188 242 / 0.5);
-  background-color: rgb(255 255 255 / 0.06);
-  translate: 0 -2px;
-}
-
-.home-countries-flag {
-  display: block;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  overflow: hidden;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.12);
-  box-shadow:
-    0 0 0 2px rgb(255 255 255 / 0.16),
-    0 4px 10px rgb(4 12 28 / 0.35);
-  transition: box-shadow 200ms ease;
-}
-
-.home-countries-flag img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.home-countries-chip:hover .home-countries-flag {
-  box-shadow:
-    0 0 0 2px #9cbcf2,
-    0 4px 10px rgb(4 12 28 / 0.35);
-}
-
-@keyframes home-countries-slide {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* With motion on, the static list stays available to screen readers only. */
-@media (prefers-reduced-motion: no-preference) {
-  .home-countries-static {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .zayn-home .home-countries[data-home-entered] .home-countries-row {
-    animation: home-chip-enter 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  }
-
-  .zayn-home .home-countries[data-home-entered] .home-countries-row + .home-countries-row {
-    animation-delay: 140ms;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-countries-marquee {
-    display: none;
-  }
-
-  .home-countries-static {
-    flex-wrap: wrap;
-    justify-content: center;
-    max-width: 960px;
-    margin: clamp(32px, 4vw, 48px) auto 0;
-    padding-inline: clamp(20px, 4vw, 40px);
-  }
-}
-
 @media (max-width: 479px) {
   .home-values {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .home-countries {
-    --countries-gap: 10px;
-  }
-
-  .home-countries-chip {
-    gap: 10px;
-    padding: 8px 16px 8px 8px;
-    font-size: 0.92rem;
-  }
-
-  .home-countries-flag {
-    width: 30px;
-    height: 30px;
   }
 }
 
@@ -3750,17 +3558,6 @@ a:focus-visible .home-feature-card {
 
 .zayn-light-layout .home-kicker::after {
   background: linear-gradient(90deg, #1a56c0, rgb(35 118 237 / 0.35));
-}
-
-/* On the navy footprint panel the rule follows the light label colour. */
-.zayn-light-layout .home-countries .home-kicker::before {
-  background: linear-gradient(90deg, rgb(156 188 242 / 0.35), #9cbcf2);
-}
-
-/* The footprint label is centred, so it gets the matching right-hand rule. */
-.zayn-light-layout .home-countries .home-kicker::after {
-  display: block;
-  background: linear-gradient(90deg, #9cbcf2, rgb(156 188 242 / 0.35));
 }
 
 .zayn-light-layout

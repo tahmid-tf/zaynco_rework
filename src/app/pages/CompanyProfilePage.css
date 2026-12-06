@@ -26,10 +26,6 @@
   -webkit-background-clip: text;
 }
 
-.profile-cta h2 span:nth-child(2) {
-  margin-inline: auto;
-}
-
 .profile-count {
   margin-top: 12px;
   color: var(--home-accent-text);
@@ -234,52 +230,8 @@
   }
 }
 
-.profile-cta {
-  text-align: center;
-}
-
-.profile-cta-panel {
-  position: relative;
-  overflow: hidden;
-  padding-block: clamp(40px, 6vw, 84px);
-  border: 1px solid var(--home-line);
-  border-radius: var(--home-radius);
-  background:
-    radial-gradient(60% 120% at 50% 0%, rgb(35 118 237 / 0.08), transparent 70%),
-    var(--home-paper-alt);
-}
-
-.profile-cta-panel::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--home-gradient);
-}
-
-.profile-cta .home-kicker {
-  justify-content: center;
-  margin-bottom: clamp(14px, 1.5vw, 20px);
-}
-
-.zayn-profile .profile-cta h2 {
-  margin-inline: auto;
-  font-size: clamp(2.25rem, 5.2vw, 4.5rem);
-  line-height: 1.04;
-  letter-spacing: -0.026em;
-  overflow-wrap: anywhere;
-}
-
-.profile-cta .profile-copy {
-  max-width: 64ch;
-  margin: clamp(16px, 2vw, 26px) auto 0;
-  text-wrap: pretty;
-}
-
-.profile-cta .home-actions {
-  justify-content: center;
-  margin-top: clamp(20px, 2.15vw, 30px);
-}
+/* The call to action uses the shared card (components/CtaCard.css); only the two-tone title
+   above is specific to this page. */
 
 @media (max-width: 960px) {
   .profile-projects {

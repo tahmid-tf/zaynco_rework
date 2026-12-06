@@ -1,0 +1,207 @@
+/* Shared call-to-action card (About and Company Profile): copy and buttons beside a tinted
+   panel with a project window ringed by engineering, design and growth icons. The icons drift
+   outward a little on hover. Uses the tokens on .zayn-light-layout. */
+.cta-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-card);
+}
+
+.cta-card-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(28px, 4.4vw, 60px);
+}
+
+.cta-card .cta-card-copy h2 {
+  max-width: 18ch;
+  margin-bottom: 14px;
+  font-size: clamp(1.8rem, 3.4vw, 2.9rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.cta-card .cta-card-desc {
+  max-width: 54ch;
+  font-size: clamp(1rem, 1.2vw, 1.06rem);
+}
+
+.cta-card .home-actions {
+  margin-top: clamp(22px, 2.6vw, 32px);
+}
+
+.cta-card-visual {
+  position: relative;
+  isolation: isolate;
+  min-height: 320px;
+  overflow: hidden;
+  border-inline-start: 1px solid var(--home-line);
+  background:
+    radial-gradient(circle at 50% 50%, rgb(35 118 237 / 0.14), transparent 62%),
+    var(--home-paper-alt);
+}
+
+/* Soft concentric rings echo the homepage hero ripple. */
+.cta-card-visual::before {
+  position: absolute;
+  z-index: -1;
+  inset: 50% auto auto 50%;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 46px,
+    rgb(26 86 192 / 0.07) 46px 47px
+  );
+  content: '';
+  translate: -50% -50%;
+}
+
+.cta-card-window {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  width: 196px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-card);
+  box-shadow: 0 16px 34px rgb(11 26 51 / 0.12);
+  translate: -50% -50%;
+  transition: translate 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta-card-window-bar {
+  display: flex;
+  gap: 5px;
+  padding: 10px 12px;
+  background: var(--home-button-fill);
+}
+
+.cta-card-window-bar span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.55);
+}
+
+.cta-card-window-body {
+  display: grid;
+  gap: 8px;
+  padding: 16px 14px;
+}
+
+.cta-card-line {
+  height: 7px;
+  border-radius: 999px;
+  background: #e3ebf7;
+}
+
+.cta-card-line:first-child {
+  width: 64%;
+  background: #c9daf3;
+}
+
+.cta-card-line--short {
+  width: 46%;
+}
+
+.cta-card-progress {
+  height: 8px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eef3fb;
+}
+
+.cta-card-progress span {
+  display: block;
+  width: 68%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--home-gradient);
+}
+
+.cta-card-orbit,
+.cta-card-launch {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  place-items: center;
+  border: 1px solid var(--home-line);
+  border-radius: 50%;
+  background: var(--home-card);
+  box-shadow: 0 8px 18px rgb(11 26 51 / 0.08);
+  color: var(--home-accent-text, #1a56c0);
+  transition: translate 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta-card-orbit--code {
+  translate: -128px -74px;
+}
+
+.cta-card-orbit--design {
+  translate: 124px -88px;
+}
+
+.cta-card-orbit--growth {
+  translate: -112px 86px;
+}
+
+/* The one filled shape: a launch badge on the window's corner. */
+.cta-card-launch {
+  --home-icon-stroke: currentColor;
+  border: 3px solid var(--home-card);
+  background: var(--home-button-fill);
+  box-shadow: 0 8px 18px rgb(26 86 192 / 0.3);
+  color: #fff;
+  translate: 100px 62px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cta-card:hover .cta-card-window {
+    translate: -50% calc(-50% - 6px);
+  }
+
+  .cta-card:hover .cta-card-orbit--code {
+    translate: -140px -84px;
+  }
+
+  .cta-card:hover .cta-card-orbit--design {
+    translate: 136px -98px;
+  }
+
+  .cta-card:hover .cta-card-orbit--growth {
+    translate: -124px 96px;
+  }
+
+  .cta-card:hover .cta-card-launch {
+    translate: 108px 52px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .cta-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cta-card-visual {
+    order: -1;
+    min-height: 260px;
+    border-inline-start: 0;
+    border-bottom: 1px solid var(--home-line);
+  }
+}

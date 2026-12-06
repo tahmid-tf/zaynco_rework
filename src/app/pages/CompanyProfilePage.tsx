@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties, RefCallback } from 'react';
 import { Link, useLocation } from 'react-router';
 import { ImageIcon, Mail, MoveRight } from 'lucide-react';
+import { CtaCard } from '../components/CtaCard';
 import { SEO } from '../components/seo/SEO';
 import { useCmsPage } from '../lib/cmsPage';
 import { responsiveSrcSet } from '../lib/imageSources';
@@ -462,35 +463,35 @@ export function CompanyProfilePage() {
       </section>
 
       <section className="home-section profile-section" aria-labelledby="profile-cta-title">
-        <div ref={entranceRef} className="home-wrap profile-cta profile-cta-panel">
-          <div>
+        <div className="home-wrap">
+          <CtaCard entranceRef={entranceRef} className="profile-cta">
             <p className="home-kicker">{cta?.label || 'Partner with Us'}</p>
             <h2 id="profile-cta-title">
               {ctaTitle.map((line, index) => (
                 <span key={index}>{line} </span>
               ))}
             </h2>
-            <p className="profile-copy">
+            <p className="profile-copy cta-card-desc">
               {cta?.desc ||
                 'Whether you want to modernize a legacy enterprise system, roll out an IoT smart automation network, or scale a product global web application — our team is ready to execute.'}
             </p>
-          </div>
-          <div className="home-actions">
-            <Link
-              to={cta?.buttons?.[0]?.url || '/brief'}
-              className="home-button home-button-accent"
-            >
-              {cta?.buttons?.[0]?.label || 'Plan Your Project Brief'}
-              <MoveRight size={17} className="home-action-arrow" aria-hidden="true" />
-            </Link>
-            <a
-              href={cta?.buttons?.[1]?.url || 'mailto:hello@zaynco.com'}
-              className="home-button home-button-outline"
-            >
-              <Mail size={16} aria-hidden="true" />
-              {cta?.buttons?.[1]?.label || 'hello@zaynco.com'}
-            </a>
-          </div>
+            <div className="home-actions">
+              <Link
+                to={cta?.buttons?.[0]?.url || '/brief'}
+                className="home-button home-button-accent"
+              >
+                {cta?.buttons?.[0]?.label || 'Plan Your Project Brief'}
+                <MoveRight size={17} className="home-action-arrow" aria-hidden="true" />
+              </Link>
+              <a
+                href={cta?.buttons?.[1]?.url || 'mailto:hello@zaynco.com'}
+                className="home-button home-button-outline"
+              >
+                <Mail size={16} aria-hidden="true" />
+                {cta?.buttons?.[1]?.label || 'hello@zaynco.com'}
+              </a>
+            </div>
+          </CtaCard>
         </div>
       </section>
     </div>

@@ -66,7 +66,6 @@
 }
 
 .about-hero-grid,
-.about-footprint,
 .about-offices {
   display: grid;
   align-items: center;
@@ -144,44 +143,178 @@
   padding-bottom: clamp(48px, 6vw, 88px);
 }
 
+/* Credentials: a tinted illustration panel with a fanned company-profile document beside the
+   copy and call to action. The pages fan a little further on hover. */
 .about-credentials {
-  position: relative;
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px clamp(16px, 2.4vw, 28px);
-  padding: clamp(20px, 2.4vw, 30px);
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
+  align-items: stretch;
   overflow: hidden;
+}
+
+.about-credentials-visual {
+  position: relative;
+  isolation: isolate;
+  min-height: 280px;
+  overflow: hidden;
+  border-inline-end: 1px solid var(--home-line);
   background:
-    radial-gradient(50% 140% at 100% 0%, rgb(35 118 237 / 0.08), transparent 70%),
+    radial-gradient(circle at 50% 52%, rgb(35 118 237 / 0.14), transparent 62%),
     var(--home-paper-alt);
 }
 
-.about-credentials::before {
-  content: '';
+/* Soft concentric rings echo the homepage hero ripple. */
+.about-credentials-visual::before {
   position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--home-gradient);
+  z-index: -1;
+  inset: 50% auto auto 50%;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 46px,
+    rgb(26 86 192 / 0.07) 46px 47px
+  );
+  content: '';
+  translate: -50% -50%;
 }
 
-.about-credentials-icon {
+.about-doc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 148px;
+  height: 192px;
+  margin: -96px 0 0 -74px;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: var(--home-card);
+  box-shadow: 0 14px 30px rgb(11 26 51 / 0.1);
+  transition:
+    rotate 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-doc--far {
+  background: #eef3fb;
+  rotate: -12deg;
+  translate: -34px 8px;
+}
+
+.about-doc--near {
+  rotate: 7deg;
+  translate: 30px 4px;
+}
+
+.about-doc--cover {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.about-doc-head {
   --home-icon-stroke: currentColor;
-  width: 52px;
-  height: 52px;
-  border-color: transparent;
+  display: grid;
+  height: 58px;
+  place-items: center;
   background: var(--home-button-fill);
   color: #fff;
 }
 
+.about-doc-body {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+}
+
+.about-doc-line {
+  height: 7px;
+  border-radius: 999px;
+  background: #e3ebf7;
+}
+
+.about-doc-line:first-child {
+  width: 70%;
+  background: #c9daf3;
+}
+
+.about-doc-line--short {
+  width: 50%;
+}
+
+.about-doc-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.about-doc-tiles span {
+  height: 24px;
+  border-radius: 4px;
+  background: #eef3fb;
+}
+
+.about-doc-badge {
+  --home-icon-stroke: currentColor;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 3px solid var(--home-card);
+  border-radius: 50%;
+  background: var(--home-button-fill);
+  box-shadow: 0 8px 18px rgb(26 86 192 / 0.3);
+  color: #fff;
+  translate: 52px 70px;
+  transition: translate 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Pages fan out only where hover is real and motion is welcome. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .about-credentials:hover .about-doc--far {
+    rotate: -16deg;
+    translate: -46px 10px;
+  }
+
+  .about-credentials:hover .about-doc--near {
+    rotate: 11deg;
+    translate: 42px 4px;
+  }
+
+  .about-credentials:hover .about-doc--cover {
+    translate: 0 -6px;
+  }
+
+  .about-credentials:hover .about-doc-badge {
+    translate: 52px 62px;
+  }
+}
+
+.about-credentials-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(28px, 4vw, 52px);
+}
+
 .zayn-about .about-credentials h2 {
-  margin-bottom: 6px;
-  font-size: clamp(1.25rem, 2vw, 1.6rem);
-  line-height: 1.2;
+  margin-bottom: 12px;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  line-height: 1.15;
 }
 
 .about-credentials .about-copy {
-  max-width: 72ch;
+  max-width: 58ch;
+}
+
+.about-credentials .home-button {
+  margin-top: clamp(20px, 2.4vw, 28px);
 }
 
 .about-stats {
@@ -194,88 +327,13 @@
 
 /* ── Countries ─────────────────────────────────────────────────────────────── */
 
-.about-footprint {
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+/* The shared navy marquee band (components/CountryMarquee.css) runs edge to edge. */
+.about-footprint-band {
+  margin-top: clamp(48px, 6.5vw, 88px);
 }
 
-.about-footprint h2,
 .about-offices h2 {
   margin-bottom: 14px;
-}
-
-.about-footprint > div > .about-copy {
-  max-width: 46ch;
-}
-
-.about-country-total {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: clamp(22px, 3vw, 34px);
-  padding-top: clamp(18px, 2.4vw, 26px);
-  border-top: 1px solid var(--home-line);
-}
-
-.about-country-total strong {
-  font-family: var(--home-display);
-  font-size: clamp(2.6rem, 4.4vw, 3.6rem);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  letter-spacing: -0.026em;
-}
-
-.about-country-total span {
-  max-width: 16ch;
-  color: var(--home-muted);
-  font-size: 0.92rem;
-  line-height: 1.4;
-}
-
-.about-country-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.about-country-grid li {
-  display: flex;
-  min-width: 0;
-  min-height: 54px;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px 10px 10px;
-  border: 1px solid var(--home-line);
-  border-radius: var(--home-radius);
-  background: var(--home-card);
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-  transition:
-    border-color 200ms ease,
-    background-color 200ms ease;
-}
-
-.about-country-grid li:hover {
-  border-color: var(--home-hover-line);
-}
-
-.about-country-flag {
-  display: block;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
-  overflow: hidden;
-  border: 1px solid var(--home-line);
-  border-radius: 50%;
-  background: var(--home-tint);
-}
-
-.about-country-flag img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 /* ── Cards: values and team ────────────────────────────────────────────────── */
@@ -624,8 +682,8 @@
   overflow-wrap: anywhere;
 }
 
-.about-office-details + .about-office-email {
-  margin-top: 16px;
+.about-office-details:has(+ .about-office-email) {
+  margin-bottom: 16px;
 }
 
 .about-office-email:hover {
@@ -634,53 +692,9 @@
 
 /* ── CTA ───────────────────────────────────────────────────────────────────── */
 
-.about-cta-panel {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 24px clamp(28px, 5vw, 80px);
-  padding: clamp(28px, 4vw, 56px);
-  overflow: hidden;
-  border: 1px solid var(--home-line);
-  border-radius: var(--home-radius);
-  background:
-    radial-gradient(60% 120% at 100% 0%, rgb(35 118 237 / 0.08), transparent 70%),
-    var(--home-paper-alt);
-}
-
-.about-cta-panel::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--home-gradient);
-}
-
-.zayn-about .about-cta-panel h2 {
-  max-width: 18ch;
-  margin-bottom: 14px;
-  font-size: clamp(1.8rem, 3.6vw, 3rem);
-  line-height: 1.1;
-  text-wrap: balance;
-}
-
-.about-cta-panel .about-copy {
-  max-width: 58ch;
-  font-size: clamp(1rem, 1.2vw, 1.06rem);
-}
-
-.about-cta-panel .home-actions {
-  flex-wrap: nowrap;
-}
-
 /* ── Responsive ────────────────────────────────────────────────────────────── */
 
 @media (max-width: 1099px) {
-  .about-country-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .about-story-track[data-layout='row'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: clamp(32px, 4vw, 44px);
@@ -689,17 +703,6 @@
   /* Two rows of nodes: the line moves to the left edge of each step instead. */
   .about-story-track[data-layout='row']::before {
     display: none;
-  }
-}
-
-@media (max-width: 1023px) {
-  .about-cta-panel {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .about-cta-panel .home-actions {
-    flex-wrap: wrap;
   }
 }
 
@@ -726,8 +729,7 @@
     padding-block: calc(var(--home-nav-height) + 35px) 40px;
   }
 
-  .about-hero-grid,
-  .about-footprint {
+  .about-hero-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -738,12 +740,13 @@
   }
 
   .about-credentials {
-    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .about-credentials .home-button {
-    grid-column: 1 / -1;
-    justify-self: start;
+  .about-credentials-visual {
+    min-height: 240px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--home-line);
   }
 
   /* One column: every step sits beside a vertical line. */
@@ -787,27 +790,6 @@
 }
 
 @media (max-width: 420px) {
-  .about-credentials {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .about-country-grid {
-    gap: 8px;
-  }
-
-  .about-country-grid li {
-    min-height: 48px;
-    gap: 9px;
-    padding: 8px 10px 8px 8px;
-    font-size: 0.84rem;
-  }
-
-  .about-country-flag {
-    width: 26px;
-    height: 26px;
-    flex-basis: 26px;
-  }
-
   .about-story-metrics {
     grid-template-columns: repeat(auto-fit, minmax(50%, 1fr));
   }
@@ -901,11 +883,6 @@
     --home-enter-distance: 12px;
   }
 
-  .zayn-about .about-country-grid[data-home-entered] > li {
-    animation: home-chip-enter 460ms cubic-bezier(0.22, 1, 0.36, 1)
-      calc(120ms + var(--home-stagger, 0) * 38ms) backwards;
-  }
-
   /* The track draws across, then each milestone arrives in turn. */
   .about-story-track:not([data-home-entered]) > li {
     opacity: 0;
@@ -943,8 +920,7 @@
 
 /* Cards in a row arrive left to right. */
 @media (min-width: 531px) {
-  :is(.about-card-grid, .about-office-grid) > :nth-child(even),
-  .about-footprint > :last-child {
+  :is(.about-card-grid, .about-office-grid) > :nth-child(even) {
     --home-enter-delay: 70ms;
   }
 }

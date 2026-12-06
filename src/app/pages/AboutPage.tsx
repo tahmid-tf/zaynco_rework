@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import DOMPurify from 'dompurify';
 import {
   Award,
+  BadgeCheck,
   Briefcase,
   CheckCircle2,
   Clock,
@@ -19,6 +20,8 @@ import {
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { SEO } from '../_shared';
+import { CountryMarquee } from '../components/CountryMarquee';
+import { CtaCard } from '../components/CtaCard';
 import { useCmsPage } from '../lib/cmsPage';
 import { responsiveSrcSet } from '../lib/imageSources';
 import { CountUpStats, parseCountUpValue, useEntrances } from '../lib/pageMotion';
@@ -282,14 +285,6 @@ function AboutHeading({ id, label, title }: { id: string; label: string; title: 
   );
 }
 
-// flagcdn serves fixed widths; the flags are shown at 24px, so 40px and 80px cover 1x and 2x.
-function flagSources(flag: string) {
-  const match = /^(https:\/\/flagcdn\.com\/)w\d+(\/.+)$/.exec(flag);
-  if (!match) return { src: flag };
-  const [, origin, file] = match;
-  return { src: `${origin}w40${file}`, srcSet: `${origin}w80${file} 2x` };
-}
-
 const TEAM_PHOTO_SIZES = '(max-width: 530px) calc(100vw - 40px), (max-width: 959px) 46vw, 300px';
 
 function TeamPhoto({ src, name }: { src?: string; name: string }) {
@@ -331,6 +326,14 @@ export function AboutPage() {
     : ['Designing, Building & Growing Digital Products With', 'Clarity, Craft & Trust'];
   const stats = copy?.stats ?? DEFAULT_STATS;
   const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
+  const marqueeCountries = useMemo(
+    () =>
+      countryItems.map((country) => ({
+        name: country.name,
+        flag: country.flag || country.img || country.image || country.logo,
+      })),
+    [countryItems],
+  );
   const milestones = story?.timeline ?? story?.items ?? TIMELINE;
   const storyMetrics = (
     story?.metric_chips ?? [
@@ -340,7 +343,6 @@ export function AboutPage() {
   ).map(({ value, label }) => parseCountUpValue(value, label));
   const teamMembers: TeamMember[] = team?.members?.length ? team.members : TEAM;
   const officeItems: Office[] = offices?.items ?? OFFICES;
-  const hubCities = officeItems.map((office) => office.city.split(',')[0].trim()).filter(Boolean);
   const valueItems = values?.items ?? VALUES;
 
   return (
@@ -394,10 +396,32 @@ export function AboutPage() {
           className="about-credentials home-feature-card home-rounded"
           aria-labelledby="about-credentials-title"
         >
-          <span className="home-icon-tile about-credentials-icon" aria-hidden="true">
-            <FileCheck2 size={23} />
-          </span>
-          <div>
+          {/* A layered company-profile document: two pages fanned behind a cover page. */}
+          <div className="about-credentials-visual" aria-hidden="true">
+            <span className="about-doc about-doc--far" />
+            <span className="about-doc about-doc--near" />
+            <span className="about-doc about-doc--cover">
+              <span className="about-doc-head">
+                <FileCheck2 size={20} />
+              </span>
+              <span className="about-doc-body">
+                <span className="about-doc-line" />
+                <span className="about-doc-line" />
+                <span className="about-doc-line about-doc-line--short" />
+                <span className="about-doc-tiles">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              </span>
+            </span>
+            <span className="about-doc-badge">
+              <BadgeCheck size={20} />
+            </span>
+          </div>
+          <div className="about-credentials-copy">
+            <p className="home-kicker">Company Profile</p>
             <h2 id="about-credentials-title">{credentials?.title || 'Our Business Credentials'}</h2>
             <RichCopy
               text={
@@ -405,14 +429,14 @@ export function AboutPage() {
                 'Explore our core capabilities, detailed organogram, verified client testimonials, and industry technology methodologies in our official 2026 Company Profile.'
               }
             />
+            <Link
+              to={credentials?.button_url || '/profile'}
+              className="home-button home-button-accent"
+            >
+              {credentials?.button_label || 'View Our Credentials'}
+              <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
+            </Link>
           </div>
-          <Link
-            to={credentials?.button_url || '/profile'}
-            className="home-button home-button-accent"
-          >
-            {credentials?.button_label || 'View Our Credentials'}
-            <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
-          </Link>
         </section>
 
         {stats.length > 0 && (
@@ -425,53 +449,25 @@ export function AboutPage() {
         )}
       </div>
 
-      <section className="home-section home-surface-alt" aria-labelledby="about-countries-title">
-        <div className="home-wrap about-footprint">
-          <div ref={entranceRef}>
-            <AboutHeading
-              id="about-countries-title"
-              label={countries?.label || 'Global Footprint'}
-              title={countries?.h2 || 'Countries We Worked In'}
-            />
-            <RichCopy
-              text={
-                countries?.intro ||
-                'Delivering high-performance software engineering, enterprise portals, and product solutions across international borders.'
-              }
-            />
-            {countryItems.length > 0 && (
-              <p className="about-country-total">
-                <strong>{countryItems.length}</strong>
-                <span>Countries served from {hubCities.length || 1} hubs</span>
-              </p>
-            )}
-          </div>
-          {countryItems.length > 0 && (
-            <ul ref={entranceRef} className="about-country-grid">
-              {countryItems.map((country, index) => {
-                const flag = country.flag || country.img || country.image || country.logo;
-                return (
-                  <li key={country.name} style={{ '--home-stagger': index } as CSSProperties}>
-                    {flag && (
-                      <span className="about-country-flag" aria-hidden="true">
-                        <img
-                          {...flagSources(flag)}
-                          alt=""
-                          width="28"
-                          height="28"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </span>
-                    )}
-                    <span>{country.name}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-      </section>
+      {marqueeCountries.length > 0 && (
+        <section className="about-footprint-band" aria-labelledby="about-countries-title">
+          <CountryMarquee
+            entranceRef={entranceRef}
+            countries={marqueeCountries}
+            label={countries?.label || 'Global Footprint'}
+            title={countries?.h2 || 'Countries We Worked In'}
+            titleId="about-countries-title"
+            intro={
+              <RichCopy
+                text={
+                  countries?.intro ||
+                  'Delivering high-performance software engineering, enterprise portals, and product solutions across international borders.'
+                }
+              />
+            }
+          />
+        </section>
+      )}
 
       <section className="home-section" aria-labelledby="about-values-title">
         <div className="home-wrap">
@@ -784,33 +780,34 @@ export function AboutPage() {
       */}
 
       <section className="home-section about-cta" aria-labelledby="about-cta-title">
-        <div ref={entranceRef} className="home-wrap about-cta-panel">
-          <div>
+        <div className="home-wrap">
+          <CtaCard entranceRef={entranceRef}>
             <AboutHeading
               id="about-cta-title"
               label={cta?.label || 'Work With Us'}
               title={cta?.h2_lines?.join(' ').trim() || "Let's Build Something Great Together"}
             />
             <RichCopy
+              className="cta-card-desc"
               text={
                 cta?.desc ||
                 'Whether you need to outsource an entire engineering stack, design an interactive interface, or scale your reach, we have the team to make it happen.'
               }
             />
-          </div>
-          <div className="home-actions">
-            {(cta?.buttons ?? DEFAULT_ACTIONS).map(({ url, label }, index) => (
-              <Link
-                key={index}
-                to={url}
-                className={
-                  'home-button ' + (index === 0 ? 'home-button-accent' : 'home-button-outline')
-                }
-              >
-                {label} <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
+            <div className="home-actions">
+              {(cta?.buttons ?? DEFAULT_ACTIONS).map(({ url, label }, index) => (
+                <Link
+                  key={index}
+                  to={url}
+                  className={
+                    'home-button ' + (index === 0 ? 'home-button-accent' : 'home-button-outline')
+                  }
+                >
+                  {label} <MoveRight className="home-action-arrow" size={17} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </CtaCard>
         </div>
       </section>
     </div>
