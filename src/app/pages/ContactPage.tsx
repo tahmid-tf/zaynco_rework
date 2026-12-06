@@ -1,5 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
-import { ArrowRight, Check, CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock,
+  LayoutGrid,
+  Mail,
+  MapPin,
+  MessageSquareText,
+  Phone,
+  Send,
+  UserRound,
+  WalletCards,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import './HomePage.css';
 import './ContactPage.css';
 import { Link } from 'react-router';
@@ -51,11 +65,24 @@ function getOfficeStatus(now: number, offset: number) {
   return { label: 'Closed', tone: 'closed', desc: 'Resting. Back online in the morning.' };
 }
 
-function StepNumber({ value }: { value: number }) {
+/** A form section heading: an icon tile, the title, and a short hint. */
+function SectionTitle({
+  icon: Icon,
+  title,
+  hint,
+}: {
+  icon: LucideIcon;
+  title: string;
+  hint: string;
+}) {
   return (
-    <span className="contact-step-num" aria-hidden="true">
-      {String(value).padStart(2, '0')}
-    </span>
+    <>
+      <span className="contact-section-icon" aria-hidden="true">
+        <Icon size={16} />
+      </span>
+      <span className="contact-section-title">{title}</span>
+      <small className="contact-section-hint">{hint}</small>
+    </>
   );
 }
 
@@ -257,7 +284,10 @@ export function ContactPage() {
                 onSubmit={handleSubmit}
                 aria-labelledby="contact-form-title"
               >
-                <h2 id="contact-form-title">Project inquiry</h2>
+                <div className="contact-form-head">
+                  <h2 id="contact-form-title">Project inquiry</h2>
+                  <p>Share a few details and the right specialists will get back to you.</p>
+                </div>
                 <input
                   type="text"
                   name="website"
@@ -268,8 +298,11 @@ export function ContactPage() {
                 />
                 <fieldset>
                   <legend>
-                    <StepNumber value={1} />
-                    Your details
+                    <SectionTitle
+                      icon={UserRound}
+                      title="Your details"
+                      hint="How we can reach you"
+                    />
                   </legend>
                   <div className="contact-fields">
                     <label htmlFor="contact-name">
@@ -312,8 +345,11 @@ export function ContactPage() {
                 </fieldset>
                 <fieldset>
                   <legend>
-                    <StepNumber value={2} />
-                    What services do you need?
+                    <SectionTitle
+                      icon={LayoutGrid}
+                      title="What services do you need?"
+                      hint="Select all that apply"
+                    />
                   </legend>
                   <div className="contact-options">
                     {SERVICES_LIST.map((service) => (
@@ -333,8 +369,11 @@ export function ContactPage() {
                 </fieldset>
                 <fieldset>
                   <legend>
-                    <StepNumber value={3} />
-                    Project Budget
+                    <SectionTitle
+                      icon={WalletCards}
+                      title="Project Budget"
+                      hint="An estimate is fine"
+                    />
                   </legend>
                   <div className="contact-options">
                     {BUDGETS.map((option) => (
@@ -353,38 +392,28 @@ export function ContactPage() {
                 </fieldset>
                 <label htmlFor="contact-message" className="contact-message">
                   <span className="contact-step-title">
-                    <StepNumber value={4} />
-                    Message *
+                    <SectionTitle
+                      icon={MessageSquareText}
+                      title="Message *"
+                      hint="Scope, goals and timeline"
+                    />
                   </span>
                   <textarea
                     id="contact-message"
                     name="message"
-                    rows={5}
+                    rows={4}
                     required
                     value={formData.message}
                     onChange={handleInputChange}
                     placeholder="Tell us about the features, scope, and technical challenges of your project..."
                   />
                 </label>
-                <label className="contact-consent">
-                  <input
-                    type="checkbox"
-                    name="consent"
-                    required
-                    checked={consentChecked}
-                    onChange={(e) => setConsentChecked(e.target.checked)}
-                  />
-                  <span>
-                    I agree to Zaynco's <Link to="/privacy">Privacy Policy</Link> and consent to
-                    being contacted about my inquiry. *
-                  </span>
-                </label>
                 {turnstileSiteKey && (
                   <Turnstile
                     siteKey={turnstileSiteKey}
                     onToken={setToken}
                     theme="light"
-                    size="compact"
+                    size="normal"
                   />
                 )}
                 {errors && (
@@ -397,14 +426,30 @@ export function ContactPage() {
                     ))}
                   </div>
                 )}
-                <button
-                  type="submit"
-                  className="home-button home-button-accent"
-                  disabled={state === 'submitting'}
-                >
-                  {state === 'submitting' ? 'Sending Message...' : 'Send Message'}
-                  <Send size={16} aria-hidden="true" />
-                </button>
+                {/* Consent and send share one row on wider screens. */}
+                <div className="contact-form-footer">
+                  <label className="contact-consent">
+                    <input
+                      type="checkbox"
+                      name="consent"
+                      required
+                      checked={consentChecked}
+                      onChange={(e) => setConsentChecked(e.target.checked)}
+                    />
+                    <span>
+                      I agree to Zaynco's <Link to="/privacy">Privacy Policy</Link> and consent to
+                      being contacted about my inquiry. *
+                    </span>
+                  </label>
+                  <button
+                    type="submit"
+                    className="home-button home-button-accent"
+                    disabled={state === 'submitting'}
+                  >
+                    {state === 'submitting' ? 'Sending Message...' : 'Send Message'}
+                    <Send size={16} aria-hidden="true" />
+                  </button>
+                </div>
               </form>
             )}
             {offices.length > 0 && (
@@ -413,7 +458,10 @@ export function ContactPage() {
                 className="contact-offices"
                 aria-labelledby="contact-offices-title"
               >
-                <h2 id="contact-offices-title">Our offices</h2>
+                <div className="contact-offices-head">
+                  <p className="home-kicker">Global presence</p>
+                  <h2 id="contact-offices-title">Our offices</h2>
+                </div>
                 {offices.map((office, index) => {
                   const offset = office.timezone_offset ?? 6;
                   const status = getOfficeStatus(now, offset);
