@@ -197,7 +197,7 @@ app.use(async (req, res, next) => {
         // Broad CSP allowing Cloudflare Turnstile, Cloudflare Insights & GTM
         res.setHeader(
           'Content-Security-Policy',
-          "default-src 'self' http://localhost:3001 http://localhost:3000; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: http:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https: http: ws: wss:; frame-src 'self' https://challenges.cloudflare.com https://www.canva.com https://*.canva.com https://*.canva.cn;",
+          "default-src 'self' http://localhost:3001 http://localhost:3000; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: http:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https: http: ws: wss:; frame-src 'self' https://challenges.cloudflare.com https://id.demo.sagadpp.eu https://www.canva.com https://*.canva.com https://*.canva.cn;",
         );
       }
     }

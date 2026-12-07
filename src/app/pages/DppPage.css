@@ -68,8 +68,7 @@
 }
 
 .dpp-lead a,
-.dpp-pricing-note a,
-.dpp-contact-alt a {
+.dpp-pricing-note a {
   color: var(--home-accent-text);
   font-weight: 600;
   text-decoration: underline;
@@ -78,8 +77,7 @@
 }
 
 .dpp-lead a:hover,
-.dpp-pricing-note a:hover,
-.dpp-contact-alt a:hover {
+.dpp-pricing-note a:hover {
   color: var(--home-blue-hover);
   text-decoration-color: currentColor;
 }
@@ -264,7 +262,8 @@
 .dpp-hero-visual {
   position: relative;
   width: min(100%, 520px);
-  aspect-ratio: 1.08;
+  /* Tall enough for the floating phone, so it never covers the demo link below. */
+  aspect-ratio: 0.98;
 }
 
 .dpp-qr-card {
@@ -418,6 +417,157 @@
 
 .dpp-demo-link:hover {
   color: var(--home-blue-hover);
+}
+
+.dpp-demo-link {
+  position: relative;
+  z-index: 1;
+  padding: 0 0 3px;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.dpp-demo-link:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--home-blue);
+  outline-offset: 4px;
+}
+
+/* PSQR's logo has a white wordmark, so it sits on a small dark badge. */
+.dpp-hero-logo {
+  width: auto;
+  height: clamp(46px, 4.2vw, 56px);
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: var(--home-radius);
+  background: var(--saga-ink);
+}
+
+/* Demo passport dialog: Saga's live passport inside a phone frame. */
+.dpp-passport-dialog {
+  width: min(400px, calc(100vw - 32px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+
+.dpp-passport-dialog[open] {
+  display: grid;
+  gap: 14px;
+  animation: dpp-passport-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dpp-passport-dialog::backdrop {
+  background: rgb(30 25 48 / 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.dpp-passport-dialog[open]::backdrop {
+  animation: dpp-backdrop-in 240ms ease;
+}
+
+.dpp-passport-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dpp-passport-head p {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.dpp-passport-head span {
+  display: block;
+  margin-top: 2px;
+  color: rgb(255 255 255 / 0.74);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.dpp-passport-close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.dpp-passport-close:hover {
+  border-color: transparent;
+  background: var(--home-button-fill);
+}
+
+.dpp-passport-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.dpp-passport-phone {
+  position: relative;
+  height: min(760px, calc(100dvh - 140px));
+  overflow: hidden;
+  border: 10px solid var(--saga-ink);
+  border-radius: 36px;
+  background: #fff;
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.55);
+}
+
+.dpp-passport-phone iframe {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.dpp-passport-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--home-muted);
+  font-size: 0.9rem;
+}
+
+@keyframes dpp-passport-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+
+@keyframes dpp-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dpp-passport-dialog[open],
+  .dpp-passport-dialog[open]::backdrop {
+    animation: none;
+  }
+
+  .dpp-passport-close {
+    transition: none;
+  }
 }
 
 @keyframes dpp-float {
@@ -832,6 +982,24 @@
   font-weight: 600;
 }
 
+/* Saga DPP app screenshots */
+.dpp-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dpp-shot-phone {
+  justify-self: center;
+  width: min(100%, 300px);
+  max-height: 520px;
+  overflow: hidden;
+  border: 8px solid var(--saga-ink);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 34px 60px -36px rgb(var(--saga-shadow) / 0.55);
+}
+
 /* ── Platform ──────────────────────────────────────────────────────────────── */
 
 .dpp-accordion {
@@ -951,8 +1119,9 @@
 
 .dpp-notes li {
   display: flex;
-  gap: 14px;
-  padding: 20px 22px;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 22px 22px;
   border: 1px solid var(--home-line);
   border-radius: var(--home-radius);
   color: var(--home-muted);
@@ -963,6 +1132,26 @@
   flex-shrink: 0;
   margin-top: 2px;
   stroke: var(--home-icon-stroke, var(--home-blue));
+}
+
+.dpp-note-copy {
+  display: flex;
+  gap: 14px;
+}
+
+.dpp-note-shot {
+  overflow: hidden;
+  margin-top: auto;
+  border: 1px solid var(--home-line);
+  border-radius: var(--home-radius);
+  background: #fff;
+  box-shadow: 0 24px 44px -34px rgb(var(--saga-shadow) / 0.45);
+}
+
+.dpp-note-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .dpp-notes strong {
@@ -1022,29 +1211,6 @@
 .dpp-customer-sector {
   color: rgb(232 224 245 / 0.7);
   font-size: 0.9rem;
-}
-
-.dpp-band-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 26px;
-  padding-bottom: 3px;
-  background: linear-gradient(90deg, var(--saga-teal), var(--saga-band-accent)) left bottom / 100%
-    1.5px no-repeat;
-  color: #fff;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.dpp-band-link:hover {
-  color: var(--saga-band-accent);
-}
-
-.dpp-band-link:focus-visible {
-  border-radius: 2px;
-  outline: 2px solid var(--saga-band-accent);
-  outline-offset: 4px;
 }
 
 .dpp-partners {
@@ -1372,11 +1538,6 @@
   width: 100%;
 }
 
-.dpp-contact-alt {
-  color: var(--home-muted);
-  font-size: 0.86rem;
-}
-
 /* ── Entrances and motion ──────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1543,6 +1704,24 @@
 
   .dpp-hero-points {
     display: grid;
+  }
+
+  /* Let the phone set the visual's height here, so its wrapped text never spills onto the
+     demo link and logo below. */
+  .dpp-hero-visual {
+    aspect-ratio: auto;
+    padding-bottom: 12px;
+  }
+
+  .dpp-phone {
+    position: relative;
+    width: 64%;
+    margin-left: auto;
+  }
+
+  .dpp-qr-card {
+    width: 44%;
+    padding: 14px 14px 12px;
   }
 }
 

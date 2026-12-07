@@ -8,6 +8,9 @@ import { HomePage } from './pages/HomePage';
 const ServicesPage = lazy(() =>
   import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage })),
 );
+const DppPricingPage = lazy(() =>
+  import('./pages/DppPricingPage').then((m) => ({ default: m.DppPricingPage })),
+);
 const ServiceDetailPage = lazy(() =>
   import('./pages/ServiceDetailPage').then((m) => ({ default: m.ServiceDetailPage })),
 );
@@ -133,6 +136,7 @@ export const router = createBrowserRouter([
       { index: true, Component: HomePage },
       { path: 'home', Component: HomePage },
       { path: 'services', Component: ServicesPage },
+      { path: 'services/dpp/pricing', Component: DppPricingPage },
       { path: 'services/:slug', Component: ServiceDetailPage },
       { path: 'products', Component: ProductsPage },
       { path: 'about', Component: AboutPage },

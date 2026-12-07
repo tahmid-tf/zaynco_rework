@@ -1,8 +1,8 @@
-import { useId, useRef, useState } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { KeyboardEvent, RefCallback } from 'react';
+import { Link } from 'react-router';
 import {
   ArrowRight,
-  ArrowUpRight,
   BadgeCheck,
   CalendarClock,
   Check,
@@ -10,26 +10,30 @@ import {
   Copy,
   Database,
   Factory,
-  FileSpreadsheet,
   Layers,
   Lock,
   Mail,
   Minus,
   Plus,
-  QrCode,
   Route,
   ScanLine,
-  Send,
   ShieldCheck,
   Sprout,
-  Tag,
   TrendingUp,
   Upload,
   Users,
+  X,
 } from 'lucide-react';
 import { SEO } from '../components/seo/SEO';
 import { useLeadDrawer } from '../components/LeadDrawer';
 import { useEntrances } from '../lib/pageMotion';
+import stepGatherImg from '../../assets/dpp/saga-step-gather.webp';
+import stepValidateImg from '../../assets/dpp/saga-step-validate.webp';
+import stepGenerateImg from '../../assets/dpp/saga-step-generate.webp';
+import stepDeliverImg from '../../assets/dpp/saga-step-deliver.webp';
+import dataSchemaImg from '../../assets/dpp/saga-data-schema.webp';
+import auditLogsImg from '../../assets/dpp/saga-audit-logs.webp';
+import psqrLogo from '../../assets/dpp/psqr-logo.png';
 import './DppPage.css';
 
 /*
@@ -38,10 +42,8 @@ import './DppPage.css';
  * Content is static for now and moves to the CMS later.
  */
 
-const LEAD_SERVICE = 'DPP Europe';
-const ZAYNCO_EMAIL = 'hello@zaynco.com';
-const PSQR_EMAIL = 'sales@psqr.eu';
-const SAGA_URL = 'https://sagadpp.eu/';
+export const LEAD_SERVICE = 'DPP Europe';
+export const ZAYNCO_EMAIL = 'hello@zaynco.com';
 const DEMO_PASSPORT_URL = 'https://id.demo.sagadpp.eu/p/01/04012345000153/10/PO-2026-001';
 
 const HERO_POINTS = [
@@ -258,7 +260,7 @@ const ADVANTAGES = [
   },
 ];
 
-const PRICING = [
+export const PRICING = [
   { tier: 'S', range: '1 – 1,000', price: '€200' },
   { tier: 'M', range: '1,001 – 2,500', price: '€400' },
   { tier: 'L', range: '2,501 – 5,000', price: '€750' },
@@ -352,102 +354,52 @@ function HeroVisual() {
   );
 }
 
-/* Small product-window mock-ups for the four "How it works" steps. */
-function StepWindow({ step }: { step: StepId }) {
-  const rows: Record<StepId, ReactNode> = {
-    gather: (
-      <>
-        <div className="dpp-window-heading">
-          <FileSpreadsheet size={15} /> Supplier templates
-        </div>
-        {['Fabric mill · materials', 'Dye house · chemicals', 'Garment factory · origin'].map(
-          (name, index) => (
-            <div key={name} className="dpp-window-row">
-              <span>{name}</span>
-              <span className={'dpp-chip' + (index === 2 ? ' is-pending' : ' is-ok')}>
-                {index === 2 ? 'Awaiting upload' : 'Received'}
-              </span>
-            </div>
-          ),
-        )}
-        <div className="dpp-window-drop">
-          <Upload size={16} /> Drop XLS or CSV, or connect ERP / PLM
-        </div>
-      </>
-    ),
-    validate: (
-      <>
-        <div className="dpp-window-heading">
-          <ClipboardCheck size={15} /> Data quality
-        </div>
-        <div className="dpp-window-meter">
-          <span style={{ width: '82%' }} />
-        </div>
-        <p className="dpp-window-note">82% of required fields complete</p>
-        {[
-          ['SKU 10482 · fibre composition', 'Complete', 'is-ok'],
-          ['SKU 10483 · country of origin', 'Missing', 'is-error'],
-          ['SKU 10484 · care instructions', 'Check format', 'is-pending'],
-        ].map(([name, status, tone]) => (
-          <div key={name} className="dpp-window-row">
-            <span>{name}</span>
-            <span className={'dpp-chip ' + tone}>{status}</span>
-          </div>
-        ))}
-      </>
-    ),
-    generate: (
-      <>
-        <div className="dpp-window-heading">
-          <QrCode size={15} /> Passports
-        </div>
-        <div className="dpp-window-qrs">
-          {['Style', 'Batch', 'SKU', 'Item'].map((level) => (
-            <div key={level}>
-              <QrPattern />
-              <span>{level}</span>
-            </div>
-          ))}
-        </div>
-        <div className="dpp-window-row">
-          <span>Organic cotton T-shirt · 1,240 passports</span>
-          <span className="dpp-chip is-ok">Ready to publish</span>
-        </div>
-      </>
-    ),
-    deliver: (
-      <>
-        <div className="dpp-window-heading">
-          <Send size={15} /> Outputs
-        </div>
-        {[
-          [Tag, 'Care label with QR', 'Sent to printer'],
-          [ScanLine, 'Consumer passport', 'Live'],
-          [ShieldCheck, 'EC DPP Registry', 'Registered'],
-        ].map(([Icon, name, status]) => {
-          const ItemIcon = Icon as typeof Tag;
-          return (
-            <div key={name as string} className="dpp-window-row dpp-window-output">
-              <span>
-                <ItemIcon size={15} /> {name as string}
-              </span>
-              <span className="dpp-chip is-ok">{status as string}</span>
-            </div>
-          );
-        })}
-      </>
-    ),
-  };
+/* Screens from the Saga DPP app for the four "How it works" steps. */
+const STEP_SCREENS: Record<StepId, { src: string; alt: string; width: number; height: number }> = {
+  gather: {
+    src: stepGatherImg,
+    alt: 'Saga DPP Upload Data screen, with a file drop area and the upload history of supplier and PO files',
+    width: 1400,
+    height: 974,
+  },
+  validate: {
+    src: stepValidateImg,
+    alt: 'Saga DPP purchase order screen listing products with Published, Ready and Incomplete passport statuses',
+    width: 1400,
+    height: 974,
+  },
+  generate: {
+    src: stepGenerateImg,
+    alt: 'Saga DPP passport screen for a T-shirt batch, showing the passport header, product information and its QR code link',
+    width: 1400,
+    height: 920,
+  },
+  deliver: {
+    src: stepDeliverImg,
+    alt: 'The published Digital Product Passport for a T-shirt as a shopper sees it on a phone',
+    width: 700,
+    height: 1372,
+  },
+};
 
+function StepWindow({ step }: { step: StepId }) {
+  const screen = STEP_SCREENS[step];
+  if (step === 'deliver') {
+    return (
+      <div className="dpp-shot dpp-shot-phone">
+        <img src={screen.src} alt={screen.alt} width={screen.width} height={screen.height} />
+      </div>
+    );
+  }
   return (
-    <div className="dpp-window" aria-hidden="true">
-      <div className="dpp-window-bar">
+    <div className="dpp-window dpp-shot">
+      <div className="dpp-window-bar" aria-hidden="true">
         <span />
         <span />
         <span />
         <em>Saga DPP</em>
       </div>
-      <div className="dpp-window-body">{rows[step]}</div>
+      <img src={screen.src} alt={screen.alt} width={screen.width} height={screen.height} />
     </div>
   );
 }
@@ -599,6 +551,114 @@ function CopyEmail({ email }: { email: string }) {
   );
 }
 
+/* "Open a live demo passport": shows Saga's public demo passport in a phone frame on this page. */
+function DemoPassport() {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const titleId = useId();
+
+  const show = () => {
+    setLoaded(false);
+    setOpen(true);
+    dialogRef.current?.showModal();
+  };
+  const close = () => dialogRef.current?.close();
+
+  // Keep the page behind the dialog still while it is open.
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      root.style.overflow = previous;
+    };
+  }, [open]);
+
+  return (
+    <>
+      <button type="button" className="dpp-demo-link" aria-haspopup="dialog" onClick={show}>
+        Open a live demo passport <ArrowRight size={15} aria-hidden="true" />
+      </button>
+      <dialog
+        ref={dialogRef}
+        className="dpp-passport-dialog"
+        aria-labelledby={titleId}
+        onClose={() => setOpen(false)}
+        onClick={(event) => {
+          // A click on the dimmed backdrop lands on the dialog element itself.
+          if (event.target === event.currentTarget) close();
+        }}
+      >
+        <div className="dpp-passport-head">
+          <div>
+            <p id={titleId}>Live demo passport</p>
+            <span>A sample T-shirt, as a shopper sees it after scanning the QR code</span>
+          </div>
+          <button
+            type="button"
+            className="dpp-passport-close"
+            onClick={close}
+            aria-label="Close demo passport"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="dpp-passport-phone">
+          {!loaded && (
+            <span className="dpp-passport-loading" aria-hidden="true">
+              Loading passport…
+            </span>
+          )}
+          {open && (
+            <iframe
+              src={DEMO_PASSPORT_URL}
+              title="Saga DPP demo passport for a sample T-shirt"
+              referrerPolicy="strict-origin-when-cross-origin"
+              sandbox="allow-scripts allow-same-origin"
+              onLoad={() => setLoaded(true)}
+            />
+          )}
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+/* The five Saga DPP plans, shared with /services/dpp/pricing. */
+export function PlanCards({ entranceRef }: { entranceRef: RefCallback<HTMLElement> }) {
+  return (
+    <ul className="dpp-pricing" role="list">
+      {PRICING.map((plan, index) => (
+        <li
+          key={plan.tier}
+          ref={entranceRef}
+          className={'home-feature-card home-rounded dpp-reveal' + (index === 0 ? ' is-start' : '')}
+        >
+          {index === 0 && <span className="dpp-pricing-flag">Start here</span>}
+          <span className="dpp-pricing-tier">{plan.tier}</span>
+          <span className="dpp-card-label">New DPPs per year</span>
+          <span className="dpp-pricing-range">{plan.range}</span>
+          <span className="dpp-pricing-price">
+            {plan.price ? (
+              <>
+                {plan.price}
+                <small>per month</small>
+              </>
+            ) : (
+              'Let’s talk'
+            )}
+          </span>
+          <span className="dpp-pricing-plan">
+            {plan.price ? 'Core DPP' : 'Custom development possible'}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function DppPage() {
   const entranceRef = useEntrances();
   const { openLeadDrawer } = useLeadDrawer();
@@ -668,14 +728,8 @@ export function DppPage() {
           </div>
           <div className="dpp-hero-media">
             <HeroVisual />
-            <a
-              href={DEMO_PASSPORT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="dpp-demo-link"
-            >
-              Open a live demo passport <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
+            <DemoPassport />
+            <img src={psqrLogo} alt="PSQR" width={392} height={140} className="dpp-hero-logo" />
           </div>
         </div>
       </header>
@@ -689,12 +743,8 @@ export function DppPage() {
               Proven traceability, <span>shaped for textiles.</span>
             </h2>
             <p className="dpp-lead">
-              Saga DPP is built on{' '}
-              <a href="https://psqr.eu/products/" target="_blank" rel="noopener noreferrer">
-                PSQR’s Saga
-              </a>
-              , a traceability and compliance platform, and adapted for companies covered by the EU
-              Digital Product Passport rules.
+              Saga DPP is built on PSQR’s Saga, a traceability and compliance platform, and adapted
+              for companies covered by the EU Digital Product Passport rules.
             </p>
             <p className="dpp-lead">
               PSQR runs the platform and keeps it updated, so it moves with each new EU requirement.
@@ -868,18 +918,40 @@ export function DppPage() {
 
           <ul className="dpp-notes" role="list">
             <li ref={entranceRef} className="dpp-reveal">
-              <Layers size={20} aria-hidden="true" />
-              <p>
-                <strong>Your data model, your rules.</strong> Set attributes, required fields,
-                visibility and validation once.
-              </p>
+              <div className="dpp-note-copy">
+                <Layers size={20} aria-hidden="true" />
+                <p>
+                  <strong>Your data model, your rules.</strong> Set attributes, required fields,
+                  visibility and validation once.
+                </p>
+              </div>
+              <div className="dpp-note-shot">
+                <img
+                  src={dataSchemaImg}
+                  alt="Saga DPP Data Schema screen listing passport attributes with their type, source, visibility, required flag and validations"
+                  width={1400}
+                  height={974}
+                  loading="lazy"
+                />
+              </div>
             </li>
             <li ref={entranceRef} className="dpp-reveal">
-              <ShieldCheck size={20} aria-hidden="true" />
-              <p>
-                <strong>A complete audit trail.</strong> Every upload, change and publication is
-                logged.
-              </p>
+              <div className="dpp-note-copy">
+                <ShieldCheck size={20} aria-hidden="true" />
+                <p>
+                  <strong>A complete audit trail.</strong> Every upload, change and publication is
+                  logged.
+                </p>
+              </div>
+              <div className="dpp-note-shot">
+                <img
+                  src={auditLogsImg}
+                  alt="Saga DPP Audit Logs screen listing each product update, DPP publication and data import with time, user and description"
+                  width={1400}
+                  height={974}
+                  loading="lazy"
+                />
+              </div>
             </li>
           </ul>
         </div>
@@ -908,14 +980,6 @@ export function DppPage() {
               </li>
             ))}
           </ul>
-          <a
-            href="https://sagadpp.eu/customers/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="dpp-band-link"
-          >
-            Read the case studies <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
 
           <div ref={entranceRef} className="dpp-partners dpp-reveal" id="partners">
             <p className="dpp-card-label">Partners across the DPP ecosystem</p>
@@ -1009,40 +1073,14 @@ export function DppPage() {
               the product’s lifetime included.
             </p>
           </div>
-          <ul className="dpp-pricing" role="list">
-            {PRICING.map((plan, index) => (
-              <li
-                key={plan.tier}
-                ref={entranceRef}
-                className={
-                  'home-feature-card home-rounded dpp-reveal' + (index === 0 ? ' is-start' : '')
-                }
-              >
-                {index === 0 && <span className="dpp-pricing-flag">Start here</span>}
-                <span className="dpp-pricing-tier">{plan.tier}</span>
-                <span className="dpp-card-label">New DPPs per year</span>
-                <span className="dpp-pricing-range">{plan.range}</span>
-                <span className="dpp-pricing-price">
-                  {plan.price ? (
-                    <>
-                      {plan.price}
-                      <small>per month</small>
-                    </>
-                  ) : (
-                    'Let’s talk'
-                  )}
-                </span>
-                <span className="dpp-pricing-plan">Core DPP</span>
-              </li>
-            ))}
-          </ul>
+          <PlanCards entranceRef={entranceRef} />
           <p ref={entranceRef} className="dpp-pricing-note dpp-reveal">
             Your price never stacks. The yearly limit resets, so adding 1,000 passports in year one
             and another 1,000 in year two still costs €200 a month. Every published passport is
             archived at no extra cost.{' '}
-            <a href="https://sagadpp.eu/pricing/" target="_blank" rel="noopener noreferrer">
-              Compare all features <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
+            <Link to="/services/dpp/pricing">
+              Compare all features <ArrowRight size={14} aria-hidden="true" />
+            </Link>
           </p>
         </div>
       </section>
@@ -1084,12 +1122,6 @@ export function DppPage() {
               Book a 30-minute demo
               <ArrowRight size={17} className="home-action-arrow" aria-hidden="true" />
             </button>
-            <p className="dpp-contact-alt">
-              Prefer to reach PSQR directly? <a href={'mailto:' + PSQR_EMAIL}>{PSQR_EMAIL}</a> ·{' '}
-              <a href={SAGA_URL} target="_blank" rel="noopener noreferrer">
-                sagadpp.eu
-              </a>
-            </p>
           </div>
         </div>
       </section>
