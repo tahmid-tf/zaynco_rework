@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Lock, Mail, ArrowRight, Eye, EyeOff, Zap } from 'lucide-react';
+import { LoginBackdrop } from './LoginBackdrop';
 
 export function AdminLogin() {
   const [email, setEmail] = useState('');
@@ -92,31 +93,8 @@ export function AdminLogin() {
           'radial-gradient(55% 60% at 50% 0%, rgba(35,118,237,0.32), transparent 70%), radial-gradient(40% 50% at 0% 100%, rgba(26,86,192,0.3), transparent 70%), radial-gradient(40% 50% at 100% 100%, rgba(35,118,237,0.22), transparent 70%), linear-gradient(170deg, #0b1a33 0%, #10284f 60%, #163a72 100%)',
       }}
     >
-      {/* Background glow orbs */}
-      <div
-        className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle, rgba(26,86,192,0.07) 0%, transparent 70%)',
-          filter: 'blur(60px)',
-        }}
-      />
-      <div
-        className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle, rgba(0,232,255,0.04) 0%, transparent 70%)',
-          filter: 'blur(60px)',
-        }}
-      />
-
-      {/* Grid pattern overlay */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.03]"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
-          backgroundSize: '60px 60px',
-        }}
-      />
+      {/* Moving backdrop: flowing light ribbons and a drifting node network. */}
+      <LoginBackdrop />
 
       <div className="relative w-full max-w-sm">
         {/* Logo */}

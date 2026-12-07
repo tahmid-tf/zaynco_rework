@@ -46,3 +46,71 @@
   background: #cbdcf6;
   color: #0b1a33;
 }
+
+/* ── Login backdrop ────────────────────────────────────────────────────────── */
+
+/* Two slow pools of brand blue under the canvas (pages/admin/LoginBackdrop.tsx), which draws
+   flowing light ribbons and a drifting node network. Motion stops for reduced motion. */
+.admin-login-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.admin-login-scene > * {
+  position: absolute;
+  display: block;
+}
+
+.admin-login-canvas {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.admin-login-aurora {
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.5;
+  will-change: transform;
+}
+
+.admin-login-aurora--one {
+  top: -26vmax;
+  left: -16vmax;
+  background: radial-gradient(circle, rgb(35 118 237 / 0.7), transparent 62%);
+  animation: admin-aurora-one 24s ease-in-out infinite alternate;
+}
+
+.admin-login-aurora--two {
+  right: -20vmax;
+  bottom: -28vmax;
+  background: radial-gradient(circle, rgb(26 86 192 / 0.75), transparent 62%);
+  animation: admin-aurora-two 30s ease-in-out infinite alternate;
+}
+
+.admin-login-vignette {
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(5 13 28 / 0.6));
+}
+
+@keyframes admin-aurora-one {
+  to {
+    transform: translate(18vmax, 12vmax) scale(1.15);
+  }
+}
+
+@keyframes admin-aurora-two {
+  to {
+    transform: translate(-18vmax, -12vmax) scale(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-login-aurora {
+    animation: none;
+  }
+}
