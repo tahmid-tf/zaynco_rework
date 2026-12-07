@@ -729,7 +729,10 @@ export function DppPage() {
           <div className="dpp-hero-media">
             <HeroVisual />
             <DemoPassport />
-            <img src={psqrLogo} alt="PSQR" width={112} height={40} className="dpp-hero-logo" />
+            <p className="dpp-powered">
+              <span className="dpp-powered-label">Powered by</span>
+              <img src={psqrLogo} alt="PSQR" width={112} height={40} className="dpp-hero-logo" />
+            </p>
           </div>
         </div>
       </header>
