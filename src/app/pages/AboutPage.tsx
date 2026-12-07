@@ -380,9 +380,9 @@ export function AboutPage() {
             <div className="about-hero-photo home-rounded">
               <img
                 src="/img/home-about.webp"
-                alt=""
-                width="600"
-                height="600"
+                alt="Bangladeshi software engineers collaborating around laptops in a Dhaka office"
+                width="1080"
+                height="1080"
                 fetchPriority="high"
               />
             </div>
