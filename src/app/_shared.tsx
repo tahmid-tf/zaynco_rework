@@ -1504,6 +1504,21 @@ const ISO_CERTIFICATIONS = [
   { code: '27001', year: '2022', label: 'Info Security' },
 ] as const;
 
+/* The certification body's official marks, dropped into src/assets/certifications as
+   iso-9001, iso-14001 and iso-27001 (.svg, .png, .webp or .jpg). A standard without a file
+   falls back to the drawn seal below. */
+const ISO_MARKS: Record<string, string> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>('../assets/certifications/iso-*.{svg,png,webp,jpg,jpeg}', {
+      eager: true,
+      import: 'default',
+    }),
+  ).flatMap(([path, url]) => {
+    const code = path.match(/iso-(\d+)\.\w+$/)?.[1];
+    return code ? [[code, url]] : [];
+  }),
+);
+
 /* A drawn certification seal (ring, "ISO", standard number and year), used until the
    certification body's official marks are supplied. */
 function IsoSeal({ code, year }: { code: string; year: string }) {
@@ -1747,7 +1762,18 @@ export function Footer() {
               <ul className="site-footer__iso" aria-label="ISO certifications">
                 {ISO_CERTIFICATIONS.map((cert) => (
                   <li key={cert.code} title={`ISO ${cert.code}:${cert.year} · ${cert.label}`}>
-                    <IsoSeal code={cert.code} year={cert.year} />
+                    {ISO_MARKS[cert.code] ? (
+                      <span className="site-footer__iso-mark">
+                        <img
+                          src={ISO_MARKS[cert.code]}
+                          alt={`ISO ${cert.code}:${cert.year} certified`}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </span>
+                    ) : (
+                      <IsoSeal code={cert.code} year={cert.year} />
+                    )}
                     <span className="site-footer__iso-label">{cert.label}</span>
                   </li>
                 ))}

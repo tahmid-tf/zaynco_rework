@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { SERVICES } from '../_shared';
 import { SEO } from '../components/seo/SEO';
+import { DppPage } from './DppPage';
 import { useEntrances, useProcessProgress } from '../lib/pageMotion';
 import { fetchPublicJson } from '../lib/publicData';
 import { getTechLogo } from './techLogos';
@@ -140,6 +141,8 @@ function SideLinkIcon({ icon, url }: SideLink) {
 export function ServiceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   if (!slug) return <Navigate to="/services" replace />;
+  // DPP has its own page for Saga DPP, the PSQR platform Zaynco represents.
+  if (slug === 'dpp') return <DppPage />;
   // Keyed by service, so moving to a related service starts its page and entrances afresh.
   return <ServiceDetail key={slug} slug={slug} />;
 }
