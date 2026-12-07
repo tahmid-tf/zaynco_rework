@@ -7,18 +7,18 @@ import { useState } from 'react';
 
 // ─── Design tokens ───────────────────────────────────────────────────────────
 export const C = {
-  bg: '#0A0D14',
-  surface: '#0D1117',
-  border: 'rgba(255,255,255,0.06)',
-  border2: 'rgba(255,255,255,0.1)',
-  textMuted: '#4A5568',
-  textSoft: '#8B97B0',
-  textMain: '#E8EEFF',
-  blue: '#2776ea',
-  green: '#10B981',
-  amber: '#F59E0B',
-  red: '#F43F5E',
-  purple: '#A855F7',
+  bg: '#f5f8fc',
+  surface: '#ffffff',
+  border: '#dfe6ef',
+  border2: '#dfe6ef',
+  textMuted: '#6b7a90',
+  textSoft: '#4b5a71',
+  textMain: '#0b1a33',
+  blue: '#1a56c0',
+  green: '#047857',
+  amber: '#b45309',
+  red: '#be123c',
+  purple: '#7e22ce',
 };
 
 // ─── Auth helper ─────────────────────────────────────────────────────────────
@@ -32,15 +32,13 @@ export const jsonHeader = () => ({
 
 // ─── Shared Input styles ──────────────────────────────────────────────────────
 export const inputCls =
-  'w-full px-4 py-2.5 rounded-xl text-sm text-white placeholder-[#2A3348] focus:outline-none transition-all duration-200';
+  'w-full px-4 py-2.5 rounded-xl text-sm text-[#0b1a33] placeholder-[#9aa7ba] focus:outline-none transition-all duration-200';
 export const inputStyle = {
-  background: 'rgba(255,255,255,0.04)',
-  border: '1px solid rgba(255,255,255,0.08)',
+  background: '#ffffff',
+  border: '1px solid #dfe6ef',
 };
-export const inputFocus = (e: React.FocusEvent<any>) =>
-  (e.target.style.borderColor = 'rgba(39,118,234,0.5)');
-export const inputBlur = (e: React.FocusEvent<any>) =>
-  (e.target.style.borderColor = 'rgba(255,255,255,0.08)');
+export const inputFocus = (e: React.FocusEvent<any>) => (e.target.style.borderColor = '#1a56c0');
+export const inputBlur = (e: React.FocusEvent<any>) => (e.target.style.borderColor = '#dfe6ef');
 
 // ─── Media preview helper ───────────────────────────────────────────────────
 export const preview = (v?: string | null): string => {
@@ -80,7 +78,7 @@ export function AdminPageHeader({
           <Icon size={18} style={{ color: accent }} />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-white leading-none">{title}</h2>
+          <h2 className="text-lg font-bold text-[#0b1a33] leading-none">{title}</h2>
           {subtitle && (
             <p className="text-xs mt-0.5" style={{ color: C.textMuted }}>
               {subtitle}
@@ -137,7 +135,7 @@ export function AdminCardHeader({
         >
           <Icon size={13} style={{ color: accent }} />
         </div>
-        <h3 className="font-semibold text-sm text-white">{title}</h3>
+        <h3 className="font-semibold text-sm text-[#0b1a33]">{title}</h3>
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>
@@ -163,10 +161,10 @@ export function PrimaryBtn({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-all duration-200 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+      className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#0b1a33] transition-all duration-200 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
       style={{
-        background: 'linear-gradient(135deg, #2776ea 0%, #00317a 100%)',
-        boxShadow: disabled ? 'none' : '0 0 20px rgba(39,118,234,0.25)',
+        background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
+        boxShadow: disabled ? 'none' : '0 10px 22px -12px rgba(10,63,143,0.6)',
       }}
     >
       {Icon && <Icon size={15} />}
@@ -191,7 +189,7 @@ export function GhostBtn({
     <button
       onClick={onClick}
       disabled={disabled}
-      className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-white transition-all duration-200 hover:bg-white/[0.07] disabled:opacity-50"
+      className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-[#0b1a33] transition-all duration-200 hover:bg-[#1a3c78]/[0.1] disabled:opacity-50"
       style={{ border: `1px solid ${C.border2}` }}
     >
       {Icon && <Icon size={15} />}
@@ -217,7 +215,7 @@ export function DangerIconBtn({
         onClick(e);
       }}
       title={title}
-      className="w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-200 hover:bg-red-500/15 text-[#4A5568] hover:text-[#F43F5E]"
+      className="w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-200 hover:bg-red-500/15 text-[#6b7a90] hover:text-[#be123c]"
     >
       <Icon size={14} />
     </button>
@@ -243,7 +241,7 @@ export function IconBtn({
         onClick(e);
       }}
       title={title}
-      className="w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-200 text-[#4A5568] hover:text-white"
+      className="w-8 h-8 flex items-center justify-center rounded-lg transition-all duration-200 text-[#6b7a90] hover:text-[#0b1a33]"
       style={{ ['--accent' as any]: accent }}
       onMouseEnter={(e) => {
         (e.currentTarget as HTMLElement).style.background = `${accent}18`;
@@ -259,27 +257,27 @@ export function IconBtn({
 
 // ─── Status badge ─────────────────────────────────────────────────────────────
 const STATUS_PRESETS: Record<string, { bg: string; text: string; border: string }> = {
-  new: { bg: 'rgba(39,118,234,0.15)', text: '#2776ea', border: 'rgba(39,118,234,0.3)' },
-  read: { bg: 'rgba(16,185,129,0.12)', text: '#10B981', border: 'rgba(16,185,129,0.25)' },
-  replied: { bg: 'rgba(168,85,247,0.12)', text: '#A855F7', border: 'rgba(168,85,247,0.25)' },
-  active: { bg: 'rgba(16,185,129,0.12)', text: '#10B981', border: 'rgba(16,185,129,0.25)' },
-  hidden: { bg: 'rgba(255,255,255,0.06)', text: '#8B97B0', border: 'rgba(255,255,255,0.1)' },
-  published: { bg: 'rgba(16,185,129,0.12)', text: '#10B981', border: 'rgba(16,185,129,0.25)' },
-  draft: { bg: 'rgba(245,158,11,0.12)', text: '#F59E0B', border: 'rgba(245,158,11,0.25)' },
-  paid: { bg: 'rgba(16,185,129,0.12)', text: '#10B981', border: 'rgba(16,185,129,0.25)' },
-  pending: { bg: 'rgba(245,158,11,0.12)', text: '#F59E0B', border: 'rgba(245,158,11,0.25)' },
-  overdue: { bg: 'rgba(244,63,94,0.12)', text: '#F43F5E', border: 'rgba(244,63,94,0.25)' },
-  contact: { bg: 'rgba(59,130,246,0.12)', text: '#3B82F6', border: 'rgba(59,130,246,0.25)' },
-  brief: { bg: 'rgba(236,72,153,0.12)', text: '#EC4899', border: 'rgba(236,72,153,0.25)' },
-  career: { bg: 'rgba(139,92,246,0.12)', text: '#8B5CF6', border: 'rgba(139,92,246,0.25)' },
-  home: { bg: 'rgba(20,184,166,0.12)', text: '#14B8A6', border: 'rgba(20,184,166,0.25)' },
+  new: { bg: 'rgba(26,86,192,0.15)', text: '#1a56c0', border: 'rgba(26,86,192,0.3)' },
+  read: { bg: 'rgba(16,185,129,0.12)', text: '#047857', border: 'rgba(16,185,129,0.25)' },
+  replied: { bg: 'rgba(168,85,247,0.12)', text: '#7e22ce', border: 'rgba(168,85,247,0.25)' },
+  active: { bg: 'rgba(16,185,129,0.12)', text: '#047857', border: 'rgba(16,185,129,0.25)' },
+  hidden: { bg: 'rgba(26,60,120,0.096)', text: '#4b5a71', border: 'rgba(26,60,120,0.16)' },
+  published: { bg: 'rgba(16,185,129,0.12)', text: '#047857', border: 'rgba(16,185,129,0.25)' },
+  draft: { bg: 'rgba(245,158,11,0.12)', text: '#b45309', border: 'rgba(245,158,11,0.25)' },
+  paid: { bg: 'rgba(16,185,129,0.12)', text: '#047857', border: 'rgba(16,185,129,0.25)' },
+  pending: { bg: 'rgba(245,158,11,0.12)', text: '#b45309', border: 'rgba(245,158,11,0.25)' },
+  overdue: { bg: 'rgba(244,63,94,0.12)', text: '#be123c', border: 'rgba(244,63,94,0.25)' },
+  contact: { bg: 'rgba(59,130,246,0.12)', text: '#1d4ed8', border: 'rgba(59,130,246,0.25)' },
+  brief: { bg: 'rgba(236,72,153,0.12)', text: '#be185d', border: 'rgba(236,72,153,0.25)' },
+  career: { bg: 'rgba(139,92,246,0.12)', text: '#6d28d9', border: 'rgba(139,92,246,0.25)' },
+  home: { bg: 'rgba(20,184,166,0.12)', text: '#0f766e', border: 'rgba(20,184,166,0.25)' },
 };
 
 export function StatusBadge({ status }: { status: string }) {
   const s = STATUS_PRESETS[status.toLowerCase()] ?? STATUS_PRESETS.hidden;
   return (
     <span
-      className="text-[0.65rem] px-2 py-0.5 rounded-lg font-mono uppercase tracking-wide inline-block"
+      className="text-[0.68rem] px-2 py-0.5 rounded-md font-semibold uppercase tracking-[0.08em] inline-block"
       style={{ background: s.bg, color: s.text, border: `1px solid ${s.border}` }}
     >
       {status}
@@ -307,7 +305,7 @@ export function AdminTable({
       <table className="w-full text-left border-collapse">
         <thead>
           <tr
-            style={{ borderBottom: `1px solid ${C.border}`, background: 'rgba(255,255,255,0.02)' }}
+            style={{ borderBottom: `1px solid ${C.border}`, background: 'rgba(26,60,120,0.032)' }}
           >
             {headers.map((h, i) => (
               <th
@@ -346,7 +344,7 @@ export function AdminTr({
   return (
     <tr
       onClick={onClick}
-      className={`transition-all ${onClick ? 'cursor-pointer' : ''} hover:bg-white/[0.02]`}
+      className={`transition-all ${onClick ? 'cursor-pointer' : ''} hover:bg-[#1a3c78]/[0.04]`}
       style={{ borderBottom: `1px solid ${C.border}` }}
     >
       {children}
@@ -387,11 +385,11 @@ export function EmptyState({
     <div className="text-center">
       <div
         className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4"
-        style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
+        style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border}` }}
       >
         <Icon size={22} style={{ color: C.textMuted }} />
       </div>
-      <p className="font-medium text-sm text-white mb-1">{title}</p>
+      <p className="font-medium text-sm text-[#0b1a33] mb-1">{title}</p>
       {subtitle && (
         <p className="text-xs" style={{ color: C.textMuted }}>
           {subtitle}
@@ -412,7 +410,7 @@ export function SkeletonRows({ rows = 4, cols = 4 }: { rows?: number; cols?: num
               <div
                 className="h-4 rounded-lg animate-pulse"
                 style={{
-                  background: 'rgba(255,255,255,0.05)',
+                  background: 'rgba(26,60,120,0.08)',
                   width: j === cols - 1 ? '60px' : '80%',
                 }}
               />
@@ -469,7 +467,7 @@ export function Toggle({
         aria-checked={checked}
         aria-label={label}
         className="relative w-9 h-5 rounded-full transition-all duration-200 flex-shrink-0"
-        style={{ background: checked ? C.blue : 'rgba(255,255,255,0.1)' }}
+        style={{ background: checked ? C.blue : 'rgba(26,60,120,0.16)' }}
         onClick={() => onChange(!checked)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -604,10 +602,10 @@ export function AdminDialog({ state }: AdminDialogProps) {
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- propagation guard only; real buttons inside handle all interaction */}
       <div
         className="w-full max-w-sm rounded-2xl p-6 space-y-4 shadow-2xl border"
-        style={{ background: '#0F1117', borderColor: 'rgba(255, 255, 255, 0.08)' }}
+        style={{ background: '#ffffff', borderColor: 'rgba(26, 60, 120, 0.128)' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-base font-bold text-white leading-tight">{state.title}</h3>
+        <h3 className="text-base font-bold text-[#0b1a33] leading-tight">{state.title}</h3>
         <p className="text-xs leading-relaxed" style={{ color: C.textSoft }}>
           {state.message}
         </p>
@@ -615,15 +613,15 @@ export function AdminDialog({ state }: AdminDialogProps) {
           {state.type === 'confirm' && (
             <button
               onClick={state.onCancel}
-              className="px-4 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-white/5"
-              style={{ border: '1px solid rgba(255, 255, 255, 0.1)', color: C.textSoft }}
+              className="px-4 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-[#1a3c78]/[0.08]"
+              style={{ border: '1px solid rgba(26, 60, 120, 0.16)', color: C.textSoft }}
             >
               {state.cancelLabel || 'Cancel'}
             </button>
           )}
           <button
             onClick={state.onConfirm}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-white transition-all"
+            className="px-4 py-2 rounded-xl text-xs font-semibold text-[#0b1a33] transition-all"
             style={{
               background: accent,
               boxShadow: `0 4px 12px ${accent}33`,

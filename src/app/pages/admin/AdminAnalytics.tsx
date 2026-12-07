@@ -83,12 +83,12 @@ function BarChart({ data }: { data: { date: string; views: number }[] }) {
       >
         <defs>
           <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#2776ea" />
-            <stop offset="100%" stopColor="#00317a" />
+            <stop offset="0%" stopColor="#1a56c0" />
+            <stop offset="100%" stopColor="#0a3f8f" />
           </linearGradient>
           <linearGradient id="barGradHover" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#4A9DFF" />
-            <stop offset="100%" stopColor="#2776ea" />
+            <stop offset="100%" stopColor="#1a56c0" />
           </linearGradient>
         </defs>
 
@@ -102,7 +102,7 @@ function BarChart({ data }: { data: { date: string; views: number }[] }) {
                 y1={y}
                 x2={W - PAD_R}
                 y2={y}
-                stroke="rgba(255,255,255,0.05)"
+                stroke="rgba(26,60,120,0.08)"
                 strokeWidth="1"
               />
               <text x={PAD_L - 6} y={y + 4} textAnchor="end" fontSize="9" fill={C.textMuted}>
@@ -162,7 +162,7 @@ function BarChart({ data }: { data: { date: string; views: number }[] }) {
             left: Math.min(tooltip.x, 700),
             top: Math.max(0, tooltip.y - 4),
             transform: 'translate(-50%, -100%)',
-            background: '#1A2035',
+            background: '#ffffff',
             border: `1px solid ${C.border2}`,
             color: C.textMain,
             whiteSpace: 'nowrap',
@@ -197,7 +197,7 @@ function RingGauge({
   return (
     <div className="flex flex-col items-center gap-1">
       <svg width="72" height="72">
-        <circle cx={CX} cy={CY} r={R} fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="6" />
+        <circle cx={CX} cy={CY} r={R} fill="none" stroke="rgba(26,60,120,0.08)" strokeWidth="6" />
         <circle
           cx={CX}
           cy={CY}
@@ -366,7 +366,7 @@ export function AdminAnalytics() {
   const Skeleton = ({ h = 'h-8', w = 'w-full' }: { h?: string; w?: string }) => (
     <div
       className={`${h} ${w} rounded-lg animate-pulse`}
-      style={{ background: 'rgba(255,255,255,0.05)' }}
+      style={{ background: 'rgba(26,60,120,0.08)' }}
     />
   );
 
@@ -431,7 +431,7 @@ export function AdminAnalytics() {
               style={{
                 background: 'rgba(239, 68, 68, 0.1)',
                 border: '1px solid rgba(239, 68, 68, 0.3)',
-                color: '#EF4444',
+                color: '#b91c1c',
               }}
               title="Clear all recorded page views"
             >
@@ -449,7 +449,7 @@ export function AdminAnalytics() {
                   className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
                   style={
                     days === opt.value
-                      ? { background: 'linear-gradient(135deg,#2776ea,#00317a)', color: '#fff' }
+                      ? { background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)', color: '#fff' }
                       : { color: C.textMuted }
                   }
                 >
@@ -459,7 +459,7 @@ export function AdminAnalytics() {
             </div>
             <button
               onClick={load}
-              className="w-8 h-8 flex items-center justify-center rounded-xl transition-all hover:bg-white/[0.07]"
+              className="w-8 h-8 flex items-center justify-center rounded-xl transition-all hover:bg-[#1a3c78]/[0.1]"
               style={{ background: C.surface, border: `1px solid ${C.border}`, color: C.textMuted }}
             >
               <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
@@ -505,7 +505,7 @@ export function AdminAnalytics() {
           {loading ? (
             <div
               className="h-44 rounded-xl animate-pulse"
-              style={{ background: 'rgba(255,255,255,0.04)' }}
+              style={{ background: 'rgba(26,60,120,0.064)' }}
             />
           ) : (
             <BarChart data={daily} />
@@ -547,7 +547,7 @@ export function AdminAnalytics() {
                 return (
                   <div
                     key={i}
-                    className="px-4 py-3 flex items-center gap-3 transition-colors hover:bg-white/[0.025]"
+                    className="px-4 py-3 flex items-center gap-3 transition-colors hover:bg-[#1a3c78]/[0.045]"
                     style={{
                       borderBottom: i < topPages.length - 1 ? `1px solid ${C.border}` : 'none',
                     }}
@@ -555,7 +555,7 @@ export function AdminAnalytics() {
                     <span
                       className="w-5 h-5 flex items-center justify-center rounded-md text-[0.6rem] font-bold flex-shrink-0"
                       style={{
-                        background: i < 3 ? `${C.blue}20` : 'rgba(255,255,255,0.05)',
+                        background: i < 3 ? `${C.blue}20` : 'rgba(26,60,120,0.08)',
                         color: i < 3 ? C.blue : C.textMuted,
                       }}
                     >
@@ -567,13 +567,13 @@ export function AdminAnalytics() {
                       </p>
                       <div
                         className="mt-1.5 h-1 rounded-full overflow-hidden"
-                        style={{ background: 'rgba(255,255,255,0.05)' }}
+                        style={{ background: 'rgba(26,60,120,0.08)' }}
                       >
                         <div
                           className="h-full rounded-full transition-all"
                           style={{
                             width: `${(p.views / maxV) * 100}%`,
-                            background: `linear-gradient(90deg,${C.blue},#00E8FF)`,
+                            background: `linear-gradient(90deg,${C.blue},#2376ed)`,
                           }}
                         />
                       </div>
@@ -628,7 +628,7 @@ export function AdminAnalytics() {
                 return (
                   <div
                     key={i}
-                    className="px-4 py-3 flex items-center gap-3 transition-colors hover:bg-white/[0.025]"
+                    className="px-4 py-3 flex items-center gap-3 transition-colors hover:bg-[#1a3c78]/[0.045]"
                     style={{
                       borderBottom: i < topRefs.length - 1 ? `1px solid ${C.border}` : 'none',
                     }}
@@ -655,13 +655,13 @@ export function AdminAnalytics() {
                       </div>
                       <div
                         className="mt-1.5 h-1 rounded-full overflow-hidden"
-                        style={{ background: 'rgba(255,255,255,0.05)' }}
+                        style={{ background: 'rgba(26,60,120,0.08)' }}
                       >
                         <div
                           className="h-full rounded-full transition-all"
                           style={{
                             width: `${pct}%`,
-                            background: `linear-gradient(90deg,${C.green},#34d399)`,
+                            background: `linear-gradient(90deg,${C.green},#059669)`,
                           }}
                         />
                       </div>
@@ -729,7 +729,7 @@ export function AdminAnalytics() {
                     </div>
                     <div
                       className="h-2 rounded-full overflow-hidden"
-                      style={{ background: 'rgba(255,255,255,0.05)' }}
+                      style={{ background: 'rgba(26,60,120,0.08)' }}
                     >
                       <div
                         className="h-full rounded-full transition-all duration-700"
@@ -826,7 +826,7 @@ export function AdminAnalytics() {
                 {data.redirect_stats.map((r: any, i: number) => (
                   <tr
                     key={i}
-                    className="transition-colors hover:bg-white/[0.025]"
+                    className="transition-colors hover:bg-[#1a3c78]/[0.045]"
                     style={{
                       borderBottom:
                         i < data.redirect_stats.length - 1 ? `1px solid ${C.border}` : 'none',

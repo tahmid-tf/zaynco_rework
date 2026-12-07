@@ -205,8 +205,8 @@ export function AdminNavigation() {
       onDragEnd={() => setDragId(null)}
       className="group grid grid-cols-[32px_1fr_1fr_84px_40px] gap-3 items-center px-3 py-2.5 rounded-xl transition-all"
       style={{
-        background: dragId === link.id ? 'rgba(39,118,234,0.08)' : 'rgba(255,255,255,0.02)',
-        border: `1px solid ${dragId === link.id ? 'rgba(39,118,234,0.5)' : C.border}`,
+        background: dragId === link.id ? 'rgba(26,86,192,0.08)' : 'rgba(26,60,120,0.032)',
+        border: `1px solid ${dragId === link.id ? 'rgba(26,86,192,0.5)' : C.border}`,
         opacity: dragId === link.id ? 0.6 : 1,
         cursor: draggable ? 'grab' : 'default',
       }}
@@ -224,9 +224,9 @@ export function AdminNavigation() {
         type="text"
         value={link.label}
         onChange={(e) => update(link.id, 'label', e.target.value)}
-        className="w-full px-3 py-1.5 rounded-lg text-sm text-white focus:outline-none transition-all"
-        style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
-        onFocus={(e) => (e.target.style.borderColor = 'rgba(39,118,234,0.5)')}
+        className="w-full px-3 py-1.5 rounded-lg text-sm text-[#0b1a33] focus:outline-none transition-all"
+        style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border}` }}
+        onFocus={(e) => (e.target.style.borderColor = 'rgba(26,86,192,0.5)')}
         onBlur={(e) => (e.target.style.borderColor = C.border)}
         placeholder="Label"
       />
@@ -237,11 +237,11 @@ export function AdminNavigation() {
         onChange={(e) => update(link.id, 'url', e.target.value)}
         className="w-full px-3 py-1.5 rounded-lg text-sm font-mono focus:outline-none transition-all"
         style={{
-          background: 'rgba(255,255,255,0.04)',
+          background: 'rgba(26,60,120,0.064)',
           border: `1px solid ${C.border}`,
           color: C.textSoft,
         }}
-        onFocus={(e) => (e.target.style.borderColor = 'rgba(39,118,234,0.5)')}
+        onFocus={(e) => (e.target.style.borderColor = 'rgba(26,86,192,0.5)')}
         onBlur={(e) => (e.target.style.borderColor = C.border)}
         placeholder="/path"
       />
@@ -257,7 +257,7 @@ export function AdminNavigation() {
                 color: C.green,
               }
             : {
-                background: 'rgba(255,255,255,0.04)',
+                background: 'rgba(26,60,120,0.064)',
                 border: `1px solid ${C.border}`,
                 color: C.textMuted,
               }
@@ -284,7 +284,7 @@ export function AdminNavigation() {
             <div className="flex items-center gap-2">
               <span
                 className="text-[0.68rem] font-mono px-2 py-1 rounded"
-                style={{ background: 'rgba(255,255,255,0.05)', color: C.textMuted }}
+                style={{ background: 'rgba(26,60,120,0.08)', color: C.textMuted }}
               >
                 {items.length} link{items.length === 1 ? '' : 's'}
               </span>
@@ -309,7 +309,7 @@ export function AdminNavigation() {
               <div
                 key={i}
                 className="h-14 rounded-xl animate-pulse"
-                style={{ background: 'rgba(255,255,255,0.04)' }}
+                style={{ background: 'rgba(26,60,120,0.064)' }}
               />
             ))}
           </div>
@@ -364,8 +364,8 @@ export function AdminNavigation() {
       <div
         className="px-5 py-4 rounded-xl text-xs flex items-center gap-2"
         style={{
-          background: 'rgba(39,118,234,0.06)',
-          border: `1px solid rgba(39,118,234,0.15)`,
+          background: 'rgba(26,86,192,0.06)',
+          border: `1px solid rgba(26,86,192,0.15)`,
           color: C.textMuted,
         }}
       >

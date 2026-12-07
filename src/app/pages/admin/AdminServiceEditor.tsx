@@ -124,9 +124,9 @@ function StringListEditor({
             value={item}
             onChange={(e) => update(i, e.target.value)}
             placeholder={placeholder || 'Item…'}
-            className="flex-1 px-3 py-2 rounded-xl text-sm text-white focus:outline-none transition-all"
-            style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
-            onFocus={(e) => (e.target.style.borderColor = 'rgba(39,118,234,0.5)')}
+            className="flex-1 px-3 py-2 rounded-xl text-sm text-[#0b1a33] focus:outline-none transition-all"
+            style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border}` }}
+            onFocus={(e) => (e.target.style.borderColor = 'rgba(26,86,192,0.5)')}
             onBlur={(e) => (e.target.style.borderColor = C.border)}
           />
           <DangerIconBtn icon={Trash2} onClick={() => remove(i)} />
@@ -134,9 +134,9 @@ function StringListEditor({
       ))}
       <button
         onClick={add}
-        className="flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg transition-all hover:text-white"
+        className="flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg transition-all hover:text-[#0b1a33]"
         style={{
-          background: 'rgba(255,255,255,0.04)',
+          background: 'rgba(26,60,120,0.064)',
           border: `1px solid ${C.border}`,
           color: C.textMuted,
         }}
@@ -187,7 +187,7 @@ function TechStackListEditor({
             type="button"
             onClick={() => setPickerIndex(i)}
             className="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden transition-all hover:opacity-80 flex-shrink-0"
-            style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
+            style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border}` }}
             title="Pick Logo"
           >
             {item.logo ? (
@@ -209,9 +209,9 @@ function TechStackListEditor({
             value={item.name}
             onChange={(e) => update(i, { name: e.target.value })}
             placeholder={placeholder || 'Technology Name…'}
-            className="flex-1 px-3 py-2 rounded-xl text-sm text-white focus:outline-none transition-all"
-            style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
-            onFocus={(e) => (e.target.style.borderColor = 'rgba(39,118,234,0.5)')}
+            className="flex-1 px-3 py-2 rounded-xl text-sm text-[#0b1a33] focus:outline-none transition-all"
+            style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border}` }}
+            onFocus={(e) => (e.target.style.borderColor = 'rgba(26,86,192,0.5)')}
             onBlur={(e) => (e.target.style.borderColor = C.border)}
           />
 
@@ -222,9 +222,9 @@ function TechStackListEditor({
       <button
         type="button"
         onClick={add}
-        className="flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg transition-all hover:text-white"
+        className="flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg transition-all hover:text-[#0b1a33]"
         style={{
-          background: 'rgba(255,255,255,0.04)',
+          background: 'rgba(26,60,120,0.064)',
           border: `1px solid ${C.border}`,
           color: C.textMuted,
         }}
@@ -266,13 +266,13 @@ function ProcessEditor({
         <div
           key={i}
           className="rounded-xl p-4"
-          style={{ background: 'rgba(255,255,255,0.025)', border: `1px solid ${C.border}` }}
+          style={{ background: 'rgba(26,60,120,0.04)', border: `1px solid ${C.border}` }}
         >
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <div
                 className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold font-mono"
-                style={{ background: 'rgba(39,118,234,0.15)', color: C.blue }}
+                style={{ background: 'rgba(26,86,192,0.15)', color: C.blue }}
               >
                 {String(i + 1).padStart(2, '0')}
               </div>
@@ -288,9 +288,9 @@ function ProcessEditor({
               value={step.title}
               onChange={(e) => update(i, 'title', e.target.value)}
               placeholder="Step title (e.g. Discovery)"
-              className="w-full px-3 py-2 rounded-xl text-sm text-white focus:outline-none transition-all font-semibold"
-              style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
-              onFocus={(e) => (e.target.style.borderColor = 'rgba(39,118,234,0.5)')}
+              className="w-full px-3 py-2 rounded-xl text-sm text-[#0b1a33] focus:outline-none transition-all font-semibold"
+              style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border}` }}
+              onFocus={(e) => (e.target.style.borderColor = 'rgba(26,86,192,0.5)')}
               onBlur={(e) => (e.target.style.borderColor = C.border)}
             />
             <textarea
@@ -300,11 +300,11 @@ function ProcessEditor({
               rows={2}
               className="w-full px-3 py-2 rounded-xl text-sm focus:outline-none transition-all resize-y"
               style={{
-                background: 'rgba(255,255,255,0.04)',
+                background: 'rgba(26,60,120,0.064)',
                 border: `1px solid ${C.border}`,
                 color: C.textSoft,
               }}
-              onFocus={(e) => (e.target.style.borderColor = 'rgba(39,118,234,0.5)')}
+              onFocus={(e) => (e.target.style.borderColor = 'rgba(26,86,192,0.5)')}
               onBlur={(e) => (e.target.style.borderColor = C.border)}
             />
           </div>
@@ -312,9 +312,9 @@ function ProcessEditor({
       ))}
       <button
         onClick={add}
-        className="flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg transition-all hover:text-white"
+        className="flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg transition-all hover:text-[#0b1a33]"
         style={{
-          background: 'rgba(255,255,255,0.04)',
+          background: 'rgba(26,60,120,0.064)',
           border: `1px solid ${C.border}`,
           color: C.textMuted,
         }}
@@ -361,12 +361,12 @@ function RelatedSelector({
             style={
               active
                 ? {
-                    background: 'rgba(39,118,234,0.2)',
-                    border: '1px solid rgba(39,118,234,0.45)',
+                    background: 'rgba(26,86,192,0.2)',
+                    border: '1px solid rgba(26,86,192,0.45)',
                     color: C.blue,
                   }
                 : {
-                    background: 'rgba(255,255,255,0.04)',
+                    background: 'rgba(26,60,120,0.064)',
                     border: `1px solid ${C.border}`,
                     color: C.textMuted,
                   }
@@ -389,7 +389,7 @@ const EMPTY_SERVICE = {
   title: '',
   tagline: '',
   short_desc: '',
-  accent: '#8B5CF6',
+  accent: '#6d28d9',
   hero_img: '',
   category: 'Development',
   features_json: [],
@@ -556,9 +556,9 @@ export function AdminServiceEditor() {
               style={
                 activeTab === tab.id
                   ? {
-                      background: 'linear-gradient(135deg, #2776ea, #00317a)',
+                      background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
                       color: 'white',
-                      boxShadow: '0 0 16px rgba(39,118,234,0.3)',
+                      boxShadow: '0 0 16px rgba(26,86,192,0.3)',
                     }
                   : { color: C.textMuted }
               }
@@ -656,7 +656,7 @@ export function AdminServiceEditor() {
                         onChange={(e) => set('accent', e.target.value)}
                         className="w-12 h-10 rounded-xl cursor-pointer border-0 p-0.5"
                         style={{
-                          background: 'rgba(255,255,255,0.06)',
+                          background: 'rgba(26,60,120,0.096)',
                           border: `1px solid ${C.border}`,
                         }}
                       />
@@ -720,7 +720,7 @@ export function AdminServiceEditor() {
                       >
                         <button
                           onClick={() => set('hero_img', '')}
-                          className="px-3 py-1.5 rounded-lg text-xs font-medium text-white"
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#0b1a33]"
                           style={{ background: 'rgba(244,63,94,0.7)' }}
                         >
                           ✕ Remove
@@ -736,8 +736,8 @@ export function AdminServiceEditor() {
                       onClick={() => heroImgInputRef.current?.click()}
                       className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all"
                       style={{
-                        background: 'rgba(39,118,234,0.12)',
-                        border: '1px solid rgba(39,118,234,0.3)',
+                        background: 'rgba(26,86,192,0.12)',
+                        border: '1px solid rgba(26,86,192,0.3)',
                         color: C.blue,
                       }}
                     >
@@ -798,7 +798,7 @@ export function AdminServiceEditor() {
                 <p className="text-xs font-mono" style={{ color: svc.accent }}>
                   {svc.slug || 'service-slug'}
                 </p>
-                <p className="font-semibold text-white">{svc.title || 'Service Title'}</p>
+                <p className="font-semibold text-[#0b1a33]">{svc.title || 'Service Title'}</p>
                 <p className="text-xs mt-0.5" style={{ color: C.textMuted }}>
                   {svc.tagline || 'Tagline appears here…'}
                 </p>
@@ -818,7 +818,7 @@ export function AdminServiceEditor() {
                 actions={
                   <span
                     className="text-[0.68rem] font-mono px-2 py-1 rounded"
-                    style={{ background: 'rgba(255,255,255,0.05)', color: C.textMuted }}
+                    style={{ background: 'rgba(26,60,120,0.08)', color: C.textMuted }}
                   >
                     shown as ✓ checkmarks on detail page
                   </span>
@@ -841,7 +841,7 @@ export function AdminServiceEditor() {
                 actions={
                   <span
                     className="text-[0.68rem] font-mono px-2 py-1 rounded"
-                    style={{ background: 'rgba(255,255,255,0.05)', color: C.textMuted }}
+                    style={{ background: 'rgba(26,60,120,0.08)', color: C.textMuted }}
                   >
                     shown as tilt cards on detail page
                   </span>
@@ -869,7 +869,7 @@ export function AdminServiceEditor() {
                 actions={
                   <span
                     className="text-[0.68rem] font-mono px-2 py-1 rounded"
-                    style={{ background: 'rgba(255,255,255,0.05)', color: C.textMuted }}
+                    style={{ background: 'rgba(26,60,120,0.08)', color: C.textMuted }}
                   >
                     shown as numbered steps on detail page
                   </span>
@@ -891,7 +891,7 @@ export function AdminServiceEditor() {
                 actions={
                   <span
                     className="text-[0.68rem] font-mono px-2 py-1 rounded"
-                    style={{ background: 'rgba(255,255,255,0.05)', color: C.textMuted }}
+                    style={{ background: 'rgba(26,60,120,0.08)', color: C.textMuted }}
                   >
                     shown as glowing dots in hero right column
                   </span>
@@ -922,7 +922,7 @@ export function AdminServiceEditor() {
               actions={
                 <span
                   className="text-[0.68rem] font-mono px-2 py-1 rounded"
-                  style={{ background: 'rgba(255,255,255,0.05)', color: C.textMuted }}
+                  style={{ background: 'rgba(26,60,120,0.08)', color: C.textMuted }}
                 >
                   Manage FAQs for this service (5 FAQs will be displayed)
                 </span>
@@ -964,7 +964,7 @@ export function AdminServiceEditor() {
               actions={
                 <span
                   className="text-[0.68rem] font-mono px-2 py-1 rounded"
-                  style={{ background: 'rgba(255,255,255,0.05)', color: C.textMuted }}
+                  style={{ background: 'rgba(26,60,120,0.08)', color: C.textMuted }}
                 >
                   shown at the bottom of the service detail page
                 </span>

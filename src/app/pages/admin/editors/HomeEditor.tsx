@@ -56,8 +56,8 @@ export function HomeEditor({ content, onChange }: { content: any; onChange: (v: 
             />
           </Field>
         </div>
-        <div className="mt-6 border-t border-white/5 pt-6 space-y-4">
-          <h4 className="text-xs font-semibold text-white uppercase tracking-wider">
+        <div className="mt-6 border-t border-[#1a3c78]/[0.08] pt-6 space-y-4">
+          <h4 className="text-xs font-semibold text-[#0b1a33] uppercase tracking-wider">
             Rotating Headlines Config
           </h4>
           <div className="grid grid-cols-1 gap-4">
@@ -247,14 +247,14 @@ export function HomeEditor({ content, onChange }: { content: any; onChange: (v: 
         <div
           className="flex items-center gap-3 px-4 py-3 rounded-xl text-xs"
           style={{
-            background: 'rgba(39,118,234,0.07)',
-            border: '1px solid rgba(39,118,234,0.15)',
-            color: '#8B97B0',
+            background: 'rgba(26,86,192,0.07)',
+            border: '1px solid rgba(26,86,192,0.15)',
+            color: '#4b5a71',
           }}
         >
-          <Cpu size={14} style={{ color: '#2776ea', flexShrink: 0 }} />
+          <Cpu size={14} style={{ color: '#1a56c0', flexShrink: 0 }} />
           Tech items + logos are now managed in a dedicated section:{' '}
-          <a href="/bossman/tech-stack" style={{ color: '#2776ea', textDecoration: 'underline' }}>
+          <a href="/bossman/tech-stack" style={{ color: '#1a56c0', textDecoration: 'underline' }}>
             Tech Stack →
           </a>
         </div>

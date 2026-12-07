@@ -228,7 +228,7 @@ export function AboutEditor({ content, onChange }: { content: any; onChange: (v:
                 address: '',
                 timezone: '',
                 email: '',
-                accent: '#2776ea',
+                accent: '#1a56c0',
               })}
               fields={[
                 { key: 'city', label: 'City', placeholder: 'Dhaka, Bangladesh' },

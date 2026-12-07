@@ -101,13 +101,13 @@ export function AdminPages() {
         {creating && (
           <div
             className="flex items-center gap-3 px-5 py-4 rounded-2xl"
-            style={{ background: C.surface, border: `1px solid rgba(39,118,234,0.3)` }}
+            style={{ background: C.surface, border: `1px solid rgba(26,86,192,0.3)` }}
           >
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
               style={{
-                background: 'rgba(39,118,234,0.15)',
-                border: '1px solid rgba(39,118,234,0.3)',
+                background: 'rgba(26,86,192,0.15)',
+                border: '1px solid rgba(26,86,192,0.3)',
               }}
             >
               <FileEdit size={14} style={{ color: C.blue }} />
@@ -118,12 +118,12 @@ export function AdminPages() {
               onChange={(e) => setNewTitle(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
               placeholder="Page title (e.g. About Us)"
-              className="flex-1 bg-transparent text-sm text-white placeholder-[#2A3348] focus:outline-none"
+              className="flex-1 bg-transparent text-sm text-[#0b1a33] placeholder-[#9aa7ba] focus:outline-none"
             />
             <button
               onClick={handleCreate}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white transition-all"
-              style={{ background: 'linear-gradient(135deg, #2776ea, #00317a)' }}
+              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[#0b1a33] transition-all"
+              style={{ background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)' }}
             >
               Create & Edit
             </button>
@@ -132,7 +132,7 @@ export function AdminPages() {
                 setCreating(false);
                 setNewTitle('');
               }}
-              className="text-[#4A5568] hover:text-white transition-colors text-xs"
+              className="text-[#6b7a90] hover:text-[#0b1a33] transition-colors text-xs"
             >
               Cancel
             </button>
@@ -190,7 +190,7 @@ export function AdminPages() {
                       >
                         <FileText size={12} />
                       </div>
-                      <span className="font-medium text-white">{page.title}</span>
+                      <span className="font-medium text-[#0b1a33]">{page.title}</span>
                     </div>
                   </AdminTd>
                   <AdminTd>
@@ -222,7 +222,7 @@ export function AdminPages() {
                         title="Edit page"
                         accent={C.blue}
                       />
-                      {page.is_published && (
+                      {!!page.is_published && (
                         <IconBtn
                           icon={Eye}
                           onClick={() => window.open(`/${page.slug}`, '_blank')}

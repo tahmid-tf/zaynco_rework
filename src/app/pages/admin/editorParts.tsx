@@ -127,7 +127,7 @@ export function Section({
   return (
     <AdminCard noPad>
       <button
-        className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left transition-all hover:bg-white/[0.02]"
+        className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left transition-all hover:bg-[#1a3c78]/[0.04]"
         style={{ borderBottom: open ? `1px solid ${C.border}` : 'none' }}
         onClick={() => setOpen((o) => !o)}
       >
@@ -136,15 +136,15 @@ export function Section({
             <span
               className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
               style={{
-                background: 'rgba(39,118,234,0.12)',
-                border: '1px solid rgba(39,118,234,0.25)',
+                background: 'rgba(26,86,192,0.12)',
+                border: '1px solid rgba(26,86,192,0.25)',
               }}
             >
               <Icon size={13} style={{ color: C.blue }} />
             </span>
           )}
           <span>
-            <span className="block font-semibold text-sm text-white leading-none">{title}</span>
+            <span className="block font-semibold text-sm text-[#0b1a33] leading-none">{title}</span>
             {subtitle && (
               <span className="block text-[0.68rem] mt-1" style={{ color: C.textMuted }}>
                 {subtitle}
@@ -198,7 +198,7 @@ export function IconPicker({ value, onChange }: { value?: string; onChange: (v: 
     <div className="flex items-center gap-2">
       <span
         className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-        style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border2}` }}
+        style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border2}` }}
       >
         <Ic size={16} style={{ color: C.textSoft }} />
       </span>
@@ -285,7 +285,7 @@ export function Repeater({
         <div
           key={i}
           className="rounded-xl p-3 space-y-2.5"
-          style={{ background: 'rgba(255,255,255,0.03)', border: `1px solid ${C.border}` }}
+          style={{ background: 'rgba(26,60,120,0.048)', border: `1px solid ${C.border}` }}
         >
           <div className="flex items-center justify-between">
             <span className="text-[0.7rem] font-mono" style={{ color: C.textMuted }}>
@@ -335,9 +335,9 @@ export function Repeater({
       <button
         onClick={add}
         disabled={atMax}
-        className="flex items-center gap-2 text-xs font-medium transition-all hover:text-white px-3 py-2 rounded-lg disabled:opacity-40"
+        className="flex items-center gap-2 text-xs font-medium transition-all hover:text-[#0b1a33] px-3 py-2 rounded-lg disabled:opacity-40"
         style={{
-          background: 'rgba(255,255,255,0.04)',
+          background: 'rgba(26,60,120,0.064)',
           border: `1px solid ${C.border}`,
           color: C.textMuted,
         }}
@@ -395,7 +395,7 @@ export function RepeaterImageInput({
       <div className="flex items-center gap-2">
         <div
           className="w-9 h-9 rounded-lg flex-shrink-0 flex items-center justify-center overflow-hidden"
-          style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border2}` }}
+          style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border2}` }}
         >
           {url ? (
             <img
@@ -423,8 +423,8 @@ export function RepeaterImageInput({
           onClick={() => setOpen(true)}
           className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap"
           style={{
-            background: 'rgba(39,118,234,0.15)',
-            border: '1px solid rgba(39,118,234,0.3)',
+            background: 'rgba(26,86,192,0.15)',
+            border: '1px solid rgba(26,86,192,0.3)',
             color: C.blue,
           }}
         >
@@ -434,7 +434,7 @@ export function RepeaterImageInput({
           <button
             type="button"
             onClick={() => onChange('')}
-            className="p-1.5 rounded-lg hover:bg-white/10"
+            className="p-1.5 rounded-lg hover:bg-[#1a3c78]/[0.14]"
             style={{ color: C.textMuted }}
             title="Clear"
           >

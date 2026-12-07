@@ -205,7 +205,7 @@ export function SeoTab({ data, onChange, slug, baseUrl = 'https://zaynco.com' }:
                   />
                   <button
                     onClick={() => onChange('og_image', '')}
-                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full flex items-center justify-center text-white text-xs"
+                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full flex items-center justify-center text-[#0b1a33] text-xs"
                     style={{ background: 'rgba(0,0,0,0.6)' }}
                   >
                     ✕
@@ -240,7 +240,7 @@ export function SeoTab({ data, onChange, slug, baseUrl = 'https://zaynco.com' }:
               style={{ borderColor: C.border, maxWidth: 360 }}
             >
               {data.og_image && (
-                <div className="w-full" style={{ aspectRatio: '1200/630', background: '#1a1e2e' }}>
+                <div className="w-full" style={{ aspectRatio: '1200/630', background: '#f5f8fc' }}>
                   <img
                     src={
                       data.og_image.startsWith('/')

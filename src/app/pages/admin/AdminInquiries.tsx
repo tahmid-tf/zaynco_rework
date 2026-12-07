@@ -31,7 +31,7 @@ import {
 } from './_adminUI';
 
 function FormattedInquiryMessage({ text, files = [] }: { text: string; files?: any[] }) {
-  if (!text) return <p className="text-xs text-gray-400">—</p>;
+  if (!text) return <p className="text-xs text-[#6b7a90]">—</p>;
 
   const lines = text.split('\n');
   const blocks: {
@@ -83,14 +83,14 @@ function FormattedInquiryMessage({ text, files = [] }: { text: string; files?: a
         if (b.type === 'header') {
           return (
             <div key={idx} className="pt-3 pb-1 border-b border-blue-500/20">
-              <span className="text-[0.7rem] font-bold uppercase tracking-wider text-blue-400">
+              <span className="text-[0.7rem] font-bold uppercase tracking-wider text-[#1a56c0]">
                 {b.content}
               </span>
             </div>
           );
         }
         if (b.type === 'divider') {
-          return <div key={idx} className="my-2 border-t border-white/10" />;
+          return <div key={idx} className="my-2 border-t border-[#1a3c78]/[0.14]" />;
         }
         if (b.type === 'file') {
           return (
@@ -99,14 +99,14 @@ function FormattedInquiryMessage({ text, files = [] }: { text: string; files?: a
               className="flex flex-col sm:flex-row sm:items-center justify-between p-2.5 my-1.5 rounded-lg border border-blue-500/30 bg-blue-500/10 text-xs gap-2"
             >
               <div className="flex items-center gap-2">
-                <FileText size={15} className="text-blue-400 flex-shrink-0" />
-                <span className="font-semibold text-gray-100">{b.content}</span>
+                <FileText size={15} className="text-[#1a56c0] flex-shrink-0" />
+                <span className="font-semibold text-[#0b1a33]">{b.content}</span>
               </div>
               <a
                 href={b.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-all shadow-sm flex-shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-[#0b1a33] bg-blue-600 hover:bg-blue-500 transition-all shadow-sm flex-shrink-0"
               >
                 <Download size={12} />
                 Download / View File
@@ -117,13 +117,13 @@ function FormattedInquiryMessage({ text, files = [] }: { text: string; files?: a
         if (b.type === 'field') {
           return (
             <div key={idx} className="flex flex-col sm:flex-row sm:items-baseline gap-1.5 py-1 text-xs">
-              <span className="font-semibold text-gray-400 min-w-[140px]">{b.content}:</span>
-              <span className="text-gray-100 font-medium">{b.value || '—'}</span>
+              <span className="font-semibold text-[#6b7a90] min-w-[140px]">{b.content}:</span>
+              <span className="text-[#0b1a33] font-medium">{b.value || '—'}</span>
             </div>
           );
         }
         return (
-          <p key={idx} className="text-xs text-gray-300 leading-relaxed py-0.5">
+          <p key={idx} className="text-xs text-[#4b5a71] leading-relaxed py-0.5">
             {b.content}
           </p>
         );
@@ -231,7 +231,7 @@ export function AdminInquiries() {
           actions={
             <button
               onClick={fetchInquiries}
-              className="w-9 h-9 flex items-center justify-center rounded-xl text-[#8B97B0] hover:text-white hover:bg-white/[0.07] transition-all"
+              className="w-9 h-9 flex items-center justify-center rounded-xl text-[#4b5a71] hover:text-[#0b1a33] hover:bg-[#1a3c78]/[0.1] transition-all"
               style={{ border: `1px solid ${C.border2}` }}
             >
               <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
@@ -281,7 +281,7 @@ export function AdminInquiries() {
                       <div
                         key={i}
                         className="h-14 rounded-xl animate-pulse"
-                        style={{ background: 'rgba(255,255,255,0.04)' }}
+                        style={{ background: 'rgba(26,60,120,0.064)' }}
                       />
                     ))}
                   </div>
@@ -294,17 +294,17 @@ export function AdminInquiries() {
                     />
                   </div>
                 ) : (
-                  <div className="divide-y" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
+                  <div className="divide-y" style={{ borderColor: 'rgba(26,60,120,0.064)' }}>
                     {inquiries.map((inq) => (
                       <button
                         key={inq.id}
                         onClick={() => setSelected(inq)}
-                        className={`w-full text-left px-5 py-4 transition-all hover:bg-white/[0.03] ${selected?.id === inq.id ? 'bg-white/[0.04]' : ''}`}
+                        className={`w-full text-left px-5 py-4 transition-all hover:bg-[#1a3c78]/[0.05] ${selected?.id === inq.id ? 'bg-[#1a3c78]/[0.06]' : ''}`}
                       >
                         <div className="flex items-center gap-3">
                           <div
                             className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold flex-shrink-0"
-                            style={{ background: 'rgba(39,118,234,0.15)', color: C.blue }}
+                            style={{ background: 'rgba(26,86,192,0.15)', color: C.blue }}
                           >
                             {(inq.name || 'U')
                               .split(' ')
@@ -315,7 +315,7 @@ export function AdminInquiries() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-0.5">
-                              <span className="text-sm font-medium text-white truncate">
+                              <span className="text-sm font-medium text-[#0b1a33] truncate">
                                 {inq.name || 'Anonymous'}
                               </span>
                               <StatusBadge status={inq.status} />
@@ -385,7 +385,7 @@ export function AdminInquiries() {
                         key={item.label}
                         className="px-4 py-3 rounded-xl"
                         style={{
-                          background: 'rgba(255,255,255,0.03)',
+                          background: 'rgba(26,60,120,0.048)',
                           border: `1px solid ${C.border}`,
                         }}
                       >
@@ -395,7 +395,7 @@ export function AdminInquiries() {
                         >
                           {item.label}
                         </p>
-                        <p className="text-sm text-white truncate">{item.value}</p>
+                        <p className="text-sm text-[#0b1a33] truncate">{item.value}</p>
                       </div>
                     ))}
                   </div>
@@ -403,7 +403,7 @@ export function AdminInquiries() {
                   <div
                     className="rounded-xl p-4 space-y-2"
                     style={{
-                      background: 'rgba(255,255,255,0.03)',
+                      background: 'rgba(26,60,120,0.048)',
                       border: `1px solid ${C.border}`,
                     }}
                   >
@@ -423,7 +423,7 @@ export function AdminInquiries() {
                     <div
                       className="rounded-xl p-4 space-y-2"
                       style={{
-                        background: 'rgba(255,255,255,0.03)',
+                        background: 'rgba(26,60,120,0.048)',
                         border: `1px solid ${C.border}`,
                       }}
                     >
@@ -437,18 +437,18 @@ export function AdminInquiries() {
                         {selected.payload_json.files.map((file: any, fIdx: number) => (
                           <div
                             key={fIdx}
-                            className="flex items-center justify-between p-2.5 rounded-lg border border-white/10 bg-white/5 text-xs"
+                            className="flex items-center justify-between p-2.5 rounded-lg border border-[#1a3c78]/[0.14] bg-[#1a3c78]/[0.08] text-xs"
                           >
                             <div>
-                              <span className="font-medium text-gray-200 block">{file.name}</span>
-                              <span className="text-[0.65rem] text-gray-400">{file.size}</span>
+                              <span className="font-medium text-[#0b1a33] block">{file.name}</span>
+                              <span className="text-[0.65rem] text-[#6b7a90]">{file.size}</span>
                             </div>
                             {file.url ? (
                               <a
                                 href={file.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-all"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-[#0b1a33] bg-blue-600 hover:bg-blue-500 transition-all"
                               >
                                 Download File
                               </a>
@@ -468,8 +468,8 @@ export function AdminInquiries() {
                       }
                       className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all"
                       style={{
-                        background: 'rgba(39,118,234,0.12)',
-                        border: `1px solid rgba(39,118,234,0.25)`,
+                        background: 'rgba(26,86,192,0.12)',
+                        border: `1px solid rgba(26,86,192,0.25)`,
                         color: C.blue,
                       }}
                     >

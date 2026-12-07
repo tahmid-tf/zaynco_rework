@@ -91,7 +91,7 @@ export function AdminTechStack() {
         {
           id: uid(),
           name: 'New Tech',
-          color: '#2776ea',
+          color: '#1a56c0',
           logo: null,
           categories: '',
           order_index: prev.length,
@@ -168,7 +168,7 @@ export function AdminTechStack() {
           actions={
             <span
               className="text-[0.68rem] font-mono px-2 py-1 rounded"
-              style={{ background: 'rgba(255,255,255,0.05)', color: C.textMuted }}
+              style={{ background: 'rgba(26,60,120,0.08)', color: C.textMuted }}
             >
               {items.length}
             </span>
@@ -181,7 +181,7 @@ export function AdminTechStack() {
               <div
                 key={i}
                 className="h-14 rounded-xl animate-pulse"
-                style={{ background: 'rgba(255,255,255,0.04)' }}
+                style={{ background: 'rgba(26,60,120,0.064)' }}
               />
             ))}
           </div>
@@ -211,20 +211,20 @@ export function AdminTechStack() {
               <div
                 key={it.id}
                 className="grid grid-cols-[24px_48px_1fr_110px_1.2fr_84px_80px] gap-2 items-center px-3 py-2 rounded-xl"
-                style={{ background: 'rgba(255,255,255,0.02)', border: `1px solid ${C.border}` }}
+                style={{ background: 'rgba(26,60,120,0.032)', border: `1px solid ${C.border}` }}
               >
                 {/* reorder */}
                 <div className="flex flex-col">
                   <button
                     onClick={() => move(it.id, -1)}
-                    className="text-[#4A5568] hover:text-white"
+                    className="text-[#6b7a90] hover:text-[#0b1a33]"
                     title="Move up"
                   >
                     <ChevronUp size={13} />
                   </button>
                   <button
                     onClick={() => move(it.id, 1)}
-                    className="text-[#4A5568] hover:text-white"
+                    className="text-[#6b7a90] hover:text-[#0b1a33]"
                     title="Move down"
                   >
                     <ChevronDown size={13} />
@@ -235,7 +235,7 @@ export function AdminTechStack() {
                 <button
                   onClick={() => setPickerFor(it.id)}
                   className="w-11 h-11 rounded-lg flex items-center justify-center overflow-hidden transition-all hover:opacity-80"
-                  style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
+                  style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border}` }}
                   title="Pick logo"
                 >
                   {preview(it.logo) ? (
@@ -255,8 +255,8 @@ export function AdminTechStack() {
                   type="text"
                   value={it.name}
                   onChange={(e) => update(it.id, { name: e.target.value })}
-                  className="w-full px-3 py-1.5 rounded-lg text-sm text-white"
-                  style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
+                  className="w-full px-3 py-1.5 rounded-lg text-sm text-[#0b1a33]"
+                  style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border}` }}
                   onFocus={inputFocus}
                   onBlur={inputBlur}
                 />
@@ -287,7 +287,7 @@ export function AdminTechStack() {
                       }
                       e.target.value = '';
                     }}
-                    className="w-full bg-[#181D26] text-xs text-white border border-white/5 rounded-lg px-2 py-1.5 focus:outline-none cursor-pointer"
+                    className="w-full bg-[#f5f8fc] text-xs text-[#0b1a33] border border-[#1a3c78]/[0.08] rounded-lg px-2 py-1.5 focus:outline-none cursor-pointer"
                   >
                     <option value="">+ Add category...</option>
                     {categoriesList.map((c) => (
@@ -331,7 +331,7 @@ export function AdminTechStack() {
                                 });
                               }
                             }}
-                            className="px-1.5 py-0.5 rounded bg-[#2776ea]/15 text-[#2776ea] hover:bg-red-500/10 hover:text-red-400 cursor-pointer text-[9px] font-medium transition-colors"
+                            className="px-1.5 py-0.5 rounded bg-[#1a56c0]/15 text-[#1a56c0] hover:bg-red-500/10 hover:text-red-600 cursor-pointer text-[9px] font-medium transition-colors"
                             title="Click to remove"
                           >
                             {name} ×
@@ -353,7 +353,7 @@ export function AdminTechStack() {
                           color: C.green,
                         }
                       : {
-                          background: 'rgba(255,255,255,0.04)',
+                          background: 'rgba(26,60,120,0.064)',
                           border: `1px solid ${C.border}`,
                           color: C.textMuted,
                         }
@@ -375,8 +375,8 @@ export function AdminTechStack() {
       <div
         className="px-5 py-4 rounded-xl text-xs flex items-center gap-2"
         style={{
-          background: 'rgba(39,118,234,0.06)',
-          border: `1px solid rgba(39,118,234,0.15)`,
+          background: 'rgba(26,86,192,0.06)',
+          border: `1px solid rgba(26,86,192,0.15)`,
           color: C.textMuted,
         }}
       >

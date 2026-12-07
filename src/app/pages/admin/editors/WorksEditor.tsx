@@ -33,7 +33,7 @@ export function WorksEditor({ content, onChange }: { content: any; onChange: (v:
               client: '',
               tagline: '',
               image: '',
-              accent: '#2776ea',
+              accent: '#1a56c0',
               metrics: [],
               challenge: '',
               solution: '',

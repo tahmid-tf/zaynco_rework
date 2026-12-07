@@ -52,20 +52,20 @@ const BLANK: Omit<Testimonial, 'id'> = {
   avatar: '',
   body: '',
   rating: 5,
-  accent: '#2776ea',
+  accent: '#1a56c0',
   is_active: true,
   order_index: 0,
 };
 
 const ACCENTS = [
-  '#2776ea',
-  '#A855F7',
-  '#10B981',
-  '#F59E0B',
-  '#F43F5E',
+  '#1a56c0',
+  '#7e22ce',
+  '#047857',
+  '#b45309',
+  '#be123c',
   '#06B6D4',
-  '#8B5CF6',
-  '#EC4899',
+  '#6d28d9',
+  '#be185d',
 ];
 
 function StarRating({ value, onChange }: { value: number; onChange: (v: number) => void }) {
@@ -124,14 +124,14 @@ function TestimonialRow({
   return (
     <div
       className="rounded-xl overflow-hidden"
-      style={{ background: 'rgba(255,255,255,0.025)', border: `1px solid ${C.border}` }}
+      style={{ background: 'rgba(26,60,120,0.04)', border: `1px solid ${C.border}` }}
     >
       {/* Row header */}
       <div
         role="button"
         tabIndex={0}
         aria-expanded={open}
-        className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-white/[0.025] transition-colors select-none"
+        className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-[#1a3c78]/[0.045] transition-colors select-none"
         onClick={() => setOpen((o) => !o)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -160,7 +160,7 @@ function TestimonialRow({
         )}
 
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-white">
+          <p className="text-sm font-semibold text-[#0b1a33]">
             {t.author || <em style={{ color: C.textMuted, fontStyle: 'italic' }}>Unnamed</em>}
           </p>
           <p className="text-xs" style={{ color: C.textMuted }}>
@@ -184,7 +184,7 @@ function TestimonialRow({
         <span
           className="text-[0.6rem] font-bold px-2 py-0.5 rounded-full hidden sm:inline-flex"
           style={{
-            background: t.is_active ? 'rgba(16,185,129,0.15)' : 'rgba(255,255,255,0.05)',
+            background: t.is_active ? 'rgba(16,185,129,0.15)' : 'rgba(26,60,120,0.08)',
             color: t.is_active ? C.green : C.textMuted,
           }}
         >
@@ -284,7 +284,7 @@ function TestimonialRow({
                   value={form.accent}
                   onChange={(e) => set('accent', e.target.value)}
                   className="w-10 h-9 rounded-lg cursor-pointer border-0 p-0.5"
-                  style={{ background: 'rgba(255,255,255,0.04)', border: 'none' }}
+                  style={{ background: 'rgba(26,60,120,0.064)', border: 'none' }}
                 />
                 {ACCENTS.map((c) => (
                   <button
@@ -329,7 +329,7 @@ function TestimonialRow({
                 onClick={() => set('is_active', !form.is_active)}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
                 style={{
-                  background: form.is_active ? 'rgba(16,185,129,0.15)' : 'rgba(255,255,255,0.05)',
+                  background: form.is_active ? 'rgba(16,185,129,0.15)' : 'rgba(26,60,120,0.08)',
                   color: form.is_active ? C.green : C.textMuted,
                   border: `1px solid ${form.is_active ? C.green + '60' : C.border}`,
                 }}
@@ -463,7 +463,7 @@ export function AdminTestimonials() {
               <div
                 key={i}
                 className="h-14 rounded-xl animate-pulse"
-                style={{ background: 'rgba(255,255,255,0.04)' }}
+                style={{ background: 'rgba(26,60,120,0.064)' }}
               />
             ))}
           </div>
@@ -477,7 +477,7 @@ export function AdminTestimonials() {
             >
               <Quote size={22} style={{ color: C.purple }} />
             </div>
-            <p className="font-medium text-sm text-white">No testimonials yet</p>
+            <p className="font-medium text-sm text-[#0b1a33]">No testimonials yet</p>
             <p className="text-xs" style={{ color: C.textMuted }}>
               Add your first client testimonial to display on the homepage.
             </p>

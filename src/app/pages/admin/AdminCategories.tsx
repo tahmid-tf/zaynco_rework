@@ -2,14 +2,14 @@ import { useState, useEffect } from 'react';
 import { Layers, Newspaper, Briefcase, Cpu, Trash2, Edit2, Plus, Check, X } from 'lucide-react';
 
 const C = {
-  bg: '#0A0D14',
-  card: '#0D1117',
-  border: 'rgba(255, 255, 255, 0.08)',
-  text: '#E8EEFF',
-  muted: '#8B97B0',
-  primary: '#2776ea',
-  success: '#10B981',
-  error: '#F43F5E',
+  bg: '#f5f8fc',
+  card: '#ffffff',
+  border: 'rgba(26, 60, 120, 0.128)',
+  text: '#0b1a33',
+  muted: '#4b5a71',
+  primary: '#1a56c0',
+  success: '#047857',
+  error: '#be123c',
 };
 
 type SectionType = 'services' | 'articles' | 'works' | 'tech_stacks';
@@ -152,7 +152,7 @@ export function AdminCategories() {
   return (
     <div className="space-y-6">
       {/* Tab selectors */}
-      <div className="flex border-b border-white/5 pb-px gap-4">
+      <div className="flex border-b border-[#1a3c78]/[0.08] pb-px gap-4">
         {[
           { id: 'services', label: 'Services', icon: Layers },
           { id: 'articles', label: 'Articles', icon: Newspaper },
@@ -170,8 +170,8 @@ export function AdminCategories() {
               }}
               className={`flex items-center gap-2 pb-3 text-xs font-semibold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
                 isActive
-                  ? 'border-[#2776ea] text-white'
-                  : 'border-transparent text-[#8B97B0] hover:text-white'
+                  ? 'border-[#1a56c0] text-[#0b1a33]'
+                  : 'border-transparent text-[#4b5a71] hover:text-[#0b1a33]'
               }`}
             >
               <Icon size={14} /> {tab.label}
@@ -186,14 +186,14 @@ export function AdminCategories() {
           className="lg:col-span-4 p-6 rounded-2xl border space-y-4"
           style={{ background: C.card, borderColor: C.border }}
         >
-          <h3 className="font-semibold text-sm text-white flex items-center gap-2">
+          <h3 className="font-semibold text-sm text-[#0b1a33] flex items-center gap-2">
             <Plus size={15} /> Add New Category
           </h3>
           <form onSubmit={handleAddCategory} className="space-y-3">
             <div className="space-y-1">
               <label
                 htmlFor="new-category-name"
-                className="text-[10px] text-[#8B97B0] uppercase tracking-wider"
+                className="text-[10px] text-[#4b5a71] uppercase tracking-wider"
               >
                 Category Name
               </label>
@@ -204,14 +204,14 @@ export function AdminCategories() {
                 onChange={(e) => handleNameChange(e.target.value, 'new')}
                 placeholder="e.g. Graphic Design"
                 required
-                className="w-full bg-[#181D26] text-xs text-white border border-white/5 rounded-xl px-3 py-2.5 focus:outline-none"
+                className="w-full bg-[#f5f8fc] text-xs text-[#0b1a33] border border-[#1a3c78]/[0.08] rounded-xl px-3 py-2.5 focus:outline-none"
               />
             </div>
 
             <div className="space-y-1">
               <label
                 htmlFor="new-category-slug"
-                className="text-[10px] text-[#8B97B0] uppercase tracking-wider"
+                className="text-[10px] text-[#4b5a71] uppercase tracking-wider"
               >
                 Category Slug (URL safe)
               </label>
@@ -222,13 +222,13 @@ export function AdminCategories() {
                 onChange={(e) => setNewSlug(e.target.value)}
                 placeholder="e.g. graphic-design"
                 required
-                className="w-full bg-[#181D26] text-xs text-white border border-white/5 rounded-xl px-3 py-2.5 focus:outline-none font-mono"
+                className="w-full bg-[#f5f8fc] text-xs text-[#0b1a33] border border-[#1a3c78]/[0.08] rounded-xl px-3 py-2.5 focus:outline-none font-mono"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#2776ea] text-white font-semibold text-xs rounded-xl hover:opacity-90 cursor-pointer"
+              className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#1a56c0] text-[#0b1a33] font-semibold text-xs rounded-xl hover:opacity-90 cursor-pointer"
             >
               Add Category
             </button>
@@ -240,17 +240,17 @@ export function AdminCategories() {
           className="lg:col-span-8 p-6 rounded-2xl border space-y-4"
           style={{ background: C.card, borderColor: C.border }}
         >
-          <h3 className="font-semibold text-sm text-white">Configured Categories</h3>
+          <h3 className="font-semibold text-sm text-[#0b1a33]">Configured Categories</h3>
 
           {loading ? (
-            <p className="text-xs text-[#8B97B0] animate-pulse">Loading categories...</p>
+            <p className="text-xs text-[#4b5a71] animate-pulse">Loading categories...</p>
           ) : categories.length === 0 ? (
-            <p className="text-xs text-[#8B97B0]">No categories created for this section.</p>
+            <p className="text-xs text-[#4b5a71]">No categories created for this section.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-white/5 text-[#8B97B0]">
+                  <tr className="border-b border-[#1a3c78]/[0.08] text-[#4b5a71]">
                     <th className="pb-2">Name</th>
                     <th className="pb-2">Slug</th>
                     <th className="pb-2 text-right">Actions</th>
@@ -260,17 +260,17 @@ export function AdminCategories() {
                   {categories.map((cat) => {
                     const isEditing = editingId === cat.id;
                     return (
-                      <tr key={cat.id} className="border-b border-white/5">
+                      <tr key={cat.id} className="border-b border-[#1a3c78]/[0.08]">
                         <td className="py-3">
                           {isEditing ? (
                             <input
                               type="text"
                               value={editingName}
                               onChange={(e) => handleNameChange(e.target.value, 'edit')}
-                              className="bg-[#181D26] text-xs text-white border border-white/5 rounded px-2 py-1 focus:outline-none w-full max-w-[180px]"
+                              className="bg-[#f5f8fc] text-xs text-[#0b1a33] border border-[#1a3c78]/[0.08] rounded px-2 py-1 focus:outline-none w-full max-w-[180px]"
                             />
                           ) : (
-                            <span className="font-semibold text-white">{cat.name}</span>
+                            <span className="font-semibold text-[#0b1a33]">{cat.name}</span>
                           )}
                         </td>
                         <td className="py-3">
@@ -279,10 +279,10 @@ export function AdminCategories() {
                               type="text"
                               value={editingSlug}
                               onChange={(e) => setEditingSlug(e.target.value)}
-                              className="bg-[#181D26] text-xs text-white border border-white/5 rounded px-2 py-1 focus:outline-none w-full max-w-[180px] font-mono"
+                              className="bg-[#f5f8fc] text-xs text-[#0b1a33] border border-[#1a3c78]/[0.08] rounded px-2 py-1 focus:outline-none w-full max-w-[180px] font-mono"
                             />
                           ) : (
-                            <span className="font-mono text-[#8B97B0]">{cat.slug}</span>
+                            <span className="font-mono text-[#4b5a71]">{cat.slug}</span>
                           )}
                         </td>
                         <td className="py-3 text-right">
@@ -291,13 +291,13 @@ export function AdminCategories() {
                               <>
                                 <button
                                   onClick={() => saveEdit(cat.id)}
-                                  className="p-1 rounded bg-[#10B981]/15 text-[#10B981] hover:bg-[#10B981]/25 cursor-pointer"
+                                  className="p-1 rounded bg-[#047857]/15 text-[#047857] hover:bg-[#047857]/25 cursor-pointer"
                                 >
                                   <Check size={14} />
                                 </button>
                                 <button
                                   onClick={cancelEdit}
-                                  className="p-1 rounded bg-[#F43F5E]/15 text-[#F43F5E] hover:bg-[#F43F5E]/25 cursor-pointer"
+                                  className="p-1 rounded bg-[#be123c]/15 text-[#be123c] hover:bg-[#be123c]/25 cursor-pointer"
                                 >
                                   <X size={14} />
                                 </button>
@@ -306,13 +306,13 @@ export function AdminCategories() {
                               <>
                                 <button
                                   onClick={() => startEdit(cat)}
-                                  className="p-1 rounded bg-white/5 text-[#8B97B0] hover:text-white hover:bg-white/10 cursor-pointer"
+                                  className="p-1 rounded bg-[#1a3c78]/[0.08] text-[#4b5a71] hover:text-[#0b1a33] hover:bg-[#1a3c78]/[0.14] cursor-pointer"
                                 >
                                   <Edit2 size={13} />
                                 </button>
                                 <button
                                   onClick={() => handleDelete(cat.id, cat.name)}
-                                  className="p-1 rounded bg-[#F43F5E]/10 text-[#F43F5E] hover:bg-[#F43F5E]/20 cursor-pointer"
+                                  className="p-1 rounded bg-[#be123c]/10 text-[#be123c] hover:bg-[#be123c]/20 cursor-pointer"
                                 >
                                   <Trash2 size={13} />
                                 </button>

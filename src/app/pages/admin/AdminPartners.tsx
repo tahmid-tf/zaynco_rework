@@ -126,8 +126,8 @@ export function AdminPartners() {
           <div className="flex items-center gap-3">
             <button
               onClick={handleAdd}
-              className="px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all text-white"
-              style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}
+              className="px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all text-[#0b1a33]"
+              style={{ background: 'rgba(26,60,120,0.096)', border: '1px solid rgba(26,60,120,0.16)' }}
             >
               <Plus size={14} /> Add Partner
             </button>
@@ -139,7 +139,7 @@ export function AdminPartners() {
       />
 
       {loading ? (
-        <div className="py-20 text-center text-xs text-[#8B97B0]">Loading partners...</div>
+        <div className="py-20 text-center text-xs text-[#4b5a71]">Loading partners...</div>
       ) : items.length === 0 ? (
         <EmptyState
           icon={Handshake}
@@ -154,7 +154,7 @@ export function AdminPartners() {
                 {/* Logo Preview & Picker */}
                 <div
                   onClick={() => setPickerIndex(idx)}
-                  className="w-20 h-16 rounded-xl border border-white/10 flex items-center justify-center bg-black/40 overflow-hidden cursor-pointer group relative flex-shrink-0"
+                  className="w-20 h-16 rounded-xl border border-[#1a3c78]/[0.14] flex items-center justify-center bg-black/40 overflow-hidden cursor-pointer group relative flex-shrink-0"
                 >
                   {item.logo ? (
                     <img
@@ -164,11 +164,11 @@ export function AdminPartners() {
                     />
                   ) : (
                     <div className="text-center">
-                      <ImageIcon size={20} className="mx-auto text-[#4A5568] group-hover:text-white transition-colors" />
-                      <span className="text-[0.65rem] text-[#4A5568] block mt-1">Choose</span>
+                      <ImageIcon size={20} className="mx-auto text-[#6b7a90] group-hover:text-[#0b1a33] transition-colors" />
+                      <span className="text-[0.65rem] text-[#6b7a90] block mt-1">Choose</span>
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[0.65rem] text-white font-medium transition-opacity">
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[0.65rem] text-[#0b1a33] font-medium transition-opacity">
                     Change
                   </div>
                 </div>
@@ -176,7 +176,7 @@ export function AdminPartners() {
                 {/* Form fields */}
                 <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-3 w-full">
                   <div>
-                    <label className="text-[0.68rem] font-mono text-[#8B97B0] uppercase block mb-1">
+                    <label className="text-[0.68rem] font-mono text-[#4b5a71] uppercase block mb-1">
                       Partner Name
                     </label>
                     <input
@@ -192,7 +192,7 @@ export function AdminPartners() {
                   </div>
 
                   <div>
-                    <label className="text-[0.68rem] font-mono text-[#8B97B0] uppercase block mb-1">
+                    <label className="text-[0.68rem] font-mono text-[#4b5a71] uppercase block mb-1">
                       Description / Subtitle
                     </label>
                     <input
@@ -208,7 +208,7 @@ export function AdminPartners() {
                   </div>
 
                   <div>
-                    <label className="text-[0.68rem] font-mono text-[#8B97B0] uppercase block mb-1">
+                    <label className="text-[0.68rem] font-mono text-[#4b5a71] uppercase block mb-1">
                       Logo URL or Upload
                     </label>
                     <input

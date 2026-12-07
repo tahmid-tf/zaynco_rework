@@ -176,9 +176,9 @@ export function AdminPageEditor() {
             style={
               activeTab === tab.id
                 ? {
-                    background: 'linear-gradient(135deg, #2776ea, #00317a)',
+                    background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
                     color: 'white',
-                    boxShadow: '0 0 16px rgba(39,118,234,0.3)',
+                    boxShadow: '0 0 16px rgba(26,86,192,0.3)',
                   }
                 : { color: C.textMuted }
             }

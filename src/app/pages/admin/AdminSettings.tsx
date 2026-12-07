@@ -395,9 +395,9 @@ export function AdminSettings() {
                 style={
                   active
                     ? {
-                        background: 'linear-gradient(135deg, #2776ea, #00317a)',
+                        background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
                         color: 'white',
-                        boxShadow: '0 0 16px rgba(39,118,234,0.3)',
+                        boxShadow: '0 0 16px rgba(26,86,192,0.3)',
                       }
                     : { color: C.textMuted }
                 }
@@ -596,8 +596,8 @@ export function AdminSettings() {
                   </div>
 
                   {/* Font Preview Area */}
-                  <div className="mt-5 p-5 rounded-xl border border-dashed border-slate-700/60 bg-slate-900/30">
-                    <h4 className="text-xs font-semibold text-white/90 mb-3 tracking-wide">
+                  <div className="mt-5 p-5 rounded-xl border border-dashed border-[#dfe6ef] bg-[#f5f8fc]">
+                    <h4 className="text-xs font-semibold text-[#0b1a33]/90 mb-3 tracking-wide">
                       Live Typography Preview
                     </h4>
 
@@ -643,13 +643,13 @@ export function AdminSettings() {
                                     settings.themeFontHeading ||
                                     "'Plus Jakarta Sans', sans-serif",
                                 }}
-                                className="text-2xl font-bold text-white transition-all duration-300"
+                                className="text-2xl font-bold text-[#0b1a33] transition-all duration-300"
                               >
                                 The quick brown fox jumps over the lazy dog
                               </h1>
                             </div>
 
-                            <div className="pt-2 border-t border-slate-800/40">
+                            <div className="pt-2 border-t border-[#dfe6ef]">
                               <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1">
                                 Body Font: {bodyFont}
                               </span>
@@ -657,7 +657,7 @@ export function AdminSettings() {
                                 style={{
                                   fontFamily: settings.themeFontBody || "'Inter', sans-serif",
                                 }}
-                                className="text-sm leading-relaxed text-slate-300 transition-all duration-300"
+                                className="text-sm leading-relaxed text-[#4b5a71] transition-all duration-300"
                               >
                                 Zaynco LLC provides state-of-the-art web applications, custom
                                 software development, and digital marketing services. This paragraph
@@ -961,7 +961,7 @@ export function AdminSettings() {
                   </Field>
                   <SectionDivider label="3 Action Buttons" />
                   <div className="space-y-3">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl border border-white/10 bg-white/[0.02]">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl border border-[#1a3c78]/[0.14] bg-[#1a3c78]/[0.04]">
                       <Field label="Button 1 Text">
                         <input
                           type="text"
@@ -977,7 +977,7 @@ export function AdminSettings() {
                         />
                       </Field>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl border border-white/10 bg-white/[0.02]">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl border border-[#1a3c78]/[0.14] bg-[#1a3c78]/[0.04]">
                       <Field label="Button 2 Text">
                         <input
                           type="text"
@@ -993,7 +993,7 @@ export function AdminSettings() {
                         />
                       </Field>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl border border-white/10 bg-white/[0.02]">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl border border-[#1a3c78]/[0.14] bg-[#1a3c78]/[0.04]">
                       <Field label="Button 3 Text">
                         <input
                           type="text"
@@ -1088,7 +1088,7 @@ export function AdminSettings() {
                     />
                   </Field>
                 </div>
-                <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                <div className="flex items-center justify-between pt-3 border-t border-[#1a3c78]/[0.14]">
                   <Toggle
                     checked={on('smtpSecure')}
                     onChange={(v) => setToggle('smtpSecure', v)}
@@ -1098,7 +1098,7 @@ export function AdminSettings() {
                     type="button"
                     onClick={handleTestSmtp}
                     disabled={testingSmtp}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium text-xs text-white transition-all disabled:opacity-50"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium text-xs text-[#0b1a33] transition-all disabled:opacity-50"
                     style={{
                       background: 'rgba(245,158,11,0.2)',
                       border: '1px solid rgba(245,158,11,0.4)',
@@ -1584,11 +1584,11 @@ export function AdminSettings() {
                         <div
                           className="p-4 rounded-xl space-y-3"
                           style={{
-                            background: 'rgba(255,255,255,0.02)',
+                            background: 'rgba(26,60,120,0.032)',
                             border: `1px solid ${C.border}`,
                           }}
                         >
-                          <p className="text-xs font-semibold text-white">
+                          <p className="text-xs font-semibold text-[#0b1a33]">
                             Google Authenticator Setup
                           </p>
                           <p className="text-xs leading-relaxed" style={{ color: C.textMuted }}>
@@ -1623,8 +1623,8 @@ export function AdminSettings() {
                               }}
                               className="px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap"
                               style={{
-                                background: 'rgba(39,118,234,0.15)',
-                                border: '1px solid rgba(39,118,234,0.3)',
+                                background: 'rgba(26,86,192,0.15)',
+                                border: '1px solid rgba(26,86,192,0.3)',
                                 color: C.blue,
                               }}
                             >
@@ -1646,7 +1646,7 @@ export function AdminSettings() {
                                 className="text-[0.65rem] space-y-1"
                                 style={{ color: C.textMuted }}
                               >
-                                <p className="font-semibold text-white">Setup Instructions:</p>
+                                <p className="font-semibold text-[#0b1a33]">Setup Instructions:</p>
                                 <p>1. Open Authenticator app</p>
                                 <p>2. Scan the QR code or manually enter key</p>
                                 <p>3. Save settings before logging out</p>
@@ -1702,7 +1702,7 @@ export function AdminSettings() {
                       <button
                         type="button"
                         onClick={() => setShowPwd(!showPwd)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6b7a90] hover:text-[#0b1a33] transition-colors"
                         aria-label={showPwd ? 'Hide password' : 'Show password'}
                       >
                         {showPwd ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -1798,7 +1798,7 @@ function ImageField({
         style={{
           width: aspect === 'wide' ? 120 : 56,
           height: aspect === 'wide' ? 63 : 56,
-          background: 'rgba(255,255,255,0.04)',
+          background: 'rgba(26,60,120,0.064)',
           border: `1px solid ${C.border}`,
         }}
       >
@@ -1822,8 +1822,8 @@ function ImageField({
             onClick={onPick}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
             style={{
-              background: 'rgba(39,118,234,0.15)',
-              border: '1px solid rgba(39,118,234,0.3)',
+              background: 'rgba(26,86,192,0.15)',
+              border: '1px solid rgba(26,86,192,0.3)',
               color: C.blue,
             }}
           >
@@ -1833,7 +1833,7 @@ function ImageField({
             <button
               type="button"
               onClick={() => onChange('')}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs transition-all hover:bg-white/10"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs transition-all hover:bg-[#1a3c78]/[0.14]"
               style={{ border: `1px solid ${C.border}`, color: C.textMuted }}
             >
               <X size={12} /> Clear
@@ -1863,7 +1863,7 @@ function ColorField({ value, onChange }: { value: string; onChange: (v: string) 
         value={/^#[0-9a-fA-F]{6}$/.test(value) ? value : '#2776ea'}
         onChange={(e) => onChange(e.target.value)}
         className="w-9 h-9 rounded-lg cursor-pointer flex-shrink-0"
-        style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
+        style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border}` }}
         aria-label="Pick color"
       />
       <input
@@ -1892,7 +1892,7 @@ function Segmented({
   return (
     <div
       className="inline-flex p-1 rounded-lg"
-      style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
+      style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border}` }}
     >
       {options.map((o) => (
         <button
@@ -1902,7 +1902,7 @@ function Segmented({
           className="px-3.5 py-1.5 rounded-md text-xs font-medium transition-all"
           style={
             value === o.v
-              ? { background: 'linear-gradient(135deg, #2776ea, #00317a)', color: 'white' }
+              ? { background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)', color: 'white' }
               : { color: C.textMuted }
           }
         >

@@ -34,7 +34,7 @@ const EMPTY = {
   author_role: 'Technical Writer',
   author_img: '',
   image: '',
-  accent: '#2776ea',
+  accent: '#1a56c0',
   order_index: 0,
   is_active: true,
   show_toc: true,
@@ -127,7 +127,7 @@ export function AdminArticleEditor() {
           style={{
             width: w,
             height: h,
-            background: 'rgba(255,255,255,0.04)',
+            background: 'rgba(26,60,120,0.064)',
             border: `1px solid ${C.border}`,
           }}
         >
@@ -157,8 +157,8 @@ export function AdminArticleEditor() {
           onClick={() => setPickerFor(key)}
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap"
           style={{
-            background: 'rgba(39,118,234,0.15)',
-            border: '1px solid rgba(39,118,234,0.3)',
+            background: 'rgba(26,86,192,0.15)',
+            border: '1px solid rgba(26,86,192,0.3)',
             color: C.blue,
           }}
         >
@@ -168,7 +168,7 @@ export function AdminArticleEditor() {
           <button
             type="button"
             onClick={() => set(key, '')}
-            className="p-1.5 rounded-lg hover:bg-white/10"
+            className="p-1.5 rounded-lg hover:bg-[#1a3c78]/[0.14]"
             style={{ color: C.textMuted }}
           >
             <X size={12} />
@@ -217,9 +217,9 @@ export function AdminArticleEditor() {
             style={
               activeTab === tab.id
                 ? {
-                    background: 'linear-gradient(135deg, #2776ea, #00317a)',
+                    background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
                     color: 'white',
-                    boxShadow: '0 0 16px rgba(39,118,234,0.3)',
+                    boxShadow: '0 0 16px rgba(26,86,192,0.3)',
                   }
                 : { color: C.textMuted }
             }

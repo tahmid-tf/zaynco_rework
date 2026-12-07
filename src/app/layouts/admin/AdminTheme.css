@@ -1,0 +1,48 @@
+/* Admin light theme. The admin pages use the public site's light palette: white surfaces,
+   #f5f8fc page background, navy text and brand-blue actions. Most colours live in
+   pages/admin/_adminUI.tsx; this file covers what inline styles cannot. */
+
+/* Text on filled shapes (brand gradient buttons, solid blue or semantic fills, image overlays)
+   stays white, even where the element or its children carry the navy text class. */
+.zayn-admin
+  :is(
+    [style*='linear-gradient']:not([data-admin-navy]),
+    [style*='background: rgb(26, 86, 192)'],
+    [style*='background: rgb(4, 120, 87)'],
+    [style*='background: rgb(190, 18, 60)'],
+    [style*='background: rgb(185, 28, 28)'],
+    .admin-on-fill,
+    [class~='bg-[#1a56c0]'],
+    .bg-blue-500,
+    .bg-blue-600
+  ),
+.zayn-admin
+  :is(
+    [style*='linear-gradient']:not([data-admin-navy]),
+    [style*='background: rgb(26, 86, 192)'],
+    [style*='background: rgb(4, 120, 87)'],
+    [style*='background: rgb(190, 18, 60)'],
+    [style*='background: rgb(185, 28, 28)'],
+    .admin-on-fill,
+    [class~='bg-[#1a56c0]'],
+    .bg-blue-500,
+    .bg-blue-600
+  )
+  :is([class*='text-[#0b1a33]'], svg) {
+  color: #fff;
+}
+
+.zayn-admin :is(.hover\:bg-red-500, .hover\:bg-blue-500):hover {
+  color: #fff;
+}
+
+/* Native controls and scrollbars follow the light scheme. */
+.zayn-admin {
+  color-scheme: light;
+  scrollbar-color: #c4d0e0 transparent;
+}
+
+.zayn-admin ::selection {
+  background: #cbdcf6;
+  color: #0b1a33;
+}

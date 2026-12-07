@@ -22,9 +22,9 @@ import {
 
 const CATEGORY_COLORS: Record<string, string> = {
   Web: C.blue,
-  Mobile: '#10B981',
-  IoT: '#F97316',
-  'UI/UX': '#A855F7',
+  Mobile: '#047857',
+  IoT: '#c2410c',
+  'UI/UX': '#7e22ce',
 };
 const CATEGORIES = ['Web', 'Mobile', 'IoT', 'UI/UX'];
 
@@ -189,8 +189,8 @@ export function AdminWorks() {
             <div className="flex items-center gap-2">
               <button
                 onClick={fetchWorks}
-                className="w-9 h-9 flex items-center justify-center rounded-xl text-[#8B97B0] hover:text-white hover:bg-white/[0.07] transition-all"
-                style={{ border: `1px solid rgba(255,255,255,0.1)` }}
+                className="w-9 h-9 flex items-center justify-center rounded-xl text-[#4b5a71] hover:text-[#0b1a33] hover:bg-[#1a3c78]/[0.1] transition-all"
+                style={{ border: `1px solid rgba(26,60,120,0.16)` }}
               >
                 <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
               </button>
@@ -212,9 +212,9 @@ export function AdminWorks() {
               placeholder="Search by title, tagline or client..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-black/20 border border-white/10 rounded-xl text-sm text-white placeholder-white/30 focus:outline-none focus:border-blue-500 transition-colors"
+              className="w-full pl-9 pr-4 py-2 bg-black/20 border border-[#1a3c78]/[0.14] rounded-xl text-sm text-[#0b1a33] placeholder-[#9aa7ba] focus:outline-none focus:border-blue-500 transition-colors"
             />
-            <span className="absolute left-3 top-2.5 text-white/30">
+            <span className="absolute left-3 top-2.5 text-[#0b1a33]/30">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
@@ -231,7 +231,7 @@ export function AdminWorks() {
             <select
               value={selectedCat}
               onChange={(e) => setSelectedCat(e.target.value)}
-              className="px-3 py-2 bg-black/20 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
+              className="px-3 py-2 bg-black/20 border border-[#1a3c78]/[0.14] rounded-xl text-xs text-[#0b1a33] focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
             >
               <option value="" className="bg-neutral-900">
                 All Categories
@@ -247,7 +247,7 @@ export function AdminWorks() {
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="px-3 py-2 bg-black/20 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
+              className="px-3 py-2 bg-black/20 border border-[#1a3c78]/[0.14] rounded-xl text-xs text-[#0b1a33] focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
             >
               <option value="" className="bg-neutral-900">
                 All Years
@@ -263,7 +263,7 @@ export function AdminWorks() {
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="px-3 py-2 bg-black/20 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
+              className="px-3 py-2 bg-black/20 border border-[#1a3c78]/[0.14] rounded-xl text-xs text-[#0b1a33] focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
             >
               <option value="" className="bg-neutral-900">
                 All Months
@@ -315,7 +315,7 @@ export function AdminWorks() {
                         )}
                       </div>
                       <div>
-                        <p className="font-semibold text-white text-sm">{w.title}</p>
+                        <p className="font-semibold text-[#0b1a33] text-sm">{w.title}</p>
                         <p
                           className="text-xs mt-0.5 truncate max-w-[240px]"
                           style={{ color: C.textMuted }}

@@ -54,49 +54,49 @@ const QUICK_ACTIONS = [
     label: 'View Inquiries',
     desc: 'Review new leads',
     path: '/bossman/inquiries',
-    accent: '#10B981',
+    accent: '#047857',
   },
   {
     icon: ShoppingBag,
     label: 'Manage Products',
     desc: 'Edit pricing plans',
     path: '/bossman/products',
-    accent: '#2776ea',
+    accent: '#1a56c0',
   },
   {
     icon: FileText,
     label: 'Edit Pages',
     desc: 'Update content',
     path: '/bossman/pages',
-    accent: '#A855F7',
+    accent: '#7e22ce',
   },
   {
     icon: ImageIcon,
     label: 'Media Manager',
     desc: 'Upload assets',
     path: '/bossman/media',
-    accent: '#F97316',
+    accent: '#c2410c',
   },
   {
     icon: Navigation2,
     label: 'Navigation',
     desc: 'Manage links',
     path: '/bossman/navigation',
-    accent: '#00E8FF',
+    accent: '#2376ed',
   },
   {
     icon: Settings,
     label: 'Settings',
     desc: 'Site configuration',
     path: '/bossman/settings',
-    accent: '#EC4899',
+    accent: '#be185d',
   },
   {
     icon: Receipt,
     label: 'Invoices',
     desc: 'Create & send invoices',
     path: '/bossman/invoices',
-    accent: '#F59E0B',
+    accent: '#b45309',
   },
   {
     icon: Search,
@@ -137,7 +137,7 @@ export function AdminDashboard() {
       icon: Inbox,
       trend: newInquiries > 0 ? `${newInquiries} new` : 'All read',
       trendUp: newInquiries > 0,
-      accent: '#2776ea',
+      accent: '#1a56c0',
       path: '/bossman/inquiries',
     },
     {
@@ -146,7 +146,7 @@ export function AdminDashboard() {
       icon: ShoppingBag,
       trend: `${products.length} total`,
       trendUp: true,
-      accent: '#10B981',
+      accent: '#047857',
       path: '/bossman/products',
     },
     {
@@ -155,7 +155,7 @@ export function AdminDashboard() {
       icon: AlertCircle,
       trend: newInquiries === 0 ? 'All clear' : 'Needs attention',
       trendUp: false,
-      accent: '#F59E0B',
+      accent: '#b45309',
       path: '/bossman/inquiries',
     },
     {
@@ -164,7 +164,7 @@ export function AdminDashboard() {
       icon: Activity,
       trend: 'All systems go',
       trendUp: true,
-      accent: '#10B981',
+      accent: '#047857',
       path: '/bossman/settings',
     },
   ];
@@ -172,13 +172,13 @@ export function AdminDashboard() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'new':
-        return { bg: 'rgba(39,118,234,0.15)', text: '#2776ea', border: 'rgba(39,118,234,0.3)' };
+        return { bg: 'rgba(26,86,192,0.15)', text: '#1a56c0', border: 'rgba(26,86,192,0.3)' };
       case 'read':
-        return { bg: 'rgba(16,185,129,0.12)', text: '#10B981', border: 'rgba(16,185,129,0.25)' };
+        return { bg: 'rgba(16,185,129,0.12)', text: '#047857', border: 'rgba(16,185,129,0.25)' };
       case 'replied':
-        return { bg: 'rgba(168,85,247,0.12)', text: '#A855F7', border: 'rgba(168,85,247,0.25)' };
+        return { bg: 'rgba(168,85,247,0.12)', text: '#7e22ce', border: 'rgba(168,85,247,0.25)' };
       default:
-        return { bg: 'rgba(255,255,255,0.05)', text: '#8B97B0', border: 'rgba(255,255,255,0.1)' };
+        return { bg: 'rgba(26,60,120,0.08)', text: '#4b5a71', border: 'rgba(26,60,120,0.16)' };
     }
   };
 
@@ -203,7 +203,7 @@ export function AdminDashboard() {
       {/* Welcome Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-white mb-1">
+          <h2 className="text-2xl font-bold text-[#0b1a33] mb-1">
             Good{' '}
             {new Date().getHours() < 12
               ? 'morning'
@@ -212,7 +212,7 @@ export function AdminDashboard() {
                 : 'evening'}
             , Admin 👋
           </h2>
-          <p className="text-sm" style={{ color: '#4A5568' }}>
+          <p className="text-sm" style={{ color: '#6b7a90' }}>
             Here's what's happening with your site today.
           </p>
         </div>
@@ -221,7 +221,7 @@ export function AdminDashboard() {
           style={{
             background: 'rgba(16,185,129,0.1)',
             border: '1px solid rgba(16,185,129,0.2)',
-            color: '#10B981',
+            color: '#047857',
           }}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
@@ -244,8 +244,8 @@ export function AdminDashboard() {
               onClick={() => navigate(stat.path)}
               className="group text-left p-5 rounded-2xl transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
               style={{
-                background: '#0D1117',
-                border: '1px solid rgba(255,255,255,0.06)',
+                background: '#ffffff',
+                border: '1px solid rgba(26,60,120,0.096)',
               }}
             >
               <div className="flex items-start justify-between mb-4">
@@ -261,23 +261,23 @@ export function AdminDashboard() {
                   style={{ color: stat.accent }}
                 />
               </div>
-              <div className="text-3xl font-bold text-white mb-1 font-display">
+              <div className="text-3xl font-bold text-[#0b1a33] mb-1 font-display">
                 {loading ? (
                   <div
                     className="h-8 w-12 rounded-lg animate-pulse"
-                    style={{ background: 'rgba(255,255,255,0.06)' }}
+                    style={{ background: 'rgba(26,60,120,0.096)' }}
                   />
                 ) : (
                   stat.value
                 )}
               </div>
-              <div className="text-xs mb-2" style={{ color: '#8B97B0' }}>
+              <div className="text-xs mb-2" style={{ color: '#4b5a71' }}>
                 {stat.label}
               </div>
               {stat.trend && (
                 <div
                   className="flex items-center gap-1 text-[0.7rem]"
-                  style={{ color: stat.trendUp ? '#10B981' : '#F59E0B' }}
+                  style={{ color: stat.trendUp ? '#047857' : '#b45309' }}
                 >
                   <TrendingUp size={10} />
                   {stat.trend}
@@ -293,57 +293,57 @@ export function AdminDashboard() {
         {/* Recent Inquiries */}
         <div
           className="lg:col-span-2 rounded-2xl overflow-hidden"
-          style={{ background: '#0D1117', border: '1px solid rgba(255,255,255,0.06)' }}
+          style={{ background: '#ffffff', border: '1px solid rgba(26,60,120,0.096)' }}
         >
           <div
             className="flex items-center justify-between px-5 py-4"
-            style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
+            style={{ borderBottom: '1px solid rgba(26,60,120,0.096)' }}
           >
             <div className="flex items-center gap-2.5">
               <div
                 className="w-7 h-7 rounded-lg flex items-center justify-center"
                 style={{
-                  background: 'rgba(39,118,234,0.15)',
-                  border: '1px solid rgba(39,118,234,0.25)',
+                  background: 'rgba(26,86,192,0.15)',
+                  border: '1px solid rgba(26,86,192,0.25)',
                 }}
               >
-                <MessageSquare size={13} className="text-[#2776ea]" />
+                <MessageSquare size={13} className="text-[#1a56c0]" />
               </div>
-              <h3 className="font-semibold text-sm text-white">Recent Inquiries</h3>
+              <h3 className="font-semibold text-sm text-[#0b1a33]">Recent Inquiries</h3>
             </div>
             <button
               onClick={() => navigate('/bossman/inquiries')}
-              className="text-xs flex items-center gap-1 transition-colors hover:text-white"
-              style={{ color: '#4A5568' }}
+              className="text-xs flex items-center gap-1 transition-colors hover:text-[#0b1a33]"
+              style={{ color: '#6b7a90' }}
             >
               View all <ChevronRight size={12} />
             </button>
           </div>
 
-          <div className="divide-y" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
+          <div className="divide-y" style={{ borderColor: 'rgba(26,60,120,0.064)' }}>
             {loading ? (
               Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="px-5 py-4 flex items-center gap-3">
                   <div
                     className="w-9 h-9 rounded-xl animate-pulse"
-                    style={{ background: 'rgba(255,255,255,0.06)', flexShrink: 0 }}
+                    style={{ background: 'rgba(26,60,120,0.096)', flexShrink: 0 }}
                   />
                   <div className="flex-1 space-y-2">
                     <div
                       className="h-3 w-32 rounded animate-pulse"
-                      style={{ background: 'rgba(255,255,255,0.06)' }}
+                      style={{ background: 'rgba(26,60,120,0.096)' }}
                     />
                     <div
                       className="h-2.5 w-48 rounded animate-pulse"
-                      style={{ background: 'rgba(255,255,255,0.04)' }}
+                      style={{ background: 'rgba(26,60,120,0.064)' }}
                     />
                   </div>
                 </div>
               ))
             ) : inquiries.length === 0 ? (
               <div className="px-5 py-12 text-center">
-                <Inbox size={32} className="mx-auto mb-3 opacity-20" style={{ color: '#8B97B0' }} />
-                <p className="text-sm" style={{ color: '#4A5568' }}>
+                <Inbox size={32} className="mx-auto mb-3 opacity-20" style={{ color: '#4b5a71' }} />
+                <p className="text-sm" style={{ color: '#6b7a90' }}>
                   No inquiries yet
                 </p>
               </div>
@@ -360,21 +360,21 @@ export function AdminDashboard() {
                   <button
                     key={inq.id}
                     onClick={() => navigate('/bossman/inquiries')}
-                    className="w-full px-5 py-4 flex items-center gap-3 text-left transition-all hover:bg-white/[0.02] group"
+                    className="w-full px-5 py-4 flex items-center gap-3 text-left transition-all hover:bg-[#1a3c78]/[0.04] group"
                   >
                     <div
                       className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold flex-shrink-0"
                       style={{
-                        background: 'rgba(39,118,234,0.15)',
-                        border: '1px solid rgba(39,118,234,0.2)',
-                        color: '#2776ea',
+                        background: 'rgba(26,86,192,0.15)',
+                        border: '1px solid rgba(26,86,192,0.2)',
+                        color: '#1a56c0',
                       }}
                     >
                       {initials}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <span className="text-sm font-medium text-white truncate">
+                        <span className="text-sm font-medium text-[#0b1a33] truncate">
                           {inq.name || 'Anonymous'}
                         </span>
                         <span
@@ -388,11 +388,11 @@ export function AdminDashboard() {
                           {inq.status}
                         </span>
                       </div>
-                      <p className="text-xs truncate" style={{ color: '#4A5568' }}>
+                      <p className="text-xs truncate" style={{ color: '#6b7a90' }}>
                         {inq.email} {inq.service && `· ${inq.service}`}
                       </p>
                     </div>
-                    <div className="text-[0.68rem] flex-shrink-0" style={{ color: '#4A5568' }}>
+                    <div className="text-[0.68rem] flex-shrink-0" style={{ color: '#6b7a90' }}>
                       {formatDate(inq.created_at)}
                     </div>
                   </button>
@@ -407,11 +407,11 @@ export function AdminDashboard() {
           {/* Active Products */}
           <div
             className="rounded-2xl overflow-hidden"
-            style={{ background: '#0D1117', border: '1px solid rgba(255,255,255,0.06)' }}
+            style={{ background: '#ffffff', border: '1px solid rgba(26,60,120,0.096)' }}
           >
             <div
               className="flex items-center justify-between px-5 py-4"
-              style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}
+              style={{ borderBottom: '1px solid rgba(26,60,120,0.096)' }}
             >
               <div className="flex items-center gap-2.5">
                 <div
@@ -421,14 +421,14 @@ export function AdminDashboard() {
                     border: '1px solid rgba(16,185,129,0.22)',
                   }}
                 >
-                  <ShoppingBag size={13} className="text-[#10B981]" />
+                  <ShoppingBag size={13} className="text-[#047857]" />
                 </div>
-                <h3 className="font-semibold text-sm text-white">Products</h3>
+                <h3 className="font-semibold text-sm text-[#0b1a33]">Products</h3>
               </div>
               <button
                 onClick={() => navigate('/bossman/products')}
-                className="text-xs flex items-center gap-1 transition-colors hover:text-white"
-                style={{ color: '#4A5568' }}
+                className="text-xs flex items-center gap-1 transition-colors hover:text-[#0b1a33]"
+                style={{ color: '#6b7a90' }}
               >
                 Manage <ChevronRight size={12} />
               </button>
@@ -439,7 +439,7 @@ export function AdminDashboard() {
                   <div
                     key={i}
                     className="h-12 rounded-xl animate-pulse"
-                    style={{ background: 'rgba(255,255,255,0.04)' }}
+                    style={{ background: 'rgba(26,60,120,0.064)' }}
                   />
                 ))
               ) : products.length === 0 ? (
@@ -447,9 +447,9 @@ export function AdminDashboard() {
                   <ShoppingBag
                     size={24}
                     className="mx-auto mb-2 opacity-20"
-                    style={{ color: '#8B97B0' }}
+                    style={{ color: '#4b5a71' }}
                   />
-                  <p className="text-xs" style={{ color: '#4A5568' }}>
+                  <p className="text-xs" style={{ color: '#6b7a90' }}>
                     No products
                   </p>
                 </div>
@@ -459,20 +459,20 @@ export function AdminDashboard() {
                     key={prod.id}
                     className="flex items-center justify-between px-3 py-2.5 rounded-xl"
                     style={{
-                      background: 'rgba(255,255,255,0.03)',
-                      border: '1px solid rgba(255,255,255,0.05)',
+                      background: 'rgba(26,60,120,0.048)',
+                      border: '1px solid rgba(26,60,120,0.08)',
                     }}
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
                         className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                        style={{ background: prod.is_active ? '#10B981' : '#4A5568' }}
+                        style={{ background: prod.is_active ? '#047857' : '#6b7a90' }}
                       />
-                      <span className="text-xs text-white truncate">{prod.title}</span>
+                      <span className="text-xs text-[#0b1a33] truncate">{prod.title}</span>
                     </div>
                     <span
                       className="text-xs font-mono flex-shrink-0 ml-2"
-                      style={{ color: '#10B981' }}
+                      style={{ color: '#047857' }}
                     >
                       ${prod.price.toLocaleString()}
                     </span>
@@ -485,7 +485,7 @@ export function AdminDashboard() {
           {/* System health mini-card */}
           <div
             className="rounded-2xl p-5"
-            style={{ background: '#0D1117', border: '1px solid rgba(255,255,255,0.06)' }}
+            style={{ background: '#ffffff', border: '1px solid rgba(26,60,120,0.096)' }}
           >
             <div className="flex items-center gap-2 mb-4">
               <div
@@ -495,9 +495,9 @@ export function AdminDashboard() {
                   border: '1px solid rgba(16,185,129,0.22)',
                 }}
               >
-                <Activity size={13} className="text-[#10B981]" />
+                <Activity size={13} className="text-[#047857]" />
               </div>
-              <h3 className="font-semibold text-sm text-white">System Health</h3>
+              <h3 className="font-semibold text-sm text-[#0b1a33]">System Health</h3>
             </div>
             <div className="space-y-3">
               {[
@@ -506,17 +506,17 @@ export function AdminDashboard() {
                 { label: 'Storage', status: 'Available', ok: true },
               ].map((item) => (
                 <div key={item.label} className="flex items-center justify-between">
-                  <span className="text-xs" style={{ color: '#8B97B0' }}>
+                  <span className="text-xs" style={{ color: '#4b5a71' }}>
                     {item.label}
                   </span>
                   <div className="flex items-center gap-1.5">
                     <span
                       className="w-1.5 h-1.5 rounded-full"
-                      style={{ background: item.ok ? '#10B981' : '#F43F5E' }}
+                      style={{ background: item.ok ? '#047857' : '#be123c' }}
                     />
                     <span
                       className="text-[0.7rem] font-mono"
-                      style={{ color: item.ok ? '#10B981' : '#F43F5E' }}
+                      style={{ color: item.ok ? '#047857' : '#be123c' }}
                     >
                       {item.status}
                     </span>
@@ -530,11 +530,11 @@ export function AdminDashboard() {
 
       {/* Quick Actions */}
       <div>
-        <h3 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+        <h3 className="text-sm font-semibold text-[#0b1a33] mb-3 flex items-center gap-2">
           <span>Quick Actions</span>
           <span
             className="text-[0.65rem] font-mono px-2 py-0.5 rounded"
-            style={{ background: 'rgba(255,255,255,0.06)', color: '#4A5568' }}
+            style={{ background: 'rgba(26,60,120,0.096)', color: '#6b7a90' }}
           >
             All Modules
           </span>
@@ -547,7 +547,7 @@ export function AdminDashboard() {
                 key={action.path}
                 onClick={() => navigate(action.path)}
                 className="group flex flex-col gap-3 p-4 rounded-2xl text-left transition-all duration-300 hover:-translate-y-0.5"
-                style={{ background: '#0D1117', border: '1px solid rgba(255,255,255,0.06)' }}
+                style={{ background: '#ffffff', border: '1px solid rgba(26,60,120,0.096)' }}
               >
                 <div
                   className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 group-hover:scale-110"
@@ -559,10 +559,10 @@ export function AdminDashboard() {
                   <Icon size={16} style={{ color: action.accent }} />
                 </div>
                 <div>
-                  <div className="text-[0.82rem] font-semibold text-white mb-0.5">
+                  <div className="text-[0.82rem] font-semibold text-[#0b1a33] mb-0.5">
                     {action.label}
                   </div>
-                  <div className="text-[0.7rem]" style={{ color: '#4A5568' }}>
+                  <div className="text-[0.7rem]" style={{ color: '#6b7a90' }}>
                     {action.desc}
                   </div>
                 </div>

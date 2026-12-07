@@ -111,13 +111,13 @@ export function AdminCareers() {
           icon={Users}
           title="Career / Jobs"
           subtitle={`${active} active · ${items.length} total · shown on /career`}
-          accent="#10B981"
+          accent="#047857"
           actions={
             <div className="flex items-center gap-2">
               <button
                 onClick={fetchJobs}
-                className="w-9 h-9 flex items-center justify-center rounded-xl text-[#8B97B0] hover:text-white hover:bg-white/[0.07] transition-all"
-                style={{ border: '1px solid rgba(255,255,255,0.1)' }}
+                className="w-9 h-9 flex items-center justify-center rounded-xl text-[#4b5a71] hover:text-[#0b1a33] hover:bg-[#1a3c78]/[0.1] transition-all"
+                style={{ border: '1px solid rgba(26,60,120,0.16)' }}
               >
                 <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
               </button>
@@ -212,7 +212,7 @@ export function AdminCareers() {
                       <div className="w-3 h-3 rounded-full" style={{ background: j.accent }} />
                     </div>
                     <div>
-                      <p className="font-semibold text-white text-sm">{j.title}</p>
+                      <p className="font-semibold text-[#0b1a33] text-sm">{j.title}</p>
                       <p
                         className="text-xs mt-0.5 truncate max-w-[240px]"
                         style={{ color: C.textMuted }}

@@ -13,14 +13,14 @@ import {
 } from 'lucide-react';
 
 const C = {
-  bg: '#0A0D14',
-  card: '#0D1117',
-  border: 'rgba(255, 255, 255, 0.08)',
-  text: '#E8EEFF',
-  muted: '#8B97B0',
-  success: '#10B981',
-  error: '#F43F5E',
-  warning: '#F59E0B',
+  bg: '#f5f8fc',
+  card: '#ffffff',
+  border: 'rgba(26, 60, 120, 0.128)',
+  text: '#0b1a33',
+  muted: '#4b5a71',
+  success: '#047857',
+  error: '#be123c',
+  warning: '#b45309',
 };
 
 export function AdminComments() {
@@ -199,7 +199,7 @@ export function AdminComments() {
   return (
     <div className="space-y-6">
       {/* Tab selectors */}
-      <div className="flex border-b border-white/5 pb-px gap-4">
+      <div className="flex border-b border-[#1a3c78]/[0.08] pb-px gap-4">
         {[
           { id: 'pending', label: 'Pending Approval', icon: MessageSquare },
           { id: 'approved', label: 'Approved', icon: CheckCircle },
@@ -214,8 +214,8 @@ export function AdminComments() {
               onClick={() => setActiveTab(tab.id as any)}
               className={`flex items-center gap-2 pb-3 text-xs font-semibold uppercase tracking-wider border-b-2 transition-all cursor-pointer ${
                 isActive
-                  ? 'border-[#2776ea] text-white'
-                  : 'border-transparent text-[#8B97B0] hover:text-white'
+                  ? 'border-[#1a56c0] text-[#0b1a33]'
+                  : 'border-transparent text-[#4b5a71] hover:text-[#0b1a33]'
               }`}
             >
               <Icon size={14} /> {tab.label}
@@ -234,7 +234,7 @@ export function AdminComments() {
       )}
 
       {loading ? (
-        <p className="text-xs text-[#8B97B0] animate-pulse">Loading moderation queue...</p>
+        <p className="text-xs text-[#4b5a71] animate-pulse">Loading moderation queue...</p>
       ) : activeTab === 'blocked' ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Add Block Form */}
@@ -242,14 +242,14 @@ export function AdminComments() {
             className="lg:col-span-4 p-6 rounded-2xl border space-y-4"
             style={{ background: C.card, borderColor: C.border }}
           >
-            <h3 className="font-semibold text-sm text-white flex items-center gap-2">
+            <h3 className="font-semibold text-sm text-[#0b1a33] flex items-center gap-2">
               <UserX size={15} /> Add Block Entry
             </h3>
             <form onSubmit={handleAddBlockManually} className="space-y-3">
               <div className="space-y-1">
                 <label
                   htmlFor="block-type"
-                  className="text-[10px] text-[#8B97B0] uppercase tracking-wider"
+                  className="text-[10px] text-[#4b5a71] uppercase tracking-wider"
                 >
                   Type
                 </label>
@@ -257,7 +257,7 @@ export function AdminComments() {
                   id="block-type"
                   value={blockType}
                   onChange={(e) => setBlockType(e.target.value as any)}
-                  className="w-full bg-[#181D26] text-xs text-white border border-white/5 rounded-xl px-3 py-2 focus:outline-none"
+                  className="w-full bg-[#f5f8fc] text-xs text-[#0b1a33] border border-[#1a3c78]/[0.08] rounded-xl px-3 py-2 focus:outline-none"
                 >
                   <option value="ip">IP Address</option>
                   <option value="email">Email Address</option>
@@ -267,7 +267,7 @@ export function AdminComments() {
               <div className="space-y-1">
                 <label
                   htmlFor="block-value"
-                  className="text-[10px] text-[#8B97B0] uppercase tracking-wider"
+                  className="text-[10px] text-[#4b5a71] uppercase tracking-wider"
                 >
                   Value (IP or Email)
                 </label>
@@ -278,14 +278,14 @@ export function AdminComments() {
                   onChange={(e) => setBlockValue(e.target.value)}
                   placeholder={blockType === 'ip' ? '127.0.0.1' : 'spam@domain.com'}
                   required
-                  className="w-full bg-[#181D26] text-xs text-white border border-white/5 rounded-xl px-3 py-2 focus:outline-none"
+                  className="w-full bg-[#f5f8fc] text-xs text-[#0b1a33] border border-[#1a3c78]/[0.08] rounded-xl px-3 py-2 focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1">
                 <label
                   htmlFor="block-reason"
-                  className="text-[10px] text-[#8B97B0] uppercase tracking-wider"
+                  className="text-[10px] text-[#4b5a71] uppercase tracking-wider"
                 >
                   Reason
                 </label>
@@ -295,13 +295,13 @@ export function AdminComments() {
                   value={blockReason}
                   onChange={(e) => setBlockReason(e.target.value)}
                   placeholder="e.g. Injected spam URLs"
-                  className="w-full bg-[#181D26] text-xs text-white border border-white/5 rounded-xl px-3 py-2 focus:outline-none"
+                  className="w-full bg-[#f5f8fc] text-xs text-[#0b1a33] border border-[#1a3c78]/[0.08] rounded-xl px-3 py-2 focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-[#2776ea] text-white font-semibold text-xs rounded-xl hover:opacity-90 cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-[#1a56c0] text-[#0b1a33] font-semibold text-xs rounded-xl hover:opacity-90 cursor-pointer"
               >
                 <Plus size={14} /> Add Block Entry
               </button>
@@ -313,14 +313,14 @@ export function AdminComments() {
             className="lg:col-span-8 p-6 rounded-2xl border space-y-4"
             style={{ background: C.card, borderColor: C.border }}
           >
-            <h3 className="font-semibold text-sm text-white">Blocked List</h3>
+            <h3 className="font-semibold text-sm text-[#0b1a33]">Blocked List</h3>
             {blocked.length === 0 ? (
-              <p className="text-xs text-[#8B97B0]">No blocks active.</p>
+              <p className="text-xs text-[#4b5a71]">No blocks active.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-white/5 text-[#8B97B0]">
+                    <tr className="border-b border-[#1a3c78]/[0.08] text-[#4b5a71]">
                       <th className="pb-2">Type</th>
                       <th className="pb-2">Value</th>
                       <th className="pb-2">Reason</th>
@@ -329,24 +329,24 @@ export function AdminComments() {
                   </thead>
                   <tbody>
                     {blocked.map((b) => (
-                      <tr key={b.id} className="border-b border-white/5">
+                      <tr key={b.id} className="border-b border-[#1a3c78]/[0.08]">
                         <td className="py-2.5">
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[9px] font-mono uppercase font-bold text-white ${
-                              b.type === 'ip' ? 'bg-[#9333EA]' : 'bg-[#EF4444]'
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-mono uppercase font-bold text-[#0b1a33] ${
+                              b.type === 'ip' ? 'bg-[#9333EA]' : 'bg-[#b91c1c]'
                             }`}
                           >
                             {b.type}
                           </span>
                         </td>
-                        <td className="py-2.5 font-semibold text-white">{b.value}</td>
-                        <td className="py-2.5 text-[#8B97B0] max-w-[150px] truncate">
+                        <td className="py-2.5 font-semibold text-[#0b1a33]">{b.value}</td>
+                        <td className="py-2.5 text-[#4b5a71] max-w-[150px] truncate">
                           {b.reason || 'No reason'}
                         </td>
                         <td className="py-2.5 text-right">
                           <button
                             onClick={() => handleUnblock(b.id)}
-                            className="text-xs font-semibold px-2 py-1 rounded bg-[#EF4444]/10 text-[#EF4444] hover:bg-[#EF4444]/20 cursor-pointer"
+                            className="text-xs font-semibold px-2 py-1 rounded bg-[#b91c1c]/10 text-[#b91c1c] hover:bg-[#b91c1c]/20 cursor-pointer"
                           >
                             Unblock
                           </button>
@@ -364,7 +364,7 @@ export function AdminComments() {
         <div className="space-y-4">
           {comments.length === 0 ? (
             <p
-              className="text-xs text-[#8B97B0] p-6 rounded-2xl border text-center"
+              className="text-xs text-[#4b5a71] p-6 rounded-2xl border text-center"
               style={{ background: C.card, borderColor: C.border }}
             >
               No comments in this category.
@@ -381,17 +381,17 @@ export function AdminComments() {
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold text-white">{comment.authorName}</span>
-                        <span className="text-[10px] text-[#8B97B0]">({comment.authorEmail})</span>
+                        <span className="text-xs font-bold text-[#0b1a33]">{comment.authorName}</span>
+                        <span className="text-[10px] text-[#4b5a71]">({comment.authorEmail})</span>
                         {comment.parentId && (
-                          <span className="inline-flex items-center gap-0.5 text-[9px] text-[#8B97B0] bg-white/5 px-1.5 py-0.5 rounded">
+                          <span className="inline-flex items-center gap-0.5 text-[9px] text-[#4b5a71] bg-[#1a3c78]/[0.08] px-1.5 py-0.5 rounded">
                             <CornerDownRight size={10} /> Reply
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] text-[#8B97B0]">
+                      <p className="text-[10px] text-[#4b5a71]">
                         Article: <span className="font-mono">{comment.articleSlug}</span> | IP:{' '}
-                        <span className="font-mono text-white">{comment.ipAddress}</span> | Date:{' '}
+                        <span className="font-mono text-[#0b1a33]">{comment.ipAddress}</span> | Date:{' '}
                         {new Date(comment.createdAt).toLocaleString()}
                       </p>
                     </div>
@@ -401,19 +401,19 @@ export function AdminComments() {
                         <>
                           <button
                             onClick={() => handleStatusUpdate(comment.id, 'approved')}
-                            className="flex items-center gap-1.5 py-1 px-2.5 bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20 font-bold text-[10px] uppercase rounded-lg transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 py-1 px-2.5 bg-[#047857]/10 text-[#047857] hover:bg-[#047857]/20 font-bold text-[10px] uppercase rounded-lg transition-colors cursor-pointer"
                           >
                             <CheckCircle size={11} /> Approve
                           </button>
                           <button
                             onClick={() => handleStatusUpdate(comment.id, 'rejected')}
-                            className="flex items-center gap-1.5 py-1 px-2.5 bg-[#F43F5E]/10 text-[#F43F5E] hover:bg-[#F43F5E]/20 font-bold text-[10px] uppercase rounded-lg transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 py-1 px-2.5 bg-[#be123c]/10 text-[#be123c] hover:bg-[#be123c]/20 font-bold text-[10px] uppercase rounded-lg transition-colors cursor-pointer"
                           >
                             <XCircle size={11} /> Reject
                           </button>
                           <button
                             onClick={() => handleStatusUpdate(comment.id, 'spam')}
-                            className="flex items-center gap-1.5 py-1 px-2.5 bg-[#F59E0B]/10 text-[#F59E0B] hover:bg-[#F59E0B]/20 font-bold text-[10px] uppercase rounded-lg transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 py-1 px-2.5 bg-[#b45309]/10 text-[#b45309] hover:bg-[#b45309]/20 font-bold text-[10px] uppercase rounded-lg transition-colors cursor-pointer"
                           >
                             <AlertOctagon size={11} /> Mark Spam
                           </button>
@@ -426,19 +426,19 @@ export function AdminComments() {
                             onClick={() =>
                               setReplyOpenMap({ ...replyOpenMap, [comment.id]: !isReplyOpen })
                             }
-                            className="flex items-center gap-1.5 py-1 px-2.5 bg-[#2776ea]/10 text-[#2776ea] hover:bg-[#2776ea]/20 font-bold text-[10px] uppercase rounded-lg transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 py-1 px-2.5 bg-[#1a56c0]/10 text-[#1a56c0] hover:bg-[#1a56c0]/20 font-bold text-[10px] uppercase rounded-lg transition-colors cursor-pointer"
                           >
                             Reply
                           </button>
                           <button
                             onClick={() => handleStatusUpdate(comment.id, 'spam')}
-                            className="flex items-center gap-1.5 py-1 px-2.5 bg-[#F59E0B]/10 text-[#F59E0B] hover:bg-[#F59E0B]/20 font-bold text-[10px] uppercase rounded-lg transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 py-1 px-2.5 bg-[#b45309]/10 text-[#b45309] hover:bg-[#b45309]/20 font-bold text-[10px] uppercase rounded-lg transition-colors cursor-pointer"
                           >
                             Spam
                           </button>
                           <button
                             onClick={() => handleStatusUpdate(comment.id, 'rejected')}
-                            className="flex items-center gap-1.5 py-1.5 px-2 bg-[#F43F5E]/10 text-[#F43F5E] hover:bg-[#F43F5E]/20 rounded-lg cursor-pointer"
+                            className="flex items-center gap-1.5 py-1.5 px-2 bg-[#be123c]/10 text-[#be123c] hover:bg-[#be123c]/20 rounded-lg cursor-pointer"
                           >
                             <Trash2 size={11} />
                           </button>
@@ -449,13 +449,13 @@ export function AdminComments() {
                         <>
                           <button
                             onClick={() => handleStatusUpdate(comment.id, 'approved')}
-                            className="flex items-center gap-1.5 py-1 px-2.5 bg-[#10B981]/10 text-[#10B981] hover:bg-[#10B981]/20 font-bold text-[10px] uppercase rounded-lg transition-colors cursor-pointer"
+                            className="flex items-center gap-1.5 py-1 px-2.5 bg-[#047857]/10 text-[#047857] hover:bg-[#047857]/20 font-bold text-[10px] uppercase rounded-lg transition-colors cursor-pointer"
                           >
                             Not Spam
                           </button>
                           <button
                             onClick={() => handleStatusUpdate(comment.id, 'rejected')}
-                            className="flex items-center gap-1.5 py-1.5 px-2 bg-[#F43F5E]/10 text-[#F43F5E] hover:bg-[#F43F5E]/20 rounded-lg cursor-pointer"
+                            className="flex items-center gap-1.5 py-1.5 px-2 bg-[#be123c]/10 text-[#be123c] hover:bg-[#be123c]/20 rounded-lg cursor-pointer"
                           >
                             <Trash2 size={11} />
                           </button>
@@ -467,7 +467,7 @@ export function AdminComments() {
                         onClick={() =>
                           handleBlockCommenter('ip', comment.ipAddress, `Spam commenting from IP`)
                         }
-                        className="flex items-center gap-1 py-1 px-2 text-[#EF4444] border border-[#EF4444]/20 bg-[#EF4444]/5 hover:bg-[#EF4444]/15 text-[10px] font-semibold rounded-lg cursor-pointer"
+                        className="flex items-center gap-1 py-1 px-2 text-[#b91c1c] border border-[#b91c1c]/20 bg-[#b91c1c]/5 hover:bg-[#b91c1c]/15 text-[10px] font-semibold rounded-lg cursor-pointer"
                       >
                         Block IP
                       </button>
@@ -479,20 +479,20 @@ export function AdminComments() {
                             `Spam commenting from Email`,
                           )
                         }
-                        className="flex items-center gap-1 py-1 px-2 text-[#EF4444] border border-[#EF4444]/20 bg-[#EF4444]/5 hover:bg-[#EF4444]/15 text-[10px] font-semibold rounded-lg cursor-pointer"
+                        className="flex items-center gap-1 py-1 px-2 text-[#b91c1c] border border-[#b91c1c]/20 bg-[#b91c1c]/5 hover:bg-[#b91c1c]/15 text-[10px] font-semibold rounded-lg cursor-pointer"
                       >
                         Block Email
                       </button>
                     </div>
                   </div>
 
-                  <p className="text-xs text-[#E8EEFF] leading-relaxed whitespace-pre-wrap pl-1">
+                  <p className="text-xs text-[#0b1a33] leading-relaxed whitespace-pre-wrap pl-1">
                     {comment.commentText}
                   </p>
 
                   {/* Inline admin reply field */}
                   {isReplyOpen && (
-                    <div className="pl-4 border-l-2 border-white/5 space-y-2 mt-3 pt-2">
+                    <div className="pl-4 border-l-2 border-[#1a3c78]/[0.08] space-y-2 mt-3 pt-2">
                       <div className="flex gap-2">
                         <input
                           type="text"
@@ -501,11 +501,11 @@ export function AdminComments() {
                             setReplyTextMap({ ...replyTextMap, [comment.id]: e.target.value })
                           }
                           placeholder="Type official staff reply..."
-                          className="flex-1 bg-[#181D26] text-xs text-white border border-white/5 rounded-xl px-3 py-2 focus:outline-none"
+                          className="flex-1 bg-[#f5f8fc] text-xs text-[#0b1a33] border border-[#1a3c78]/[0.08] rounded-xl px-3 py-2 focus:outline-none"
                         />
                         <button
                           onClick={() => handleReplySubmit(comment.id)}
-                          className="px-3 bg-[#2776ea] hover:opacity-90 text-white rounded-xl flex items-center justify-center cursor-pointer"
+                          className="px-3 bg-[#1a56c0] hover:opacity-90 text-[#0b1a33] rounded-xl flex items-center justify-center cursor-pointer"
                         >
                           <Send size={12} />
                         </button>

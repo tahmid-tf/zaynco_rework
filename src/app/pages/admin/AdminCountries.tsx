@@ -120,8 +120,8 @@ export function AdminCountries() {
           <div className="flex items-center gap-3">
             <button
               onClick={handleAdd}
-              className="px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all text-white"
-              style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}
+              className="px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all text-[#0b1a33]"
+              style={{ background: 'rgba(26,60,120,0.096)', border: '1px solid rgba(26,60,120,0.16)' }}
             >
               <Plus size={14} /> Add Country
             </button>
@@ -133,7 +133,7 @@ export function AdminCountries() {
       />
 
       {loading ? (
-        <div className="py-20 text-center text-xs text-[#8B97B0]">Loading countries...</div>
+        <div className="py-20 text-center text-xs text-[#4b5a71]">Loading countries...</div>
       ) : items.length === 0 ? (
         <EmptyState
           icon={Globe}
@@ -148,7 +148,7 @@ export function AdminCountries() {
                 {/* Flag Preview & Picker */}
                 <div
                   onClick={() => setPickerIndex(idx)}
-                  className="w-16 h-12 rounded-xl border border-white/10 flex items-center justify-center bg-black/40 overflow-hidden cursor-pointer group relative flex-shrink-0"
+                  className="w-16 h-12 rounded-xl border border-[#1a3c78]/[0.14] flex items-center justify-center bg-black/40 overflow-hidden cursor-pointer group relative flex-shrink-0"
                 >
                   {item.flag ? (
                     <img
@@ -158,10 +158,10 @@ export function AdminCountries() {
                     />
                   ) : (
                     <div className="text-center">
-                      <ImageIcon size={18} className="mx-auto text-[#4A5568] group-hover:text-white transition-colors" />
+                      <ImageIcon size={18} className="mx-auto text-[#6b7a90] group-hover:text-[#0b1a33] transition-colors" />
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[0.6rem] text-white font-medium transition-opacity">
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[0.6rem] text-[#0b1a33] font-medium transition-opacity">
                     Change
                   </div>
                 </div>

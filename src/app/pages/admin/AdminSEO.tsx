@@ -288,7 +288,7 @@ export function AdminSEO() {
               <AdminTr key={page.id}>
                 <AdminTd>
                   <div>
-                    <p className="font-medium text-white">{page.title}</p>
+                    <p className="font-medium text-[#0b1a33]">{page.title}</p>
                     <p className="text-xs font-mono mt-0.5" style={{ color: C.textMuted }}>
                       {page.displaySlug}
                     </p>
@@ -323,7 +323,7 @@ export function AdminSEO() {
                 <AdminTd>
                   {page.seo_title ? (
                     <div>
-                      <p className="text-xs text-white truncate max-w-[180px]">{page.seo_title}</p>
+                      <p className="text-xs text-[#0b1a33] truncate max-w-[180px]">{page.seo_title}</p>
                       <p
                         className="text-[0.65rem] mt-0.5"
                         style={{ color: page.seo_title.length >= 30 ? C.green : C.amber }}
@@ -366,7 +366,7 @@ export function AdminSEO() {
                           r="12"
                           fill="none"
                           strokeWidth="3"
-                          stroke="rgba(255,255,255,0.06)"
+                          stroke="rgba(26,60,120,0.096)"
                         />
                         <circle
                           cx="16"
@@ -411,7 +411,7 @@ export function AdminSEO() {
                 <AdminTd>
                   <button
                     onClick={() => navigate(page.editUrl)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all hover:bg-white/5 whitespace-nowrap"
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all hover:bg-[#1a3c78]/[0.08] whitespace-nowrap"
                     style={{ border: `1px solid ${C.border}`, color: C.blue }}
                   >
                     <Edit size={11} /> Edit SEO

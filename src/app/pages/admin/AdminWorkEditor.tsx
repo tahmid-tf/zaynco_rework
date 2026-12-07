@@ -29,7 +29,7 @@ const EMPTY = {
   category: 'Web',
   tagline: '',
   image: '',
-  accent: '#2776ea',
+  accent: '#1a56c0',
   metrics_json: [] as string[],
   challenge: '',
   solution: '',
@@ -237,7 +237,7 @@ export function AdminWorkEditor() {
               <div className="flex items-center gap-3">
                 <div
                   className="w-20 h-12 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center"
-                  style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
+                  style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border}` }}
                 >
                   {preview(w.image) ? (
                     <img
@@ -265,8 +265,8 @@ export function AdminWorkEditor() {
                   onClick={() => setPicker(true)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap"
                   style={{
-                    background: 'rgba(39,118,234,0.15)',
-                    border: '1px solid rgba(39,118,234,0.3)',
+                    background: 'rgba(26,86,192,0.15)',
+                    border: '1px solid rgba(26,86,192,0.3)',
                     color: C.blue,
                   }}
                 >
@@ -276,7 +276,7 @@ export function AdminWorkEditor() {
                   <button
                     type="button"
                     onClick={() => set('image', '')}
-                    className="p-1.5 rounded-lg hover:bg-white/10"
+                    className="p-1.5 rounded-lg hover:bg-[#1a3c78]/[0.14]"
                     style={{ color: C.textMuted }}
                   >
                     <X size={12} />

@@ -24,8 +24,8 @@ import {
 const CATEGORY_COLORS: Record<string, string> = {
   Development: C.blue,
   Marketing: C.green,
-  Design: '#F43F5E',
-  Technology: '#F97316',
+  Design: '#be123c',
+  Technology: '#c2410c',
 };
 
 export function AdminServices() {
@@ -87,12 +87,12 @@ export function AdminServices() {
           icon={Layers}
           title="Services"
           subtitle={`${active} active · ${safeServices.length} total`}
-          accent="#A855F7"
+          accent="#7e22ce"
           actions={
             <div className="flex items-center gap-2">
               <button
                 onClick={fetchServices}
-                className="w-9 h-9 flex items-center justify-center rounded-xl text-[#8B97B0] hover:text-white hover:bg-white/[0.07] transition-all"
+                className="w-9 h-9 flex items-center justify-center rounded-xl text-[#4b5a71] hover:text-[#0b1a33] hover:bg-[#1a3c78]/[0.1] transition-all"
                 style={{ border: `1px solid ${C.border2}` }}
               >
                 <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
@@ -184,7 +184,7 @@ export function AdminServices() {
                         <div className="w-3 h-3 rounded-full" style={{ background: svc.accent || '#2776ea' }} />
                       </div>
                       <div>
-                        <p className="font-semibold text-white text-sm">{svc.title}</p>
+                        <p className="font-semibold text-[#0b1a33] text-sm">{svc.title}</p>
                         <p
                           className="text-xs mt-0.5 truncate max-w-[220px]"
                           style={{ color: C.textMuted }}
@@ -216,7 +216,7 @@ export function AdminServices() {
                             key={idx}
                             className="text-[0.6rem] px-2 py-0.5 rounded"
                             style={{
-                              background: 'rgba(255,255,255,0.05)',
+                              background: 'rgba(26,60,120,0.08)',
                               color: C.textMuted,
                               border: `1px solid ${C.border}`,
                             }}
@@ -228,7 +228,7 @@ export function AdminServices() {
                       {techList.length > 3 && (
                         <span
                           className="text-[0.6rem] px-2 py-0.5 rounded"
-                          style={{ background: 'rgba(255,255,255,0.05)', color: C.textMuted }}
+                          style={{ background: 'rgba(26,60,120,0.08)', color: C.textMuted }}
                         >
                           +{techList.length - 3}
                         </span>

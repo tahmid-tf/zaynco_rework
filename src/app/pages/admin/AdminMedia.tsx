@@ -137,7 +137,7 @@ function DetailPanel({
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path */}
       <div
         className="w-full max-w-[420px] h-full overflow-y-auto flex flex-col"
-        style={{ background: '#0F1117', borderLeft: `1px solid ${C.border}` }}
+        style={{ background: '#ffffff', borderLeft: `1px solid ${C.border}` }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -147,11 +147,11 @@ function DetailPanel({
         >
           <div className="flex items-center gap-2">
             <Info size={15} style={{ color: C.blue }} />
-            <span className="font-semibold text-white text-sm">Media Details</span>
+            <span className="font-semibold text-[#0b1a33] text-sm">Media Details</span>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/10 transition-all"
+            className="p-1.5 rounded-lg hover:bg-[#1a3c78]/[0.14] transition-all"
             style={{ color: C.textMuted }}
           >
             <X size={16} />
@@ -162,7 +162,7 @@ function DetailPanel({
         <div className="px-6 py-4">
           <div
             className="rounded-2xl overflow-hidden aspect-video flex items-center justify-center"
-            style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}` }}
+            style={{ background: 'rgba(26,60,120,0.064)', border: `1px solid ${C.border}` }}
           >
             {isImage ? (
               <img
@@ -189,9 +189,9 @@ function DetailPanel({
               onClick={() => onOpenCrop(item)}
               className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all mt-3 hover:brightness-125 cursor-pointer"
               style={{
-                background: 'rgba(39,118,234,0.15)',
-                border: '1px solid rgba(39,118,234,0.35)',
-                color: '#2776ea',
+                background: 'rgba(26,86,192,0.15)',
+                border: '1px solid rgba(26,86,192,0.35)',
+                color: '#1a56c0',
               }}
             >
               <Crop size={14} />
@@ -213,7 +213,7 @@ function DetailPanel({
             <div
               className="px-3.5 py-2.5 rounded-xl text-xs font-mono truncate"
               style={{
-                background: 'rgba(255,255,255,0.04)',
+                background: 'rgba(26,60,120,0.064)',
                 border: `1px solid ${C.border}`,
                 color: C.textSoft,
               }}
@@ -338,7 +338,7 @@ function DetailPanel({
             <div
               className="flex-1 px-3 py-2 rounded-xl text-xs font-mono truncate"
               style={{
-                background: 'rgba(255,255,255,0.04)',
+                background: 'rgba(26,60,120,0.064)',
                 border: `1px solid ${C.border}`,
                 color: C.textMuted,
               }}
@@ -357,8 +357,8 @@ function DetailPanel({
                       color: C.green,
                     }
                   : {
-                      background: 'rgba(39,118,234,0.15)',
-                      border: `1px solid rgba(39,118,234,0.3)`,
+                      background: 'rgba(26,86,192,0.15)',
+                      border: `1px solid rgba(26,86,192,0.3)`,
                       color: C.blue,
                     }
               }
@@ -369,7 +369,7 @@ function DetailPanel({
               href={publicUrl}
               target="_blank"
               rel="noreferrer"
-              className="w-8 h-8 flex items-center justify-center rounded-xl transition-all hover:bg-white/10"
+              className="w-8 h-8 flex items-center justify-center rounded-xl transition-all hover:bg-[#1a3c78]/[0.14]"
               style={{ border: `1px solid ${C.border}`, color: C.textMuted }}
             >
               <ExternalLink size={13} />
@@ -380,7 +380,7 @@ function DetailPanel({
           {isImage && item.file_type !== 'image/svg+xml' && item.file_type !== 'image/gif' && (
             <div
               className="space-y-2 p-4 rounded-xl border mt-2"
-              style={{ borderColor: C.border, background: 'rgba(255,255,255,0.02)' }}
+              style={{ borderColor: C.border, background: 'rgba(26,60,120,0.032)' }}
             >
               <div
                 id="convert-format-label"
@@ -426,7 +426,7 @@ function DetailPanel({
                             await showAlert(
                               'Conversion Failed',
                               'Failed to convert the image. Please try again.',
-                              '#F43F5E',
+                              '#be123c',
                             );
                           }
                         } catch (err) {
@@ -434,7 +434,7 @@ function DetailPanel({
                           await showAlert(
                             'Conversion Error',
                             'An error occurred during conversion.',
-                            '#F43F5E',
+                            '#be123c',
                           );
                         }
                       }}
@@ -442,13 +442,13 @@ function DetailPanel({
                       style={
                         isCurrent
                           ? {
-                              background: 'rgba(255,255,255,0.06)',
+                              background: 'rgba(26,60,120,0.096)',
                               color: C.textMuted,
                               border: '1px solid transparent',
                             }
                           : {
-                              background: 'rgba(39,118,234,0.12)',
-                              border: `1px solid rgba(39,118,234,0.25)`,
+                              background: 'rgba(26,86,192,0.12)',
+                              border: `1px solid rgba(26,86,192,0.25)`,
                               color: C.blue,
                             }
                       }
@@ -470,12 +470,12 @@ function DetailPanel({
           <button
             onClick={handleSave}
             disabled={saving}
-            className="w-full py-3 rounded-xl font-semibold text-sm text-white transition-all"
+            className="w-full py-3 rounded-xl font-semibold text-sm text-[#0b1a33] transition-all"
             style={{
               background: saveOk
                 ? 'rgba(16,185,129,0.8)'
-                : 'linear-gradient(135deg,#2776ea,#00317a)',
-              boxShadow: '0 8px 24px rgba(39,118,234,0.3)',
+                : 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
+              boxShadow: '0 8px 24px rgba(26,86,192,0.3)',
               opacity: saving ? 0.7 : 1,
             }}
           >
@@ -486,7 +486,7 @@ function DetailPanel({
               const confirmed = await showConfirm(
                 'Delete Media',
                 `Are you sure you want to permanently delete "${item.file_name}"? This action cannot be undone.`,
-                '#F43F5E',
+                '#be123c',
                 'Delete',
               );
               if (confirmed) {
@@ -495,7 +495,7 @@ function DetailPanel({
               }
             }}
             className="w-full py-2.5 rounded-xl text-sm font-medium transition-all hover:bg-red-500/10"
-            style={{ border: `1px solid rgba(244,63,94,0.3)`, color: '#F43F5E' }}
+            style={{ border: `1px solid rgba(244,63,94,0.3)`, color: '#be123c' }}
           >
             Delete Permanently
           </button>
@@ -654,11 +654,11 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
         );
         onClose();
       } else {
-        await showAlert('Processing Error', data.error || 'Failed to crop/resize image', '#F43F5E');
+        await showAlert('Processing Error', data.error || 'Failed to crop/resize image', '#be123c');
       }
     } catch (err: any) {
       console.error(err);
-      await showAlert('Error', 'An unexpected error occurred while saving image.', '#F43F5E');
+      await showAlert('Error', 'An unexpected error occurred while saving image.', '#be123c');
     } finally {
       setSavingMode(null);
     }
@@ -673,7 +673,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path */}
       <div
         className="w-full max-w-4xl max-h-[92vh] rounded-2xl overflow-hidden flex flex-col shadow-2xl"
-        style={{ background: '#0F1117', border: `1px solid ${C.border}` }}
+        style={{ background: '#ffffff', border: `1px solid ${C.border}` }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -682,11 +682,11 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
           style={{ borderBottom: `1px solid ${C.border}` }}
         >
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#2776ea]/15 text-[#2776ea]">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#1a56c0]/15 text-[#1a56c0]">
               <Crop size={16} />
             </div>
             <div>
-              <h3 className="font-bold text-white text-base">Image Resizer & Cropper</h3>
+              <h3 className="font-bold text-[#0b1a33] text-base">Image Resizer & Cropper</h3>
               <p className="text-xs" style={{ color: C.textMuted }}>
                 Adjust crop boundaries, output dimensions, and rotation.
               </p>
@@ -694,7 +694,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl hover:bg-white/10 transition-all text-white/70 hover:text-white"
+            className="p-2 rounded-xl hover:bg-[#1a3c78]/[0.14] transition-all text-[#0b1a33]/70 hover:text-[#0b1a33]"
           >
             <X size={18} />
           </button>
@@ -704,7 +704,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
         <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left / Center Preview */}
           <div className="lg:col-span-7 flex flex-col items-center justify-center gap-4">
-            <div className="relative w-full aspect-video rounded-xl overflow-hidden flex items-center justify-center bg-black/40 border border-white/10 p-2">
+            <div className="relative w-full aspect-video rounded-xl overflow-hidden flex items-center justify-center bg-black/40 border border-[#1a3c78]/[0.14] p-2">
               <img
                 src={publicUrl}
                 alt="Source preview"
@@ -715,20 +715,20 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
             </div>
 
             {/* Quick Rotate & Reset Bar */}
-            <div className="flex flex-wrap items-center justify-center gap-2 bg-white/5 px-4 py-2 rounded-xl border border-white/10 text-xs">
+            <div className="flex flex-wrap items-center justify-center gap-2 bg-[#1a3c78]/[0.08] px-4 py-2 rounded-xl border border-[#1a3c78]/[0.14] text-xs">
               <button
                 onClick={() => setRotate((r) => (r - 90 + 360) % 360)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-white/10 text-white transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-[#1a3c78]/[0.14] text-[#0b1a33] transition-all cursor-pointer"
               >
                 <RotateCcw size={13} /> Rotate -90°
               </button>
               <button
                 onClick={() => setRotate((r) => (r + 90) % 360)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-white/10 text-white transition-all cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-[#1a3c78]/[0.14] text-[#0b1a33] transition-all cursor-pointer"
               >
                 <RotateCw size={13} /> Rotate +90°
               </button>
-              <div className="h-4 w-[1px] bg-white/10 mx-1" />
+              <div className="h-4 w-[1px] bg-[#1a3c78]/[0.14] mx-1" />
               <button
                 onClick={() => {
                   setRotate(0);
@@ -740,7 +740,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
                   setTargetHeight(imgNaturalHeight);
                   setAspectPreset('free');
                 }}
-                className="text-white/60 hover:text-white px-2 py-1 transition-all cursor-pointer"
+                className="text-[#0b1a33]/60 hover:text-[#0b1a33] px-2 py-1 transition-all cursor-pointer"
               >
                 Reset All
               </button>
@@ -754,7 +754,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
               <div>
                 <div
                   id="aspect-ratio-presets-label"
-                  className="block text-[0.68rem] font-bold uppercase tracking-widest text-white/60 mb-2"
+                  className="block text-[0.68rem] font-bold uppercase tracking-widest text-[#0b1a33]/60 mb-2"
                 >
                   Aspect Ratio Presets
                 </div>
@@ -776,8 +776,8 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
                       onClick={() => applyAspectPreset(p.id as any)}
                       className={`px-2 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                         aspectPreset === p.id
-                          ? 'bg-[#2776ea] text-white border border-white/20 shadow-md'
-                          : 'bg-white/5 text-white/70 border border-white/10 hover:bg-white/10'
+                          ? 'bg-[#1a56c0] text-[#0b1a33] border border-[#1a3c78]/[0.26] shadow-md'
+                          : 'bg-[#1a3c78]/[0.08] text-[#0b1a33]/70 border border-[#1a3c78]/[0.14] hover:bg-[#1a3c78]/[0.14]'
                       }`}
                     >
                       {p.label}
@@ -787,10 +787,10 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
               </div>
 
               {/* Crop Boundary Controls (Px) */}
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+              <div className="p-3 rounded-xl bg-[#1a3c78]/[0.08] border border-[#1a3c78]/[0.14] space-y-2">
                 <div
                   id="crop-region-label"
-                  className="block text-[0.68rem] font-bold uppercase tracking-widest text-[#2776ea]"
+                  className="block text-[0.68rem] font-bold uppercase tracking-widest text-[#1a56c0]"
                 >
                   Crop Region (Pixels)
                 </div>
@@ -800,56 +800,56 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
                   className="grid grid-cols-2 gap-2 text-xs"
                 >
                   <div>
-                    <span className="text-white/50 block text-[0.65rem]">X (Left)</span>
+                    <span className="text-[#0b1a33]/50 block text-[0.65rem]">X (Left)</span>
                     <input
                       type="number"
                       value={cropLeft}
                       onChange={(e) => setCropLeft(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full bg-black/40 border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:border-[#2776ea] outline-none"
+                      className="w-full bg-black/40 border border-[#1a3c78]/[0.2] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#1a56c0] outline-none"
                     />
                   </div>
                   <div>
-                    <span className="text-white/50 block text-[0.65rem]">Y (Top)</span>
+                    <span className="text-[#0b1a33]/50 block text-[0.65rem]">Y (Top)</span>
                     <input
                       type="number"
                       value={cropTop}
                       onChange={(e) => setCropTop(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full bg-black/40 border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:border-[#2776ea] outline-none"
+                      className="w-full bg-black/40 border border-[#1a3c78]/[0.2] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#1a56c0] outline-none"
                     />
                   </div>
                   <div>
-                    <span className="text-white/50 block text-[0.65rem]">Width (W)</span>
+                    <span className="text-[#0b1a33]/50 block text-[0.65rem]">Width (W)</span>
                     <input
                       type="number"
                       value={cropWidth}
                       onChange={(e) => setCropWidth(Math.max(10, parseInt(e.target.value) || 10))}
-                      className="w-full bg-black/40 border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:border-[#2776ea] outline-none"
+                      className="w-full bg-black/40 border border-[#1a3c78]/[0.2] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#1a56c0] outline-none"
                     />
                   </div>
                   <div>
-                    <span className="text-white/50 block text-[0.65rem]">Height (H)</span>
+                    <span className="text-[#0b1a33]/50 block text-[0.65rem]">Height (H)</span>
                     <input
                       type="number"
                       value={cropHeight}
                       onChange={(e) => setCropHeight(Math.max(10, parseInt(e.target.value) || 10))}
-                      className="w-full bg-black/40 border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:border-[#2776ea] outline-none"
+                      className="w-full bg-black/40 border border-[#1a3c78]/[0.2] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#1a56c0] outline-none"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Target Resize Dimensions */}
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10 space-y-2">
+              <div className="p-3 rounded-xl bg-[#1a3c78]/[0.08] border border-[#1a3c78]/[0.14] space-y-2">
                 <div className="flex items-center justify-between">
                   <div
                     id="output-dimensions-label"
-                    className="block text-[0.68rem] font-bold uppercase tracking-widest text-[#00E8FF]"
+                    className="block text-[0.68rem] font-bold uppercase tracking-widest text-[#2376ed]"
                   >
                     Output Dimensions (Resize)
                   </div>
                   <button
                     onClick={() => setLockAspect(!lockAspect)}
-                    className="flex items-center gap-1 text-[0.65rem] px-2 py-0.5 rounded bg-white/10 text-white/80 hover:text-white cursor-pointer"
+                    className="flex items-center gap-1 text-[0.65rem] px-2 py-0.5 rounded bg-[#1a3c78]/[0.14] text-[#0b1a33]/80 hover:text-[#0b1a33] cursor-pointer"
                   >
                     {lockAspect ? <Lock size={10} /> : <Unlock size={10} />}
                     {lockAspect ? 'Locked' : 'Unlocked'}
@@ -861,25 +861,25 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
                   className="grid grid-cols-2 gap-2 text-xs"
                 >
                   <div>
-                    <span className="text-white/50 block text-[0.65rem]">Target Width</span>
+                    <span className="text-[#0b1a33]/50 block text-[0.65rem]">Target Width</span>
                     <input
                       type="number"
                       value={targetWidth}
                       onChange={(e) =>
                         handleTargetWidthChange(Math.max(10, parseInt(e.target.value) || 10))
                       }
-                      className="w-full bg-black/40 border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:border-[#00E8FF] outline-none"
+                      className="w-full bg-black/40 border border-[#1a3c78]/[0.2] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#2376ed] outline-none"
                     />
                   </div>
                   <div>
-                    <span className="text-white/50 block text-[0.65rem]">Target Height</span>
+                    <span className="text-[#0b1a33]/50 block text-[0.65rem]">Target Height</span>
                     <input
                       type="number"
                       value={targetHeight}
                       onChange={(e) =>
                         handleTargetHeightChange(Math.max(10, parseInt(e.target.value) || 10))
                       }
-                      className="w-full bg-black/40 border border-white/15 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:border-[#00E8FF] outline-none"
+                      className="w-full bg-black/40 border border-[#1a3c78]/[0.2] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#2376ed] outline-none"
                     />
                   </div>
                 </div>
@@ -896,7 +896,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
                     <button
                       key={preset.label}
                       onClick={() => applyDimensionPreset(preset.w, preset.h)}
-                      className="text-[0.62rem] px-2 py-0.5 rounded bg-white/10 hover:bg-[#2776ea]/30 text-white/80 hover:text-white transition-all font-mono cursor-pointer"
+                      className="text-[0.62rem] px-2 py-0.5 rounded bg-[#1a3c78]/[0.14] hover:bg-[#1a56c0]/30 text-[#0b1a33]/80 hover:text-[#0b1a33] transition-all font-mono cursor-pointer"
                     >
                       {preset.label}
                     </button>
@@ -906,13 +906,13 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
             </div>
 
             {/* Modal Actions */}
-            <div className="pt-3 border-t border-white/10 flex flex-col gap-2">
+            <div className="pt-3 border-t border-[#1a3c78]/[0.14] flex flex-col gap-2">
               <button
                 onClick={() => handleSave('copy')}
                 disabled={savingMode !== null}
-                className="w-full py-2.5 px-4 rounded-xl font-bold text-xs text-white transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl font-bold text-xs text-[#0b1a33] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 style={{
-                  background: 'linear-gradient(135deg, #2776ea, #00E8FF)',
+                  background: 'linear-gradient(135deg, #1a56c0, #2376ed)',
                   opacity: savingMode !== null ? 0.6 : 1,
                 }}
               >
@@ -921,7 +921,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
               <button
                 onClick={() => handleSave('overwrite')}
                 disabled={savingMode !== null}
-                className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs text-white/80 hover:text-white transition-all bg-white/5 border border-white/15 hover:bg-white/10 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs text-[#0b1a33]/80 hover:text-[#0b1a33] transition-all bg-[#1a3c78]/[0.08] border border-[#1a3c78]/[0.2] hover:bg-[#1a3c78]/[0.14] cursor-pointer"
               >
                 {savingMode === 'overwrite' ? 'Overwriting...' : 'Overwrite Original Image'}
               </button>
@@ -963,7 +963,7 @@ function CustomDialog({
   onCancel,
   confirmLabel = 'OK',
   cancelLabel = 'Cancel',
-  accent = '#2776ea',
+  accent = '#1a56c0',
 }: CustomDialogProps) {
   return (
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path
@@ -975,10 +975,10 @@ function CustomDialog({
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path */}
       <div
         className="w-full max-w-sm rounded-2xl p-6 space-y-4 shadow-2xl border"
-        style={{ background: '#0F1117', borderColor: 'rgba(255, 255, 255, 0.08)' }}
+        style={{ background: '#ffffff', borderColor: 'rgba(26, 60, 120, 0.128)' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-base font-bold text-white leading-tight">{title}</h3>
+        <h3 className="text-base font-bold text-[#0b1a33] leading-tight">{title}</h3>
         <p className="text-xs leading-relaxed" style={{ color: C.textMuted }}>
           {message}
         </p>
@@ -986,15 +986,15 @@ function CustomDialog({
           {type === 'confirm' && (
             <button
               onClick={onCancel}
-              className="px-4 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-white/5"
-              style={{ border: '1px solid rgba(255, 255, 255, 0.1)', color: C.textSoft }}
+              className="px-4 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-[#1a3c78]/[0.08]"
+              style={{ border: '1px solid rgba(26, 60, 120, 0.16)', color: C.textSoft }}
             >
               {cancelLabel}
             </button>
           )}
           <button
             onClick={onConfirm}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-white transition-all"
+            className="px-4 py-2 rounded-xl text-xs font-semibold text-[#0b1a33] transition-all"
             style={{
               background: accent,
               boxShadow: `0 4px 12px ${accent}33`,
@@ -1044,12 +1044,12 @@ export function AdminMedia() {
         await showAlert(
           'Sync Failed',
           data.error || data.message || `Server returned error code ${res.status}`,
-          '#F43F5E',
+          '#be123c',
         );
       }
     } catch (err: any) {
       console.error(err);
-      await showAlert('Sync Error', err.message || 'An error occurred while syncing.', '#F43F5E');
+      await showAlert('Sync Error', err.message || 'An error occurred while syncing.', '#be123c');
     } finally {
       setSyncing(false);
     }
@@ -1115,7 +1115,7 @@ export function AdminMedia() {
     const confirmed = await showConfirm(
       'Bulk Optimize Images',
       `Are you sure you want to optimize all ${nonWebpCount} non-WebP images to WebP? This will convert the files on disk and update all URL references in the database.`,
-      '#F59E0B',
+      '#b45309',
       'Optimize All',
     );
     if (!confirmed) return;
@@ -1133,14 +1133,14 @@ export function AdminMedia() {
         await showAlert('Bulk Optimization Complete', msg, C.green);
         fetchMedia();
       } else {
-        await showAlert('Optimization Notice', 'Bulk optimization encountered errors on disk files.', '#F43F5E');
+        await showAlert('Optimization Notice', 'Bulk optimization encountered errors on disk files.', '#be123c');
       }
     } catch (err) {
       console.error(err);
       await showAlert(
         'Optimization Error',
         'An error occurred during bulk optimization.',
-        '#F43F5E',
+        '#be123c',
       );
     } finally {
       setBulkOptimizing(false);
@@ -1263,13 +1263,13 @@ export function AdminMedia() {
           icon={ImageIcon}
           title="Media Library"
           subtitle={`${mediaList.length} files · ${formatSize(totalSize)} · ${webpCount} WebP`}
-          accent="#F97316"
+          accent="#c2410c"
           actions={
             <div className="flex items-center gap-2">
               <button
                 onClick={handleSyncDisk}
                 disabled={syncing}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-white/10"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all hover:bg-[#1a3c78]/[0.14]"
                 style={{ border: `1px solid ${C.border2}`, color: C.textSoft }}
                 title="Scan server uploads directory and register any new un-synced files into database"
               >
@@ -1278,7 +1278,7 @@ export function AdminMedia() {
               </button>
               <button
                 onClick={fetchMedia}
-                className="w-9 h-9 flex items-center justify-center rounded-xl transition-all hover:bg-white/10"
+                className="w-9 h-9 flex items-center justify-center rounded-xl transition-all hover:bg-[#1a3c78]/[0.14]"
                 style={{ border: `1px solid ${C.border2}`, color: C.textMuted }}
                 title="Refresh media list"
               >
@@ -1309,14 +1309,14 @@ export function AdminMedia() {
         <div
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs"
           style={{
-            background: 'rgba(39,118,234,0.07)',
-            border: '1px solid rgba(39,118,234,0.15)',
+            background: 'rgba(26,86,192,0.07)',
+            border: '1px solid rgba(26,86,192,0.15)',
             color: C.textSoft,
           }}
         >
           <AlertCircle size={13} style={{ color: C.blue, flexShrink: 0 }} />
           All uploaded images are automatically converted to{' '}
-          <strong className="text-white mx-1">WebP</strong> with optimized compression and
+          <strong className="text-[#0b1a33] mx-1">WebP</strong> with optimized compression and
           SEO-friendly filenames. Click any image to edit its SEO details.
         </div>
 
@@ -1332,7 +1332,7 @@ export function AdminMedia() {
             <div className="flex items-center gap-2">
               <AlertCircle size={13} style={{ color: C.amber, flexShrink: 0 }} />
               <span>
-                Found <strong className="text-white">{nonWebpCount}</strong> unoptimized non-WebP
+                Found <strong className="text-[#0b1a33]">{nonWebpCount}</strong> unoptimized non-WebP
                 image{nonWebpCount > 1 ? 's' : ''} in the library. Optimize them for faster website
                 loading speeds.
               </span>
@@ -1340,9 +1340,9 @@ export function AdminMedia() {
             <button
               onClick={handleBulkOptimize}
               disabled={bulkOptimizing}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white transition-all whitespace-nowrap"
+              className="px-3.5 py-1.5 rounded-lg text-xs font-bold text-[#0b1a33] transition-all whitespace-nowrap"
               style={{
-                background: 'linear-gradient(135deg, #F59E0B, #B45309)',
+                background: 'linear-gradient(135deg, #b45309, #B45309)',
                 boxShadow: '0 4px 12px rgba(245,158,11,0.3)',
                 opacity: bulkOptimizing ? 0.7 : 1,
               }}
@@ -1359,8 +1359,8 @@ export function AdminMedia() {
           aria-label="Upload media files"
           className={`relative rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-200 cursor-pointer ${dragOver ? 'scale-[1.01]' : 'hover:border-orange-400/40'}`}
           style={{
-            borderColor: dragOver ? '#F97316' : 'rgba(255,255,255,0.08)',
-            background: dragOver ? 'rgba(249,115,22,0.07)' : 'rgba(255,255,255,0.02)',
+            borderColor: dragOver ? '#c2410c' : 'rgba(26,60,120,0.128)',
+            background: dragOver ? 'rgba(249,115,22,0.07)' : 'rgba(26,60,120,0.032)',
           }}
           onDragOver={(e) => {
             e.preventDefault();
@@ -1378,7 +1378,7 @@ export function AdminMedia() {
         >
           {uploading ? (
             <div className="flex flex-col items-center gap-3">
-              <div className="w-full max-w-xs bg-white/10 rounded-full h-2 overflow-hidden">
+              <div className="w-full max-w-xs bg-[#1a3c78]/[0.14] rounded-full h-2 overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-300"
                   style={{
@@ -1387,7 +1387,7 @@ export function AdminMedia() {
                   }}
                 />
               </div>
-              <p className="text-sm font-medium" style={{ color: '#F97316' }}>
+              <p className="text-sm font-medium" style={{ color: '#c2410c' }}>
                 Converting & uploading… {uploadProgress}%
               </p>
             </div>
@@ -1400,9 +1400,9 @@ export function AdminMedia() {
                   border: '1px solid rgba(249,115,22,0.25)',
                 }}
               >
-                <Upload size={19} style={{ color: '#F97316' }} />
+                <Upload size={19} style={{ color: '#c2410c' }} />
               </div>
-              <p className="font-semibold text-white mb-1 text-sm">Drag & drop files here</p>
+              <p className="font-semibold text-[#0b1a33] mb-1 text-sm">Drag & drop files here</p>
               <p className="text-xs" style={{ color: C.textMuted }}>
                 or click to browse · JPG, PNG, WebP, AVIF, MP4, MOV, PDF
               </p>
@@ -1449,9 +1449,9 @@ export function AdminMedia() {
                   style={
                     filterType === opt.id
                       ? {
-                          background: 'linear-gradient(135deg, #2776ea, #00317a)',
+                          background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
                           color: 'white',
-                          boxShadow: '0 0 12px rgba(39,118,234,0.2)',
+                          boxShadow: '0 0 12px rgba(26,86,192,0.2)',
                         }
                       : { color: C.textMuted }
                   }
@@ -1474,16 +1474,16 @@ export function AdminMedia() {
               >
                 <div
                   className="aspect-square animate-pulse"
-                  style={{ background: 'rgba(255,255,255,0.05)' }}
+                  style={{ background: 'rgba(26,60,120,0.08)' }}
                 />
                 <div className="p-2.5 space-y-1.5">
                   <div
                     className="h-2.5 w-4/5 rounded animate-pulse"
-                    style={{ background: 'rgba(255,255,255,0.06)' }}
+                    style={{ background: 'rgba(26,60,120,0.096)' }}
                   />
                   <div
                     className="h-2 w-2/5 rounded animate-pulse"
-                    style={{ background: 'rgba(255,255,255,0.04)' }}
+                    style={{ background: 'rgba(26,60,120,0.064)' }}
                   />
                 </div>
               </div>
@@ -1494,7 +1494,7 @@ export function AdminMedia() {
             {searchQ ? (
               <>
                 <Search size={32} className="mx-auto mb-3" style={{ color: C.textMuted }} />
-                <p className="text-white font-medium">No results for "{searchQ}"</p>
+                <p className="text-[#0b1a33] font-medium">No results for "{searchQ}"</p>
                 <p className="text-xs mt-1" style={{ color: C.textMuted }}>
                   Try a different search term
                 </p>
@@ -1502,7 +1502,7 @@ export function AdminMedia() {
             ) : (
               <>
                 <FileImage size={36} className="mx-auto mb-3" style={{ color: C.textMuted }} />
-                <p className="text-white font-medium">No files uploaded yet</p>
+                <p className="text-[#0b1a33] font-medium">No files uploaded yet</p>
                 <p className="text-xs mt-1" style={{ color: C.textMuted }}>
                   Drag & drop or click "Upload Files" to get started
                 </p>
@@ -1526,7 +1526,7 @@ export function AdminMedia() {
                   style={{
                     background: C.surface,
                     border: `1px solid ${isSelected ? C.blue : C.border}`,
-                    boxShadow: isSelected ? `0 0 0 2px rgba(39,118,234,0.3)` : 'none',
+                    boxShadow: isSelected ? `0 0 0 2px rgba(26,86,192,0.3)` : 'none',
                   }}
                   onClick={() => setSelected(isSelected ? null : item)}
                   onKeyDown={(e) => {
@@ -1539,7 +1539,7 @@ export function AdminMedia() {
                   {/* Thumbnail */}
                   <div
                     className="aspect-square relative overflow-hidden"
-                    style={{ background: 'rgba(255,255,255,0.03)' }}
+                    style={{ background: 'rgba(26,60,120,0.048)' }}
                   >
                     {/* Format Alert Box / Badge */}
                     <div
@@ -1547,7 +1547,7 @@ export function AdminMedia() {
                       style={{
                         background: 'rgba(15, 17, 23, 0.85)',
                         backdropFilter: 'blur(4px)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        border: '1px solid rgba(26, 60, 120, 0.16)',
                         color:
                           item.file_type === 'image/webp'
                             ? C.green
@@ -1601,7 +1601,7 @@ export function AdminMedia() {
                           navigator.clipboard.writeText(publicUrl);
                         }}
                         className="ml-auto p-1.5 rounded-lg"
-                        style={{ background: 'rgba(255,255,255,0.15)', color: 'white' }}
+                        style={{ background: 'rgba(26,60,120,0.24)', color: 'white' }}
                         title="Copy URL"
                       >
                         <Copy size={11} />
@@ -1612,7 +1612,7 @@ export function AdminMedia() {
                     {isSelected && (
                       <div
                         className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center"
-                        style={{ background: C.blue, boxShadow: '0 0 8px rgba(39,118,234,0.6)' }}
+                        style={{ background: C.blue, boxShadow: '0 0 8px rgba(26,86,192,0.6)' }}
                       >
                         <Check size={11} color="white" />
                       </div>
@@ -1622,7 +1622,7 @@ export function AdminMedia() {
                   {/* Card footer */}
                   <div className="px-2.5 py-2">
                     <p
-                      className="text-[0.7rem] font-medium text-white truncate leading-tight"
+                      className="text-[0.7rem] font-medium text-[#0b1a33] truncate leading-tight"
                       title={item.title || item.file_name}
                     >
                       {item.title || item.file_name}
@@ -1653,7 +1653,7 @@ export function AdminMedia() {
                       item.file_type !== 'image/gif' && (
                         <div
                           className="flex items-center gap-1.5 mt-2 pt-1.5 border-t"
-                          style={{ borderColor: 'rgba(255,255,255,0.06)' }}
+                          style={{ borderColor: 'rgba(26,60,120,0.096)' }}
                         >
                           <span className="text-[0.55rem]" style={{ color: C.textMuted }}>
                             To:
@@ -1691,7 +1691,7 @@ export function AdminMedia() {
                                         await showAlert(
                                           'Conversion Failed',
                                           'Failed to convert.',
-                                          '#F43F5E',
+                                          '#be123c',
                                         );
                                       }
                                     } catch (err) {
@@ -1699,12 +1699,12 @@ export function AdminMedia() {
                                       await showAlert(
                                         'Error',
                                         'An error occurred during conversion.',
-                                        '#F43F5E',
+                                        '#be123c',
                                       );
                                     }
                                   }}
-                                  className="text-[0.55rem] font-semibold px-1 py-0.5 rounded transition-all hover:bg-white/10 hover:text-white"
-                                  style={{ color: C.blue, background: 'rgba(39,118,234,0.08)' }}
+                                  className="text-[0.55rem] font-semibold px-1 py-0.5 rounded transition-all hover:bg-[#1a3c78]/[0.14] hover:text-[#0b1a33]"
+                                  style={{ color: C.blue, background: 'rgba(26,86,192,0.08)' }}
                                 >
                                   {fmt === 'jpeg' ? 'jpg' : fmt}
                                 </button>
@@ -1715,10 +1715,10 @@ export function AdminMedia() {
                                 e.stopPropagation();
                                 setCropItem(item);
                               }}
-                              className="text-[0.55rem] font-semibold px-1.5 py-0.5 rounded transition-all hover:bg-[#2776ea]/30 text-[#2776ea] flex items-center gap-1 cursor-pointer"
+                              className="text-[0.55rem] font-semibold px-1.5 py-0.5 rounded transition-all hover:bg-[#1a56c0]/30 text-[#1a56c0] flex items-center gap-1 cursor-pointer"
                               style={{
-                                background: 'rgba(39,118,234,0.12)',
-                                border: '1px solid rgba(39,118,234,0.25)',
+                                background: 'rgba(26,86,192,0.12)',
+                                border: '1px solid rgba(26,86,192,0.25)',
                               }}
                               title="Crop & Resize Image"
                             >
@@ -1841,7 +1841,7 @@ export function MediaLibraryPicker({ onSelect, onClose }: MediaPickerProps) {
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close convenience; a real close button provides the keyboard path */}
       <div
         className="relative w-full max-w-4xl rounded-2xl overflow-hidden flex flex-col"
-        style={{ background: '#0F1117', border: `1px solid ${C.border}`, maxHeight: '85vh' }}
+        style={{ background: '#ffffff', border: `1px solid ${C.border}`, maxHeight: '85vh' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -1850,7 +1850,7 @@ export function MediaLibraryPicker({ onSelect, onClose }: MediaPickerProps) {
           style={{ borderBottom: `1px solid ${C.border}` }}
         >
           <div>
-            <h3 className="font-semibold text-white">Media Library</h3>
+            <h3 className="font-semibold text-[#0b1a33]">Media Library</h3>
             <p className="text-xs mt-0.5" style={{ color: C.textMuted }}>
               Select an image or upload a new one
             </p>
@@ -1868,17 +1868,17 @@ export function MediaLibraryPicker({ onSelect, onClose }: MediaPickerProps) {
             <button
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white transition-all"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#0b1a33] transition-all"
               style={{
-                background: 'linear-gradient(135deg,#2776ea,#00317a)',
-                boxShadow: '0 4px 16px rgba(39,118,234,0.3)',
+                background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
+                boxShadow: '0 4px 16px rgba(26,86,192,0.3)',
               }}
             >
               <Upload size={13} /> {uploading ? 'Uploading…' : 'Upload New'}
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl hover:bg-white/10 transition-all"
+              className="p-2 rounded-xl hover:bg-[#1a3c78]/[0.14] transition-all"
               style={{ color: C.textMuted }}
             >
               <X size={16} />
@@ -1899,8 +1899,8 @@ export function MediaLibraryPicker({ onSelect, onClose }: MediaPickerProps) {
               placeholder="Search images…"
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
-              className="w-full pl-8 pr-4 py-2 text-sm rounded-xl text-white focus:outline-none"
-              style={{ background: 'rgba(255,255,255,0.05)', border: `1px solid ${C.border}` }}
+              className="w-full pl-8 pr-4 py-2 text-sm rounded-xl text-[#0b1a33] focus:outline-none"
+              style={{ background: 'rgba(26,60,120,0.08)', border: `1px solid ${C.border}` }}
             />
           </div>
         </div>
@@ -1920,7 +1920,7 @@ export function MediaLibraryPicker({ onSelect, onClose }: MediaPickerProps) {
           ) : filtered.length === 0 ? (
             <div className="py-16 text-center">
               <FileImage size={32} className="mx-auto mb-3" style={{ color: C.textMuted }} />
-              <p className="text-white font-medium text-sm">No images found</p>
+              <p className="text-[#0b1a33] font-medium text-sm">No images found</p>
               <p className="text-xs mt-1" style={{ color: C.textMuted }}>
                 Upload an image to get started
               </p>
@@ -1946,7 +1946,7 @@ export function MediaLibraryPicker({ onSelect, onClose }: MediaPickerProps) {
                 >
                   <div
                     className="aspect-square relative overflow-hidden"
-                    style={{ background: 'rgba(255,255,255,0.04)' }}
+                    style={{ background: 'rgba(26,60,120,0.064)' }}
                   >
                     <img
                       src={getPublicUrl(item)}
@@ -1956,11 +1956,11 @@ export function MediaLibraryPicker({ onSelect, onClose }: MediaPickerProps) {
                     />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-200 flex items-center justify-center">
                       <div className="opacity-0 group-hover:opacity-100 transition-all">
-                        <Check size={20} className="text-white drop-shadow-lg" />
+                        <Check size={20} className="text-[#0b1a33] drop-shadow-lg" />
                       </div>
                     </div>
                   </div>
-                  <div className="px-2 py-1.5" style={{ background: '#13151C' }}>
+                  <div className="px-2 py-1.5" style={{ background: '#f5f8fc' }}>
                     <p className="text-[0.6rem] truncate" style={{ color: C.textMuted }}>
                       {item.title || item.file_name}
                     </p>

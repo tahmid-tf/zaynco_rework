@@ -123,6 +123,14 @@
       #root {
         height: 100%;
       }
+      html.zayn-admin-boot,
+      html.zayn-admin-boot body {
+        background: #f5f8fc;
+      }
+      html.zayn-admin-boot-login,
+      html.zayn-admin-boot-login body {
+        background: #0b1a33;
+      }
     </style>
     <style>
       /* Splash screen: shown on each full page load (script in <body>) and on route changes
@@ -345,6 +353,14 @@
         }
         var root = document.documentElement;
         root.classList.remove('light', 'dark');
+        // The admin panel is always light (login on navy); paint its background before the
+        // app loads so a dark-mode preference never flashes black.
+        var adminPath = window.location.pathname.match(/^\/(bossman|admin)(\/login)?(\/|$)/);
+        if (adminPath) {
+          var onLogin = adminPath[2] || !localStorage.getItem('bossman_token');
+          root.classList.add('light', onLogin ? 'zayn-admin-boot-login' : 'zayn-admin-boot');
+          return;
+        }
         if (saved === 'system') {
           var isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
           root.classList.add(isDark ? 'dark' : 'light');

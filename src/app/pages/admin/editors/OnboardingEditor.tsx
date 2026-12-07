@@ -17,9 +17,9 @@ export function OnboardingEditor({
       <div
         className="px-4 py-3 rounded-xl text-xs"
         style={{
-          background: 'rgba(39,118,234,0.06)',
-          border: '1px solid rgba(39,118,234,0.2)',
-          color: '#8B97B0',
+          background: 'rgba(26,86,192,0.06)',
+          border: '1px solid rgba(26,86,192,0.2)',
+          color: '#4b5a71',
         }}
       >
         ℹ️ This page is a multi-step project-brief wizard. Only the hero text is editable here; the

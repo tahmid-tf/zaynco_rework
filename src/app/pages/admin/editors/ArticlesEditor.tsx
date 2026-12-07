@@ -44,7 +44,7 @@ export function ArticlesEditor({
               authorRole: '',
               authorImg: '',
               image: '',
-              accent: '#2776ea',
+              accent: '#1a56c0',
             })}
             fields={[
               { key: 'id', label: 'ID', placeholder: 'laravel-vs-node' },

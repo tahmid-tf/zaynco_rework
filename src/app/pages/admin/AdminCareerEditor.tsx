@@ -29,7 +29,7 @@ const EMPTY = {
   summary: '',
   responsibilities_json: [] as string[],
   requirements_json: [] as string[],
-  accent: '#2776ea',
+  accent: '#1a56c0',
   order_index: 0,
   is_active: true,
 };
@@ -102,7 +102,7 @@ export function AdminCareerEditor() {
         icon={Users}
         title={isNew ? 'New Job' : `Edit: ${j.title}`}
         subtitle={isNew ? 'Create a new job posting' : `/${j.slug} · ${j.department}`}
-        accent="#10B981"
+        accent="#047857"
         actions={
           <div className="flex items-center gap-2">
             <GhostBtn icon={ArrowLeft} onClick={() => navigate('/bossman/career')}>
@@ -134,9 +134,9 @@ export function AdminCareerEditor() {
             style={
               activeTab === tab.id
                 ? {
-                    background: 'linear-gradient(135deg, #2776ea, #00317a)',
+                    background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
                     color: 'white',
-                    boxShadow: '0 0 16px rgba(39,118,234,0.3)',
+                    boxShadow: '0 0 16px rgba(26,86,192,0.3)',
                   }
                 : { color: C.textMuted }
             }

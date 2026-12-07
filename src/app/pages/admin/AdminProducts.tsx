@@ -64,7 +64,7 @@ export function AdminProducts() {
       title: 'New Package',
       description: '',
       price: 0,
-      accent: '#00E8FF',
+      accent: '#2376ed',
       features_json: '[\n  "Feature 1",\n  "Feature 2"\n]',
       is_active: 1,
     });
@@ -95,7 +95,7 @@ export function AdminProducts() {
       await showAlert(
         'Save Error',
         'An error occurred while saving the package details.',
-        '#F43F5E',
+        '#be123c',
       );
     } finally {
       setSaving(false);
@@ -153,7 +153,7 @@ export function AdminProducts() {
               actions={
                 <button
                   onClick={() => setEditing(null)}
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[#8B97B0] hover:text-white hover:bg-white/[0.07] transition-all"
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[#4b5a71] hover:text-[#0b1a33] hover:bg-[#1a3c78]/[0.1] transition-all"
                 >
                   <X size={14} />
                 </button>
@@ -296,7 +296,7 @@ export function AdminProducts() {
                           {prod.title.charAt(0)}
                         </div>
                         <div>
-                          <p className="font-medium text-white">{prod.title}</p>
+                          <p className="font-medium text-[#0b1a33]">{prod.title}</p>
                           <p
                             className="text-xs truncate max-w-[180px]"
                             style={{ color: C.textMuted }}

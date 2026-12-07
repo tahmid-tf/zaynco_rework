@@ -169,8 +169,8 @@ export function RichText({ value, onChange, placeholder, compact }: RichTextProp
       <div
         className="flex flex-wrap items-center gap-0.5 px-2 py-1.5"
         style={{
-          borderBottom: '1px solid rgba(255,255,255,0.08)',
-          background: 'rgba(255,255,255,0.02)',
+          borderBottom: '1px solid rgba(26,60,120,0.128)',
+          background: 'rgba(26,60,120,0.032)',
         }}
       >
         {tools.map((t, i) => {
@@ -188,12 +188,12 @@ export function RichText({ value, onChange, placeholder, compact }: RichTextProp
               className="w-7 h-7 flex items-center justify-center rounded-md transition-all"
               style={{
                 color: t.active ? '#fff' : C.textMuted,
-                background: t.active ? 'rgba(39,118,234,0.2)' : 'transparent',
-                border: `1px solid ${t.active ? 'rgba(39,118,234,0.4)' : 'transparent'}`,
+                background: t.active ? 'rgba(26,86,192,0.2)' : 'transparent',
+                border: `1px solid ${t.active ? 'rgba(26,86,192,0.4)' : 'transparent'}`,
               }}
               onMouseEnter={(e) => {
                 if (!t.active)
-                  (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.06)';
+                  (e.currentTarget as HTMLElement).style.background = 'rgba(26,60,120,0.096)';
               }}
               onMouseLeave={(e) => {
                 if (!t.active) (e.currentTarget as HTMLElement).style.background = 'transparent';
