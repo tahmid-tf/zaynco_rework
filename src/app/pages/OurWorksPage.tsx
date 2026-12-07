@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, RefCallback } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import DOMPurify from 'dompurify';
@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   Building2,
   Check,
+  ChevronDown,
   ExternalLink,
   ImageIcon,
   Layers,
@@ -430,11 +431,17 @@ function GallerySkeleton() {
   );
 }
 
+// Twelve cards fill whole rows in the three-, two- and one-column grids.
+const WORKS_PAGE_SIZE = 12;
+
 export function OurWorksPage() {
   const { slug } = useParams<{ slug: string }>();
   const { hash } = useLocation();
   const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = useState('All');
+  const [visibleCount, setVisibleCount] = useState(WORKS_PAGE_SIZE);
+  const gridRef = useRef<HTMLUListElement>(null);
+  const focusIndexRef = useRef<number | null>(null);
   const [dbWorks, setDbWorks] = useState<CaseStudy[]>();
   const [backendCats, setBackendCats] = useState<WorkCategory[]>([]);
   const { page: pageData, heroReady } = useCmsPage<PageData>('works');
@@ -490,6 +497,16 @@ export function OurWorksPage() {
     }
   }, [hash, isLoading, slug]);
 
+  // After "Show more", move keyboard focus to the first newly shown card.
+  useEffect(() => {
+    const index = focusIndexRef.current;
+    if (index === null) return;
+    focusIndexRef.current = null;
+    gridRef.current?.children[index]
+      ?.querySelector<HTMLElement>('a')
+      ?.focus({ preventScroll: true });
+  }, [visibleCount]);
+
   useEffect(() => {
     if (!selectedStudy) return;
     const goBack = (event: KeyboardEvent) => {
@@ -517,6 +534,16 @@ export function OurWorksPage() {
     currentCategory === 'All'
       ? studies
       : studies.filter((study) => categoryName(study.category) === currentCategory);
+  const visible = filtered.slice(0, visibleCount);
+  const remaining = filtered.length - visible.length;
+  const changeCategory = (category: string) => {
+    setActiveCategory(category);
+    setVisibleCount(WORKS_PAGE_SIZE);
+  };
+  const showMore = () => {
+    focusIndexRef.current = visible.length;
+    setVisibleCount((count) => count + WORKS_PAGE_SIZE);
+  };
   const clientCount = new Set(studies.map((study) => study.client?.trim()).filter(Boolean)).size;
   const heroStats = [
     { value: studies.length, label: 'Case studies' },
@@ -640,7 +667,7 @@ export function OurWorksPage() {
                       pillId="works-filter-pill"
                       noun={['project', 'projects']}
                       value={currentCategory}
-                      onChange={setActiveCategory}
+                      onChange={changeCategory}
                       options={['All', ...categories].map((category) => ({
                         value: category,
                         count: categoryCounts.get(category) ?? 0,
@@ -654,8 +681,8 @@ export function OurWorksPage() {
                   </div>
 
                   {/* Keyed by filter so the new set of cards plays its entrance. */}
-                  <ul key={currentCategory} className="works-grid" role="list">
-                    {filtered.map((study) => (
+                  <ul key={currentCategory} ref={gridRef} className="works-grid" role="list">
+                    {visible.map((study) => (
                       <StudyCard
                         key={study.id}
                         study={study}
@@ -664,6 +691,27 @@ export function OurWorksPage() {
                       />
                     ))}
                   </ul>
+
+                  {filtered.length > WORKS_PAGE_SIZE && (
+                    <div className="works-more">
+                      <p className="works-more-progress">
+                        Showing {visible.length} of {filtered.length} projects
+                        <span className="works-more-track" aria-hidden="true">
+                          <span style={{ width: `${(visible.length / filtered.length) * 100}%` }} />
+                        </span>
+                      </p>
+                      {remaining > 0 && (
+                        <button
+                          type="button"
+                          className="home-button works-more-button"
+                          onClick={showMore}
+                        >
+                          Show {Math.min(remaining, WORKS_PAGE_SIZE)} more
+                          <ChevronDown size={16} aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </>
               )}
             </div>
