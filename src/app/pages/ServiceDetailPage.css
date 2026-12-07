@@ -254,22 +254,6 @@
   overflow-wrap: anywhere;
 }
 
-/* The contact card leads the sidebar with the logo sweep along its top. */
-.detail-sidebar > .detail-side-card:first-child {
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(80% 90% at 100% 0%, rgb(35 118 237 / 0.08), transparent 70%), var(--home-card);
-}
-
-.detail-sidebar > .detail-side-card:first-child::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: var(--home-gradient);
-}
-
 .zayn-service-detail .detail-side-card h2 {
   margin-bottom: 12px;
   font-size: clamp(1.25rem, 2.05vw, 1.65rem);
@@ -527,5 +511,139 @@
 
   .detail-related-card:hover {
     translate: 0 -4px;
+  }
+}
+
+/* ── What to expect ────────────────────────────────────────────────────────── */
+
+/* A label panel on the left and numbered commitments on the right. Each commitment leads with
+   its number, a short rule that draws out on hover, and a filled check. */
+.zayn-service-detail .detail-outcomes {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.3fr) minmax(0, 1fr);
+  box-shadow: 0 18px 40px -30px rgb(11 26 51 / 0.35);
+}
+
+.zayn-service-detail .detail-outcomes::before {
+  content: none;
+}
+
+.zayn-service-detail .detail-outcomes-heading {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  padding: clamp(20px, 2.4vw, 30px);
+  border-bottom: 0;
+  border-inline-end: 1px solid var(--home-line);
+  background: var(--home-card);
+  font-size: clamp(1.15rem, 1.5vw, 1.3rem);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+}
+
+.zayn-service-detail .detail-outcomes-heading .home-icon-tile {
+  --home-icon-stroke: currentColor;
+  width: 46px;
+  height: 46px;
+  border-color: transparent;
+  background: var(--home-button-fill, var(--home-blue));
+  box-shadow: 0 12px 22px -12px rgb(10 63 143 / 0.7);
+  color: #fff;
+}
+
+.zayn-service-detail .detail-outcomes ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+
+.zayn-service-detail .detail-outcomes li {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: clamp(18px, 2.2vw, 28px);
+  transition: background-color 220ms ease;
+}
+
+.detail-outcome-top {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+}
+
+.detail-outcome-index {
+  color: var(--home-accent-text);
+  font-family: var(--home-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+}
+
+.detail-outcome-rule {
+  position: relative;
+  height: 1px;
+  flex: 1;
+  overflow: hidden;
+  background: var(--home-line);
+}
+
+.detail-outcome-rule::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--home-gradient);
+  transform: scaleX(0.28);
+  transform-origin: left;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zayn-service-detail .detail-outcomes .detail-check {
+  width: 24px;
+  height: 24px;
+  margin-top: 0;
+  flex-shrink: 0;
+  background: var(--home-button-fill, var(--home-blue));
+  box-shadow: 0 8px 16px -8px rgb(10 63 143 / 0.6);
+  color: #fff;
+}
+
+.detail-outcome-text {
+  color: var(--home-text);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+
+.zayn-service-detail .detail-outcomes li:hover {
+  background: linear-gradient(180deg, var(--home-paper-alt), var(--home-card));
+}
+
+.zayn-service-detail .detail-outcomes li:hover .detail-outcome-rule::after {
+  transform: scaleX(1);
+}
+
+@media (max-width: 900px) {
+  .zayn-service-detail .detail-outcomes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zayn-service-detail .detail-outcomes-heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 14px clamp(16px, 2.4vw, 26px);
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--home-line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-outcome-rule::after,
+  .zayn-service-detail .detail-outcomes li {
+    transition: none;
   }
 }

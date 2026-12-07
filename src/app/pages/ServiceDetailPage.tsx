@@ -307,10 +307,16 @@ function ServiceDetail({ slug }: { slug: string }) {
             <ul aria-labelledby="detail-outcomes-title" role="list">
               {outcomes.map((outcome, index) => (
                 <li key={index} style={stagger(index)}>
-                  <span className="detail-check" aria-hidden="true">
-                    <Check size={14} />
+                  <span className="detail-outcome-top" aria-hidden="true">
+                    <span className="detail-outcome-index">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span className="detail-outcome-rule" />
+                    <span className="detail-check">
+                      <Check size={13} strokeWidth={2.5} />
+                    </span>
                   </span>
-                  <span>{outcome}</span>
+                  <span className="detail-outcome-text">{outcome}</span>
                 </li>
               ))}
             </ul>
