@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Lock, Mail, ArrowRight, Eye, EyeOff, Zap } from 'lucide-react';
+import { Lock, Mail, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import logoWhite from '../../../assets/zaynco-llc-logo-white.png';
 import { LoginBackdrop } from './LoginBackdrop';
 
 export function AdminLogin() {
@@ -99,20 +100,8 @@ export function AdminLogin() {
       <div className="relative w-full max-w-sm">
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div
-            className="w-14 h-14 rounded-2xl flex items-center justify-center mb-4 shadow-lg"
-            style={{
-              background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
-              boxShadow: '0 0 40px rgba(26,86,192,0.35)',
-            }}
-          >
-            <Zap size={26} className="text-[#0b1a33]" />
-          </div>
-          <h1
-            className="text-2xl font-bold text-white mb-1"
-            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-          >
-            Bossman CMS
+          <h1 className="mb-3">
+            <img src={logoWhite} alt="Zaynco" className="h-10 w-auto" />
           </h1>
           <p className="text-sm" style={{ color: 'rgba(226,235,250,0.74)' }}>
             Sign in to your admin panel
