@@ -609,7 +609,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="home-section home-surface-alt" aria-labelledby="about-offices-title">
+      <section className="home-section about-offices-band" aria-labelledby="about-offices-title">
         <div className="home-wrap about-offices">
           <div ref={entranceRef}>
             <AboutHeading

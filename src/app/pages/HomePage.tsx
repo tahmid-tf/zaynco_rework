@@ -1679,7 +1679,7 @@ export function HomePage() {
 
       <section
         id="process"
-        className="home-section home-surface-alt"
+        className="home-section"
         aria-labelledby="home-process-title"
       >
         <div className="home-wrap">

@@ -619,3 +619,196 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Case-study catalogue on the navy palette shared with Global Footprint and Our Story:
+   a dark filter track with a white selected pill and frosted glass project cards. */
+.works-gallery.home-section {
+  position: relative;
+  isolation: isolate;
+  border-top: 0;
+  background:
+    radial-gradient(60% 520px at 50% 0%, rgb(35 118 237 / 0.3), transparent 70%),
+    radial-gradient(45% 640px at 0% 100%, rgb(26 86 192 / 0.28), transparent 70%),
+    radial-gradient(45% 640px at 100% 100%, rgb(35 118 237 / 0.2), transparent 70%),
+    linear-gradient(170deg, #0b1a33 0%, #10284f 60%, #163a72 100%);
+  color: #fff;
+  /* A strip of page white keeps the band apart from the navy footer. */
+  margin-bottom: clamp(40px, 5vw, 72px);
+}
+
+.works-gallery .segmented-filter {
+  border-color: rgb(156 188 242 / 0.18);
+  background: linear-gradient(180deg, rgb(14 30 60 / 0.78), rgb(9 21 44 / 0.78));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 18px 40px -26px rgb(2 8 20 / 0.7);
+  backdrop-filter: blur(6px);
+}
+
+.works-gallery .segmented-filter button {
+  color: rgb(226 235 250 / 0.78);
+}
+
+.works-gallery .segmented-filter button:hover {
+  color: #fff;
+}
+
+.works-gallery .segmented-filter button[aria-pressed='true'] {
+  color: var(--home-text);
+}
+
+.works-gallery .segmented-filter button:focus-visible {
+  outline-color: #9cbcf2;
+}
+
+.works-gallery .segmented-filter button[aria-pressed='true']:focus-visible {
+  outline-color: var(--home-blue);
+}
+
+.works-gallery .segmented-filter-pill {
+  background: #fff;
+  box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.6);
+}
+
+.works-gallery .segmented-filter-count {
+  background: rgb(255 255 255 / 0.1);
+  color: #cfe0fb;
+}
+
+.works-gallery .segmented-filter button[aria-pressed='true'] .segmented-filter-count {
+  background: var(--home-tint);
+  color: var(--home-accent-text);
+}
+
+.works-gallery .works-count {
+  color: rgb(226 235 250 / 0.7);
+}
+
+.works-gallery .works-card {
+  border: 1px solid rgb(255 255 255 / 0.09);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 24px 48px -32px rgb(2 8 20 / 0.8);
+  color: #fff;
+  transition:
+    border-color 240ms ease,
+    background-color 240ms ease,
+    box-shadow 300ms ease,
+    translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.works-gallery .works-card:is(:hover, :focus-visible) {
+  border-color: rgb(156 188 242 / 0.35);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.04));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 30px 60px -30px rgb(2 8 20 / 0.9),
+    0 0 0 1px rgb(156 188 242 / 0.08);
+}
+
+.works-gallery .works-card::before {
+  background: linear-gradient(90deg, #4f8ff7, #cfe0fb);
+}
+
+.works-gallery .works-card:focus-visible {
+  outline-color: #9cbcf2;
+}
+
+.works-gallery .works-card-media {
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.works-gallery .works-image {
+  background: rgb(9 21 44 / 0.6);
+  color: rgb(226 235 250 / 0.5);
+}
+
+/* A soft navy fade at the foot of the image settles it into the glass body. */
+.works-gallery .works-image::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 38%;
+  background: linear-gradient(180deg, transparent, rgb(11 26 51 / 0.45));
+  pointer-events: none;
+}
+
+.works-gallery .works-card-category {
+  z-index: 1;
+  border-color: rgb(255 255 255 / 0.18);
+  background: rgb(11 26 51 / 0.62);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.5);
+}
+
+.works-gallery .works-card-client {
+  color: #9cbcf2;
+}
+
+.works-gallery .works-card-client svg {
+  color: #9cbcf2;
+}
+
+.works-gallery .works-card h2 {
+  color: #fff;
+}
+
+.works-gallery .works-card:is(:hover, :focus-visible) h2 {
+  color: #cfe0fb;
+}
+
+.works-gallery .works-summary {
+  color: rgb(226 235 250 / 0.74);
+}
+
+.works-gallery .works-card-tags li {
+  border-color: rgb(156 188 242 / 0.25);
+  border-radius: 999px;
+  background: rgb(156 188 242 / 0.12);
+  color: #cfe0fb;
+  font-weight: 500;
+}
+
+.works-gallery .works-card-action {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  color: #fff;
+}
+
+/* Room between the copy and the divider above the action row. */
+.works-gallery .works-card-content > :nth-last-child(2) {
+  margin-bottom: 20px;
+}
+
+.works-gallery .works-card-arrow {
+  border-color: rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+  color: #cfe0fb;
+  --home-icon-stroke: currentColor;
+}
+
+.works-gallery .works-card:is(:hover, :focus-visible) .works-card-arrow {
+  border-color: transparent;
+  background: var(--home-button-fill, var(--home-blue));
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgb(35 118 237 / 0.7);
+}
+
+/* Loading placeholders on the navy band. */
+.works-gallery .works-card-skeleton {
+  border-color: rgb(255 255 255 / 0.09);
+  background: rgb(255 255 255 / 0.05);
+}
+
+.works-gallery .works-card-skeleton .works-image,
+.works-gallery .works-card-skeleton span {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.works-gallery .works-skeleton-bar {
+  border-color: rgb(156 188 242 / 0.18);
+  background: rgb(255 255 255 / 0.06);
+}
