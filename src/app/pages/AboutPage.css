@@ -962,3 +962,64 @@
     translate: 0 -4px;
   }
 }
+
+/* ── Our Story: the navy band palette (as Global Footprint) ────────────────── */
+.zayn-light-layout .about-story {
+  background:
+    radial-gradient(55% 80% at 50% 0%, rgb(35 118 237 / 0.32), transparent 70%),
+    radial-gradient(40% 60% at 0% 100%, rgb(26 86 192 / 0.3), transparent 70%),
+    radial-gradient(40% 60% at 100% 100%, rgb(35 118 237 / 0.22), transparent 70%),
+    linear-gradient(170deg, #0b1a33 0%, #10284f 60%, #163a72 100%);
+  color: #fff;
+}
+
+.zayn-light-layout .about-story .home-kicker {
+  color: #9cbcf2;
+}
+
+.zayn-light-layout .about-story .home-kicker::before {
+  background: linear-gradient(90deg, rgb(156 188 242 / 0.35), #9cbcf2);
+}
+
+.zayn-light-layout .about-story .home-kicker::after {
+  background: linear-gradient(90deg, #9cbcf2, rgb(156 188 242 / 0.35));
+}
+
+.zayn-light-layout .about-story :is(h2, h3) {
+  color: #fff;
+}
+
+.zayn-light-layout .about-story .about-copy {
+  color: rgb(226 235 250 / 0.74);
+}
+
+.zayn-light-layout .about-story .about-story-phase {
+  color: #9cbcf2;
+}
+
+/* The track brightens to read on navy; each node's ring matches the band behind it. */
+.zayn-light-layout .about-story .about-story-track::before {
+  background: linear-gradient(90deg, #4f8ff7, #cfe0fb);
+}
+
+.zayn-light-layout .about-story .about-story-track[data-layout='column']::before {
+  background: linear-gradient(180deg, #4f8ff7, #cfe0fb);
+}
+
+.zayn-light-layout .about-story .about-story-node {
+  outline-color: #10284f;
+  box-shadow: 0 10px 24px -10px rgb(35 118 237 / 0.8);
+}
+
+/* Metrics sit on a white card, like the other cards on navy bands. */
+.zayn-light-layout .about-story .about-story-metrics {
+  border-color: rgb(255 255 255 / 0.7);
+  box-shadow: 0 10px 24px rgb(4 12 28 / 0.28);
+}
+
+@media (max-width: 767px) {
+  /* The track runs down the left on phones, so its light sweep runs top to bottom. */
+  .zayn-light-layout .about-story .about-story-track[data-layout]::before {
+    background: linear-gradient(180deg, #4f8ff7, #cfe0fb);
+  }
+}
