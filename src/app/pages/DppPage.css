@@ -435,14 +435,10 @@
   outline-offset: 4px;
 }
 
-/* PSQR's logo has a white wordmark, so it sits on a small dark badge. */
 .dpp-hero-logo {
   width: auto;
-  height: clamp(46px, 4.2vw, 56px);
-  margin-top: 6px;
-  padding: 4px 10px;
-  border-radius: var(--home-radius);
-  background: var(--saga-ink);
+  height: clamp(30px, 2.8vw, 38px);
+  margin-top: 8px;
 }
 
 /* Demo passport dialog: Saga's live passport inside a phone frame. */

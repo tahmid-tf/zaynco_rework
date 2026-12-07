@@ -33,7 +33,7 @@ import stepGenerateImg from '../../assets/dpp/saga-step-generate.webp';
 import stepDeliverImg from '../../assets/dpp/saga-step-deliver.webp';
 import dataSchemaImg from '../../assets/dpp/saga-data-schema.webp';
 import auditLogsImg from '../../assets/dpp/saga-audit-logs.webp';
-import psqrLogo from '../../assets/dpp/psqr-logo.png';
+import psqrLogo from '../../assets/dpp/psqr-logo.svg';
 import './DppPage.css';
 
 /*
@@ -729,7 +729,7 @@ export function DppPage() {
           <div className="dpp-hero-media">
             <HeroVisual />
             <DemoPassport />
-            <img src={psqrLogo} alt="PSQR" width={392} height={140} className="dpp-hero-logo" />
+            <img src={psqrLogo} alt="PSQR" width={112} height={40} className="dpp-hero-logo" />
           </div>
         </div>
       </header>
