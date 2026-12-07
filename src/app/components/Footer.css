@@ -281,9 +281,26 @@
   transform: scaleX(1);
 }
 
+/* One frosted panel holds every credential: memberships as rows, then the ISO seals. */
+.site-footer__credential-card {
+  padding: 14px;
+  border-radius: var(--home-radius, 8px);
+  background: var(--footer-glass);
+  transition: background-color 180ms ease;
+}
+
+.site-footer__credential-card:hover {
+  background: var(--footer-glass-hover);
+}
+
 .site-footer__seals {
   display: grid;
-  gap: 10px;
+}
+
+.site-footer__seals li + li {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--footer-line);
 }
 
 .site-footer__seals li {
@@ -291,10 +308,6 @@
   grid-template-columns: 104px minmax(0, 1fr);
   align-items: center;
   gap: 14px;
-  padding: 8px;
-  border: 1px solid var(--footer-line);
-  border-radius: var(--home-radius, 8px);
-  background: var(--footer-glass);
 }
 
 /* The seals are full-colour artwork on white, so each sits on its own light tile. */
@@ -333,6 +346,90 @@
   color: var(--footer-soft);
   font-size: 0.78rem;
   line-height: 1.45;
+}
+
+/* ISO certifications: three matching seals under the credential cards. */
+.site-footer__iso {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--footer-line);
+}
+
+.site-footer__iso li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  text-align: center;
+  transition: transform 200ms ease;
+}
+
+.site-footer__iso li:hover {
+  transform: translateY(-2px);
+}
+
+.site-footer__iso-seal {
+  width: 58px;
+  height: 58px;
+  overflow: visible;
+}
+
+.site-footer__iso-ring {
+  fill: #fff;
+  stroke: #9cbcf2;
+  stroke-width: 2;
+}
+
+.site-footer__iso-inner {
+  fill: none;
+  stroke: #1a56c0;
+  stroke-dasharray: 2 2.4;
+  stroke-width: 1;
+}
+
+.site-footer__iso-seal text {
+  font-family: var(--footer-display, var(--home-display));
+}
+
+.site-footer__iso-iso {
+  fill: #1a56c0;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.site-footer__iso-code {
+  fill: #0b1a33;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.site-footer__iso-year {
+  fill: #4b5a71;
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.site-footer__iso-label {
+  color: var(--footer-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer__iso li {
+    transition: none;
+  }
+
+  .site-footer__iso li:hover {
+    transform: none;
+  }
 }
 
 /* ── Bottom bar ────────────────────────────────────────────────────────────── */
@@ -519,19 +616,6 @@
 .site-footer__office-list li:hover .site-footer__pin {
   border-color: transparent;
   background: var(--footer-button);
-}
-
-.site-footer__seals li {
-  transition:
-    border-color 180ms ease,
-    background-color 180ms ease,
-    transform 200ms ease;
-}
-
-.site-footer__seals li:hover {
-  border-color: var(--footer-hover-line);
-  background: var(--footer-glass-hover);
-  transform: translateY(-2px);
 }
 
 @media (prefers-reduced-motion: no-preference) {

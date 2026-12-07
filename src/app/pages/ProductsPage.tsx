@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ElementType, RefCallback } from 'react';
 import { Link } from 'react-router';
 import * as Accordion from '@radix-ui/react-accordion';
@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
+  X,
   Zap,
 } from 'lucide-react';
 import { PRODUCTS } from '../_shared';
@@ -215,26 +216,82 @@ function PackageCard({
 }) {
   const custom = product.priceFrom === CUSTOM_PRICE;
   const titleId = 'package-' + product.id;
-  const preview = open ? product.features : product.features.slice(0, FEATURE_PREVIEW_COUNT);
+  const preview = product.features.slice(0, FEATURE_PREVIEW_COUNT);
+  const cardRef = useRef<HTMLElement | null>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const toggleHandler = useRef(onToggle);
+  toggleHandler.current = onToggle;
+  // Keep the panel mounted while it plays its closing animation.
+  const [panelMounted, setPanelMounted] = useState(open);
+  if (open && !panelMounted) setPanelMounted(true);
+  const closing = panelMounted && !open;
+
+  useEffect(() => {
+    if (!closing) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Fallback in case animationend never fires.
+    const timer = window.setTimeout(() => setPanelMounted(false), reduce ? 0 : 420);
+    return () => window.clearTimeout(timer);
+  }, [closing]);
   const contact = CONTACT_PACKAGES.has(product.id);
   const actionLabel = contact ? 'Contact Us' : 'Get Started';
   const actionContent = (
     <>
-      {actionLabel}
-      <span className="products-action-fill" aria-hidden="true">
-        {actionLabel}
-      </span>
-      <span className="products-action-icon" aria-hidden="true">
-        <MoveRight size={17} />
-      </span>
+      <span>{actionLabel}</span>
     </>
   );
 
   const Icon = product.icon || Package;
 
+  // The full feature list opens in a panel over the card body, so the card (and its row) keeps
+  // its size. Escape or a click outside the card closes it; focus moves in and back out.
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus({ preventScroll: true });
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      toggleHandler.current();
+      toggleRef.current?.focus({ preventScroll: true });
+    }
+    function onPointer(event: PointerEvent) {
+      if (cardRef.current && !cardRef.current.contains(event.target as Node))
+        toggleHandler.current();
+    }
+
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [open]);
+
+  function closePanel() {
+    onToggle();
+    toggleRef.current?.focus({ preventScroll: true });
+  }
+
+  const action = contact ? (
+    <a
+      className="products-card-action"
+      href={'mailto:hello@zaynco.com?subject=' + encodeURIComponent('Enquiry: ' + product.name)}
+    >
+      {actionContent}
+    </a>
+  ) : (
+    <Link className="products-card-action" to="/brief">
+      {actionContent}
+    </Link>
+  );
+
   return (
     <article
-      ref={entranceRef}
+      ref={(element) => {
+        cardRef.current = element;
+        entranceRef(element);
+      }}
       className={'products-card' + (custom ? ' products-card-quote' : '')}
       data-package={product.id}
       data-featured={product.badge ? '' : undefined}
@@ -267,41 +324,40 @@ function PackageCard({
         </div>
       </div>
 
+      {/* Body rows (copy, features, meta, action) line up across a grid row via subgrid. */}
       <div className="products-card-body">
         <p className="products-copy">{product.description}</p>
-        {product.features.length > 0 && (
-          <>
-            <p className="products-card-label">What's included</p>
-            <ul className="products-checklist" id={titleId + '-features'} role="list">
-              {preview.map((feature, index) => (
-                <li
-                  key={index}
-                  className={index >= FEATURE_PREVIEW_COUNT ? 'products-extra-feature' : undefined}
-                  style={stagger(
-                    index - (index >= FEATURE_PREVIEW_COUNT ? FEATURE_PREVIEW_COUNT : 0),
-                  )}
-                >
-                  <span className="products-check">
-                    <Check size={12} aria-hidden="true" />
-                  </span>
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {product.features.length > FEATURE_PREVIEW_COUNT && (
-          <button
-            type="button"
-            className="home-text-link products-feature-toggle"
-            aria-controls={titleId + '-features'}
-            aria-expanded={open}
-            onClick={onToggle}
-          >
-            {open ? 'Show less' : 'Show all ' + product.features.length + ' features'}{' '}
-            <ChevronDown size={15} aria-hidden="true" />
-          </button>
-        )}
+        <div className="products-card-features">
+          {product.features.length > 0 && (
+            <>
+              <p className="products-card-label">What's included</p>
+              <ul className="products-checklist" role="list">
+                {preview.map((feature, index) => (
+                  <li key={index} style={stagger(index)}>
+                    <span className="products-check">
+                      <Check size={12} aria-hidden="true" />
+                    </span>
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {product.features.length > FEATURE_PREVIEW_COUNT && (
+            <button
+              ref={toggleRef}
+              type="button"
+              className="home-text-link products-feature-toggle"
+              aria-controls={titleId + '-features'}
+              aria-expanded={open}
+              aria-haspopup="dialog"
+              onClick={onToggle}
+            >
+              Show all {product.features.length} features{' '}
+              <ChevronDown size={15} aria-hidden="true" />
+            </button>
+          )}
+        </div>
         <div className="products-package-meta">
           <p className="products-delivery">
             <Clock size={15} aria-hidden="true" />
@@ -315,22 +371,49 @@ function PackageCard({
             ))}
           </ul>
         </div>
-        <div className="products-card-footer">
-          {contact ? (
-            <a
-              className="products-card-action"
-              href={
-                'mailto:hello@zaynco.com?subject=' + encodeURIComponent('Enquiry: ' + product.name)
-              }
-            >
-              {actionContent}
-            </a>
-          ) : (
-            <Link className="products-card-action" to="/brief">
-              {actionContent}
-            </Link>
-          )}
-        </div>
+        <div className="products-card-footer">{action}</div>
+
+        {panelMounted && (
+          <div
+            className="products-features-panel"
+            data-closing={closing ? '' : undefined}
+            inert={closing || undefined}
+            onAnimationEnd={(event) => {
+              if (closing && event.target === event.currentTarget) setPanelMounted(false);
+            }}
+            id={titleId + '-features'}
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby={titleId + '-features-title'}
+          >
+            <div className="products-features-panel-head">
+              <p id={titleId + '-features-title'} className="products-card-label">
+                What's included
+              </p>
+              <span className="products-features-count">{product.features.length} features</span>
+              <button
+                ref={closeRef}
+                type="button"
+                className="products-features-close"
+                aria-label={'Close ' + product.name + ' features'}
+                onClick={closePanel}
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <ul className="products-checklist products-features-panel-list" role="list">
+              {product.features.map((feature, index) => (
+                <li key={index} style={stagger(index)}>
+                  <span className="products-check">
+                    <Check size={12} aria-hidden="true" />
+                  </span>
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="products-features-panel-foot">{action}</div>
+          </div>
+        )}
       </div>
     </article>
   );

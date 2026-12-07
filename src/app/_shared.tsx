@@ -932,7 +932,15 @@ export function ThemeToggle({ style }: { style?: React.CSSProperties }) {
   );
 }
 
-function XIcon({ size = 14, className = '', style = {} }: { size?: number; className?: string; style?: React.CSSProperties }) {
+function XIcon({
+  size = 14,
+  className = '',
+  style = {},
+}: {
+  size?: number;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   return (
     <svg
       width={size}
@@ -1048,7 +1056,19 @@ export function Navbar() {
   const location = useLocation();
   const path = location.pathname.replace(/\/+$/, '') || '/';
   const isHome = path === '/' || path === '/home';
-  const usesLightDesign = isHome || path === '/about' || path === '/profile' || path === '/products' || path === '/brief' || path === '/contact' || path === '/career' || path === '/privacy' || path === '/terms' || /^\/articles(?:\/|$)/.test(path) || /^\/services(?:\/|$)/.test(path) || /^\/works(?:\/|$)/.test(path);
+  const usesLightDesign =
+    isHome ||
+    path === '/about' ||
+    path === '/profile' ||
+    path === '/products' ||
+    path === '/brief' ||
+    path === '/contact' ||
+    path === '/career' ||
+    path === '/privacy' ||
+    path === '/terms' ||
+    /^\/articles(?:\/|$)/.test(path) ||
+    /^\/services(?:\/|$)/.test(path) ||
+    /^\/works(?:\/|$)/.test(path);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -1478,6 +1498,32 @@ interface FooterNavigationItem {
   order_index?: number;
 }
 
+const ISO_CERTIFICATIONS = [
+  { code: '9001', year: '2015', label: 'Quality' },
+  { code: '14001', year: '2015', label: 'Environment' },
+  { code: '27001', year: '2022', label: 'Info Security' },
+] as const;
+
+/* A drawn certification seal (ring, "ISO", standard number and year), used until the
+   certification body's official marks are supplied. */
+function IsoSeal({ code, year }: { code: string; year: string }) {
+  return (
+    <svg className="site-footer__iso-seal" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="30" className="site-footer__iso-ring" />
+      <circle cx="32" cy="32" r="25" className="site-footer__iso-inner" />
+      <text x="32" y="25" textAnchor="middle" className="site-footer__iso-iso">
+        ISO
+      </text>
+      <text x="32" y="38" textAnchor="middle" className="site-footer__iso-code">
+        {code}
+      </text>
+      <text x="32" y="48" textAnchor="middle" className="site-footer__iso-year">
+        {year}
+      </text>
+    </svg>
+  );
+}
+
 function FooterLinks({ title, links }: { title: string; links: FooterLink[] }) {
   return (
     <nav aria-label={'Footer ' + title.toLowerCase()}>
@@ -1661,42 +1707,52 @@ export function Footer() {
 
           <div className="site-footer__credentials">
             <h2 className="site-footer__heading">Credentials</h2>
-            <ul className="site-footer__seals">
-              <li>
-                <span className="site-footer__seal-logo">
-                  <img
-                    src="/img/basis-member-logo.png"
-                    alt="BASIS member"
-                    width="170"
-                    height="57"
-                    loading="lazy"
-                    decoding="async"
-                    className="zs-certificates"
-                  />
-                </span>
-                <span className="site-footer__seal-text">
-                  <strong>BASIS Member</strong>
-                  <span>Bangladesh Association of Software &amp; Information Services</span>
-                </span>
-              </li>
-              <li>
-                <span className="site-footer__seal-logo">
-                  <img
-                    src="/img/duns-registered-seal.png"
-                    alt="Dun & Bradstreet D-U-N-S Registered"
-                    width="113"
-                    height="132"
-                    loading="lazy"
-                    decoding="async"
-                    className="zs-certificates"
-                  />
-                </span>
-                <span className="site-footer__seal-text">
-                  <strong>D-U-N-S® Registered</strong>
-                  <span>Dun &amp; Bradstreet · 66-731-2434</span>
-                </span>
-              </li>
-            </ul>
+            <div className="site-footer__credential-card">
+              <ul className="site-footer__seals">
+                <li>
+                  <span className="site-footer__seal-logo">
+                    <img
+                      src="/img/basis-member-logo.png"
+                      alt="BASIS member"
+                      width="170"
+                      height="57"
+                      loading="lazy"
+                      decoding="async"
+                      className="zs-certificates"
+                    />
+                  </span>
+                  <span className="site-footer__seal-text">
+                    <strong>BASIS Member</strong>
+                    <span>Bangladesh Association of Software &amp; Information Services</span>
+                  </span>
+                </li>
+                <li>
+                  <span className="site-footer__seal-logo">
+                    <img
+                      src="/img/duns-registered-seal.png"
+                      alt="Dun & Bradstreet D-U-N-S Registered"
+                      width="113"
+                      height="132"
+                      loading="lazy"
+                      decoding="async"
+                      className="zs-certificates"
+                    />
+                  </span>
+                  <span className="site-footer__seal-text">
+                    <strong>D-U-N-S® Registered</strong>
+                    <span>Dun &amp; Bradstreet · 66-731-2434</span>
+                  </span>
+                </li>
+              </ul>
+              <ul className="site-footer__iso" aria-label="ISO certifications">
+                {ISO_CERTIFICATIONS.map((cert) => (
+                  <li key={cert.code} title={`ISO ${cert.code}:${cert.year} · ${cert.label}`}>
+                    <IsoSeal code={cert.code} year={cert.year} />
+                    <span className="site-footer__iso-label">{cert.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -1861,7 +1917,10 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
                 boxShadow: '0 6px 18px rgba(37, 211, 102, 0.35)',
               }}
             >
-              <MessageCircle className="w-[18px] h-[18px] md:w-[20px] md:h-[20px] text-white" aria-hidden="true" />
+              <MessageCircle
+                className="w-[18px] h-[18px] md:w-[20px] md:h-[20px] text-white"
+                aria-hidden="true"
+              />
               {/* Tooltip Label */}
               <span
                 className={`absolute ${
@@ -1890,7 +1949,10 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
                 boxShadow: '0 6px 18px rgba(0, 132, 255, 0.35)',
               }}
             >
-              <Send className="w-[16px] h-[16px] md:w-[18px] md:h-[18px] text-white" aria-hidden="true" />
+              <Send
+                className="w-[16px] h-[16px] md:w-[18px] md:h-[18px] text-white"
+                aria-hidden="true"
+              />
               {/* Tooltip Label */}
               <span
                 className={`absolute ${
@@ -1929,7 +1991,10 @@ export function ChatWidget({ settings }: { settings: Record<string, string> }) {
           {isOpen ? (
             <X className="w-[20px] h-[20px] md:w-[22px] md:h-[22px]" />
           ) : (
-            <MessageCircle className="w-[20px] h-[20px] md:w-[22px] md:h-[22px]" strokeWidth={2.2} />
+            <MessageCircle
+              className="w-[20px] h-[20px] md:w-[22px] md:h-[22px]"
+              strokeWidth={2.2}
+            />
           )}
         </motion.div>
       </button>
