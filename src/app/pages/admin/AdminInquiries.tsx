@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router';
+import { INQUIRIES_CHANGED } from '../../layouts/admin/NotificationsMenu';
 import {
   MessageSquare,
   Mail,
@@ -51,24 +53,39 @@ function FormattedInquiryMessage({ text, files = [] }: { text: string; files?: a
     }
 
     if (line.startsWith('### ') || (line.startsWith('[') && line.endsWith(']'))) {
-      const title = line.replace(/^###\s*/, '').replace(/^\[\s*/, '').replace(/\s*\]$/, '');
+      const title = line
+        .replace(/^###\s*/, '')
+        .replace(/^\[\s*/, '')
+        .replace(/\s*\]$/, '');
       blocks.push({ type: 'header', content: title });
       continue;
     }
 
     // Check if line mentions a file (ends in .pdf, .docx, .png, .jpg, .webp, .gif, .zip, etc.)
-    const fileExtMatch = line.match(/([a-zA-Z0-9_\-.]+\.(pdf|docx?|xlsx?|png|jpe?g|webp|gif|zip|txt))/i);
+    const fileExtMatch = line.match(
+      /([a-zA-Z0-9_\-.]+\.(pdf|docx?|xlsx?|png|jpe?g|webp|gif|zip|txt))/i,
+    );
     if (fileExtMatch) {
       const matchedFileName = fileExtMatch[1];
-      const matchedObj = files.find((f) => f.name && (f.name === matchedFileName || line.includes(f.name)));
+      const matchedObj = files.find(
+        (f) => f.name && (f.name === matchedFileName || line.includes(f.name)),
+      );
       const fileUrl = matchedObj?.url || `/uploads/briefs/${matchedFileName}`;
-      blocks.push({ type: 'file', content: line.replace(/^[-*•]\s*/, ''), value: matchedFileName, url: fileUrl });
+      blocks.push({
+        type: 'file',
+        content: line.replace(/^[-*•]\s*/, ''),
+        value: matchedFileName,
+        url: fileUrl,
+      });
       continue;
     }
 
     if (line.includes(':') && !line.startsWith('http') && !line.startsWith('"')) {
       const parts = line.split(':');
-      const label = parts[0].replace(/^[-*•]\s*/, '').replace(/\*\*/g, '').trim();
+      const label = parts[0]
+        .replace(/^[-*•]\s*/, '')
+        .replace(/\*\*/g, '')
+        .trim();
       const val = parts.slice(1).join(':').replace(/\*\*/g, '').trim();
       blocks.push({ type: 'field', content: label, value: val });
       continue;
@@ -116,7 +133,10 @@ function FormattedInquiryMessage({ text, files = [] }: { text: string; files?: a
         }
         if (b.type === 'field') {
           return (
-            <div key={idx} className="flex flex-col sm:flex-row sm:items-baseline gap-1.5 py-1 text-xs">
+            <div
+              key={idx}
+              className="flex flex-col sm:flex-row sm:items-baseline gap-1.5 py-1 text-xs"
+            >
               <span className="font-semibold text-[#6b7a90] min-w-[140px]">{b.content}:</span>
               <span className="text-[#0b1a33] font-medium">{b.value || '—'}</span>
             </div>
@@ -137,13 +157,31 @@ export function AdminInquiries() {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<any | null>(null);
   const { dialog, showConfirm } = useAdminDialog();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedId = searchParams.get('id');
 
   useEffect(() => {
     fetchInquiries();
+    // Keep this list in step, without a loading flash, when the top-bar notifications mark
+    // items read.
+    const refreshQuietly = () => fetchInquiries(true);
+    window.addEventListener(INQUIRIES_CHANGED, refreshQuietly);
+    return () => window.removeEventListener(INQUIRIES_CHANGED, refreshQuietly);
   }, []);
 
-  const fetchInquiries = async () => {
-    setLoading(true);
+  // Opened from a notification (?id=...): select that inquiry once the list has loaded.
+  useEffect(() => {
+    if (!requestedId || !inquiries.length) return;
+    const match = inquiries.find((i) => String(i.id) === requestedId);
+    if (match) setSelected(match);
+    setSearchParams({}, { replace: true });
+  }, [requestedId, inquiries, setSearchParams]);
+
+  // Tell the top-bar notifications that the inquiry list changed.
+  const notifyChanged = () => window.dispatchEvent(new Event(INQUIRIES_CHANGED));
+
+  const fetchInquiries = async (quiet = false) => {
+    if (!quiet) setLoading(true);
     try {
       const res = await fetch('/api/bossman/inquiries', { headers: authHeader() });
       if (res.ok) setInquiries(await res.json());
@@ -163,6 +201,7 @@ export function AdminInquiries() {
       });
       setInquiries((prev) => prev.map((i) => (i.id === id ? { ...i, status } : i)));
       if (selected?.id === id) setSelected((s: any) => ({ ...s, status }));
+      notifyChanged();
     } catch (err) {
       console.error(err);
     }
@@ -180,6 +219,7 @@ export function AdminInquiries() {
       await fetch(`/api/bossman/inquiries/${id}`, { method: 'DELETE', headers: authHeader() });
       setInquiries((prev) => prev.filter((i) => i.id !== id));
       if (selected?.id === id) setSelected(null);
+      notifyChanged();
     } catch (err) {
       console.error(err);
     }
@@ -230,7 +270,7 @@ export function AdminInquiries() {
           accent={C.blue}
           actions={
             <button
-              onClick={fetchInquiries}
+              onClick={() => fetchInquiries()}
               className="w-9 h-9 flex items-center justify-center rounded-xl text-[#4b5a71] hover:text-[#0b1a33] hover:bg-[#1a3c78]/[0.1] transition-all"
               style={{ border: `1px solid ${C.border2}` }}
             >

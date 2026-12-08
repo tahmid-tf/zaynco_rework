@@ -13,7 +13,6 @@ import {
   Navigation2,
   X,
   ChevronRight,
-  Bell,
   Zap,
   Layers,
   Cpu,
@@ -28,6 +27,7 @@ import {
   Globe,
 } from 'lucide-react';
 import logoWhite from '../../../assets/zaynco-llc-logo-white.png';
+import { NotificationsMenu } from './NotificationsMenu';
 import './AdminTheme.css';
 
 const NAV_ITEMS = [
@@ -334,14 +334,8 @@ export function AdminRoot() {
               </kbd>
             </div>
 
-            {/* Notification bell */}
-            <button
-              className="relative w-9 h-9 rounded-lg flex items-center justify-center text-[#4b5a71] hover:text-[#0b1a33] hover:bg-[#1a3c78]/[0.08] transition-all"
-              style={{ border: '1px solid rgba(26,60,120,0.112)' }}
-            >
-              <Bell size={16} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#1a56c0]" />
-            </button>
+            {/* Notifications: latest website inquiries */}
+            <NotificationsMenu />
 
             {/* Avatar */}
             <div
