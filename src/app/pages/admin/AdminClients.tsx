@@ -24,6 +24,7 @@ import {
   inputFocus,
   inputBlur,
   preview,
+  onPreviewError,
 } from './_adminUI';
 import { MediaLibraryPicker } from './AdminMedia';
 
@@ -152,11 +153,12 @@ export function AdminClients() {
                 {/* Logo Preview & Picker */}
                 <div
                   onClick={() => setPickerIndex(idx)}
-                  className="w-20 h-16 rounded-xl border border-[#1a3c78]/[0.14] flex items-center justify-center bg-black/40 overflow-hidden cursor-pointer group relative flex-shrink-0"
+                  className="w-20 h-16 rounded-xl border border-[#1a3c78]/[0.14] flex items-center justify-center bg-[#f5f8fc] overflow-hidden cursor-pointer group relative flex-shrink-0"
                 >
                   {item.logo ? (
                     <img
                       src={preview(item.logo)}
+                      onError={onPreviewError}
                       alt={item.name}
                       className="w-full h-full object-contain p-2 group-hover:scale-105 transition-transform"
                     />
@@ -166,7 +168,7 @@ export function AdminClients() {
                       <span className="text-[0.65rem] text-[#6b7a90] block mt-1">Choose</span>
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[0.65rem] text-[#0b1a33] font-medium transition-opacity">
+                  <div className="absolute inset-0 bg-white/85 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[0.65rem] text-[#0b1a33] font-medium transition-opacity">
                     Change
                   </div>
                 </div>

@@ -48,6 +48,25 @@ export const preview = (v?: string | null): string => {
   return v.startsWith('/') ? `${window.location.origin}${v}` : v;
 };
 
+/*
+ * <img onError={onPreviewError}>: many uploads were converted to WebP and the originals
+ * removed, so a stored "/uploads/x/name.png" now lives at "/uploads/x/name-png.webp" (the
+ * public site falls back the same way). Try that once, then hide the broken image.
+ */
+export const onPreviewError = (event: React.SyntheticEvent<HTMLImageElement>) => {
+  const img = event.currentTarget;
+  const optimized = img.src.replace(
+    /(\/uploads\/[^?#]+)\.(png|jpe?g)(?=[?#]|$)/i,
+    (_, base: string, ext: string) => `${base}-${ext.toLowerCase()}.webp`,
+  );
+  if (!img.dataset.fallback && optimized !== img.src) {
+    img.dataset.fallback = '1';
+    img.src = optimized;
+  } else {
+    img.style.visibility = 'hidden';
+  }
+};
+
 // ─── Page wrapper ─────────────────────────────────────────────────────────────
 export function AdminPage({ children }: { children: React.ReactNode }) {
   return <div className="space-y-6">{children}</div>;

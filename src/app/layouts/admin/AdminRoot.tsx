@@ -81,6 +81,8 @@ export function AdminRoot() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  // The phone drawer always shows labels, even if the desktop sidebar is collapsed.
+  const showLabels = isSidebarOpen || isMobileSidebarOpen;
 
   useEffect(() => {
     const token = localStorage.getItem('bossman_token');
@@ -162,11 +164,11 @@ export function AdminRoot() {
           <Icon size={15} />
         </span>
         <span
-          className={`transition-all duration-300 ${!isSidebarOpen ? 'opacity-0 w-0 overflow-hidden' : 'opacity-100'}`}
+          className={`transition-all duration-300 ${!showLabels ? 'opacity-0 w-0 overflow-hidden' : 'opacity-100'}`}
         >
           {label}
         </span>
-        {isActive && isSidebarOpen && <ChevronRight size={12} className="ml-auto opacity-60" />}
+        {isActive && showLabels && <ChevronRight size={12} className="ml-auto opacity-60" />}
       </button>
     );
   };
@@ -187,9 +189,9 @@ export function AdminRoot() {
 
       {/* Sidebar */}
       <aside
-        className={`relative flex-shrink-0 flex flex-col h-full transition-all duration-300 ease-in-out z-40
-          ${isMobileSidebarOpen ? 'fixed inset-y-0 left-0 translate-x-0' : 'fixed inset-y-0 left-0 -translate-x-full md:relative md:translate-x-0'}
-          ${isSidebarOpen ? 'w-[220px]' : 'w-[72px]'}
+        className={`flex-shrink-0 flex flex-col h-full transition-all duration-300 ease-in-out z-40
+          ${isMobileSidebarOpen ? 'fixed inset-y-0 left-0 translate-x-0 md:relative' : 'fixed inset-y-0 left-0 -translate-x-full md:relative md:translate-x-0'}
+          ${showLabels ? 'w-[220px]' : 'w-[72px]'}
         `}
         data-admin-navy=""
         style={{
@@ -200,10 +202,10 @@ export function AdminRoot() {
       >
         {/* Logo area */}
         <div
-          className={`h-16 flex items-center flex-shrink-0 transition-all duration-300 ${isSidebarOpen ? 'px-5' : 'px-4 justify-center'}`}
+          className={`h-16 flex items-center flex-shrink-0 transition-all duration-300 ${showLabels ? 'px-5' : 'px-4 justify-center'}`}
           style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}
         >
-          {isSidebarOpen ? (
+          {showLabels ? (
             <div className="flex items-center gap-2.5">
               <img src={logoWhite} alt="Zaynco" className="h-6 w-auto" />
               <div>
@@ -229,7 +231,7 @@ export function AdminRoot() {
           className="flex-1 overflow-y-auto py-4 px-3 space-y-1"
           style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(156,188,242,0.25) transparent' }}
         >
-          {isSidebarOpen && (
+          {showLabels && (
             <p className="text-[0.6rem] uppercase tracking-widest text-[#7f93b5] px-3 pb-2 font-mono">
               Menu
             </p>
@@ -247,24 +249,24 @@ export function AdminRoot() {
           <Link
             to="/"
             target="_blank"
-            className={`group w-full flex items-center gap-3 px-3 py-2.5 text-[0.82rem] font-medium rounded-xl transition-all duration-200 text-[#b9c7de] hover:text-white hover:bg-white/[0.07] ${!isSidebarOpen ? 'justify-center' : ''}`}
+            className={`group w-full flex items-center gap-3 px-3 py-2.5 text-[0.82rem] font-medium rounded-xl transition-all duration-200 text-[#b9c7de] hover:text-white hover:bg-white/[0.07] ${!showLabels ? 'justify-center' : ''}`}
             style={{ border: '1px solid transparent' }}
           >
             <span className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center bg-white/[0.07] group-hover:bg-white/[0.12] transition-all">
               <Zap size={14} />
             </span>
-            {isSidebarOpen && <span>View Site</span>}
+            {showLabels && <span>View Site</span>}
           </Link>
 
           <button
             onClick={handleLogout}
-            className={`group w-full flex items-center gap-3 px-3 py-2.5 text-[0.82rem] font-medium rounded-xl transition-all duration-200 text-[#b9c7de] hover:text-red-300 hover:bg-red-500/15 ${!isSidebarOpen ? 'justify-center' : ''}`}
+            className={`group w-full flex items-center gap-3 px-3 py-2.5 text-[0.82rem] font-medium rounded-xl transition-all duration-200 text-[#b9c7de] hover:text-red-300 hover:bg-red-500/15 ${!showLabels ? 'justify-center' : ''}`}
             style={{ border: '1px solid transparent' }}
           >
             <span className="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center bg-white/[0.07] group-hover:bg-red-500/15 transition-all">
               <LogOut size={14} />
             </span>
-            {isSidebarOpen && <span>Sign Out</span>}
+            {showLabels && <span>Sign Out</span>}
           </button>
         </div>
 
@@ -289,7 +291,7 @@ export function AdminRoot() {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Topbar */}
         <header
-          className="h-16 flex items-center justify-between px-6 flex-shrink-0 gap-4"
+          className="h-16 flex items-center justify-between px-4 sm:px-6 flex-shrink-0 gap-3 sm:gap-4"
           style={{
             background: '#ffffff',
             borderBottom: '1px solid rgba(26,60,120,0.096)',
@@ -351,7 +353,7 @@ export function AdminRoot() {
 
         {/* Page Content */}
         <main className="flex-1 overflow-auto" style={{ background: '#f5f8fc' }}>
-          <div className="p-6 max-w-[1400px] mx-auto">
+          <div className="p-4 sm:p-6 max-w-[1400px] mx-auto">
             <Outlet />
           </div>
         </main>

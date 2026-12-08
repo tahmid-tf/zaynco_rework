@@ -17,6 +17,7 @@ import {
   inputFocus,
   inputBlur,
   preview,
+  onPreviewError,
 } from './_adminUI';
 import { Section, TextArea, StringListRepeater } from './editorParts';
 import { MediaLibraryPicker } from './AdminMedia';
@@ -242,9 +243,9 @@ export function AdminWorkEditor() {
                   {preview(w.image) ? (
                     <img
                       src={preview(w.image)}
+                      onError={onPreviewError}
                       alt=""
                       className="w-full h-full object-cover"
-                      onError={(e) => ((e.target as HTMLImageElement).style.opacity = '0')}
                     />
                   ) : (
                     <ImageIcon size={15} style={{ color: C.textMuted }} />

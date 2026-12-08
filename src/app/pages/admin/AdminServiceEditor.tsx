@@ -31,6 +31,7 @@ import {
   inputFocus,
   inputBlur,
   preview,
+  onPreviewError,
 } from './_adminUI';
 import { MediaLibraryPicker } from './AdminMedia';
 import { SeoTab } from './SeoTab';
@@ -708,11 +709,9 @@ export function AdminServiceEditor() {
                     >
                       <img
                         src={preview(svc.hero_img)}
+                        onError={onPreviewError}
                         alt="Hero preview"
                         className="w-full h-full object-cover"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = 'none';
-                        }}
                       />
                       <div
                         className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-all"

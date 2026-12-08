@@ -28,6 +28,7 @@ import {
   inputFocus,
   inputBlur,
   preview,
+  onPreviewError,
 } from './_adminUI';
 import { MediaLibraryPicker } from './AdminMedia';
 
@@ -241,9 +242,9 @@ export function AdminTechStack() {
                   {preview(it.logo) ? (
                     <img
                       src={preview(it.logo)!}
+                      onError={onPreviewError}
                       alt=""
                       className="w-full h-full object-contain"
-                      onError={(e) => ((e.target as HTMLImageElement).style.opacity = '0')}
                     />
                   ) : (
                     <ImageIcon size={14} style={{ color: C.textMuted }} />

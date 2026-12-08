@@ -704,7 +704,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
         <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left / Center Preview */}
           <div className="lg:col-span-7 flex flex-col items-center justify-center gap-4">
-            <div className="relative w-full aspect-video rounded-xl overflow-hidden flex items-center justify-center bg-black/40 border border-[#1a3c78]/[0.14] p-2">
+            <div className="relative w-full aspect-video rounded-xl overflow-hidden flex items-center justify-center bg-[#f5f8fc] border border-[#dfe6ef] p-2">
               <img
                 src={publicUrl}
                 alt="Source preview"
@@ -805,7 +805,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
                       type="number"
                       value={cropLeft}
                       onChange={(e) => setCropLeft(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full bg-black/40 border border-[#1a3c78]/[0.2] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#1a56c0] outline-none"
+                      className="w-full bg-white border border-[#dfe6ef] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#1a56c0] outline-none"
                     />
                   </div>
                   <div>
@@ -814,7 +814,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
                       type="number"
                       value={cropTop}
                       onChange={(e) => setCropTop(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full bg-black/40 border border-[#1a3c78]/[0.2] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#1a56c0] outline-none"
+                      className="w-full bg-white border border-[#dfe6ef] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#1a56c0] outline-none"
                     />
                   </div>
                   <div>
@@ -823,7 +823,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
                       type="number"
                       value={cropWidth}
                       onChange={(e) => setCropWidth(Math.max(10, parseInt(e.target.value) || 10))}
-                      className="w-full bg-black/40 border border-[#1a3c78]/[0.2] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#1a56c0] outline-none"
+                      className="w-full bg-white border border-[#dfe6ef] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#1a56c0] outline-none"
                     />
                   </div>
                   <div>
@@ -832,7 +832,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
                       type="number"
                       value={cropHeight}
                       onChange={(e) => setCropHeight(Math.max(10, parseInt(e.target.value) || 10))}
-                      className="w-full bg-black/40 border border-[#1a3c78]/[0.2] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#1a56c0] outline-none"
+                      className="w-full bg-white border border-[#dfe6ef] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#1a56c0] outline-none"
                     />
                   </div>
                 </div>
@@ -868,7 +868,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
                       onChange={(e) =>
                         handleTargetWidthChange(Math.max(10, parseInt(e.target.value) || 10))
                       }
-                      className="w-full bg-black/40 border border-[#1a3c78]/[0.2] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#2376ed] outline-none"
+                      className="w-full bg-white border border-[#dfe6ef] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#2376ed] outline-none"
                     />
                   </div>
                   <div>
@@ -879,7 +879,7 @@ function CropResizeModal({ item, onClose, onSaved, showAlert }: CropResizeModalP
                       onChange={(e) =>
                         handleTargetHeightChange(Math.max(10, parseInt(e.target.value) || 10))
                       }
-                      className="w-full bg-black/40 border border-[#1a3c78]/[0.2] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#2376ed] outline-none"
+                      className="w-full bg-white border border-[#dfe6ef] rounded-lg px-2.5 py-1.5 text-[#0b1a33] font-mono text-xs focus:border-[#2376ed] outline-none"
                     />
                   </div>
                 </div>

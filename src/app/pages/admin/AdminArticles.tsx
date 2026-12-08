@@ -18,6 +18,7 @@ import {
   useAdminDialog,
   AdminDialog,
   preview,
+  onPreviewError,
 } from './_adminUI';
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -190,7 +191,7 @@ export function AdminArticles() {
               placeholder="Search by title or excerpt..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-black/20 border border-[#1a3c78]/[0.14] rounded-xl text-sm text-[#0b1a33] placeholder-[#9aa7ba] focus:outline-none focus:border-blue-500 transition-colors"
+              className="w-full pl-9 pr-4 py-2 bg-white border border-[#dfe6ef] hover:border-[#a9c0e4] rounded-xl text-sm text-[#0b1a33] placeholder-[#9aa7ba] focus:outline-none focus:border-[#1a56c0] focus:ring-2 focus:ring-[#1a56c0]/15 transition-colors"
             />
             <span className="absolute left-3 top-2.5 text-[#0b1a33]/30">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -209,13 +210,13 @@ export function AdminArticles() {
             <select
               value={selectedCat}
               onChange={(e) => setSelectedCat(e.target.value)}
-              className="px-3 py-2 bg-black/20 border border-[#1a3c78]/[0.14] rounded-xl text-xs text-[#0b1a33] focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
+              className="px-3 py-2 bg-white border border-[#dfe6ef] hover:border-[#a9c0e4] rounded-xl text-xs text-[#0b1a33] focus:outline-none focus:border-[#1a56c0] focus:ring-2 focus:ring-[#1a56c0]/15 transition-colors cursor-pointer"
             >
-              <option value="" className="bg-neutral-900">
+              <option value="">
                 All Categories
               </option>
               {categories.map((cat) => (
-                <option key={cat} value={cat} className="bg-neutral-900">
+                <option key={cat} value={cat}>
                   {cat}
                 </option>
               ))}
@@ -225,13 +226,13 @@ export function AdminArticles() {
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(e.target.value)}
-              className="px-3 py-2 bg-black/20 border border-[#1a3c78]/[0.14] rounded-xl text-xs text-[#0b1a33] focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
+              className="px-3 py-2 bg-white border border-[#dfe6ef] hover:border-[#a9c0e4] rounded-xl text-xs text-[#0b1a33] focus:outline-none focus:border-[#1a56c0] focus:ring-2 focus:ring-[#1a56c0]/15 transition-colors cursor-pointer"
             >
-              <option value="" className="bg-neutral-900">
+              <option value="">
                 All Years
               </option>
               {years.map((yr) => (
-                <option key={yr} value={yr} className="bg-neutral-900">
+                <option key={yr} value={yr}>
                   {yr}
                 </option>
               ))}
@@ -241,13 +242,13 @@ export function AdminArticles() {
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
-              className="px-3 py-2 bg-black/20 border border-[#1a3c78]/[0.14] rounded-xl text-xs text-[#0b1a33] focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
+              className="px-3 py-2 bg-white border border-[#dfe6ef] hover:border-[#a9c0e4] rounded-xl text-xs text-[#0b1a33] focus:outline-none focus:border-[#1a56c0] focus:ring-2 focus:ring-[#1a56c0]/15 transition-colors cursor-pointer"
             >
-              <option value="" className="bg-neutral-900">
+              <option value="">
                 All Months
               </option>
               {months.map((m) => (
-                <option key={m} value={m} className="bg-neutral-900">
+                <option key={m} value={m}>
                   {m}
                 </option>
               ))}
@@ -284,6 +285,7 @@ export function AdminArticles() {
                         {preview(a.image) ? (
                           <img
                             src={preview(a.image)}
+                            onError={onPreviewError}
                             alt=""
                             className="w-full h-full object-cover"
                           />
@@ -319,6 +321,7 @@ export function AdminArticles() {
                       {preview(a.author_img) && (
                         <img
                           src={preview(a.author_img)}
+                          onError={onPreviewError}
                           alt=""
                           className="w-6 h-6 rounded-full object-cover"
                         />

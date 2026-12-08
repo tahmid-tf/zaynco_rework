@@ -269,6 +269,30 @@
   --package-action-fill: #164e63;
 }
 
+/* Named packages with their own palette (these override the position hue above). */
+
+/* SmartConnect (IoT): deep "circuit board" navy into electric cyan. */
+.products-grid > .products-card[data-package='smartconnect'] {
+  --package-panel: linear-gradient(120deg, #072a40, #0b5d7a 55%, #0a7ea4);
+  --package-panel-dark: #072a40;
+  --package-color: #0a7092;
+  --package-tint: #e6f6fb;
+  --package-tint-border: #b6e3f1;
+  --package-action-bg: var(--package-panel);
+  --package-action-fill: #072a40;
+}
+
+/* DPP Compliance (PSQR / Saga DPP): Saga DPP's green throughout. */
+.products-grid > .products-card[data-package='dpp'] {
+  --package-panel: linear-gradient(120deg, #0b5f5a, #117a74 55%, #179188);
+  --package-panel-dark: #0b5f5a;
+  --package-color: #11766f;
+  --package-tint: #e7f6f4;
+  --package-tint-border: #b5e2dd;
+  --package-action-bg: var(--package-panel);
+  --package-action-fill: #0b5f5a;
+}
+
 .products-card:has(:focus-visible) {
   border-color: var(--package-color);
 }
