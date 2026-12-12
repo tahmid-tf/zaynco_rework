@@ -318,7 +318,7 @@ export function AdminTable({
 }) {
   return (
     <div
-      className="overflow-hidden rounded-2xl"
+      className="overflow-x-auto rounded-2xl"
       style={{ background: C.surface, border: `1px solid ${C.border}` }}
     >
       <table className="w-full text-left border-collapse">

@@ -181,12 +181,20 @@ export function AdminServices() {
                           border: `1px solid ${svc.accent || '#2776ea'}40`,
                         }}
                       >
-                        <div className="w-3 h-3 rounded-full" style={{ background: svc.accent || '#2776ea' }} />
+                        <div
+                          className="w-3 h-3 rounded-full"
+                          style={{ background: svc.accent || '#2776ea' }}
+                        />
                       </div>
-                      <div>
-                        <p className="font-semibold text-[#0b1a33] text-sm">{svc.title}</p>
+                      <div className="min-w-[180px]">
                         <p
-                          className="text-xs mt-0.5 truncate max-w-[220px]"
+                          className="font-semibold text-[#0b1a33] text-sm leading-snug line-clamp-2"
+                          title={svc.title}
+                        >
+                          {svc.title}
+                        </p>
+                        <p
+                          className="text-xs mt-0.5 truncate max-w-[180px] min-[1440px]:max-w-[220px]"
                           style={{ color: C.textMuted }}
                         >
                           {svc.tagline}
@@ -196,7 +204,7 @@ export function AdminServices() {
                   </AdminTd>
                   <AdminTd>
                     <span
-                      className="text-xs font-medium px-2.5 py-1 rounded-lg"
+                      className="inline-block whitespace-nowrap text-xs font-medium px-2.5 py-1 rounded-lg"
                       style={{
                         background: `${catColor}15`,
                         border: `1px solid ${catColor}30`,
@@ -207,14 +215,20 @@ export function AdminServices() {
                     </span>
                   </AdminTd>
                   <AdminTd>
-                    <div className="flex flex-wrap gap-1 max-w-[180px]">
-                      {techList.slice(0, 3).map((t: any, idx: number) => {
+                    <div
+                      className="flex items-center gap-1"
+                      title={techList
+                        .map((t: any) => (typeof t === 'string' ? t : t?.name || ''))
+                        .filter(Boolean)
+                        .join(', ')}
+                    >
+                      {techList.slice(0, 2).map((t: any, idx: number) => {
                         const name = typeof t === 'string' ? t : t?.name || '';
                         if (!name) return null;
                         return (
                           <span
                             key={idx}
-                            className="text-[0.6rem] px-2 py-0.5 rounded"
+                            className="text-[0.68rem] px-2 py-0.5 rounded-md truncate max-w-[82px] min-[1440px]:max-w-[150px]"
                             style={{
                               background: 'rgba(26,60,120,0.08)',
                               color: C.textMuted,
@@ -225,19 +239,19 @@ export function AdminServices() {
                           </span>
                         );
                       })}
-                      {techList.length > 3 && (
+                      {techList.length > 2 && (
                         <span
-                          className="text-[0.6rem] px-2 py-0.5 rounded"
+                          className="text-[0.68rem] px-2 py-0.5 rounded-md whitespace-nowrap"
                           style={{ background: 'rgba(26,60,120,0.08)', color: C.textMuted }}
                         >
-                          +{techList.length - 3}
+                          +{techList.length - 2}
                         </span>
                       )}
                     </div>
                   </AdminTd>
                   <AdminTd>
                     <span className="text-sm" style={{ color: C.textSoft }}>
-                      {featList.length} features
+                      {featList.length}
                     </span>
                   </AdminTd>
                   <AdminTd>

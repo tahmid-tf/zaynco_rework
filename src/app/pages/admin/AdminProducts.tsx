@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { Fragment, useState, useEffect, useRef } from 'react';
 import { ShoppingBag, Plus, Edit, Trash2, CheckCircle, X, ChevronDown } from 'lucide-react';
 import {
   AdminPage,
@@ -35,6 +35,13 @@ export function AdminProducts() {
   const [saving, setSaving] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const { dialog, showAlert, showConfirm } = useAdminDialog();
+  const formRef = useRef<HTMLDivElement>(null);
+  const editingId = editing ? editing.id : null;
+
+  // The form opens above the table, so bring it into view when it is opened from a lower row.
+  useEffect(() => {
+    if (editingId !== null) formRef.current?.scrollIntoView({ block: 'start' });
+  }, [editingId]);
 
   useEffect(() => {
     fetchProducts();
@@ -65,7 +72,7 @@ export function AdminProducts() {
       description: '',
       price: 0,
       accent: '#2376ed',
-      features_json: '[\n  "Feature 1",\n  "Feature 2"\n]',
+      features_text: '',
       is_active: 1,
     });
 
@@ -82,7 +89,10 @@ export function AdminProducts() {
           description: editing.description,
           price: editing.price,
           accent: editing.accent || '#00E8FF',
-          featuresJson: JSON.parse(editing.features_json || '[]'),
+          featuresJson: String(editing.features_text || '')
+            .split('\n')
+            .map((line) => line.trim())
+            .filter(Boolean),
           isActive: editing.is_active,
         }),
       });
@@ -145,117 +155,113 @@ export function AdminProducts() {
 
         {/* Edit / Create form */}
         {editing && (
-          <AdminCard noPad>
-            <AdminCardHeader
-              icon={editing.id ? Edit : Plus}
-              title={editing.id ? `Editing: ${editing.title}` : 'New Package'}
-              accent={C.blue}
-              actions={
-                <button
-                  onClick={() => setEditing(null)}
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[#4b5a71] hover:text-[#0b1a33] hover:bg-[#1a3c78]/[0.1] transition-all"
-                >
-                  <X size={14} />
-                </button>
-              }
-            />
-            <div className="p-5 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="Package Title">
-                  <input
-                    type="text"
-                    value={editing.title}
-                    onChange={(e) => setEditing({ ...editing, title: e.target.value })}
-                    className={inputCls}
-                    style={inputStyle}
-                    onFocus={inputFocus}
-                    onBlur={inputBlur}
-                  />
-                </Field>
-                <Field label="Price (USD)">
-                  <input
-                    type="number"
-                    value={editing.price}
-                    onChange={(e) => setEditing({ ...editing, price: parseFloat(e.target.value) })}
-                    className={inputCls}
-                    style={inputStyle}
-                    onFocus={inputFocus}
-                    onBlur={inputBlur}
-                    placeholder="0.00"
-                  />
-                </Field>
-                <Field label="Accent Theme Color" hint="Pick a color for cards, buttons & glows">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={editing.accent || '#00E8FF'}
-                      onChange={(e) => setEditing({ ...editing, accent: e.target.value })}
-                      className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0"
-                    />
+          <div ref={formRef} className="scroll-mt-6">
+            <AdminCard noPad>
+              <AdminCardHeader
+                icon={editing.id ? Edit : Plus}
+                title={editing.id ? `Editing: ${editing.title}` : 'New Package'}
+                accent={C.blue}
+                actions={
+                  <button
+                    onClick={() => setEditing(null)}
+                    className="w-7 h-7 rounded-lg flex items-center justify-center text-[#4b5a71] hover:text-[#0b1a33] hover:bg-[#1a3c78]/[0.1] transition-all"
+                  >
+                    <X size={14} />
+                  </button>
+                }
+              />
+              <div className="p-5 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Field label="Package Title">
                     <input
                       type="text"
-                      value={editing.accent || '#00E8FF'}
-                      onChange={(e) => setEditing({ ...editing, accent: e.target.value })}
+                      value={editing.title}
+                      onChange={(e) => setEditing({ ...editing, title: e.target.value })}
                       className={inputCls}
                       style={inputStyle}
                       onFocus={inputFocus}
                       onBlur={inputBlur}
-                      placeholder="#00E8FF"
+                    />
+                  </Field>
+                  <Field label="Price (USD)" hint="Enter 0 to show “Custom Price” on the website">
+                    <input
+                      type="number"
+                      value={editing.price}
+                      onChange={(e) =>
+                        setEditing({ ...editing, price: parseFloat(e.target.value) })
+                      }
+                      className={inputCls}
+                      style={inputStyle}
+                      onFocus={inputFocus}
+                      onBlur={inputBlur}
+                      placeholder="0.00"
+                    />
+                  </Field>
+                  <Field label="Accent Theme Color" hint="Pick a color for cards, buttons & glows">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={editing.accent || '#00E8FF'}
+                        onChange={(e) => setEditing({ ...editing, accent: e.target.value })}
+                        className="w-10 h-10 rounded-xl cursor-pointer bg-transparent border-0"
+                      />
+                      <input
+                        type="text"
+                        value={editing.accent || '#00E8FF'}
+                        onChange={(e) => setEditing({ ...editing, accent: e.target.value })}
+                        className={inputCls}
+                        style={inputStyle}
+                        onFocus={inputFocus}
+                        onBlur={inputBlur}
+                        placeholder="#00E8FF"
+                      />
+                    </div>
+                  </Field>
+                  <Field label="Description" wide>
+                    <textarea
+                      value={editing.description || ''}
+                      onChange={(e) => setEditing({ ...editing, description: e.target.value })}
+                      className={`${inputCls} min-h-[80px] resize-y`}
+                      style={inputStyle}
+                      onFocus={inputFocus}
+                      onBlur={inputBlur}
+                      placeholder="Short description visible on the website..."
+                    />
+                  </Field>
+                  <Field label="Features" hint="One feature per line" wide>
+                    <textarea
+                      value={editing.features_text || ''}
+                      onChange={(e) => setEditing({ ...editing, features_text: e.target.value })}
+                      className={`${inputCls} min-h-[160px] resize-y leading-relaxed`}
+                      style={inputStyle}
+                      onFocus={inputFocus}
+                      onBlur={inputBlur}
+                    />
+                  </Field>
+                  <div className="md:col-span-2">
+                    <Toggle
+                      checked={editing.is_active === 1 || editing.is_active === true}
+                      onChange={(v) => setEditing({ ...editing, is_active: v ? 1 : 0 })}
+                      label="Active — visible on the website"
                     />
                   </div>
-                </Field>
-                <Field label="Description" wide>
-                  <textarea
-                    value={editing.description || ''}
-                    onChange={(e) => setEditing({ ...editing, description: e.target.value })}
-                    className={`${inputCls} min-h-[80px] resize-y`}
-                    style={inputStyle}
-                    onFocus={inputFocus}
-                    onBlur={inputBlur}
-                    placeholder="Short description visible on the website..."
-                  />
-                </Field>
-                <Field
-                  label="Features (JSON Array)"
-                  hint='Example: ["Feature A", "Feature B"]'
-                  wide
+                </div>
+                <div
+                  className="flex justify-end gap-2 pt-2 border-t"
+                  style={{ borderColor: C.border }}
                 >
-                  <textarea
-                    value={
-                      typeof editing.features_json === 'string'
-                        ? editing.features_json
-                        : JSON.stringify(editing.features_json, null, 2)
-                    }
-                    onChange={(e) => setEditing({ ...editing, features_json: e.target.value })}
-                    className={`${inputCls} min-h-[100px] resize-y font-mono text-xs`}
-                    style={inputStyle}
-                    onFocus={inputFocus}
-                    onBlur={inputBlur}
-                  />
-                </Field>
-                <div className="md:col-span-2">
-                  <Toggle
-                    checked={editing.is_active === 1 || editing.is_active === true}
-                    onChange={(v) => setEditing({ ...editing, is_active: v ? 1 : 0 })}
-                    label="Active — visible on the website"
-                  />
+                  <GhostBtn onClick={() => setEditing(null)}>Cancel</GhostBtn>
+                  <PrimaryBtn
+                    onClick={handleSave}
+                    disabled={saving}
+                    icon={saving ? undefined : CheckCircle}
+                  >
+                    {saving ? 'Saving...' : 'Save Package'}
+                  </PrimaryBtn>
                 </div>
               </div>
-              <div
-                className="flex justify-end gap-2 pt-2 border-t"
-                style={{ borderColor: C.border }}
-              >
-                <GhostBtn onClick={() => setEditing(null)}>Cancel</GhostBtn>
-                <PrimaryBtn
-                  onClick={handleSave}
-                  disabled={saving}
-                  icon={saving ? undefined : CheckCircle}
-                >
-                  {saving ? 'Saving...' : 'Save Package'}
-                </PrimaryBtn>
-              </div>
-            </div>
-          </AdminCard>
+            </AdminCard>
+          </div>
         )}
 
         {/* Products table */}
@@ -278,11 +284,8 @@ export function AdminProducts() {
             safeProducts.map((prod) => {
               const features = parseFeatures(prod.features_json);
               return (
-                <>
-                  <AdminTr
-                    key={prod.id}
-                    onClick={() => setExpanded(expanded === prod.id ? null : prod.id)}
-                  >
+                <Fragment key={prod.id}>
+                  <AdminTr onClick={() => setExpanded(expanded === prod.id ? null : prod.id)}>
                     <AdminTd>
                       <div className="flex items-center gap-3">
                         <div
@@ -295,10 +298,11 @@ export function AdminProducts() {
                         >
                           {prod.title.charAt(0)}
                         </div>
-                        <div>
-                          <p className="font-medium text-[#0b1a33]">{prod.title}</p>
+                        <div className="min-w-[180px]">
+                          <p className="font-semibold text-[#0b1a33] text-sm">{prod.title}</p>
                           <p
-                            className="text-xs truncate max-w-[180px]"
+                            className="text-xs mt-0.5 truncate max-w-[260px] xl:max-w-[340px] min-[1440px]:max-w-[460px]"
+                            title={prod.description || undefined}
                             style={{ color: C.textMuted }}
                           >
                             {prod.description || '—'}
@@ -307,12 +311,24 @@ export function AdminProducts() {
                       </div>
                     </AdminTd>
                     <AdminTd>
-                      <span className="font-mono font-semibold" style={{ color: C.green }}>
-                        ${(prod.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                      </span>
+                      {Number(prod.price) > 0 ? (
+                        <span
+                          className="text-sm font-semibold tabular-nums whitespace-nowrap"
+                          style={{ color: C.textMain }}
+                        >
+                          ${Number(prod.price).toLocaleString('en-US')}
+                        </span>
+                      ) : (
+                        <span
+                          className="text-xs font-medium whitespace-nowrap"
+                          style={{ color: C.textMuted }}
+                        >
+                          Custom price
+                        </span>
+                      )}
                     </AdminTd>
                     <AdminTd>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5 whitespace-nowrap">
                         <span className="text-sm" style={{ color: C.textSoft }}>
                           {features.length} features
                         </span>
@@ -336,10 +352,7 @@ export function AdminProducts() {
                           onClick={() =>
                             setEditing({
                               ...prod,
-                              features_json:
-                                typeof prod.features_json === 'string'
-                                  ? prod.features_json
-                                  : JSON.stringify(prod.features_json, null, 2),
+                              features_text: features.join('\n'),
                             })
                           }
                           title="Edit"
@@ -349,12 +362,9 @@ export function AdminProducts() {
                     </AdminTd>
                   </AdminTr>
                   {expanded === prod.id && features.length > 0 && (
-                    <tr
-                      key={`${prod.id}-features`}
-                      style={{ borderBottom: `1px solid ${C.border}` }}
-                    >
-                      <td colSpan={5} className="px-5 pb-4">
-                        <div className="flex flex-wrap gap-2 pt-1">
+                    <tr style={{ borderBottom: `1px solid ${C.border}` }}>
+                      <td colSpan={5} className="px-5 py-4" style={{ background: C.bg }}>
+                        <div className="flex flex-wrap gap-2">
                           {features.map((f: string, i: number) => (
                             <span
                               key={i}
@@ -372,7 +382,7 @@ export function AdminProducts() {
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               );
             })
           )}

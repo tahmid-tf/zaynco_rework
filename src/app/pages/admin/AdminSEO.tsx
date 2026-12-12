@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Loader2,
   Edit,
+  ChevronDown,
 } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import {
@@ -296,7 +297,7 @@ export function AdminSEO() {
                 </AdminTd>
                 <AdminTd>
                   <span
-                    className="text-xs font-medium px-2 py-0.5 rounded-lg"
+                    className="inline-block whitespace-nowrap text-xs font-medium px-2 py-0.5 rounded-lg"
                     style={{
                       background:
                         page.type === 'Page'
@@ -323,7 +324,9 @@ export function AdminSEO() {
                 <AdminTd>
                   {page.seo_title ? (
                     <div>
-                      <p className="text-xs text-[#0b1a33] truncate max-w-[180px]">{page.seo_title}</p>
+                      <p className="text-xs text-[#0b1a33] truncate max-w-[140px] 2xl:max-w-[220px]">
+                        {page.seo_title}
+                      </p>
                       <p
                         className="text-[0.65rem] mt-0.5"
                         style={{ color: page.seo_title.length >= 30 ? C.green : C.amber }}
@@ -340,7 +343,10 @@ export function AdminSEO() {
                 <AdminTd>
                   {page.seo_desc ? (
                     <div>
-                      <p className="text-xs truncate max-w-[200px]" style={{ color: C.textSoft }}>
+                      <p
+                        className="text-xs truncate max-w-[150px] 2xl:max-w-[260px]"
+                        style={{ color: C.textSoft }}
+                      >
                         {page.seo_desc}
                       </p>
                       <p
@@ -394,24 +400,36 @@ export function AdminSEO() {
                       <CheckCircle2 size={12} /> Good
                     </span>
                   ) : (
-                    <ul className="space-y-0.5">
-                      {issues.map((issue, i) => (
-                        <li
-                          key={i}
-                          className="text-[0.65rem] flex items-center gap-1"
-                          style={{ color: C.amber }}
-                        >
-                          <AlertCircle size={10} className="flex-shrink-0" />
-                          {issue}
-                        </li>
-                      ))}
-                    </ul>
+                    <details className="group">
+                      <summary
+                        className="inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap cursor-pointer list-none rounded [&::-webkit-details-marker]:hidden"
+                        style={{ color: C.amber }}
+                      >
+                        <AlertCircle size={12} className="flex-shrink-0" />
+                        {issues.length} {issues.length === 1 ? 'issue' : 'issues'}
+                        <ChevronDown
+                          size={12}
+                          className="flex-shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                        />
+                      </summary>
+                      <ul className="mt-2 space-y-1 min-w-[150px]">
+                        {issues.map((issue, i) => (
+                          <li
+                            key={i}
+                            className="text-[0.7rem] leading-snug"
+                            style={{ color: C.textSoft }}
+                          >
+                            {issue}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
                   )}
                 </AdminTd>
                 <AdminTd>
                   <button
                     onClick={() => navigate(page.editUrl)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all hover:bg-[#1a3c78]/[0.08] whitespace-nowrap"
+                    className="ml-auto flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all hover:bg-[#1a3c78]/[0.08] whitespace-nowrap"
                     style={{ border: `1px solid ${C.border}`, color: C.blue }}
                   >
                     <Edit size={11} /> Edit SEO

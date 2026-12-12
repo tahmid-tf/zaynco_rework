@@ -118,7 +118,9 @@ export function AdminArticles() {
   const active = safeItems.filter((a) => a.is_active).length;
 
   // Extract unique filter options
-  const categories = Array.from(new Set(safeItems.map((i) => i.category).filter(Boolean))) as string[];
+  const categories = Array.from(
+    new Set(safeItems.map((i) => i.category).filter(Boolean)),
+  ) as string[];
 
   const years = Array.from(
     new Set(
@@ -212,9 +214,7 @@ export function AdminArticles() {
               onChange={(e) => setSelectedCat(e.target.value)}
               className="px-3 py-2 bg-white border border-[#dfe6ef] hover:border-[#a9c0e4] rounded-xl text-xs text-[#0b1a33] focus:outline-none focus:border-[#1a56c0] focus:ring-2 focus:ring-[#1a56c0]/15 transition-colors cursor-pointer"
             >
-              <option value="">
-                All Categories
-              </option>
+              <option value="">All Categories</option>
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
@@ -228,9 +228,7 @@ export function AdminArticles() {
               onChange={(e) => setSelectedYear(e.target.value)}
               className="px-3 py-2 bg-white border border-[#dfe6ef] hover:border-[#a9c0e4] rounded-xl text-xs text-[#0b1a33] focus:outline-none focus:border-[#1a56c0] focus:ring-2 focus:ring-[#1a56c0]/15 transition-colors cursor-pointer"
             >
-              <option value="">
-                All Years
-              </option>
+              <option value="">All Years</option>
               {years.map((yr) => (
                 <option key={yr} value={yr}>
                   {yr}
@@ -244,9 +242,7 @@ export function AdminArticles() {
               onChange={(e) => setSelectedMonth(e.target.value)}
               className="px-3 py-2 bg-white border border-[#dfe6ef] hover:border-[#a9c0e4] rounded-xl text-xs text-[#0b1a33] focus:outline-none focus:border-[#1a56c0] focus:ring-2 focus:ring-[#1a56c0]/15 transition-colors cursor-pointer"
             >
-              <option value="">
-                All Months
-              </option>
+              <option value="">All Months</option>
               {months.map((m) => (
                 <option key={m} value={m}>
                   {m}
@@ -257,7 +253,7 @@ export function AdminArticles() {
         </div>
 
         <AdminTable
-          headers={['Article', 'Category', 'Author', 'SEO Status', 'Status', 'Actions']}
+          headers={['Article', 'Category', 'Author', 'SEO', 'Status', 'Actions']}
           colCount={6}
           empty={
             !loading && filteredItems.length === 0 ? (
@@ -293,10 +289,15 @@ export function AdminArticles() {
                           <Newspaper size={15} style={{ color: a.accent }} />
                         )}
                       </div>
-                      <div>
-                        <p className="font-semibold text-[#0b1a33] text-sm">{a.title}</p>
+                      <div className="min-w-[200px]">
                         <p
-                          className="text-xs mt-0.5 truncate max-w-[260px]"
+                          className="font-semibold text-[#0b1a33] text-sm leading-snug line-clamp-2"
+                          title={a.title}
+                        >
+                          {a.title}
+                        </p>
+                        <p
+                          className="text-xs mt-0.5 truncate max-w-[210px] min-[1440px]:max-w-[260px]"
                           style={{ color: C.textMuted }}
                         >
                           {a.excerpt}
@@ -306,7 +307,7 @@ export function AdminArticles() {
                   </AdminTd>
                   <AdminTd>
                     <span
-                      className="text-xs font-medium px-2.5 py-1 rounded-lg"
+                      className="inline-block whitespace-nowrap text-xs font-medium px-2.5 py-1 rounded-lg"
                       style={{
                         background: `${catColor}15`,
                         border: `1px solid ${catColor}30`,
@@ -323,10 +324,14 @@ export function AdminArticles() {
                           src={preview(a.author_img)}
                           onError={onPreviewError}
                           alt=""
-                          className="w-6 h-6 rounded-full object-cover"
+                          className="hidden min-[1440px]:block w-6 h-6 rounded-full object-cover flex-shrink-0"
                         />
                       )}
-                      <span className="text-sm" style={{ color: C.textSoft }}>
+                      <span
+                        className="text-xs truncate max-w-[130px]"
+                        style={{ color: C.textSoft }}
+                        title={a.author_name}
+                      >
                         {a.author_name}
                       </span>
                     </div>
@@ -344,10 +349,13 @@ export function AdminArticles() {
                               ? 'Needs Fix'
                               : 'Poor';
                       return (
-                        <div className="flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full" style={{ background: color }} />
+                        <div className="flex items-center gap-1.5 whitespace-nowrap" title={label}>
+                          <span
+                            className="w-2 h-2 rounded-full flex-shrink-0"
+                            style={{ background: color }}
+                          />
                           <span className="text-xs font-semibold" style={{ color }}>
-                            {scoreVal}% {label}
+                            {scoreVal}%<span className="hidden min-[1440px]:inline"> {label}</span>
                           </span>
                         </div>
                       );

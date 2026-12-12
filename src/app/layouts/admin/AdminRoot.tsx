@@ -65,6 +65,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/bossman/navigation': 'Navigation',
   '/bossman/media': 'Media Manager',
   '/bossman/products': 'Products',
+  '/bossman/services': 'Services',
   '/bossman/tech-stack': 'Tech Stack',
   '/bossman/works': 'Works / Case Studies',
   '/bossman/articles': 'Articles',
