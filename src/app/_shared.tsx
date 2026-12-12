@@ -43,6 +43,11 @@ import {
 import './components/Footer.css';
 import './components/NavigationDropdown.css';
 import { fetchPublicJson } from './lib/publicData';
+import {
+  FOOTER_CREDENTIALS_KEY,
+  parseFooterCredentials,
+  type FooterCredentials,
+} from './lib/footerCredentials';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -1498,29 +1503,8 @@ interface FooterNavigationItem {
   order_index?: number;
 }
 
-const ISO_CERTIFICATIONS = [
-  { code: '9001', year: '2015', label: 'Quality' },
-  { code: '14001', year: '2015', label: 'Environment' },
-  { code: '27001', year: '2022', label: 'Info Security' },
-] as const;
-
-/* The certification body's official marks, dropped into src/assets/certifications as
-   iso-9001, iso-14001 and iso-27001 (.svg, .png, .webp or .jpg). A standard without a file
-   falls back to the drawn seal below. */
-const ISO_MARKS: Record<string, string> = Object.fromEntries(
-  Object.entries(
-    import.meta.glob<string>('../assets/certifications/iso-*.{svg,png,webp,jpg,jpeg}', {
-      eager: true,
-      import: 'default',
-    }),
-  ).flatMap(([path, url]) => {
-    const code = path.match(/iso-(\d+)\.\w+$/)?.[1];
-    return code ? [[code, url]] : [];
-  }),
-);
-
-/* A drawn certification seal (ring, "ISO", standard number and year), used until the
-   certification body's official marks are supplied. */
+/* A drawn certification seal (ring, "ISO", standard number and year), used for a
+   certification that has no logo set. */
 function IsoSeal({ code, year }: { code: string; year: string }) {
   return (
     <svg className="site-footer__iso-seal" viewBox="0 0 64 64" aria-hidden="true">
@@ -1536,6 +1520,64 @@ function IsoSeal({ code, year }: { code: string; year: string }) {
         {year}
       </text>
     </svg>
+  );
+}
+
+function FooterCredentialsBlock({ credentials }: { credentials: FooterCredentials }) {
+  const memberships = credentials.memberships.filter((item) => item.visible !== false);
+  const certifications = credentials.showCertifications
+    ? credentials.certifications.filter((item) => item.visible !== false)
+    : [];
+  if (!credentials.visible || (!memberships.length && !certifications.length)) return null;
+
+  return (
+    <div className="site-footer__credentials">
+      {credentials.heading && <h2 className="site-footer__heading">{credentials.heading}</h2>}
+      <div className="site-footer__credential-card">
+        {memberships.length > 0 && (
+          <ul className="site-footer__seals">
+            {memberships.map(({ title, text, image }, index) => (
+              <li key={index} className={image ? undefined : 'site-footer__seal--text-only'}>
+                {image && (
+                  <span className="site-footer__seal-logo">
+                    <img
+                      src={image}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="zs-certificates"
+                    />
+                  </span>
+                )}
+                <span className="site-footer__seal-text">
+                  {title && <strong>{title}</strong>}
+                  {text && <span>{text}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {certifications.length > 0 && (
+          <ul className="site-footer__iso" aria-label="ISO certifications">
+            {certifications.map(({ code, year, label, image }, index) => {
+              const standard = `ISO ${code}${year ? `:${year}` : ''}`;
+              return (
+                <li key={index} title={label ? `${standard} · ${label}` : standard}>
+                  {image ? (
+                    <span className="site-footer__iso-mark">
+                      <img src={image} alt={standard} loading="lazy" decoding="async" />
+                    </span>
+                  ) : (
+                    <IsoSeal code={code} year={year} />
+                  )}
+                  {label && <span className="site-footer__iso-label">{label}</span>}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -1595,6 +1637,8 @@ const FOOTER_SOCIALS = [
 export function Footer() {
   const [footerNav, setFooterNav] = useState<FooterNavigationItem[]>([]);
   const [settings, setSettings] = useState<Record<string, string>>({});
+  // Credentials wait for the settings so one hidden in Bossman never flashes on screen.
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
 
   useEffect(() => {
     fetchPublicJson<any>('/api/navigation')
@@ -1613,7 +1657,10 @@ export function Footer() {
   useEffect(() => {
     fetchPublicJson<any>('/api/settings')
       .then((data) => {
-        if (data && typeof data === 'object') setSettings(data as Record<string, string>);
+        if (data && typeof data === 'object') {
+          setSettings(data as Record<string, string>);
+          setSettingsLoaded(true);
+        }
       })
       .catch((err) => console.error(err));
   }, []);
@@ -1720,66 +1767,11 @@ export function Footer() {
           />
           <FooterLinks title="Company" links={company.length ? company : FOOTER_COMPANY_LINKS} />
 
-          <div className="site-footer__credentials">
-            <h2 className="site-footer__heading">Credentials</h2>
-            <div className="site-footer__credential-card">
-              <ul className="site-footer__seals">
-                <li>
-                  <span className="site-footer__seal-logo">
-                    <img
-                      src="/img/basis-member-logo.png"
-                      alt="BASIS member"
-                      width="170"
-                      height="57"
-                      loading="lazy"
-                      decoding="async"
-                      className="zs-certificates"
-                    />
-                  </span>
-                  <span className="site-footer__seal-text">
-                    <strong>BASIS Member</strong>
-                    <span>Bangladesh Association of Software &amp; Information Services</span>
-                  </span>
-                </li>
-                <li>
-                  <span className="site-footer__seal-logo">
-                    <img
-                      src="/img/duns-registered-seal.png"
-                      alt="Dun & Bradstreet D-U-N-S Registered"
-                      width="113"
-                      height="132"
-                      loading="lazy"
-                      decoding="async"
-                      className="zs-certificates"
-                    />
-                  </span>
-                  <span className="site-footer__seal-text">
-                    <strong>D-U-N-S® Registered</strong>
-                    <span>Dun &amp; Bradstreet · 66-731-2434</span>
-                  </span>
-                </li>
-              </ul>
-              <ul className="site-footer__iso" aria-label="ISO certifications">
-                {ISO_CERTIFICATIONS.map((cert) => (
-                  <li key={cert.code} title={`ISO ${cert.code}:${cert.year} · ${cert.label}`}>
-                    {ISO_MARKS[cert.code] ? (
-                      <span className="site-footer__iso-mark">
-                        <img
-                          src={ISO_MARKS[cert.code]}
-                          alt={`ISO ${cert.code}:${cert.year} certified`}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </span>
-                    ) : (
-                      <IsoSeal code={cert.code} year={cert.year} />
-                    )}
-                    <span className="site-footer__iso-label">{cert.label}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          {settingsLoaded && (
+            <FooterCredentialsBlock
+              credentials={parseFooterCredentials(settings[FOOTER_CREDENTIALS_KEY])}
+            />
+          )}
         </div>
 
         <div className="site-footer__bottom">

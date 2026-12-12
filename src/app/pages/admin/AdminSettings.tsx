@@ -25,6 +25,7 @@ import {
   User,
   Layers,
   FileText,
+  PanelBottom,
 } from 'lucide-react';
 import {
   AdminPage,
@@ -52,6 +53,8 @@ import {
   preview as previewUrl,
 } from './_adminUI';
 import { MediaLibraryPicker } from './AdminMedia';
+import { FooterCredentialsCard } from './FooterCredentialsCard';
+import { FOOTER_CREDENTIALS_KEY } from '../../lib/footerCredentials';
 
 type TabId =
   | 'general'
@@ -78,9 +81,30 @@ const TABS: { id: TabId; label: string; icon: any }[] = [
   { id: 'account', label: 'Admin Account', icon: User },
 ];
 
-export function AdminSettings() {
+/* Everything on the Footer & Contacts tab. Its own page saves only these. */
+const FOOTER_KEYS = [
+  'contactEmail',
+  'contactPhone',
+  'officeLabel1',
+  'officeAddress1',
+  'officeLabel2',
+  'officeAddress2',
+  'socialFacebook',
+  'socialLinkedin',
+  'socialInstagram',
+  'socialTwitter',
+  FOOTER_CREDENTIALS_KEY,
+  'footerCreditText',
+];
+
+/* Bossman → Footer & Contacts: that Settings tab as a page of its own. */
+export function AdminFooter() {
+  return <AdminSettings footerOnly />;
+}
+
+export function AdminSettings({ footerOnly = false }: { footerOnly?: boolean }) {
   const [settings, setSettings] = useState<Record<string, string>>({});
-  const [tab, setTab] = useState<TabId>('general');
+  const [tab, setTab] = useState<TabId>(footerOnly ? 'footer' : 'general');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showPwd, setShowPwd] = useState(false);
@@ -301,11 +325,15 @@ export function AdminSettings() {
     setMsg(null);
     try {
       const favUrl = settings.brandFaviconUrl || settings.siteFavicon;
-      const updatedSettings = {
-        ...settings,
-        brandFaviconUrl: favUrl,
-        siteFavicon: favUrl,
-      };
+      const updatedSettings = footerOnly
+        ? Object.fromEntries(
+            FOOTER_KEYS.filter((key) => key in settings).map((key) => [key, settings[key]]),
+          )
+        : {
+            ...settings,
+            brandFaviconUrl: favUrl,
+            siteFavicon: favUrl,
+          };
 
       const res = await fetch('/api/bossman/settings', {
         method: 'PUT',
@@ -366,10 +394,14 @@ export function AdminSettings() {
     <>
       <AdminPage>
         <AdminPageHeader
-          icon={Settings}
-          title="Settings"
-          subtitle="Site-wide configuration"
-          accent={C.purple}
+          icon={footerOnly ? PanelBottom : Settings}
+          title={footerOnly ? 'Footer & Contacts' : 'Settings'}
+          subtitle={
+            footerOnly
+              ? 'Contact details, offices, social links and credentials'
+              : 'Site-wide configuration'
+          }
+          accent={footerOnly ? C.blue : C.purple}
           actions={
             <PrimaryBtn onClick={handleSave} disabled={saving} icon={Save}>
               {saving ? 'Saving...' : 'Save Settings'}
@@ -380,34 +412,37 @@ export function AdminSettings() {
         {msg && <Toast msg={msg} />}
 
         {/* Tab bar */}
-        <div
-          className="flex gap-1 p-1 rounded-xl overflow-x-auto"
-          style={{ background: C.surface, border: `1px solid ${C.border}` }}
-        >
-          {TABS.map((t) => {
-            const Icon = t.icon;
-            const active = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setTab(t.id)}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200"
-                style={
-                  active
-                    ? {
-                        background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
-                        color: 'white',
-                        boxShadow: '0 0 16px rgba(26,86,192,0.3)',
-                      }
-                    : { color: C.textMuted }
-                }
-              >
-                <Icon size={13} />
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
+        {!footerOnly && (
+          <div
+            className="flex gap-1 p-1 rounded-xl overflow-x-auto"
+            style={{ background: C.surface, border: `1px solid ${C.border}` }}
+          >
+            {TABS.map((t) => {
+              const Icon = t.icon;
+              const active = tab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => setTab(t.id)}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200"
+                  style={
+                    active
+                      ? {
+                          background:
+                            'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
+                          color: 'white',
+                          boxShadow: '0 0 16px rgba(26,86,192,0.3)',
+                        }
+                      : { color: C.textMuted }
+                  }
+                >
+                  <Icon size={13} />
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <div className="space-y-4">
           {/* ───────────────────────── 1. GENERAL & BRANDING ───────────────────────── */}
@@ -561,10 +596,7 @@ export function AdminSettings() {
                 <AdminCardHeader icon={Palette} title="Typography & Sizing" accent={C.blue} />
                 <div className="p-5 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Field
-                      label="Heading Font Family"
-                      hint="e.g. 'Plus Jakarta Sans', sans-serif"
-                    >
+                    <Field label="Heading Font Family" hint="e.g. 'Plus Jakarta Sans', sans-serif">
                       <input
                         type="text"
                         {...inputProps('themeFontHeading')}
@@ -640,8 +672,7 @@ export function AdminSettings() {
                               <h1
                                 style={{
                                   fontFamily:
-                                    settings.themeFontHeading ||
-                                    "'Plus Jakarta Sans', sans-serif",
+                                    settings.themeFontHeading || "'Plus Jakarta Sans', sans-serif",
                                 }}
                                 className="text-2xl font-bold text-[#0b1a33] transition-all duration-300"
                               >
@@ -785,6 +816,11 @@ export function AdminSettings() {
                   </Field>
                 </div>
               </AdminCard>
+
+              <FooterCredentialsCard
+                value={settings[FOOTER_CREDENTIALS_KEY]}
+                onChange={(v) => set(FOOTER_CREDENTIALS_KEY, v)}
+              />
 
               <AdminCard noPad>
                 <AdminCardHeader icon={FileText} title="Footer Credit Line" accent={C.amber} />
@@ -1080,7 +1116,10 @@ export function AdminSettings() {
                       placeholder="Zaynco Solution"
                     />
                   </Field>
-                  <Field label="Resend API Key (Fallback)" hint="Automatic HTTP API fallback if SMTP fails">
+                  <Field
+                    label="Resend API Key (Fallback)"
+                    hint="Automatic HTTP API fallback if SMTP fails"
+                  >
                     <input
                       type="password"
                       {...inputProps('resendApiKey')}
@@ -1902,7 +1941,10 @@ function Segmented({
           className="px-3.5 py-1.5 rounded-md text-xs font-medium transition-all"
           style={
             value === o.v
-              ? { background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)', color: 'white' }
+              ? {
+                  background: 'linear-gradient(120deg, #0a3f8f 0%, #1a56c0 55%, #1f68dc 100%)',
+                  color: 'white',
+                }
               : { color: C.textMuted }
           }
         >

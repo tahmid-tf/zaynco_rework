@@ -24,6 +24,7 @@ import {
   Quote,
   Handshake,
   Award,
+  PanelBottom,
   Globe,
   ShieldCheck,
 } from 'lucide-react';
@@ -51,6 +52,7 @@ const NAV_ITEMS = [
   { icon: ShoppingBag, label: 'Products', path: '/bossman/products' },
   { icon: MessageSquare, label: 'Inquiries', path: '/bossman/inquiries' },
   { icon: Search, label: 'SEO', path: '/bossman/seo' },
+  { icon: PanelBottom, label: 'Footer & Contacts', path: '/bossman/footer' },
   { icon: Settings, label: 'Settings', path: '/bossman/settings' },
   { icon: ShieldCheck, label: 'Security', path: '/bossman/security' },
 ];
@@ -61,6 +63,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/bossman/pages': 'Pages & CMS',
   '/bossman/partners': 'Partners Management',
   '/bossman/clients': 'Valued Clients Management',
+  '/bossman/footer': 'Footer & Contacts',
   '/bossman/countries': 'Countries We Worked In',
   '/bossman/navigation': 'Navigation',
   '/bossman/media': 'Media Manager',

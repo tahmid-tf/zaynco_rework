@@ -17,6 +17,7 @@ import * as Icons from 'lucide-react';
 import {
   AdminCard,
   Field,
+  Toggle,
   DangerIconBtn,
   IconBtn,
   C,
@@ -225,7 +226,15 @@ function toPascal(s: string): string {
 
 // ─── Repeater (object mode + string-list mode) ───────────────────────────────
 export type FieldType =
-  'text' | 'richtext' | 'textarea' | 'number' | 'color' | 'icon' | 'image' | 'stringlist';
+  | 'text'
+  | 'richtext'
+  | 'textarea'
+  | 'number'
+  | 'color'
+  | 'icon'
+  | 'image'
+  | 'stringlist'
+  | 'toggle';
 export interface RepeaterField {
   key: string;
   label: string;
@@ -362,6 +371,14 @@ function renderField(f: RepeaterField, value: any, onChange: (v: any) => void) {
       return <IconPicker value={value} onChange={onChange} />;
     case 'image':
       return <RepeaterImageInput value={value} onChange={onChange} />;
+    case 'toggle':
+      return (
+        <Toggle
+          checked={value !== false}
+          onChange={onChange}
+          label={value !== false ? 'Shown' : 'Hidden'}
+        />
+      );
     case 'stringlist':
       return (
         <Repeater

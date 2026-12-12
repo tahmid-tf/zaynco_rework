@@ -310,6 +310,10 @@
   gap: 12px;
 }
 
+.site-footer__seals li.site-footer__seal--text-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* The seals are full-colour artwork on white, so each sits on its own light tile. */
 .site-footer__seal-logo {
   display: grid;
@@ -348,11 +352,15 @@
   line-height: 1.45;
 }
 
-/* ISO certifications: three matching seals under the credential cards. */
+/* ISO certifications: three to a row, centred when there are fewer. */
 .site-footer__iso {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
+}
+
+.site-footer__seals + .site-footer__iso {
   margin-top: 12px;
   padding-top: 14px;
   border-top: 1px solid var(--footer-line);
@@ -360,6 +368,8 @@
 
 .site-footer__iso li {
   display: grid;
+  flex: 0 1 calc((100% - 20px) / 3);
+  align-content: start;
   justify-items: center;
   gap: 8px;
   padding: 4px 0;
@@ -419,9 +429,10 @@
 .site-footer__iso-mark {
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  padding: 6px;
+  width: 100%;
+  max-width: 96px;
+  aspect-ratio: 1;
+  padding: 7px;
   border-radius: 8px;
   background: #fff;
   box-shadow: 0 10px 24px -16px rgb(2 8 20 / 0.8);
