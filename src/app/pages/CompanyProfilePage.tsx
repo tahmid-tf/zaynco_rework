@@ -298,10 +298,10 @@ function LogoGrid({
 }
 
 // Client logos are cropped to their visible artwork and sized for equal visual weight (the
-// shared fitLogo rule from the homepage tech stack), measured on a nominal 240 × 160 card and
+// shared fitLogo rule from the homepage tech stack), measured on a nominal 240 × 120 card and
 // placed in percentages so the card can scale.
-const CLIENT_CARD = { width: 240, height: 160 };
-const CLIENT_LOGO_FIT = { baseHeight: 92, maxWidth: 212, maxHeight: 128 };
+const CLIENT_CARD = { width: 240, height: 120 };
+const CLIENT_LOGO_FIT = { baseHeight: 70, maxWidth: 204, maxHeight: 92 };
 /** Clear space kept around the artwork, as a fraction of the image, before clipping. */
 const CLIENT_LOGO_CLIP_PAD = 0.012;
 

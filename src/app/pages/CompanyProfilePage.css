@@ -248,7 +248,7 @@
   position: relative;
   display: grid;
   width: 100%;
-  aspect-ratio: 3 / 2;
+  aspect-ratio: 2 / 1;
   place-items: center;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 0.7);

@@ -10,6 +10,9 @@ import { requireAdmin, AuthenticatedRequest, getJwtSecret } from '../middleware/
 
 const router = Router();
 
+// TEMPORARY pause of the Google Authenticator (TOTP) login step. Set to false to restore it.
+const GOOGLE_AUTHENTICATOR_PAUSED = true;
+
 // Endpoint: POST /api/bossman/auth/login
 router.post('/login', async (req: Request, res: Response): Promise<void> => {
   const { email, password } = req.body;
@@ -76,7 +79,16 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
     });
 
     const tfaEnabled = cfg.tfaEnabled === '1' || cfg.tfaEnabled === 'true';
-    if (tfaEnabled) {
+    // TEMPORARY: the Google Authenticator (TOTP) step is paused, so admins sign in with the
+    // password alone while TOTP is the selected method. Set GOOGLE_AUTHENTICATOR_PAUSED back to
+    // false to restore it; the email-code method is unaffected.
+    const totpPaused = GOOGLE_AUTHENTICATOR_PAUSED && (cfg.tfaMethod || 'email') === 'totp';
+    if (tfaEnabled && totpPaused) {
+      console.warn(
+        `[SECURITY] Google Authenticator check is paused; ${user.email} signed in with password only.`,
+      );
+    }
+    if (tfaEnabled && !totpPaused) {
       const tfaMethod = cfg.tfaMethod || 'email';
       const tempSecret = getJwtSecret();
       const tfaTempToken = jwt.sign(
