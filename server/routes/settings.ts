@@ -39,6 +39,9 @@ router.put('/', requireAdmin, async (req: AuthenticatedRequest, res: Response) =
   try {
     // Upsert each setting key-value pair
     for (const [key, value] of Object.entries(settingsData)) {
+      // The Google Authenticator switch is only changed through Bossman → Security, which checks
+      // a code first; a stale copy saved from the Settings page must not undo it.
+      if (key === 'totpLoginEnabled') continue;
       const valStr = String(value);
 
       // onDuplicateKeyUpdate for upsert

@@ -75,6 +75,9 @@ const AdminInquiries = lazy(() =>
 const AdminSettings = lazy(() =>
   import('./pages/admin/AdminSettings').then((m) => ({ default: m.AdminSettings })),
 );
+const AdminSecurity = lazy(() =>
+  import('./pages/admin/AdminSecurity').then((m) => ({ default: m.AdminSecurity })),
+);
 const AdminNavigation = lazy(() =>
   import('./pages/admin/AdminNavigation').then((m) => ({ default: m.AdminNavigation })),
 );
@@ -168,6 +171,7 @@ export const router = createBrowserRouter([
       { path: 'inquiries', Component: AdminInquiries },
       { path: 'analytics', Component: AdminAnalytics },
       { path: 'settings', Component: AdminSettings },
+      { path: 'security', Component: AdminSecurity },
       { path: 'seo', Component: AdminSEO },
       { path: 'services', Component: AdminServices },
       { path: 'services/:id', Component: AdminServiceEditor },

@@ -10,8 +10,23 @@ import { requireAdmin, AuthenticatedRequest, getJwtSecret } from '../middleware/
 
 const router = Router();
 
-// TEMPORARY pause of the Google Authenticator (TOTP) login step. Set to false to restore it.
-const GOOGLE_AUTHENTICATOR_PAUSED = true;
+// The Google Authenticator (TOTP) login step is switched on and off from Bossman → Security,
+// stored as `totpLoginEnabled`. Until it is switched on, admins whose method is TOTP sign in with
+// the password alone; the email-code method is unaffected.
+const isTotpLoginEnabled = (cfg: Record<string, string>) => cfg.totpLoginEnabled === '1';
+
+async function readSettings(): Promise<Record<string, string>> {
+  const rows = await db.select().from(globalSettings);
+  const cfg: Record<string, string> = {};
+  rows.forEach((r) => {
+    cfg[r.key] = r.value;
+  });
+  return cfg;
+}
+
+async function saveSetting(key: string, value: string) {
+  await db.insert(globalSettings).values({ key, value }).onDuplicateKeyUpdate({ set: { value } });
+}
 
 // Endpoint: POST /api/bossman/auth/login
 router.post('/login', async (req: Request, res: Response): Promise<void> => {
@@ -79,13 +94,11 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
     });
 
     const tfaEnabled = cfg.tfaEnabled === '1' || cfg.tfaEnabled === 'true';
-    // TEMPORARY: the Google Authenticator (TOTP) step is paused, so admins sign in with the
-    // password alone while TOTP is the selected method. Set GOOGLE_AUTHENTICATOR_PAUSED back to
-    // false to restore it; the email-code method is unaffected.
-    const totpPaused = GOOGLE_AUTHENTICATOR_PAUSED && (cfg.tfaMethod || 'email') === 'totp';
+    // The Google Authenticator step only runs once it is switched on in Bossman → Security.
+    const totpPaused = !isTotpLoginEnabled(cfg) && (cfg.tfaMethod || 'email') === 'totp';
     if (tfaEnabled && totpPaused) {
       console.warn(
-        `[SECURITY] Google Authenticator check is paused; ${user.email} signed in with password only.`,
+        `[SECURITY] Google Authenticator is switched off; ${user.email} signed in with password only.`,
       );
     }
     if (tfaEnabled && !totpPaused) {
@@ -280,6 +293,82 @@ router.get('/verify', (req: Request, res: Response): void => {
     res.status(401).json({ error: 'Unauthorized: Invalid token' });
   }
 });
+
+// Endpoint: GET /api/bossman/auth/google-authenticator
+// Whether the Google Authenticator login step is on. While it is off, the stored key is returned
+// so the admin can add it to the app before switching it on; it is never returned once it is on.
+router.get(
+  '/google-authenticator',
+  requireAdmin,
+  async (_req: AuthenticatedRequest, res: Response): Promise<void> => {
+    try {
+      const cfg = await readSettings();
+      const tfaOn = cfg.tfaEnabled === '1' || cfg.tfaEnabled === 'true';
+      const enabled = tfaOn && cfg.tfaMethod === 'totp' && isTotpLoginEnabled(cfg);
+      res.json({
+        enabled,
+        hasSecret: Boolean(cfg.totpSecret),
+        secret: enabled ? null : cfg.totpSecret || null,
+      });
+    } catch (error) {
+      console.error('Error reading Google Authenticator status:', error);
+      res.status(500).json({ error: 'Internal Server Error' });
+    }
+  },
+);
+
+// Endpoint: PUT /api/bossman/auth/google-authenticator
+// Switching on needs a current 6-digit code from the app, so an admin can't lock themselves out
+// with a key they never added. Switching off goes back to password-only sign-in for TOTP.
+router.put(
+  '/google-authenticator',
+  requireAdmin,
+  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    const { enabled, code, secret } = req.body ?? {};
+    if (typeof enabled !== 'boolean') {
+      res.status(400).json({ error: 'enabled must be true or false' });
+      return;
+    }
+
+    try {
+      if (!enabled) {
+        await saveSetting('totpLoginEnabled', '0');
+        console.warn(
+          `[SECURITY] Google Authenticator login step switched off by ${req.user?.email}.`,
+        );
+        res.json({ enabled: false });
+        return;
+      }
+
+      const cfg = await readSettings();
+      const key =
+        typeof secret === 'string' && secret
+          ? secret.toUpperCase().replace(/[^A-Z2-7]/g, '')
+          : cfg.totpSecret;
+      if (!key || key.length < 16) {
+        res.status(400).json({ error: 'Set up an authenticator key first.' });
+        return;
+      }
+      const cleanCode = String(code ?? '').replace(/\D/g, '');
+      if (cleanCode.length !== 6 || !verifyTOTP(cleanCode, key, 1)) {
+        res
+          .status(400)
+          .json({ error: 'That code is not valid. Enter the current code from the app.' });
+        return;
+      }
+
+      await saveSetting('totpSecret', key);
+      await saveSetting('tfaMethod', 'totp');
+      await saveSetting('tfaEnabled', '1');
+      await saveSetting('totpLoginEnabled', '1');
+      console.warn(`[SECURITY] Google Authenticator login step switched on by ${req.user?.email}.`);
+      res.json({ enabled: true });
+    } catch (error) {
+      console.error('Error updating Google Authenticator:', error);
+      res.status(500).json({ error: 'Internal Server Error' });
+    }
+  },
+);
 
 // Endpoint: PUT /api/bossman/auth/profile
 // Allows authenticated admin to update their email and/or password.

@@ -25,6 +25,7 @@ import {
   Handshake,
   Award,
   Globe,
+  ShieldCheck,
 } from 'lucide-react';
 import logoWhite from '../../../assets/zaynco-llc-logo-white.png';
 import { NotificationsMenu } from './NotificationsMenu';
@@ -51,6 +52,7 @@ const NAV_ITEMS = [
   { icon: MessageSquare, label: 'Inquiries', path: '/bossman/inquiries' },
   { icon: Search, label: 'SEO', path: '/bossman/seo' },
   { icon: Settings, label: 'Settings', path: '/bossman/settings' },
+  { icon: ShieldCheck, label: 'Security', path: '/bossman/security' },
 ];
 
 const PAGE_TITLES: Record<string, string> = {
@@ -73,6 +75,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/bossman/inquiries': 'Inquiries',
   '/bossman/seo': 'SEO Overview',
   '/bossman/settings': 'Settings',
+  '/bossman/security': 'Security',
 };
 
 export function AdminRoot() {
