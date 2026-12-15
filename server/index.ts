@@ -5,8 +5,9 @@ import path from 'path';
 import fs from 'fs';
 import * as dotenv from 'dotenv';
 import { db } from './db';
-import { redirects, globalSettings, articles } from '../src/db/schema';
+import { articles, globalSettings, redirects, services, works } from '../src/db/schema';
 import { eq, and } from 'drizzle-orm';
+import { isHiddenServicePath } from '../src/app/lib/serviceVisibility';
 
 // Import routes
 import authRoutes from './routes/auth';
@@ -296,6 +297,15 @@ app.use('/api/bossman/testimonials', testimonialsRoutes);
 app.use('/api/comments', commentsRoutes);
 app.use('/api/categories', categoriesRoutes);
 
+app.get(/.*/, (req, res, next) => {
+  if (!isHiddenServicePath(req.path)) return next();
+
+  const htmlPath = path.join(process.cwd(), 'dist/index.html');
+  res.status(404).set('X-Robots-Tag', 'noindex');
+  if (fs.existsSync(htmlPath)) return res.sendFile(htmlPath);
+  return res.send('Page Not Found');
+});
+
 // 301/302 Redirect middleware — runs before SPA fallback
 app.use(async (req, res, next) => {
   // Only handle GET requests that don't start with /api
@@ -320,9 +330,7 @@ app.use(async (req, res, next) => {
   next();
 });
 
-import fs from 'fs';
 import * as crypto from 'crypto';
-import { articles, works, services, redirects, globalSettings } from '../src/db/schema';
 
 const DEFAULT_301_REDIRECTS = [
   { from_path: '/portfolio', to_path: '/works', status_code: 301 },

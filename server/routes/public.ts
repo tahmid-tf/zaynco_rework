@@ -1,11 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { validateLead, isHoneypotTriggered, type LeadPayload } from '../../src/app/lib/leads';
+import { HIDDEN_SERVICE_SLUG } from '../../src/app/lib/serviceVisibility';
 import { renderLeadEmail } from '../lib/renderLeadEmail';
 import { verifyTurnstile } from '../lib/turnstile';
 import { db } from '../db';
 import { inquiries, navigationLinks, globalSettings, pages, products } from '../../src/db/schema';
 import { techStack, works, articles, jobs, services, testimonials } from '../../src/db/schema';
-import { eq, asc } from 'drizzle-orm';
+import { and, asc, eq, ne } from 'drizzle-orm';
 import * as crypto from 'crypto';
 
 import multer from 'multer';
@@ -119,7 +120,7 @@ router.get('/services', async (_req: Request, res: Response) => {
     const results = await db
       .select()
       .from(services)
-      .where(eq(services.is_active, true))
+      .where(and(eq(services.is_active, true), ne(services.slug, HIDDEN_SERVICE_SLUG)))
       .orderBy(asc(services.order_index));
     res.json(results);
   } catch (error) {
@@ -131,6 +132,10 @@ router.get('/services', async (_req: Request, res: Response) => {
 // GET /api/services/:slug
 router.get('/services/:slug', async (req: Request, res: Response): Promise<void> => {
   const { slug } = req.params;
+  if (typeof slug === 'string' && slug.toLowerCase() === HIDDEN_SERVICE_SLUG) {
+    res.status(404).json({ error: 'Service not found' });
+    return;
+  }
   try {
     const result = await db.select().from(services).where(eq(services.slug, slug)).limit(1);
     if (!result[0]) {

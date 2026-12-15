@@ -8,6 +8,7 @@ import { SEO } from '../components/seo/SEO';
 import { useCmsPage } from '../lib/cmsPage';
 import { useEntrances } from '../lib/pageMotion';
 import { fetchPublicJson } from '../lib/publicData';
+import { HIDDEN_SERVICE_SLUG } from '../lib/serviceVisibility';
 import { getTechLogo } from './techLogos';
 import { CtaCard } from '../components/CtaCard';
 import './ServicesPage.css';
@@ -278,9 +279,9 @@ export function ServicesPage() {
   const logos = new Map(
     techItems.filter(({ name }) => name).map(({ name, logo }) => [name.toLowerCase().trim(), logo]),
   );
-  const services = (dbServices.length ? dbServices : SERVICES).map((record) =>
-    formatService(record, categoryNames, logos),
-  );
+  const services = (dbServices.length ? dbServices : SERVICES)
+    .filter(({ slug }) => slug.toLowerCase() !== HIDDEN_SERVICE_SLUG)
+    .map((record) => formatService(record, categoryNames, logos));
   const categoryOrder = backendCats.length
     ? backendCats.map(({ name }) => name)
     : (content?.filters ?? ['Development', 'Marketing', 'Design', 'Technology']);
