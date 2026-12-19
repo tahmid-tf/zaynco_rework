@@ -1,66 +1,19 @@
-import {
-  memo,
-  startTransition,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
-import type {
-  FormEvent,
-  KeyboardEvent,
-  PointerEvent as ReactPointerEvent,
-  RefCallback,
-  RefObject,
-} from 'react';
+import { memo, startTransition, useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import DOMPurify from 'dompurify';
 import { useCmsPage } from '../lib/cmsPage';
 import { fetchPublicJson } from '../lib/publicData';
-import { CountUpStats, ENTRANCE_SETTLE_MS, useEntrances, useProcessTrack } from '../lib/pageMotion';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import {
-  ArrowUpRight,
-  BadgeCheck,
-  Building2,
-  ChartNoAxesCombined,
-  Check,
-  CheckCircle2,
-  CircuitBoard,
-  ClipboardList,
-  CodeXml,
-  Compass,
-  Eye,
-  Globe,
-  Handshake,
-  Layers,
-  Mail,
-  MapPin,
-  MoveLeft,
-  MoveRight,
-  PanelsTopLeft,
-  Repeat2,
-  Phone,
-  Rocket,
-  ScanLine,
-  Shapes,
-  ShieldCheck,
-  Smartphone,
-  UsersRound,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { Link, useLocation } from 'react-router';
-import heroVideo from '../../assets/zaynco-video.mp4';
+import { ArrowUpRight, CheckCircle2, MoveLeft, MoveRight } from 'lucide-react';
+import { Link } from 'react-router';
 import { SEO, SERVICES } from '../_shared';
 import { useLeadDrawer } from '../components/LeadDrawer';
-import { TestimonialsSection as TestimonialsSectionBase } from '../components/TestimonialsSection';
 import { Turnstile } from '../components/Turnstile';
-import { CountryMarquee } from '../components/CountryMarquee';
 import { useLeadSubmit } from '../lib/useLeadSubmit';
 import { getTechLogo } from './techLogos';
 import { fitLogo, getLogoBounds, type LogoBounds } from '../lib/logoBounds';
 import './HomePage.css';
+import './HomeEditorial.css';
 
 type Action = { label?: string; url?: string };
 type SectionCopy = { label?: string; h2_lines?: string[]; desc?: string };
@@ -170,31 +123,26 @@ interface TechItem {
 const PROCESS_STEPS = [
   {
     num: '01',
-    icon: Compass,
     title: 'Discovery & Strategy',
     desc: 'We explore your goals, users, requirements, and technical needs to define a clear product roadmap and scalable foundation.',
   },
   {
     num: '02',
-    icon: PanelsTopLeft,
     title: 'UX, UI & System Design',
     desc: 'We map user journeys, design intuitive interfaces, and plan the technical architecture needed to bring the product to life.',
   },
   {
     num: '03',
-    icon: CodeXml,
     title: 'Agile Development',
     desc: 'Our engineering team builds your product in focused development cycles, with regular reviews, testing, and visible progress.',
   },
   {
     num: '04',
-    icon: Rocket,
     title: 'Testing & Launch',
     desc: 'We thoroughly test performance, usability, security, and compatibility before deploying your product with a structured launch process.',
   },
   {
     num: '05',
-    icon: ChartNoAxesCombined,
     title: 'Optimize & Scale',
     desc: 'After launch, we monitor performance, improve the product, and evolve its infrastructure and features as your business grows.',
   },
@@ -290,27 +238,6 @@ const schemaData = {
   ],
 };
 
-const HOME_SERVICE_ICONS = new Map<string, LucideIcon>([
-  ['web-development', CodeXml],
-  ['mobile-apps', Smartphone],
-  ['digital-marketing', ChartNoAxesCombined],
-  ['ux-design', PanelsTopLeft],
-  ['iot-solutions', CircuitBoard],
-  ['branding', Shapes],
-  ['dpp', ScanLine],
-  ['offshore-staff-augmentation', UsersRound],
-  ['staff-augmentation', UsersRound],
-]);
-
-// Outline icons for the About values; unknown CMS values fall back to a badge.
-const VALUE_ICONS: Record<string, LucideIcon> = {
-  transparency: Eye,
-  persistence: Repeat2,
-  'mutual trust': Handshake,
-  trust: Handshake,
-  integrity: ShieldCheck,
-};
-
 const DEFAULT_HERO_TITLE = ['We Architect'];
 const DEFAULT_ROTATING_LINES: Array<{ text: string }> = [
   { text: 'Systems That Scale.' },
@@ -322,8 +249,8 @@ const DEFAULT_ROTATING_LINES: Array<{ text: string }> = [
   { text: 'Data You Can Trust.' },
   { text: 'Products That Comply.' },
 ];
-const DEFAULT_HERO_POSTER = '/img/home-motion-poster.webp';
-const HERO_PLAYBACK_RATE = 0.72;
+// The stock photo the CMS still points to; the section goes without until a real one is set.
+const PLACEHOLDER_ABOUT_IMAGE = '/img/home-about.webp';
 const LEGACY_WORK_IMAGES: Record<string, string> = {
   '/uploads/works/smart-agro-automation-system.jpg':
     '/uploads/works/smart-agro-automation-system-jpg.webp',
@@ -338,13 +265,6 @@ const DEFAULT_TECH_CATEGORIES = [
   { id: 'ai', label: 'AI' },
   { id: 'marketing', label: 'Digital Marketing' },
 ];
-const PRINCIPLE_ICONS: Record<string, LucideIcon> = {
-  'Secure by Design': ShieldCheck,
-  'Quality at Every Release': BadgeCheck,
-  'Built to Scale': Layers,
-  'Clear at Every Step': Eye,
-};
-
 const DEFAULT_PRINCIPLES = [
   { title: 'Secure by Design', desc: 'We plan for security and data protection from the start.' },
   { title: 'Quality at Every Release', desc: 'We review and test our work before it goes live.' },
@@ -370,116 +290,17 @@ function getSectionTitle(lines: string[] | undefined, fallback: string) {
   return lines?.join(' ').trim() || fallback;
 }
 
-function SectionLabel({ children }: { children: string }) {
-  return <p className="home-kicker">{children}</p>;
-}
-
-// Visitors on Data Saver or a slow connection get the hero poster instead of the 1 MB video.
-function prefersLightweightMedia() {
-  if (typeof navigator === 'undefined') return false;
-  const connection = (
-    navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
-  ).connection;
-  return Boolean(
-    connection?.saveData || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType ?? ''),
-  );
-}
-
-function HeroMotion({ poster, start }: { poster: string; start: boolean }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [motionEnabled, setMotionEnabled] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  );
-  const [videoFailed, setVideoFailed] = useState(false);
-  const [lightweight] = useState(prefersLightweightMedia);
-  const [playAllowed, setPlayAllowed] = useState(false);
-  const showVideo = motionEnabled && !videoFailed && !lightweight;
-
-  // Keep the poster up while the hero copy enters, so video decoding doesn't compete with it.
-  useEffect(() => {
-    if (!start || playAllowed) return;
-    const timer = window.setTimeout(() => setPlayAllowed(true), ENTRANCE_SETTLE_MS);
-    return () => window.clearTimeout(timer);
-  }, [start, playAllowed]);
-
-  useEffect(() => {
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    function syncPreference() {
-      setMotionEnabled(!preference.matches);
-    }
-    preference.addEventListener('change', syncPreference);
-    return () => preference.removeEventListener('change', syncPreference);
-  }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!showVideo || !playAllowed || !video) return;
-    video.defaultPlaybackRate = HERO_PLAYBACK_RATE;
-    video.playbackRate = HERO_PLAYBACK_RATE;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          void video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
-      },
-      { threshold: 0.08 },
-    );
-    observer.observe(video);
-    return () => {
-      observer.disconnect();
-      video.pause();
-    };
-  }, [showVideo, playAllowed]);
-
-  return (
-    <div className="home-hero-art" aria-hidden="true">
-      {showVideo ? (
-        <video
-          ref={videoRef}
-          src={heroVideo}
-          poster={poster}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          onError={() => setVideoFailed(true)}
-        />
-      ) : (
-        <img src={poster} alt="" width="1280" height="720" fetchPriority="high" />
-      )}
-    </div>
-  );
-}
-
-function ActionLink({
-  action,
-  className,
-  icon = <MoveRight className="home-action-arrow" size={18} aria-hidden="true" />,
-}: {
-  action: Action;
-  className: string;
-  icon?: React.ReactNode;
-}) {
+function ActionLink({ action, className }: { action: Action; className: string }) {
   if (!action.url || !action.label) return null;
   const url = action.url.trim();
   if (!url || /^(?!https?:|mailto:|tel:)[a-z][a-z\d+.-]*:/i.test(url)) return null;
-  const content = (
-    <>
-      {action.label}
-      {icon}
-    </>
-  );
   return /^(?:https?:|mailto:|tel:|\/\/|#)/i.test(url) ? (
     <a href={url} className={className}>
-      {content}
+      {action.label}
     </a>
   ) : (
     <Link to={url} className={className}>
-      {content}
+      {action.label}
     </Link>
   );
 }
@@ -546,12 +367,10 @@ function TechnologyStackSection({
   copy,
   items,
   categories,
-  entranceRef,
 }: {
   copy?: HomeContent['tech_stack'];
   items: TechItem[];
   categories: { id: string; label: string }[];
-  entranceRef: RefCallback<HTMLElement>;
 }) {
   const [active, setActive] = useState('all');
   const technologies = items
@@ -579,74 +398,32 @@ function TechnologyStackSection({
   if (items.length === 0) return null;
 
   return (
-    <section
-      className="home-section home-surface-alt home-technology"
-      aria-labelledby="home-tech-title"
-    >
+    <section className="hx-section hx-tech" aria-labelledby="home-tech-title">
       <div className="home-wrap">
-        <div ref={entranceRef} className="home-section-head">
-          <div>
-            <SectionLabel>{copy?.label || 'Technology Stack'}</SectionLabel>
-            <h2 id="home-tech-title">
-              {getSectionTitle(copy?.h2_lines, 'The Engine Behind Our Platforms')}
-            </h2>
-          </div>
-          <p>
-            {copy?.desc ||
-              'The frameworks and tools we use to build secure, high-performance platforms.'}
-          </p>
-        </div>
-        <div ref={entranceRef} className="home-tech-menu-wrap">
-          <div className="home-tech-menu" role="group" aria-label="Filter technologies">
-            {filters.map((filter) => {
-              const isActive = currentFilter === filter.id;
-              const count =
-                filter.id === 'all'
-                  ? technologies.length
-                  : technologies.filter((item) => item.categories.includes(filter.id)).length;
-              return (
-                <button
-                  key={filter.id}
-                  type="button"
-                  aria-pressed={isActive}
-                  aria-controls="home-tech-results"
-                  onClick={(event) => {
-                    setActive(filter.id);
-                    // On narrow screens the menu scrolls; keep the chosen tab fully visible.
-                    event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-                  }}
-                  className="home-tech-filter"
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="home-tech-filter-pill"
-                      className="home-tech-filter-pill"
-                      transition={{ type: 'spring', stiffness: 520, damping: 42, mass: 0.9 }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="home-tech-filter-label">
-                    {formatCategoryLabel(filter.label)}
-                  </span>
-                  <span className="home-tech-filter-count" aria-hidden="true">
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
+        <div className="hx-tech-head">
+          <h2 id="home-tech-title">
+            {getSectionTitle(copy?.h2_lines, 'The Engine Behind Our Platforms')}
+          </h2>
+          <div className="hx-tabs" role="group" aria-label="Filter technologies">
+            {filters.map((filter) => (
+              <button
+                key={filter.id}
+                type="button"
+                aria-pressed={currentFilter === filter.id}
+                aria-controls="home-tech-results"
+                onClick={() => setActive(filter.id)}
+              >
+                {filter.id === 'all' ? 'All' : formatCategoryLabel(filter.label)}
+              </button>
+            ))}
           </div>
         </div>
         <p className="sr-only" aria-live="polite">
           Showing {filtered.length} technologies
         </p>
-        <ul key={currentFilter} id="home-tech-results" className="home-tech-grid">
-          {filtered.map((tech, index) => (
-            <li
-              key={tech.name}
-              className="home-tech-card"
-              title={tech.name}
-              style={{ animationDelay: `${Math.min(index, 14) * 18}ms` }}
-            >
+        <ul id="home-tech-results" className="hx-tech-grid">
+          {filtered.map((tech) => (
+            <li key={tech.name} title={tech.name}>
               {tech.logo ? (
                 <TechLogoImage src={tech.logo} name={tech.name} />
               ) : (
@@ -702,40 +479,15 @@ function ContactFormSection({ services }: { services: ServicePreview[] }) {
   }
 
   return (
-    <div
-      className="home-contact-card home-rounded p-6 sm:p-8 lg:p-10 relative overflow-hidden h-full"
-      style={{
-        background: 'var(--home-card)',
-        border: '1px solid var(--home-line)',
-      }}
-    >
-      <div
-        className="relative z-10 mb-6 pb-5"
-        style={{ borderBottom: '1px solid var(--home-rule, var(--home-line))' }}
-      >
-        <h3 className="font-display text-xl font-bold" style={{ color: 'var(--home-text)' }}>
-          Send a Message
-        </h3>
-        <p className="text-sm mt-1" style={{ color: 'var(--home-muted)' }}>
-          Share a few details and our engineering or strategy lead will reply within one business
-          day.
-        </p>
-      </div>
-
+    <div className="hx-form">
       {state === 'success' ? (
-        <div className="home-contact-success relative z-10 text-center py-12" role="status">
-          <div className="home-contact-success-icon w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-2">
-            <CheckCircle2 size={28} aria-hidden="true" />
-          </div>
-          <h3 className="font-display text-xl font-bold" style={{ color: 'var(--home-text)' }}>
-            Thank you for reaching out.
-          </h3>
-          <p className="text-sm max-w-sm mx-auto" style={{ color: 'var(--home-muted)' }}>
-            We’ve received your message. Our team will be in touch shortly.
-          </p>
+        <div className="home-contact-success" role="status">
+          <CheckCircle2 size={28} aria-hidden="true" />
+          <h3>Thank you for reaching out.</h3>
+          <p>We’ve received your message. Our team will be in touch shortly.</p>
         </div>
       ) : (
-        <form className="home-contact-form relative z-10" onSubmit={handleSubmit}>
+        <form className="home-contact-form" onSubmit={handleSubmit}>
           <div className="home-honeypot" aria-hidden="true">
             <label htmlFor="hf-website">Website</label>
             <input id="hf-website" name="website" tabIndex={-1} autoComplete="off" />
@@ -818,8 +570,7 @@ function ContactFormSection({ services }: { services: ServicePreview[] }) {
               className="home-button home-button-accent"
               disabled={state === 'submitting' || (!!turnstileSiteKey && !token)}
             >
-              {state === 'submitting' ? 'Sending…' : 'Send message'}{' '}
-              <MoveRight className="home-action-arrow" size={18} aria-hidden="true" />
+              {state === 'submitting' ? 'Sending…' : 'Send message'}
             </button>
           </div>
         </form>
@@ -830,470 +581,104 @@ function ContactFormSection({ services }: { services: ServicePreview[] }) {
 
 const WORK_IMAGE_FALLBACK =
   'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format';
-const WORK_MS_PER_CARD = 6500;
-const WORK_STEP_EASE_MS = 340;
-const WORK_INTERACTION_RESUME_MS = 1800;
 
-function normalizeMarqueeTime(ms: number, duration: number) {
-  return ((ms % duration) + duration) % duration;
-}
-
-function getWorkScrollStops(track: HTMLUListElement, count: number) {
-  const start =
-    track.firstElementChild instanceof HTMLElement ? track.firstElementChild.offsetLeft : 0;
-  const end = track.scrollWidth - track.clientWidth;
-  return Array.from(track.children)
-    .slice(0, count)
-    .map((slide) => (slide instanceof HTMLElement ? Math.min(slide.offsetLeft - start, end) : 0));
-}
-
-function getWorkLoopWidth(track: HTMLUListElement, count: number) {
-  const first = track.children[0];
-  const cloneStart = track.children[count];
-  if (first instanceof HTMLElement && cloneStart instanceof HTMLElement) {
-    return cloneStart.offsetLeft - first.offsetLeft;
-  }
-  return track.scrollWidth / 2;
-}
-
-function HomeWorkCarouselSection({
-  works,
-  entranceRef,
-}: {
-  works: WorkPreview[];
-  entranceRef: RefCallback<HTMLElement>;
-}) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLUListElement>(null);
-  const prefersReducedMotion = Boolean(useReducedMotion());
-  const [active, setActive] = useState(0);
-  const [inView, setInView] = useState(false);
-  const [hoverPaused, setHoverPaused] = useState(false);
-  const [focusPaused, setFocusPaused] = useState(false);
-  const [interactionPaused, setInteractionPaused] = useState(false);
-  const activeSlide = useRef(0);
-  const marqueeAnim = useRef<Animation | null>(null);
-  const stepRaf = useRef<number | undefined>(undefined);
-  const resumeTimer = useRef<number | undefined>(undefined);
-  const dragState = useRef<{
-    pointerId: number;
-    startX: number;
-    startTime: number;
-    loopWidth: number;
-    dragged: boolean;
-  } | null>(null);
-  const suppressNextClick = useRef(false);
-  const hasSlides = works.length > 1;
-  const useGpuMarquee = hasSlides && !prefersReducedMotion;
-  const marqueeDurationMs = Math.max(18000, works.length * WORK_MS_PER_CARD);
-  const renderedWorks = useGpuMarquee ? [...works, ...works] : works;
-  const shouldPlay = useGpuMarquee && inView && !hoverPaused && !focusPaused && !interactionPaused;
-
-  function pauseBrieflyForInteraction() {
-    if (resumeTimer.current !== undefined) {
-      window.clearTimeout(resumeTimer.current);
-    }
-    setInteractionPaused(true);
-    resumeTimer.current = window.setTimeout(() => {
-      setInteractionPaused(false);
-      resumeTimer.current = undefined;
-    }, WORK_INTERACTION_RESUME_MS);
-  }
-
-  useEffect(() => {
-    return () => {
-      if (resumeTimer.current !== undefined) window.clearTimeout(resumeTimer.current);
-      if (stepRaf.current !== undefined) window.cancelAnimationFrame(stepRaf.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || !('IntersectionObserver' in window)) {
-      setInView(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
-      threshold: 0.15,
-    });
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const element = track.current;
-    if (!element || !useGpuMarquee || typeof element.animate !== 'function') return;
-
-    const anim = element.animate(
-      [{ transform: 'translate3d(0, 0, 0)' }, { transform: 'translate3d(-50%, 0, 0)' }],
-      {
-        duration: marqueeDurationMs,
-        iterations: Infinity,
-        easing: 'linear',
-      },
-    );
-    anim.pause();
-    marqueeAnim.current = anim;
-
-    return () => {
-      anim.cancel();
-      if (marqueeAnim.current === anim) marqueeAnim.current = null;
-    };
-  }, [useGpuMarquee, marqueeDurationMs]);
-
-  useEffect(() => {
-    const anim = marqueeAnim.current;
-    if (!anim) return;
-
-    function syncVisibility() {
-      if (!marqueeAnim.current) return;
-      if (shouldPlay && !document.hidden) {
-        marqueeAnim.current.play();
-      } else {
-        marqueeAnim.current.pause();
-      }
-    }
-
-    syncVisibility();
-    document.addEventListener('visibilitychange', syncVisibility);
-    return () => document.removeEventListener('visibilitychange', syncVisibility);
-  }, [shouldPlay]);
-
-  useEffect(() => {
-    if (!useGpuMarquee) return;
-    const syncCounter = window.setInterval(() => {
-      const anim = marqueeAnim.current;
-      if (!anim) return;
-      const progress =
-        normalizeMarqueeTime(Number(anim.currentTime ?? 0), marqueeDurationMs) / marqueeDurationMs;
-      const nextActive = Math.floor(progress * works.length) % works.length;
-      if (nextActive !== activeSlide.current) {
-        activeSlide.current = nextActive;
-        setActive(nextActive);
-      }
-    }, 220);
-    return () => window.clearInterval(syncCounter);
-  }, [useGpuMarquee, works.length, marqueeDurationMs]);
-
-  function syncReducedMotionSlide() {
-    const viewport = viewportRef.current;
-    const element = track.current;
-    if (!viewport || !element || useGpuMarquee) return;
-    const offset = viewport.scrollLeft;
-    const stops = getWorkScrollStops(element, works.length);
-    const closest = stops.reduce(
-      (best, stop, index) =>
-        Math.abs(stop - offset) < Math.abs(stops[best] - offset) ? index : best,
-      0,
-    );
-    activeSlide.current = closest;
-    setActive(closest);
-  }
-
-  function animateMarqueeToTime(targetMs: number) {
-    const activeAnim = marqueeAnim.current;
-    if (!activeAnim) return;
-    if (stepRaf.current !== undefined) window.cancelAnimationFrame(stepRaf.current);
-
-    activeAnim.pause();
-    const startTime = Number(activeAnim.currentTime ?? 0);
-    const delta = targetMs - startTime;
-    const startStamp = performance.now();
-
-    function frame(now: number) {
-      if (!activeAnim) return;
-      const elapsed = now - startStamp;
-      const t = Math.min(elapsed / WORK_STEP_EASE_MS, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
-      const next = normalizeMarqueeTime(startTime + delta * eased, marqueeDurationMs);
-      activeAnim.currentTime = next;
-
-      const idx = Math.floor((next / marqueeDurationMs) * works.length) % works.length;
-      if (idx !== activeSlide.current) {
-        activeSlide.current = idx;
-        setActive(idx);
-      }
-
-      if (t < 1) {
-        stepRaf.current = window.requestAnimationFrame(frame);
-      } else {
-        stepRaf.current = undefined;
-      }
-    }
-
-    stepRaf.current = window.requestAnimationFrame(frame);
-  }
-
-  function moveTo(index: number) {
-    if (!hasSlides) return;
-    const targetIndex = ((index % works.length) + works.length) % works.length;
-
-    if (!useGpuMarquee) {
-      const viewport = viewportRef.current;
-      const element = track.current;
-      if (!viewport || !element) return;
-      viewport.scrollTo({
-        left: getWorkScrollStops(element, works.length)[targetIndex],
-        behavior: 'instant',
-      });
-      activeSlide.current = targetIndex;
-      setActive(targetIndex);
-      return;
-    }
-
-    pauseBrieflyForInteraction();
-    const anim = marqueeAnim.current;
-    if (!anim) return;
-    const stepMs = marqueeDurationMs / works.length;
-    const currentMs = normalizeMarqueeTime(Number(anim.currentTime ?? 0), marqueeDurationMs);
-    const currentSlot = Math.round(currentMs / stepMs);
-    const deltaSlots = index - active;
-    const targetMs =
-      Math.abs(deltaSlots) === 1 ? (currentSlot + deltaSlots) * stepMs : targetIndex * stepMs;
-    animateMarqueeToTime(targetMs);
-  }
-
-  function handleTrackKey(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.target !== event.currentTarget || !hasSlides) return;
-
-    const destinations: Record<string, number> = {
-      ArrowLeft: active - 1,
-      ArrowRight: active + 1,
-      Home: 0,
-      End: works.length - 1,
-    };
-    const index = destinations[event.key];
-    if (index === undefined) return;
-    event.preventDefault();
-    moveTo(index);
-  }
-
-  function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (!useGpuMarquee || !marqueeAnim.current || !track.current || event.button !== 0) return;
-    if (stepRaf.current !== undefined) {
-      window.cancelAnimationFrame(stepRaf.current);
-      stepRaf.current = undefined;
-    }
-    const loopWidth = getWorkLoopWidth(track.current, works.length);
-    if (!loopWidth) return;
-    dragState.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startTime: normalizeMarqueeTime(
-        Number(marqueeAnim.current.currentTime ?? 0),
-        marqueeDurationMs,
-      ),
-      loopWidth,
-      dragged: false,
-    };
-  }
-
-  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    const drag = dragState.current;
-    const anim = marqueeAnim.current;
-    if (!drag || !anim || drag.pointerId !== event.pointerId) return;
-    const dx = event.clientX - drag.startX;
-    if (!drag.dragged && Math.abs(dx) > 6) {
-      drag.dragged = true;
-      suppressNextClick.current = true;
-      pauseBrieflyForInteraction();
-      anim.pause();
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }
-    if (!drag.dragged) return;
-    const deltaMs = (-dx / drag.loopWidth) * marqueeDurationMs;
-    const next = normalizeMarqueeTime(drag.startTime + deltaMs, marqueeDurationMs);
-    anim.currentTime = next;
-    const idx = Math.floor((next / marqueeDurationMs) * works.length) % works.length;
-    if (idx !== activeSlide.current) {
-      activeSlide.current = idx;
-      setActive(idx);
-    }
-  }
-
-  function handlePointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
-    const drag = dragState.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    if (drag.dragged && event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    dragState.current = null;
-  }
-
+function WorkSection({ works }: { works: WorkPreview[] }) {
   return (
-    <section
-      ref={sectionRef}
-      className="home-section home-surface-alt home-work-carousel"
-      aria-labelledby="home-work-title"
-      aria-roledescription={hasSlides ? 'carousel' : undefined}
-      onFocusCapture={(event) => {
-        if (event.target instanceof HTMLElement && event.target.matches(':focus-visible')) {
-          setFocusPaused(true);
-        }
-      }}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocusPaused(false);
-      }}
-    >
+    <section className="hx-section hx-work" aria-labelledby="home-work-title">
       <div className="home-wrap">
-        <div className="home-work-heading" ref={entranceRef}>
-          <div>
-            <SectionLabel>Selected Work</SectionLabel>
-            <h2 id="home-work-title">From brief to real-world results.</h2>
-          </div>
-          {hasSlides && (
-            <div
-              className="home-work-controls"
-              onMouseEnter={() => setHoverPaused(true)}
-              onMouseLeave={() => setHoverPaused(false)}
-            >
-              <button
-                className="home-work-control"
-                type="button"
-                aria-label="Previous project"
-                aria-controls="home-work-track"
-                onClick={() => moveTo(active - 1)}
-              >
-                <MoveLeft size={19} aria-hidden="true" />
-              </button>
-              <button
-                className="home-work-control"
-                type="button"
-                aria-label="Next project"
-                aria-controls="home-work-track"
-                onClick={() => moveTo(active + 1)}
-              >
-                <MoveRight size={19} aria-hidden="true" />
-              </button>
-            </div>
-          )}
+        <div className="hx-work-head">
+          <h2 id="home-work-title">Selected work</h2>
+          <ActionLink action={{ label: 'All case studies', url: '/works' }} className="hx-link" />
         </div>
-      </div>
-
-      {/* The slider runs edge to edge; the heading and footer stay on the content grid. */}
-      <div
-        ref={(node) => {
-          viewportRef.current = node;
-          entranceRef(node);
-        }}
-        className="home-work-viewport"
-        data-reduced-motion={!useGpuMarquee && hasSlides ? 'true' : undefined}
-        tabIndex={hasSlides ? 0 : undefined}
-        onKeyDown={handleTrackKey}
-        onScroll={syncReducedMotionSlide}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerEnd}
-        onPointerCancel={handlePointerEnd}
-        onClickCapture={(event) => {
-          if (!suppressNextClick.current) return;
-          suppressNextClick.current = false;
-          event.preventDefault();
-        }}
-      >
-        <ul
-          id="home-work-track"
-          ref={track}
-          className="home-work-slides"
-          aria-label="Selected case studies"
-        >
-          {renderedWorks.map((work, index) => {
-            const isClone = index >= works.length;
-            const titleId = 'home-project-title-' + index;
-            const imageSrc = work.image
-              ? (LEGACY_WORK_IMAGES[work.image] ?? work.image)
-              : WORK_IMAGE_FALLBACK;
-            const tagline =
-              work.tagline &&
-              (work.tagline.length > 100 ? work.tagline.slice(0, 100) + '...' : work.tagline);
-
-            return (
-              <li
-                className="home-work-slide"
-                key={isClone ? `${work.slug}-clone` : work.slug}
-                aria-hidden={isClone ? true : undefined}
-              >
-                <Link
-                  to={`/works/${work.slug}`}
-                  className="home-work-project home-rounded"
-                  aria-labelledby={isClone ? undefined : titleId}
-                  tabIndex={isClone ? -1 : undefined}
-                  onMouseEnter={() => {
-                    marqueeAnim.current?.pause();
-                    setHoverPaused(true);
-                  }}
-                  onMouseLeave={() => setHoverPaused(false)}
-                >
-                  <div className="home-work-project-image">
-                    {work.category && (
-                      <span className="home-work-project-category">{work.category}</span>
-                    )}
-                    <img
-                      src={imageSrc}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      onError={(event) => {
-                        const image = event.currentTarget;
-                        if (image.getAttribute('src') !== WORK_IMAGE_FALLBACK)
-                          image.src = WORK_IMAGE_FALLBACK;
-                      }}
-                    />
-                  </div>
-                  <div className="home-work-project-info">
-                    <div>
-                      {work.client && (
-                        <p className="home-work-project-client">
-                          <Building2 size={14} aria-hidden="true" />
-                          <span>{work.client}</span>
-                        </p>
-                      )}
-                      {isClone ? (
-                        <p className="home-work-card-title">{work.title}</p>
-                      ) : (
-                        <h3 id={titleId} className="home-work-card-title">
-                          {work.title}
-                        </h3>
-                      )}
-                      {tagline && <p className="home-work-project-summary">{tagline}</p>}
-                    </div>
-                    <span className="home-work-project-link">
-                      View case study
-                      <span className="home-work-project-arrow" aria-hidden="true">
-                        <ArrowUpRight size={16} />
-                      </span>
-                    </span>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
+        <ul className="hx-work-grid">
+          {works.map((work) => (
+            <li key={work.slug}>
+              <Link to={`/works/${work.slug}`} className="hx-work-item">
+                <div className="hx-work-image">
+                  <img
+                    src={
+                      work.image
+                        ? (LEGACY_WORK_IMAGES[work.image] ?? work.image)
+                        : WORK_IMAGE_FALLBACK
+                    }
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    onError={(event) => {
+                      const image = event.currentTarget;
+                      if (image.getAttribute('src') !== WORK_IMAGE_FALLBACK)
+                        image.src = WORK_IMAGE_FALLBACK;
+                    }}
+                  />
+                </div>
+                <h3>{work.title}</h3>
+                {work.tagline && <p>{work.tagline}</p>}
+                {work.client && <p className="hx-work-client">{work.client}</p>}
+              </Link>
+            </li>
+          ))}
         </ul>
       </div>
-      <div className="home-wrap">
-        <div className="home-work-footer">
-          {hasSlides && (
-            <div className="home-work-progress" role="group" aria-label="Choose a project">
-              {works.map((work, index) => (
-                <button
-                  key={work.slug}
-                  type="button"
-                  className="home-work-progress-step"
-                  aria-label={'Show ' + work.title}
-                  aria-current={index === active ? 'true' : undefined}
-                  aria-controls="home-work-track"
-                  onClick={() => moveTo(index)}
-                />
-              ))}
+    </section>
+  );
+}
+
+interface Testimonial {
+  id: string;
+  author: string;
+  role?: string;
+  company?: string;
+  body: string;
+}
+
+function QuoteSection() {
+  const [items, setItems] = useState<Testimonial[]>([]);
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getJson<Testimonial[]>('/api/testimonials', controller.signal)
+      .then((data) => {
+        if (Array.isArray(data)) setItems(data);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) console.error('Failed to load testimonials:', error);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const item = items[index];
+  if (!item) return null;
+  const move = (step: number) => setIndex((index + step + items.length) % items.length);
+
+  return (
+    <section className="hx-section hx-quote" aria-labelledby="home-quote-title">
+      <div className="home-wrap hx-quote-layout">
+        <div className="hx-quote-side">
+          <h2 id="home-quote-title">What clients say</h2>
+          {items.length > 1 && (
+            <div className="hx-quote-nav">
+              <button type="button" aria-label="Previous testimonial" onClick={() => move(-1)}>
+                <MoveLeft size={20} aria-hidden="true" />
+              </button>
+              <button type="button" aria-label="Next testimonial" onClick={() => move(1)}>
+                <MoveRight size={20} aria-hidden="true" />
+              </button>
+              <span>
+                {index + 1} of {items.length}
+              </span>
             </div>
           )}
-          <ActionLink
-            action={{ label: 'Explore all case studies', url: '/works' }}
-            className="home-text-link home-work-browse"
-          />
         </div>
+        <figure aria-live="polite">
+          <blockquote>
+            <p>“{item.body.replace(/\s*--\s*/g, ' – ')}”</p>
+          </blockquote>
+          <figcaption>
+            <strong>{item.author}</strong>
+            <span>{[item.role, item.company].filter(Boolean).join(', ')}</span>
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
@@ -1303,19 +688,13 @@ function HomeWorkCarouselSection({
 // from re-rendering (and re-measuring) the whole page.
 const TechnologyStack = memo(TechnologyStackSection);
 const ContactForm = memo(ContactFormSection);
-const HomeWorkCarousel = memo(HomeWorkCarouselSection);
-const TestimonialsSection = memo(TestimonialsSectionBase);
+const Work = memo(WorkSection);
+const Quotes = memo(QuoteSection);
 const NO_TECH_ITEMS: TechItem[] = [];
 
 export function HomePage() {
   const { openLeadDrawer } = useLeadDrawer();
   const prefersReducedMotion = useReducedMotion();
-  const entranceRef = useEntrances();
-  const { hash } = useLocation();
-  // Off-screen sections skip rendering until needed, except when the visit targets a section
-  // (e.g. /#contact), where every section must have its real height for the jump to land.
-  const [lazySections] = useState(() => !hash);
-  const processListRef = useRef<HTMLOListElement>(null);
   const { page: pageData, heroReady } = useCmsPage<PageData>('home');
   const [services, setServices] = useState<ServicePreview[]>([]);
   const [works, setWorks] = useState<WorkPreview[]>([]);
@@ -1386,19 +765,30 @@ export function HomePage() {
   const heroLines = heading?.length ? heading : DEFAULT_HERO_TITLE;
   const stats = copy?.stats ?? STATS;
   const currentServices: ServicePreview[] = services.length ? services : SERVICES;
-  const selectedWorks = useMemo(
-    () => works.filter((work) => work.category?.trim().toLowerCase() === 'iot').slice(0, 7),
-    [works],
-  );
+  // Projects with their own photography lead; stock imagery follows.
+  const selectedWorks = useMemo(() => {
+    const hasOwnPhoto = (work: WorkPreview) => Number(Boolean(work.image?.startsWith('/uploads/')));
+    return works
+      .filter((work) => work.category?.trim().toLowerCase() === 'iot')
+      .sort((a, b) => hasOwnPhoto(b) - hasOwnPhoto(a))
+      .slice(0, 4);
+  }, [works]);
+  const serviceGroups = useMemo(() => {
+    const groups = new Map<string, ServicePreview[]>();
+    for (const service of currentServices) {
+      const name = service.category?.trim() || 'Services';
+      groups.set(name, [...(groups.get(name) ?? []), service]);
+    }
+    return [...groups];
+  }, [currentServices]);
   const countryItems = countries?.items ?? DEFAULT_COUNTRIES;
   const steps = process?.steps ?? PROCESS_STEPS;
-  useProcessTrack(processListRef, !prefersReducedMotion, steps.length);
   const principles = process?.principles ?? DEFAULT_PRINCIPLES;
   const phone = contact?.phone || '+880 1701-754390';
   const email = contact?.email || 'hello@zaynco.com';
 
   return (
-    <div className={lazySections ? 'zayn-home home-lazy-sections' : 'zayn-home'}>
+    <div className="zayn-home hx">
       <SEO
         title={pageData?.seo_title || 'Custom Enterprise Software & Web Development'}
         description={
@@ -1414,94 +804,80 @@ export function HomePage() {
         robots={pageData?.robots}
       />
 
-      <section id="hero" className="home-hero" aria-labelledby="home-title">
-        <HeroMotion
-          poster={
-            hero?.poster && hero.poster !== '/hero-poster.jpg' ? hero.poster : DEFAULT_HERO_POSTER
-          }
-          start={heroReady}
-        />
-        <div className="home-hero-stage">
-          <div className="home-wrap home-hero-content">
-            <div className="home-hero-copy" data-hero-ready={heroReady ? '' : undefined}>
-              {/* <SectionLabel>
-                {hero?.label && hero.label !== 'Home'
-                  ? hero.label
-                  : 'Software Engineering & Digital Strategy'}
-              </SectionLabel> */}
-              <h1 id="home-title">
-                {activeRotatingLine ? (
-                  <>
-                    <span className="home-hero-static-line">{staticHeroLine}</span>
-                    <span className="home-hero-rotating-wrap" aria-live="off">
-                      <AnimatePresence mode="wait" initial={false}>
-                        <motion.span
-                          key={activeRotatingLine.text}
-                          initial={
-                            prefersReducedMotion
-                              ? false
-                              : { y: 20, opacity: 0, filter: 'blur(8px)' }
-                          }
-                          animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-                          exit={
-                            prefersReducedMotion
-                              ? undefined
-                              : { y: -20, opacity: 0, filter: 'blur(8px)' }
-                          }
-                          transition={{
-                            duration: prefersReducedMotion ? 0 : 0.4,
-                            ease: [0.22, 1, 0.36, 1],
-                          }}
-                          className="home-hero-rotating-line"
-                        >
-                          {activeRotatingLine.text}
-                        </motion.span>
-                      </AnimatePresence>
-                    </span>
-                  </>
-                ) : (
-                  heroLines.map((line, index) => <span key={index}>{line} </span>)
-                )}
-              </h1>
-              <p className="home-hero-description">
-                {hero?.subtitle ||
-                  'Zaynco is a transnational software engineering and digital agency. We combine robust system architecture, premium interactive design, and performance growth strategy to build platforms that scale.'}
-              </p>
-              <div className="home-actions">
-                <button
-                  className="home-button home-button-accent"
-                  type="button"
-                  onClick={() => openLeadDrawer('Web Development')}
-                >
-                  Start your project{' '}
-                  <MoveRight className="home-action-arrow" size={19} aria-hidden="true" />
-                </button>
-                <ActionLink
-                  action={{
-                    label: hero?.cta_primary?.label || 'Explore services',
-                    url: hero?.cta_primary?.url || '/services',
-                  }}
-                  className="home-button home-button-outline"
-                />
-              </div>
+      <section id="hero" className="hx-hero" aria-labelledby="home-title">
+        <div className="home-wrap" data-hero-ready={heroReady ? '' : undefined}>
+          <h1 id="home-title">
+            {activeRotatingLine ? (
+              <>
+                <span>{staticHeroLine} </span>
+                <span className="hx-hero-line" aria-live="off">
+                  {/* Invisible copies of every line hold the space of the tallest one. */}
+                  {rotatingLines.map(({ text }, index) => (
+                    <span
+                      key={index}
+                      className="hx-hero-sizer"
+                      data-text={text}
+                      aria-hidden="true"
+                    />
+                  ))}
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={activeRotatingLine.text}
+                      initial={prefersReducedMotion ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                      transition={{ duration: prefersReducedMotion ? 0 : 0.25 }}
+                    >
+                      {activeRotatingLine.text}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+              </>
+            ) : (
+              heroLines.map((line, index) => <span key={index}>{line} </span>)
+            )}
+          </h1>
+          <div className="hx-hero-intro">
+            <p>
+              {hero?.subtitle ||
+                'Zaynco is a transnational software engineering and digital agency. We combine robust system architecture, premium interactive design, and performance growth strategy to build platforms that scale.'}
+            </p>
+            <div className="hx-hero-actions">
+              <button
+                className="home-button home-button-accent"
+                type="button"
+                onClick={() => openLeadDrawer('Web Development')}
+              >
+                Start your project
+              </button>
+              <ActionLink
+                action={{
+                  label: hero?.cta_primary?.label || 'View services',
+                  url: hero?.cta_primary?.url || '/services',
+                }}
+                className="hx-link"
+              />
             </div>
           </div>
+          {stats.length > 0 && (
+            <dl className="hx-stats">
+              {stats.map(({ end, suffix, label }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>
+                    {end}
+                    {suffix}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
-        {stats.length > 0 && (
-          <div className="home-wrap">
-            <CountUpStats stats={stats} entranceRef={entranceRef} start={heroReady} />
-          </div>
-        )}
       </section>
 
-      <section
-        id="services"
-        className="home-section home-services"
-        aria-labelledby="home-services-title"
-      >
-        <div className="home-wrap home-services-layout">
-          <div ref={entranceRef} className="home-services-intro">
-            <SectionLabel>{serviceCopy?.label || 'What We Do'}</SectionLabel>
+      <section id="services" className="hx-section" aria-labelledby="home-services-title">
+        <div className="home-wrap">
+          <div className="hx-services-head">
             <h2 id="home-services-title">
               {getSectionTitle(serviceCopy?.h2_lines, 'Services That Move Businesses Forward')}
             </h2>
@@ -1509,251 +885,123 @@ export function HomePage() {
               {serviceCopy?.desc ||
                 'End-to-end digital solutions, from strategy through execution.'}
             </p>
-            <ActionLink
-              action={{ label: serviceCopy?.link_label || 'View all services', url: '/services' }}
-              className="home-text-link"
-            />
-            <div className="home-services-cta">
-              <p className="home-services-cta-count">
-                <strong>{String(currentServices.length).padStart(2, '0')}</strong>
-                <span>specialist services under one delivery team</span>
-              </p>
-              <p>Not sure which service fits? Tell us what you are building and we will map it.</p>
-              <button
-                className="home-button home-button-accent"
-                type="button"
-                onClick={() => openLeadDrawer()}
-              >
-                Start your project{' '}
-                <MoveRight className="home-action-arrow" size={18} aria-hidden="true" />
-              </button>
-            </div>
           </div>
-          <ol className="home-service-entrances home-services-list">
-            {currentServices.map((service, index) => {
-              const Icon = HOME_SERVICE_ICONS.get(service.slug) ?? Globe;
-              const technologies = getServiceTechnologies(service);
-              return (
-                <li key={service.slug} ref={entranceRef}>
-                  <Link
-                    to={'/services/' + service.slug}
-                    className="home-service-item"
-                    onPointerMove={(event) => {
-                      const card = event.currentTarget;
-                      const rect = card.getBoundingClientRect();
-                      card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
-                      card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
-                    }}
-                  >
-                    <span className="home-service-item-head">
-                      <span className="home-icon-tile home-service-item-icon">
-                        <Icon size={22} aria-hidden="true" />
-                      </span>
-                    </span>
-                    {service.category && (
-                      <span className="home-service-item-category">{service.category}</span>
-                    )}
-                    <h3 className="home-service-card-title">{service.title}</h3>
-                    <p>{service.tagline || service.shortDesc || service.short_desc}</p>
-                    {technologies.length > 0 && (
-                      <span className="home-service-item-tech">
-                        <span className="sr-only">Technologies: </span>
-                        {technologies.slice(0, 3).map((name) => (
-                          <span key={name} className="home-service-item-chip">
-                            {name}
-                          </span>
-                        ))}
-                        {technologies.length > 3 && (
-                          <span className="home-service-item-chip home-service-item-more">
-                            +{technologies.length - 3}
-                            <span className="sr-only"> more</span>
-                          </span>
-                        )}
-                      </span>
-                    )}
-                    <span className="home-service-item-foot">
-                      Explore service
-                      <span className="home-service-item-arrow">
-                        <ArrowUpRight size={16} aria-hidden="true" />
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      </section>
-
-      {selectedWorks.length > 0 && (
-        <HomeWorkCarousel works={selectedWorks} entranceRef={entranceRef} />
-      )}
-
-      <section
-        id="about"
-        className={
-          countryItems.length > 0
-            ? 'home-section home-about home-about--footprint'
-            : 'home-section home-about'
-        }
-        aria-labelledby="home-about-title"
-      >
-        <div className="home-wrap home-split">
-          <div className="home-about-figure">
-            <figure ref={entranceRef} className="home-about-image">
-              <img
-                src={about?.image || '/img/home-about.webp'}
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption>
-                <Globe size={22} aria-hidden="true" />
-                <div>
-                  <strong>{about?.card?.title || 'Global-First Operations'}</strong>
-                  <span>{about?.card?.sub || 'Distributed teams serving clients worldwide'}</span>
-                </div>
-              </figcaption>
-            </figure>
-          </div>
-          <div ref={entranceRef} className="home-about-copy">
-            <SectionLabel>{about?.label || 'About Zaynco'}</SectionLabel>
-            <h2 id="home-about-title">
-              {getSectionTitle(about?.h2_lines, 'Transparency, Trust, and Results.')}
-            </h2>
-            <div
-              className="home-rich-copy"
-              dangerouslySetInnerHTML={{
-                __html: DOMPurify.sanitize(
-                  about?.p1 ||
-                    '<p>Zaynco is a global software engineering and digital agency serving enterprise clients and growing brands across North America, Europe, and Asia.</p>',
-                ),
-              }}
-            />
-            <div
-              className="home-rich-copy"
-              dangerouslySetInnerHTML={{
-                __html: DOMPurify.sanitize(
-                  about?.p2 ||
-                    '<p>Our distributed team works across time zones and follows a shared development process, so you can collaborate with us from wherever you work.</p>',
-                ),
-              }}
-            />
-            <ul className="home-values">
-              {(
-                about?.value_chips ?? ['Transparency', 'Persistence', 'Mutual Trust', 'Integrity']
-              ).map((value, index) => {
-                const ValueIcon = VALUE_ICONS[value.trim().toLowerCase()] ?? BadgeCheck;
-                return (
-                  <li key={value} style={{ '--home-stagger': index } as React.CSSProperties}>
-                    <span className="home-icon-tile home-value-icon">
-                      <ValueIcon size={18} aria-hidden="true" />
-                    </span>
-                    {value}
-                  </li>
-                );
-              })}
-            </ul>
-            <ActionLink
-              action={{ label: 'Meet Zaynco', url: '/about' }}
-              className="home-text-link"
-            />
-          </div>
-        </div>
-        {countryItems.length > 0 && (
-          <CountryMarquee
-            entranceRef={entranceRef}
-            countries={countryItems}
-            label={countries?.label || 'Global Footprint'}
-            title={countries?.h2 || 'Countries We Worked In'}
-            titleAs="h3"
-            intro={
-              <p>
-                {countries?.intro ||
-                  'Delivering software and product solutions across international borders.'}
-              </p>
-            }
-          />
-        )}
-      </section>
-
-      <section
-        id="process"
-        className="home-section"
-        aria-labelledby="home-process-title"
-      >
-        <div className="home-wrap">
-          <div ref={entranceRef} className="home-section-head home-process-head">
-            <div>
-              <SectionLabel>{process?.label || 'How We Work'}</SectionLabel>
-              <h2 id="home-process-title">
-                {getSectionTitle(process?.h2_lines, 'A Process Built for Results')}
-              </h2>
-            </div>
-            <p>
-              {process?.desc ||
-                'From the first conversation to launch and beyond, you know what we’re building and what comes next.'}
-            </p>
-          </div>
-          <ol
-            ref={processListRef}
-            className="home-steps"
-            style={{ '--step-count': steps.length } as React.CSSProperties}
-          >
-            {steps.map((step, index) => {
-              const Icon =
-                PROCESS_STEPS.find(({ title }) => title === step.title)?.icon ?? ClipboardList;
-              return (
-                <li key={step.title} className="home-step">
-                  <span className="home-step-marker" aria-hidden="true">
-                    <Icon size={20} strokeWidth={1.75} />
-                  </span>
-                  <div ref={entranceRef} className="home-step-body">
-                    <span className="home-step-num">
-                      Step {step.num || String(index + 1).padStart(2, '0')}
-                    </span>
-                    <h3>{step.title}</h3>
-                    <p>{step.desc}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-          {principles.length > 0 && (
-            <div ref={entranceRef} className="home-principles-block">
-              <div className="home-principles-head">
-                <h3>Principles we work by</h3>
-              </div>
-              <ul className="home-principle-list">
-                {principles.map((principle, index) => {
-                  const Icon = PRINCIPLE_ICONS[principle.title] ?? CheckCircle2;
+          {serviceGroups.map(([group, items], groupIndex) => (
+            <div key={group} className="hx-service-group">
+              <h3 id={'home-service-group-' + groupIndex}>{group}</h3>
+              <ul aria-labelledby={'home-service-group-' + groupIndex}>
+                {items.map((service) => {
+                  const technologies = getServiceTechnologies(service).slice(0, 4);
                   return (
-                    <li
-                      key={principle.title}
-                      className="home-principle-item"
-                      style={{ '--home-stagger': index } as React.CSSProperties}
-                    >
-                      <div className="home-principle-item-top">
-                        <span
-                          className="home-icon-tile home-principle-item-icon"
-                          aria-hidden="true"
-                        >
-                          <Icon size={20} strokeWidth={1.75} />
-                        </span>
-                      </div>
-                      <h4>{principle.title}</h4>
-                      <p>{principle.desc}</p>
+                    <li key={service.slug}>
+                      <Link to={'/services/' + service.slug} className="hx-service">
+                        <h4>{service.title}</h4>
+                        <div>
+                          <p>{service.tagline || service.shortDesc || service.short_desc}</p>
+                          {technologies.length > 0 && (
+                            <p className="hx-service-tech">{technologies.join(', ')}</p>
+                          )}
+                        </div>
+                        <ArrowUpRight size={22} aria-hidden="true" />
+                      </Link>
                     </li>
                   );
                 })}
               </ul>
             </div>
-          )}
+          ))}
+          <p className="hx-services-foot">
+            Not sure which one fits?{' '}
+            <button type="button" className="hx-link" onClick={() => openLeadDrawer()}>
+              Tell us what you’re building
+            </button>
+          </p>
         </div>
       </section>
 
+      {selectedWorks.length > 0 && <Work works={selectedWorks} />}
+
+      <section id="about" className="hx-section hx-about" aria-labelledby="home-about-title">
+        <div className="home-wrap hx-about-layout">
+          <div>
+            <h2 id="home-about-title">
+              {getSectionTitle(about?.h2_lines, 'Transparency, Trust, and Results.')}
+            </h2>
+            <div
+              className="hx-about-copy"
+              dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(
+                  (about?.p1 ||
+                    '<p>Zaynco is a global software engineering and digital agency serving enterprise clients and growing brands across North America, Europe, and Asia.</p>') +
+                    (about?.p2 ||
+                      '<p>Our distributed team works across time zones and follows a shared development process, so you can collaborate with us from wherever you work.</p>'),
+                ),
+              }}
+            />
+            <ActionLink
+              action={{ label: 'More about Zaynco', url: '/about' }}
+              className="hx-link"
+            />
+          </div>
+          <div>
+            {about?.image && about.image !== PLACEHOLDER_ABOUT_IMAGE && (
+              <img src={about.image} alt="" loading="lazy" decoding="async" />
+            )}
+            {countryItems.length > 0 && (
+              <>
+                <h3>{countries?.h2 || 'Countries We Worked In'}</h3>
+                <ul className="hx-countries">
+                  {countryItems.map(({ name, flag }) => (
+                    <li key={name}>
+                      {flag && <img src={flag} alt="" width="24" height="16" loading="lazy" />}
+                      {name}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section id="process" className="hx-section" aria-labelledby="home-process-title">
+        <div className="home-wrap hx-process">
+          <div className="hx-process-head">
+            <h2 id="home-process-title">
+              {getSectionTitle(process?.h2_lines, 'A Process Built for Results')}
+            </h2>
+            <p>
+              {process?.desc ||
+                'From the first conversation to launch and beyond, you know what we’re building and what comes next.'}
+            </p>
+          </div>
+          <ol className="hx-steps">
+            {steps.map((step, index) => (
+              <li key={step.title}>
+                <span aria-hidden="true">{index + 1}</span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {principles.length > 0 && (
+          <dl className="home-wrap hx-principles">
+            {principles.map((principle) => (
+              <div key={principle.title}>
+                <dt>{principle.title}</dt>
+                <dd>{principle.desc}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+
+      <Quotes />
+
       <TechnologyStack
-        entranceRef={entranceRef}
         copy={tech}
         items={techItems ?? tech?.items ?? NO_TECH_ITEMS}
         categories={
@@ -1761,130 +1009,35 @@ export function HomePage() {
         }
       />
 
-      <TestimonialsSection entranceRef={entranceRef} />
-
-      <section className="home-cta" aria-labelledby="home-cta-title">
-        <div ref={entranceRef} className="home-wrap home-cta-inner">
+      <section id="contact" className="hx-section hx-contact" aria-labelledby="home-contact-title">
+        <div className="home-wrap hx-contact-layout">
           <div>
-            <SectionLabel>{cta?.label || 'Ready to Start?'}</SectionLabel>
-            <h2 id="home-cta-title">
-              {getSectionTitle(cta?.h2_lines, 'Let’s Create Something Great Together')}
-            </h2>
+            <h2 id="home-contact-title">{contact?.h2 || 'Let’s Talk'}</h2>
             <p>{cta?.desc || 'Tell us what you’re building and where you’d like to take it.'}</p>
-          </div>
-          <div className="home-actions">
-            {(
-              cta?.buttons ?? [
-                { label: 'Build Your Project Brief', url: '/brief' },
-                { label: 'Our Company Profile', url: '/profile' },
-              ]
-            ).map((action, index) => (
-              <ActionLink
-                key={action.url}
-                action={action}
-                className={
-                  'home-button ' + (index === 0 ? 'home-button-accent' : 'home-button-outline')
-                }
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="contact" className="home-section" aria-labelledby="home-contact-title">
-        <div className="home-wrap">
-          <div ref={entranceRef} className="home-section-head">
-            <div>
-              <SectionLabel>{contact?.label || 'Get In Touch'}</SectionLabel>
-              <h2 id="home-contact-title">{contact?.h2 || 'Let’s Talk'}</h2>
-            </div>
-            <div>
-              <p>
-                Have a project in mind or need a dedicated engineering team? Reach out directly or
-                build a custom brief.
-              </p>
-              <ActionLink
-                action={{
-                  label: contact?.brief_link?.label || 'Use Project Brief Builder',
-                  url: contact?.brief_link?.url || '/brief',
-                }}
-                className="home-text-link"
-                icon={<ClipboardList size={17} aria-hidden="true" />}
-              />
+            <p className="hx-contact-direct">
+              <a href={'mailto:' + email}>{email}</a>
+              <a href={'tel:' + phone.replace(/[^\d+]/g, '')}>{phone}</a>
+            </p>
+            <dl className="hx-offices">
+              {(contact?.offices ?? DEFAULT_OFFICES).map(({ h, a }) => (
+                <div key={h}>
+                  <dt>{h}</dt>
+                  <dd>{a}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="hx-contact-links">
+              {(
+                cta?.buttons ?? [
+                  { label: 'Build Your Project Brief', url: '/brief' },
+                  { label: 'Our Company Profile', url: '/profile' },
+                ]
+              ).map((action) => (
+                <ActionLink key={action.url} action={action} className="hx-link" />
+              ))}
             </div>
           </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-            <aside className="lg:col-span-5 home-contact-panel" aria-label="Direct contact">
-              <img
-                src={contact?.image || '/img/home-contact.webp'}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="home-contact-panel-texture"
-              />
-              <p className="home-contact-panel-label">Direct channels</p>
-              <ul className="home-contact-panel-channels">
-                <li>
-                  <a href={'mailto:' + email} className="home-contact-panel-link">
-                    <span className="home-contact-panel-icon">
-                      <Mail size={18} aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="home-contact-panel-meta">Email us</span>
-                      <strong>{email}</strong>
-                    </span>
-                    <ArrowUpRight
-                      size={18}
-                      aria-hidden="true"
-                      className="home-contact-panel-arrow"
-                    />
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={'tel:' + phone.replace(/[^\d+]/g, '')}
-                    className="home-contact-panel-link"
-                  >
-                    <span className="home-contact-panel-icon">
-                      <Phone size={18} aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="home-contact-panel-meta">Call direct</span>
-                      <strong>{phone}</strong>
-                    </span>
-                    <ArrowUpRight
-                      size={18}
-                      aria-hidden="true"
-                      className="home-contact-panel-arrow"
-                    />
-                  </a>
-                </li>
-              </ul>
-
-              <p className="home-contact-panel-label">Engineering hubs</p>
-              <ul className="home-contact-panel-offices">
-                {(contact?.offices ?? DEFAULT_OFFICES).map(({ h, a }) => (
-                  <li key={h}>
-                    <MapPin size={18} aria-hidden="true" />
-                    <span>
-                      <strong>{h}</strong>
-                      <span>{a}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-
-              <p className="home-contact-panel-foot">
-                <Globe size={16} aria-hidden="true" />
-                Asia · Europe · Worldwide
-              </p>
-            </aside>
-
-            <div className="lg:col-span-7">
-              <ContactForm services={currentServices} />
-            </div>
-          </div>
+          <ContactForm services={currentServices} />
         </div>
       </section>
     </div>

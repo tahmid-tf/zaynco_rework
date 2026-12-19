@@ -15,9 +15,6 @@ import {
   ArrowUpRight,
   Menu,
   X,
-  Mail,
-  Phone,
-  MapPin,
   ChevronRight,
   Zap,
   ShoppingCart,
@@ -1503,26 +1500,6 @@ interface FooterNavigationItem {
   order_index?: number;
 }
 
-/* A drawn certification seal (ring, "ISO", standard number and year), used for a
-   certification that has no logo set. */
-function IsoSeal({ code, year }: { code: string; year: string }) {
-  return (
-    <svg className="site-footer__iso-seal" viewBox="0 0 64 64" aria-hidden="true">
-      <circle cx="32" cy="32" r="30" className="site-footer__iso-ring" />
-      <circle cx="32" cy="32" r="25" className="site-footer__iso-inner" />
-      <text x="32" y="25" textAnchor="middle" className="site-footer__iso-iso">
-        ISO
-      </text>
-      <text x="32" y="38" textAnchor="middle" className="site-footer__iso-code">
-        {code}
-      </text>
-      <text x="32" y="48" textAnchor="middle" className="site-footer__iso-year">
-        {year}
-      </text>
-    </svg>
-  );
-}
-
 function FooterCredentialsBlock({ credentials }: { credentials: FooterCredentials }) {
   const memberships = credentials.memberships.filter((item) => item.visible !== false);
   const certifications = credentials.showCertifications
@@ -1533,50 +1510,34 @@ function FooterCredentialsBlock({ credentials }: { credentials: FooterCredential
   return (
     <div className="site-footer__credentials">
       {credentials.heading && <h2 className="site-footer__heading">{credentials.heading}</h2>}
-      <div className="site-footer__credential-card">
-        {memberships.length > 0 && (
-          <ul className="site-footer__seals">
-            {memberships.map(({ title, text, image }, index) => (
-              <li key={index} className={image ? undefined : 'site-footer__seal--text-only'}>
-                {image && (
-                  <span className="site-footer__seal-logo">
-                    <img
-                      src={image}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="zs-certificates"
-                    />
-                  </span>
-                )}
-                <span className="site-footer__seal-text">
-                  {title && <strong>{title}</strong>}
-                  {text && <span>{text}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {certifications.length > 0 && (
-          <ul className="site-footer__iso" aria-label="ISO certifications">
-            {certifications.map(({ code, year, label, image }, index) => {
-              const standard = `ISO ${code}${year ? `:${year}` : ''}`;
-              return (
-                <li key={index} title={label ? `${standard} · ${label}` : standard}>
-                  {image ? (
-                    <span className="site-footer__iso-mark">
-                      <img src={image} alt={standard} loading="lazy" decoding="async" />
-                    </span>
-                  ) : (
-                    <IsoSeal code={code} year={year} />
-                  )}
-                  {label && <span className="site-footer__iso-label">{label}</span>}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+      <ul className="site-footer__credential-list">
+        {memberships.map(({ title, text, image }, index) => (
+          <li key={'membership-' + index} className="site-footer__credential--membership">
+            {image && (
+              <span className="site-footer__mark site-footer__mark--wide">
+                <img src={image} alt="" loading="lazy" decoding="async" />
+              </span>
+            )}
+            <span className="site-footer__credential-text">
+              {title && <strong>{title}</strong>}
+              {text && <span>{text}</span>}
+            </span>
+          </li>
+        ))}
+        {certifications.map(({ code, year, label, image }, index) => (
+          <li key={'certification-' + index}>
+            {image && (
+              <span className="site-footer__mark">
+                <img src={image} alt="" loading="lazy" decoding="async" />
+              </span>
+            )}
+            <span className="site-footer__credential-text">
+              <strong>{`ISO ${code}${year ? `:${year}` : ''}`}</strong>
+              {label && <span>{label}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -1702,56 +1663,16 @@ export function Footer() {
 
   return (
     <footer className="site-footer">
-      <div className="site-footer__backdrop" aria-hidden="true" />
       <div className="site-footer__wrap">
-        <div className="site-footer__intro">
+        <div className="site-footer__directory">
           <div className="site-footer__brand">
             <Link to="/" className="site-footer__logo">
               <img src={logoWhite} alt="Zaynco home" width="128" height="32" loading="lazy" />
             </Link>
             <p className="site-footer__tagline">{tagline}</p>
-          </div>
-          <div className="site-footer__contact">
-            <p className="site-footer__prompt">Have a project in mind?</p>
             <Link to="/brief" className="site-footer__project">
-              Start a Project <ArrowUpRight size={16} aria-hidden="true" />
+              Start a project <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-            <ul className="site-footer__contact-links" aria-label="Contact Zaynco">
-              <li>
-                <a href={'mailto:' + email}>
-                  <Mail size={15} aria-hidden="true" /> {email}
-                </a>
-              </li>
-              <li>
-                <a href={'tel:' + phone.replace(/[^0-9+]/g, '')}>
-                  <Phone size={15} aria-hidden="true" /> {phone}
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="site-footer__directory">
-          <div className="site-footer__offices">
-            <h2 className="site-footer__heading">Global Offices</h2>
-            <ul className="site-footer__office-list">
-              {offices.map(({ label, address }, index) => (
-                <li
-                  key={index}
-                  itemScope
-                  itemType="https://schema.org/PostalAddress"
-                  itemProp="address"
-                >
-                  <span className="site-footer__pin">
-                    <MapPin size={16} aria-hidden="true" />
-                  </span>
-                  <div>
-                    {label && <h3>{label}</h3>}
-                    {address && <p itemProp="streetAddress">{address}</p>}
-                  </div>
-                </li>
-              ))}
-            </ul>
           </div>
 
           <FooterLinks
@@ -1767,12 +1688,37 @@ export function Footer() {
           />
           <FooterLinks title="Company" links={company.length ? company : FOOTER_COMPANY_LINKS} />
 
-          {settingsLoaded && (
-            <FooterCredentialsBlock
-              credentials={parseFooterCredentials(settings[FOOTER_CREDENTIALS_KEY])}
-            />
-          )}
+          <div className="site-footer__contact">
+            <h2 className="site-footer__heading">Contact</h2>
+            <ul className="site-footer__contact-links">
+              <li>
+                <a href={'mailto:' + email}>{email}</a>
+              </li>
+              <li>
+                <a href={'tel:' + phone.replace(/[^0-9+]/g, '')}>{phone}</a>
+              </li>
+            </ul>
+            <ul className="site-footer__office-list" aria-label="Offices">
+              {offices.map(({ label, address }, index) => (
+                <li
+                  key={index}
+                  itemScope
+                  itemType="https://schema.org/PostalAddress"
+                  itemProp="address"
+                >
+                  {label && <h3>{label}</h3>}
+                  {address && <p itemProp="streetAddress">{address}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
+
+        {settingsLoaded && (
+          <FooterCredentialsBlock
+            credentials={parseFooterCredentials(settings[FOOTER_CREDENTIALS_KEY])}
+          />
+        )}
 
         <div className="site-footer__bottom">
           <div

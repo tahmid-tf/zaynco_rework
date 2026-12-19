@@ -84,7 +84,7 @@ export function FooterCredentialsCard({
                     key: 'image',
                     label: 'Logo',
                     type: 'image',
-                    hint: 'Square images work best. Leave empty to show a simple drawn seal.',
+                    hint: 'Square images work best. Leave empty to show the name only.',
                     fullWidth: true,
                   },
                 ]}

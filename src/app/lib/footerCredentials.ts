@@ -12,7 +12,7 @@ export interface FooterCertification {
   code: string;
   year: string;
   label: string;
-  /** Logo URL. Without one the footer draws a plain seal with the number and year. */
+  /** Logo URL. Without one the footer shows only the number, year and label. */
   image: string;
   visible: boolean;
 }
