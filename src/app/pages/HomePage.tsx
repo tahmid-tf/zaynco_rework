@@ -18,7 +18,6 @@ import type {
 import DOMPurify from 'dompurify';
 import { useCmsPage } from '../lib/cmsPage';
 import { fetchPublicJson } from '../lib/publicData';
-import { HIDDEN_SERVICE_SLUG } from '../lib/serviceVisibility';
 import { CountUpStats, ENTRANCE_SETTLE_MS, useEntrances, useProcessTrack } from '../lib/pageMotion';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -1386,9 +1385,7 @@ export function HomePage() {
     rotatingCount > 0 ? rotatingLines[activeHeroIndex % rotatingCount] : undefined;
   const heroLines = heading?.length ? heading : DEFAULT_HERO_TITLE;
   const stats = copy?.stats ?? STATS;
-  const currentServices: ServicePreview[] = (services.length ? services : SERVICES).filter(
-    ({ slug }) => slug.toLowerCase() !== HIDDEN_SERVICE_SLUG,
-  );
+  const currentServices: ServicePreview[] = services.length ? services : SERVICES;
   const selectedWorks = useMemo(
     () => works.filter((work) => work.category?.trim().toLowerCase() === 'iot').slice(0, 7),
     [works],

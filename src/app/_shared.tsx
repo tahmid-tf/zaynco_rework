@@ -43,7 +43,6 @@ import {
 import './components/Footer.css';
 import './components/NavigationDropdown.css';
 import { fetchPublicJson } from './lib/publicData';
-import { HIDDEN_SERVICE_SLUG, linksToHiddenService } from './lib/serviceVisibility';
 import {
   FOOTER_CREDENTIALS_KEY,
   parseFooterCredentials,
@@ -179,7 +178,7 @@ export const KEYFRAMES = `
 
 // ── Services data ─────────────────────────────────────────────────────────────
 
-const SERVICE_DEFINITIONS: Service[] = [
+export const SERVICES: Service[] = [
   {
     slug: 'web-development',
     icon: Globe2,
@@ -584,8 +583,6 @@ const SERVICE_DEFINITIONS: Service[] = [
     relatedSlugs: ['web-development', 'mobile-apps', 'ux-design'],
   },
 ];
-
-export const SERVICES = SERVICE_DEFINITIONS.filter(({ slug }) => slug !== HIDDEN_SERVICE_SLUG);
 
 // ── Products data ─────────────────────────────────────────────────────────────
 
@@ -1154,9 +1151,7 @@ export function Navbar() {
         if (Array.isArray(data)) {
           setDbNavLinks(
             data
-              .filter(
-                (l: any) => (l.location || 'header') === 'header' && !linksToHiddenService(l.url),
-              )
+              .filter((l: any) => (l.location || 'header') === 'header')
               .map((l) => ({
                 label: l.label,
                 href: l.url,
@@ -1651,7 +1646,7 @@ export function Footer() {
         if (Array.isArray(data)) {
           setFooterNav(
             (data as FooterNavigationItem[])
-              .filter((link) => link.location === 'footer' && !linksToHiddenService(link.url))
+              .filter((link) => link.location === 'footer')
               .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0)),
           );
         }

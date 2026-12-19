@@ -15,8 +15,6 @@ import {
 } from 'lucide-react';
 import { SERVICES } from '../_shared';
 import { SEO } from '../components/seo/SEO';
-import { NotFoundPage } from './NotFoundPage';
-import { HIDDEN_SERVICE_SLUG, linksToHiddenService } from '../lib/serviceVisibility';
 import { useEntrances, useProcessProgress } from '../lib/pageMotion';
 import { fetchPublicJson } from '../lib/publicData';
 import { getTechLogo } from './techLogos';
@@ -55,6 +53,7 @@ type ServiceRecord = {
 
 const SPECIALISTS = new Set([
   'iot-solutions',
+  'dpp',
   'offshore-staff-augmentation',
   'staff-augmentation',
 ]);
@@ -141,7 +140,6 @@ function SideLinkIcon({ icon, url }: SideLink) {
 export function ServiceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   if (!slug) return <Navigate to="/services" replace />;
-  if (slug.toLowerCase() === HIDDEN_SERVICE_SLUG) return <NotFoundPage />;
   // Keyed by service, so moving to a related service starts its page and entrances afresh.
   return <ServiceDetail key={slug} slug={slug} />;
 }
@@ -224,11 +222,10 @@ function ServiceDetail({ slug }: { slug: string }) {
     readList(db?.side_facts_json) ??
     readList<Fact>(settings.service_side_facts_json) ??
     DEFAULT_FACTS;
-  const sideLinks = (
+  const sideLinks =
     readList(db?.side_links_json) ??
     readList<SideLink>(settings.service_side_links_json) ??
-    DEFAULT_LINKS
-  ).filter(({ url }) => !linksToHiddenService(url));
+    DEFAULT_LINKS;
   const phone = settings.service_side_cta_phone || '+880 1701-754390';
   const contactTitle = db?.side_cta_title || settings.service_side_cta_title;
   const schema = {

@@ -1,4 +1,4 @@
-import { Helmet } from 'react-helmet-async';
+import { useEffect } from 'react';
 
 const SITE_NAME = 'Zaynco';
 const SITE_URL = 'https://zaynco.com';
@@ -18,6 +18,31 @@ interface SEOProps {
   noSuffix?: boolean;
 }
 
+/* Sets a meta tag in place, reusing the one from index.html; an empty value removes it. */
+function setMeta(attribute: 'name' | 'property', key: string, content?: string) {
+  const [tag, ...duplicates] = document.head.querySelectorAll(`meta[${attribute}="${key}"]`);
+  duplicates.forEach((duplicate) => duplicate.remove());
+  if (!content) {
+    tag?.remove();
+    return;
+  }
+  const meta = tag ?? document.head.appendChild(document.createElement('meta'));
+  meta.setAttribute(attribute, key);
+  meta.setAttribute('content', content);
+}
+
+function setCanonical(href: string) {
+  const link =
+    document.head.querySelector('link[rel="canonical"]') ??
+    document.head.appendChild(document.createElement('link'));
+  link.setAttribute('rel', 'canonical');
+  link.setAttribute('href', href);
+}
+
+/**
+ * Title, description, canonical, share tags and JSON-LD for the current page. Written from an
+ * effect because react-helmet-async stops updating once React suspends and reveals a page.
+ */
 export function SEO({
   title,
   description,
@@ -32,7 +57,7 @@ export function SEO({
   twitterCard = 'summary_large_image',
   noSuffix = false,
 }: SEOProps) {
-  const alreadyBranded = /Zaynco(\s+(Solutions|Digital Solutions|LLC))?\s*$/i.test(title.trim());
+  const alreadyBranded = /\bZaynco\b/i.test(title);
   const fullTitle = noSuffix || alreadyBranded ? title : `${title} | ${SITE_NAME}`;
   const canonical =
     canonicalUrl || (canonicalPath != null ? `${SITE_URL}${canonicalPath}` : SITE_URL);
@@ -47,45 +72,52 @@ export function SEO({
   const resolvedOgDesc = ogDescription || description;
   const resolvedRobots = robots || 'index, follow';
 
-  // Normalize schema to array, always wrap in @graph for clean JSON-LD
-  const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : null;
+  // A string, so the effect only reruns when the schema's content changes.
+  const schemaJson = schema ? JSON.stringify(Array.isArray(schema) ? schema : [schema]) : '';
 
-  return (
-    <Helmet>
-      {/* Core */}
-      <title>{fullTitle}</title>
-      <meta name="description" content={description} />
-      <link rel="canonical" href={canonical} />
-      <meta name="robots" content={resolvedRobots} />
+  useEffect(() => {
+    document.title = fullTitle;
+    setCanonical(canonical);
+    setMeta('name', 'description', description);
+    setMeta('name', 'robots', resolvedRobots);
 
-      {/* Open Graph (Facebook, LinkedIn, WhatsApp, etc.) */}
-      <meta property="og:type" content="website" />
-      <meta property="og:site_name" content={SITE_NAME} />
-      <meta property="og:title" content={resolvedOgTitle} />
-      <meta property="og:description" content={resolvedOgDesc} />
-      <meta property="og:url" content={canonical} />
-      <meta property="og:image" content={ogImg} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
-      {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+    // Open Graph (Facebook, LinkedIn, WhatsApp, etc.)
+    setMeta('property', 'og:type', 'website');
+    setMeta('property', 'og:site_name', SITE_NAME);
+    setMeta('property', 'og:title', resolvedOgTitle);
+    setMeta('property', 'og:description', resolvedOgDesc);
+    setMeta('property', 'og:url', canonical);
+    setMeta('property', 'og:image', ogImg);
+    setMeta('property', 'og:image:alt', ogImageAlt);
 
-      {/* Twitter / X Card */}
-      <meta name="twitter:card" content={twitterCard} />
-      <meta name="twitter:title" content={resolvedOgTitle} />
-      <meta name="twitter:description" content={resolvedOgDesc} />
-      <meta name="twitter:image" content={ogImg} />
-      {ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
+    // Twitter / X card
+    setMeta('name', 'twitter:card', twitterCard);
+    setMeta('name', 'twitter:title', resolvedOgTitle);
+    setMeta('name', 'twitter:description', resolvedOgDesc);
+    setMeta('name', 'twitter:image', ogImg);
+    setMeta('name', 'twitter:image:alt', ogImageAlt);
+  }, [
+    fullTitle,
+    canonical,
+    description,
+    resolvedRobots,
+    resolvedOgTitle,
+    resolvedOgDesc,
+    ogImg,
+    ogImageAlt,
+    twitterCard,
+  ]);
 
-      {/* WhatsApp / iMessage (additional OG) */}
-      <meta property="og:image:type" content="image/png" />
+  useEffect(() => {
+    if (!schemaJson) return;
+    const scripts = (JSON.parse(schemaJson) as object[]).map((item) => {
+      const script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.textContent = JSON.stringify(item);
+      return document.head.appendChild(script);
+    });
+    return () => scripts.forEach((script) => script.remove());
+  }, [schemaJson]);
 
-      {/* JSON-LD Schema Markup */}
-      {schemas &&
-        schemas.map((s, i) => (
-          <script key={i} type="application/ld+json">
-            {JSON.stringify(s)}
-          </script>
-        ))}
-    </Helmet>
-  );
+  return null;
 }

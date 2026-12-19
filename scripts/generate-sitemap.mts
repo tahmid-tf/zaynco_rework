@@ -34,6 +34,7 @@ const SERVICE_SLUGS = [
   'ux-design',
   'iot-solutions',
   'branding',
+  'dpp',
   'offshore-staff-augmentation',
 ];
 

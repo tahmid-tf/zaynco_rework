@@ -191,10 +191,6 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    path: '/services/dpp/*',
-    Component: NotFoundPage,
-  },
-  {
     path: '*',
     Component: NotFoundPage,
   },

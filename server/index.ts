@@ -7,7 +7,6 @@ import * as dotenv from 'dotenv';
 import { db } from './db';
 import { articles, globalSettings, redirects, services, works } from '../src/db/schema';
 import { eq, and } from 'drizzle-orm';
-import { isHiddenServicePath } from '../src/app/lib/serviceVisibility';
 
 // Import routes
 import authRoutes from './routes/auth';
@@ -296,15 +295,6 @@ app.use('/api', publicRoutes);
 app.use('/api/bossman/testimonials', testimonialsRoutes);
 app.use('/api/comments', commentsRoutes);
 app.use('/api/categories', categoriesRoutes);
-
-app.get(/.*/, (req, res, next) => {
-  if (!isHiddenServicePath(req.path)) return next();
-
-  const htmlPath = path.join(process.cwd(), 'dist/index.html');
-  res.status(404).set('X-Robots-Tag', 'noindex');
-  if (fs.existsSync(htmlPath)) return res.sendFile(htmlPath);
-  return res.send('Page Not Found');
-});
 
 // 301/302 Redirect middleware — runs before SPA fallback
 app.use(async (req, res, next) => {
